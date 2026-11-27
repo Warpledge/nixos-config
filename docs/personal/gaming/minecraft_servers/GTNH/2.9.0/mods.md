@@ -1302,6 +1302,17 @@ jar is in `backups/removed-mods/2026-11-26/`; `neoecoae-7.3.14.jar` from the 2.9
 instance is installed instead. It has no storage mixins and supports 2.9.0-RC1 and
 later, so 7.3.15's storage wiring change stays out of the test.
 
+The 2026-11-27 launch got past GT preInit with ID 420, then crashed at init on GT:NH
+Processing+ 0.2.6.1: `MTE_AAR`'s static block reads GT++'s Iodine frame box, which GT
+5.09.54.277 removed (GT5U #8920), and gets null (upstream issue
+shusidefloof/GTNH-ProcessingPlus#3, no fix yet). `tools/aarframefix/build.sh` makes
+`gtnhpp-v0.2.6.1-alpha-aarfix.jar`: it adds `AARFrameFix`, which returns a PTFE frame
+box when the Iodine one is null, and calls it from `MTE_AAR`'s static block. The AAR's
+corner posts become PTFE frame boxes, though its tooltip still says Iodine. The original
+jar is in `backups/replaced-mods/2026-11-27/`. Rebuild with the script after a
+Processing+ update until upstream fixes it, and use the same jar on legion when it moves
+to 2.9.2.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
