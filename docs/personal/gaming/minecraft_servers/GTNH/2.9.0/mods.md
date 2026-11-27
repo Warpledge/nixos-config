@@ -1317,7 +1317,35 @@ On 2026-11-27 the test instance also took GT-Simple-Wireless-Network 2.1.55, AE2
 1.4.3 and Neo ECO 7.3.16, which drops 7.3.15's `DriveChunkUnloadMixin` (issue #30
 closed as fixed). It also brings 7.3.15's single ME node wiring for storage subsystems.
 Old jars are in `backups/replaced-mods/2026-11-27/`, and the translation diffs found only
-log lines. Not launched yet.
+log lines. The client then reached a world.
+
+### The server, upgraded to 2.9.2 on 2026-11-27
+
+The laptop's played server, copied to the desktop, became
+`GT_New_Horizons_2.9.2_Server_Modified`, built from the 2.9.2 server pack. The 2.9.0
+folder is unchanged, and the world before the upgrade is also in
+`GTNH-Backup/11-27-26-pre-2.9.2/World.tar.zst`.
+
+- Kept from 2.9.0: `server.properties` (only the motd changed), ops, the whitelist, bans,
+  `serverutilities/`, `start.sh` (its dead Java and agent paths fixed), the blueprint
+  folders and the `visualprospecting/` ore cache. Without that cache, the first start
+  rebuilds it for all 58 dimensions.
+- `config/` got the same three-way merge as the client: 92 files took 2.9.2's copy and
+  none of your server edits conflicted. `native_acid_cut` is moved to 420, so the GTSR ID
+  file matches the client's. `TwistSpaceTechnology.cfg` was reset.
+- mods: 2.9.2's server jars, every side B jar from the test client (patched
+  Processing+ included), BetterSprinting, JourneyMapServer and Wayfarer's Map 0.0.26.
+  The pack's RWG2 2.0.9 is in `backups/replaced-mods/2026-11-27-pack/`.
+- The first start asks about 20 missing ids, all GT++ Iodine items and blocks that GT
+  5.09.54.277 removed. `fml confirm` drops them, and then FML zips the whole world (about
+  4 minutes, 9.7 GB, with nothing in the log) before it loads. Iodine frame boxes in a
+  built Processing+ AAR become air; the patched AAR wants PTFE frame boxes there instead.
+  Once a start reaches Done, the prompt and the zip don't come back.
+- It reached Done on 2026-11-27. The WTCT mixin errors also appear on 2.9.0. TecTech's
+  four quantum-bus assembly-line errors come from the pack.
+
+legion's `gtnh` command and the `mcservers` picker point at the 2.9.2 folder, which needs
+copying to the laptop before its next rebuild.
 
 ## Left out until their author ships a 2.9 build
 
