@@ -1342,7 +1342,8 @@ folder is unchanged, and the world before the upgrade is also in
   built Processing+ AAR become air; the patched AAR wants PTFE frame boxes there instead.
   Once a start reaches Done, the prompt and the zip don't come back.
 - It reached Done on 2026-11-27. The WTCT mixin errors also appear on 2.9.0. TecTech's
-  four quantum-bus assembly-line errors come from the pack.
+  four quantum-bus assembly-line errors come from the pack. The 2.9.2 test client joined
+  the same day, and the base looked fine.
 
 legion's `gtnh` command and the `mcservers` picker point at the 2.9.2 folder, which needs
 copying to the laptop before its next rebuild.
