@@ -1311,7 +1311,13 @@ box when the Iodine one is null, and calls it from `MTE_AAR`'s static block. The
 corner posts become PTFE frame boxes, though its tooltip still says Iodine. The original
 jar is in `backups/replaced-mods/2026-11-27/`. Rebuild with the script after a
 Processing+ update until upstream fixes it, and use the same jar on legion when it moves
-to 2.9.2.
+to 2.9.2. The next launch reached a new world with no crash.
+
+On 2026-11-27 the test instance also took GT-Simple-Wireless-Network 2.1.55, AE2Things
+1.4.3 and Neo ECO 7.3.16, which drops 7.3.15's `DriveChunkUnloadMixin` (issue #30
+closed as fixed). It also brings 7.3.15's single ME node wiring for storage subsystems.
+Old jars are in `backups/replaced-mods/2026-11-27/`, and the translation diffs found only
+log lines. Not launched yet.
 
 ## Left out until their author ships a 2.9 build
 
