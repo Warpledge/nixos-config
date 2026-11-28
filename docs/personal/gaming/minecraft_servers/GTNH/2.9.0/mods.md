@@ -1243,8 +1243,11 @@ The 2.1.31 jar and the `MiaoTrade/ae-storage-only.json` preset are in
 
 ## 2.9.2 test instance, built on 2026-11-26
 
-`GT_New_Horizons_2.9.2_TEST` is a copy of this setup on the 2.9.2 pack, for singleplayer
-testing with a new world. The 2.9.0 instance, eclipse's debug server and legion are
+`GT_New_Horizons_2.9.2_TEST` was a copy of this setup on the 2.9.2 pack, for singleplayer
+testing with a new world. On 2026-11-27 it became the main instance,
+`GT_New_Horizons_2.9.2_Java_17-26`, with the 2.9.0 worlds, screenshots and singleplayer
+Wayfarer maps copied in; the 2.9.0 instance is `GT_New_Horizons_2.9.0_Java_17-26_old`, in
+Prism's `old` group. The rest of this section describes the build as it was. The 2.9.0 instance, eclipse's debug server and legion are
 unchanged, and the test instance can't join either server. It keeps the 2.9.0 JVM args,
 `jdwp` port 5005 included, so only one of the two can run at a time.
 
@@ -1283,9 +1286,9 @@ How it was built:
   new strings, so most of its new text shows in Chinese until the table is redone. The
   other mods added two or fewer lines each, all log text.
 
-Run the skill against it with `check.py --instance` and set `serverDir` to null in the
-report before `install.py`, or side B installs also land on the 2.9.0 debug server.
-Without `--instance`, `check.py` picks whichever GTNH instance changed last.
+`check.py` picks whichever GTNH instance and server folder changed last, which since
+2026-11-27 are the 2.9.2 ones. If the `_old` instance or the 2.9.0 server folder was
+touched more recently, pass `--instance` and `--server`.
 
 The first launch, on 2026-11-26, crashed during initialization with
 `NoClassDefFoundError: GuiSelectWorld`. NEI Guess 1.1's new `MixinWorldSearch` injects
