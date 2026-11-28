@@ -24,7 +24,7 @@ Do not add these: the pack carries its own copy.
 | GTNHRates | 1.12.0-2.9 | B | release tag, 2026-11-01 |
 | Twist Space Technology | 0.8.0 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null; 0.8.0 is installed, see below |
 | 123Technology | 2.2.1.3 | B | its README says 2.1.9+ supports GTNH 2.9.0; 2.2.1's release notes say it's adapted to 2.9.0 stable |
-| Omni Hand | 6.6-balanced.15-pre19 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings (both testing) |
+| Omni Hand | 6.6-balanced.15-pre20 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (all three testing) |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
 | EZStorage | 1.8.3 | B | builds against GTNHLib 0.11.52, NEI 2.8.158; 1.8.3 fixes NEI bookmark pull with large stacks |
 | Programmable Hatches | 0.2.1p9-beta | B | p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; p7 notes: only 2.9.0 supported; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
@@ -560,6 +560,28 @@ menuExtras=[tickSound,activeBadge,numberKeys,openAnim,limitLine,hint,rememberTab
   text are drawn over the world.
 - `menuScale` and `menuHoverSounds` moved from the `Client` category into `menulook`
   (`size`, `hoverTicks`); the old keys are read once and removed.
+
+**2026-11-27, later: test build `6.6-balanced.15-pre20`, client only, new Settings.** The jar
+is `mods/omnihand-6.6-balanced.15-pre20.jar` in the 2.9.2 instance; pre19 sits beside it as
+`.disabled`. Built on the untested pre18 and pre19 tree; none of the three is committed in
+the fork.
+
+- EZMiner's old settings screen (`EZMinerConfigGui`) is gone. Settings is now a 260-pixel
+  panel in the Look panel's style, opened from the menu's Settings key; the mod list's
+  Config button shows the same panel on its own screen. Look and Settings are shown one at a
+  time, and while either is open the menu stays up after Alt is let go, so values can be
+  typed.
+- Client tab: Move the HUD first (comes back to the menu), chain activation, and Mode keys,
+  one key per mode (1 to 7 by default, any key, Backspace clears), saved in `menulook` as
+  `modeKey0` to `modeKey6`. Client changes save at once.
+- Server tab (operators): the same sections and rows as before; changed rows get a dot and
+  a reset key, and an "Apply to server" bar counts the changes and sends them in one packet.
+- Look has two tabs: Menu (pre19's Look) and World, which took the world previews, the HUD
+  (on, scale, when shown) and the effects out of Settings.
+- Mode keys in the menu: a mode's key switches to its first sub-mode, and each further press
+  steps to the next, wrapping (Alt+1, 1 is Mining Fuzzy). The highlight slides from the old
+  card (or fan segment) to the new one with a short arrow, and the title bar shows
+  `Mining · Fuzzy 2/2`.
 
 **2026-11-20: eleven updates, on the client and eclipse's debug server.** MIAOKATZE
 Core 0.2.29 (faster NEI structure previews, inline tooltip pin and tier controls),
