@@ -124,8 +124,11 @@ phases are.
   each with its own layout, floating widgets, Pipes as its own Logistics mode and a new
   Measure (tape measure) Build mode. Picks from the "Omni Hand View Picks" page,
   https://claude.ai/artifact/CXuMCKSjE5aQkbjwp1pY53.
-- [ ] Phase 1, 15-pre27: plan from the machine's own build code, hologram, HUD checklist
-- [ ] Phase 2, 15-pre28: right-click places what you have, Shift finishes, hatches auto
-- [ ] Phase 3, 15-pre29: 3D plan editor, tier list, hatches by hand, templates
-- [ ] Phase 4, 15-pre30: disassemble, AE-first return, space check
-- [ ] Phase 5, 15-pre31: searchable machine list, place the controller from it
+- [x] Phase 1, 15-pre27 to 15-pre30: plan from the machine's own build code, hologram, HUD
+  checklist. Done 2026-11-28 (fork `1dff80c`). Testing added no block limit, planning a few
+  ms a tick, HUD-pinned widgets, a redesigned hologram ("Omni Hand Hologram Picks") and
+  Settings reorganized into a page per mode with live previews ("Omni Hand Settings Picks").
+- [ ] Phase 2, 15-pre31: right-click places what you have, Shift finishes, hatches auto
+- [ ] Phase 3, 15-pre32: 3D plan editor, tier list, hatches by hand, templates
+- [ ] Phase 4, 15-pre33: disassemble, AE-first return, space check
+- [ ] Phase 5, 15-pre34: searchable machine list, place the controller from it
