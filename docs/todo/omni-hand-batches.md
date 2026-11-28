@@ -57,10 +57,11 @@ can reorder the modes and hide or show each one, and the Reach Upgrades give 24,
   Shift+scroll changes transparency.
 
 Done 2026-11-28 in 15-pre22 (fork commit `61a066a`). The planned previews were in the "Omni
-Hand Menu Redesign" page. Testing asked for a split HUD next: a fixed square preview, a
-colour-coded info panel and a mode bar with sub-mode dropdowns, plus a dimmer wheel icon.
+Hand Menu Redesign" page. Testing asked for a split HUD next, done in 15-pre23 (`53b2b5e`): a fixed preview square,
+a colour-coded info panel, a mode bar with a sub-mode dropdown, HUD part switches, and the
+cycle no longer tied to the Menu box.
 
-## Batch 3: menu layout (15-pre23, picks page first)
+## Batch 3: menu layout (15-pre24, picks page first)
 
 - [ ] 12. Split the modes into World (Mining, Farming, Logistics) and Building (Guides,
   Swap, Building) sets, Games under Extras. Switch sets by clicking the wheel centre or
@@ -70,13 +71,13 @@ colour-coded info panel and a mode bar with sub-mode dropdowns, plus a dimmer wh
   sub-options expand vertically, holding Alt frees the cursor for clicking, and an entry
   opens the main settings GUI.
 
-## Batch 4: cable and pipe tier swap (15-pre24)
+## Batch 4: cable and pipe tier swap (15-pre25)
 
 - [ ] 1. A Swap sub-mode that upgrades GT cables and pipes in place, keeping wrench
   side settings and connections. Highlight preview of what will change, a notification
   naming the swap, right-click to apply. Likely needs the server side.
 
-## Batch 5: multiblock auto-builder (15-pre25 onward, plan mode and picks page first)
+## Batch 5: multiblock auto-builder (15-pre26 onward, plan mode and picks page first)
 
 - [ ] 2. A mode that builds GT multiblocks: pick or clear a multiblock with right-click,
   save it as a build plan, a checklist of what's needed against what you have, place
