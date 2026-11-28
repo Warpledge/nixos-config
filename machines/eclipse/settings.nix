@@ -122,7 +122,15 @@
           translucent = true;
         };
       };
-      sideRail = {};
+      sideRail = {
+        custom-spotify = {
+          name = "Spotify";
+          command = ["spotify"];
+          appId = "spotify";
+          icon = "spotify-client";
+          keepRunning = true;
+        };
+      };
       mangohud.show = ["fps"];
       mangohud.position = "top-right";
       mangohud.fontSize = 16;

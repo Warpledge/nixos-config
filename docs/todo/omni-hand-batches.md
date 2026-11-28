@@ -7,9 +7,9 @@ Added 2026-11-27.
 
 ## What's already in the repo
 
-- Source: `~/Projects/ezminer-balanced` (warpledge's fork of EZMiner 6.6). As of
-  2026-11-27 the 15-pre20 work (Settings panel, mode keys) is uncommitted and in testing;
-  batch 1 builds on top of that tree.
+- Source: `~/Projects/ezminer-balanced` (warpledge's fork of EZMiner 6.6), branch
+  `balanced`. Since 2026-11-27 `origin` is the private `Warpledge/omni-hand` repo and
+  `upstream` is `czqwq/EZMiner`.
 - Build record: the Omni Hand row in
   `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/mods.md`, one line per pre build.
 - Test instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Java_17-26/`.
@@ -23,8 +23,9 @@ Added 2026-11-27.
 3. Design choices (layouts, HUD looks, mode previews) go through a picks page first, per
    CLAUDE.md's **Any visual or design choice** workflow.
 4. It builds the jar, hands it back for in-game testing, and checks items off here only
-   after warpledge confirms they work. It commits in the mod repo when tested, and records
-   the build in `mods.md`.
+   after warpledge confirms they work. It commits in the mod repo when tested, pushes
+   `balanced` and any new tag to `origin` (the private repo; warpledge asked for this on
+   2026-11-27), and records the build in `mods.md`.
 5. Item numbers below match `quick-todos.md` under **Omni Hand**.
 
 ## Batch 1: bug fixes and small polish (15-pre21)
