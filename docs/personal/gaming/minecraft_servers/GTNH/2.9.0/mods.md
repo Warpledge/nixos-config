@@ -24,7 +24,7 @@ Do not add these: the pack carries its own copy.
 | GTNHRates | 1.12.0-2.9 | B | release tag, 2026-11-01 |
 | Twist Space Technology | 0.8.0 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null; 0.8.0 is installed, see below |
 | 123Technology | 2.2.1.3 | B | its README says 2.1.9+ supports GTNH 2.9.0; 2.2.1's release notes say it's adapted to 2.9.0 stable |
-| Omni Hand | 6.6-balanced.15-pre23 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), see below |
+| Omni Hand | 6.6-balanced.15-pre24 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), see below |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
 | EZStorage | 1.8.3 | B | builds against GTNHLib 0.11.52, NEI 2.8.158; 1.8.3 fixes NEI bookmark pull with large stacks |
 | Programmable Hatches | 0.2.1p9-beta | B | p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; p7 notes: only 2.9.0 supported; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
@@ -582,6 +582,34 @@ the fork.
   steps to the next, wrapping (Alt+1, 1 is Mining Fuzzy). The highlight slides from the old
   card (or fan segment) to the new one with a short arrow, and the title bar shows
   `Mining · Fuzzy 2/2`.
+
+**2026-11-28, later: test build `6.6-balanced.15-pre24`, client only, batch 3.** The jar is
+`mods/omnihand-6.6-balanced.15-pre24.jar` in the 2.9.2 instance; pre23 sits beside it as
+`.disabled`. Committed in the fork (`9d1bb71`), tested in game. Picks from the "Omni Hand
+Layout Picks" page, https://claude.ai/artifact/L8Mu5h9BiHvQGHNfnWA1VU, and round 2 on the
+"Omni Hand Hotbar Picks" page, https://claude.ai/artifact/KXkQHoCWS8SngdtDEPmn4o, drawn
+from a friend's side-hotbar mockup.
+
+- Modes come in two sets, World (Mining, Farming, Logistics) and Building (Building, Swap,
+  Guides), with Games under Extras. The wheel shows one set full size and the other folded
+  small; clicking its centre or Alt + X switches to the other set's last mode with a short
+  turn. Mode keys jump across sets, an Extras button under the wheel opens Games, and
+  right-clicking the centre opens Settings. Settings > Mode keys has a Set column, and the
+  HUD's mode bar names the set.
+- Zen view (a Look switch, or Alt + Z): the wheel alone with a slim bar of Undo, Redo, Look
+  and Settings icons. Resting on a mode or card slides its settings panel out; Pin keeps it.
+- The hotbar menu is the Alt menu's third layout: a Graphite bar left of the hotbar with a
+  slot per mode of the set, Extras, a set slot and Settings. A click raises the mode's
+  sub-modes as tiles showing their animated previews, names flying out beside them; mode
+  keys work as on the wheel. Right-click (or middle-click, or an Alt + key, set in Modes &
+  keys) and gear buttons open the mode's settings panel beside the bar.
+- Ring + cards is gone; looks that used it get the wheel.
+- Look and Settings are one window with colour-coded categories down the left (Menu, Modes
+  & keys, HUD, Hotbar menu, World & effects, Server), a search box, dots that reset a
+  setting to its default, and it reopens on the last category. The Hotbar menu category
+  shows the bar live on screen to drag; the HUD category shows the HUD live.
+- The HUD editor has its own settings panel (size, opacity, when it shows, parts, position
+  reset), applied to the live HUD.
 
 **2026-11-28, later: test build `6.6-balanced.15-pre23`, client only, batch 2 follow-up.**
 The jar is `mods/omnihand-6.6-balanced.15-pre23.jar` in the 2.9.2 instance; pre22 sits

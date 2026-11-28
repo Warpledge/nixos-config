@@ -63,13 +63,19 @@ cycle no longer tied to the Menu box.
 
 ## Batch 3: menu layout (15-pre24, picks page first)
 
-- [ ] 12. Split the modes into World (Mining, Farming, Logistics) and Building (Guides,
+- [x] 12. Split the modes into World (Mining, Farming, Logistics) and Building (Guides,
   Swap, Building) sets, Games under Extras. Switch sets by clicking the wheel centre or
   an Alt+key.
-- [ ] 14. Zen view: only the wheel, with the panel and settings shown on demand.
-- [ ] 13. Optional hotbar slide-out menu (off by default): scroll to move, click to pick,
+- [x] 14. Zen view: only the wheel, with the panel and settings shown on demand.
+- [x] 13. Optional hotbar slide-out menu (off by default): scroll to move, click to pick,
   sub-options expand vertically, holding Alt frees the cursor for clicking, and an entry
   opens the main settings GUI.
+
+Done 2026-11-28 in 15-pre24 (fork commit `9d1bb71`). Testing asked for more, all in the same
+build: the hotbar menu became the Alt menu's third layout (redrawn from a friend's
+side-hotbar mockup) with a settings panel per mode, ring + cards was dropped, Look and
+Settings merged into one colour-coded window with live previews, and the HUD editor got its
+own settings.
 
 ## Batch 4: cable and pipe tier swap (15-pre25)
 
