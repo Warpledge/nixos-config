@@ -79,9 +79,23 @@ own settings.
 
 ## Batch 4: cable and pipe tier swap (15-pre25)
 
-- [ ] 1. A Swap sub-mode that upgrades GT cables and pipes in place, keeping wrench
+- [x] 1. A Swap sub-mode that upgrades GT cables and pipes in place, keeping wrench
   side settings and connections. Highlight preview of what will change, a notification
   naming the swap, right-click to apply. Likely needs the server side.
+  Added 2026-11-28:
+  - Fluid pipes: keep the fluid through the swap if that's possible. If not, check for
+    fluid in the pipe and refuse rather than void it, with a mode setting to turn the
+    check off in case of false positives.
+  - AE2 cables: swap between cable types and colours (glass, covered, smart, dense and so
+    on).
+  - Cover anything else where a quick tier or type swap makes sense: item and fluid
+    pipes, power cables and other logistics pipes in the pack.
+
+Done 2026-11-28 in 15-pre25 (fork commit `49d261a`) as Swap's Pipes sub-mode: GT pipes,
+cables and wires, AE2 cables and EnderIO conduits. BuildCraft, Logistics Pipes and IC2
+cables were left out: BC and LP types aren't tiers and a swap would drop items in transit,
+gates and LP modules, and GTNH replaces IC2 cables with GT ones. Picks from the "Omni Hand
+Pipe Swap Picks" page, https://claude.ai/artifact/S9cpNR6FFgbsaRHaKiXu1N.
 
 ## Batch 5: multiblock auto-builder (15-pre26 onward, plan mode and picks page first)
 
