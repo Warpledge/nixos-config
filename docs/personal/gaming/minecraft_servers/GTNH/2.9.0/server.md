@@ -137,6 +137,12 @@ differently from a local one.
 - `ranks { B:enabled=true }` [true], `B:override_chat=false` [true] keeps plain chat. The
   `/home` timers can only be changed through ranks. With ranks off, a player gets the
   mod's built-in 5 s warmup and 5 minute cooldown (ServerUtilities 2.4.22).
+- Under `backups`, since 2026-11-27 on the 2.9.2 server: `B:only_backup_claimed_chunks=true`
+  [false] and `$WORLDNAME/data/DistantHorizons.sqlite*` in `S:excluded_backup_files`
+  [empty]. Full backups were about 10 GB: 6.8 GB of overworld regions, mostly Distant
+  Horizons generation, and its 2.2 GB LOD cache, which DH rebuilds. A restore now has the
+  claimed chunks only, and every other chunk generates fresh from the seed, so claim
+  anything worth keeping.
 
 `server/ranks.txt` needs the full `serverutilities.claims.max_chunks` key form. `[player]`
 has `homes.warmup: 5s`, `homes.cooldown: 5s` and `homes.cross_dim: true` (`[admin]` has
@@ -144,7 +150,10 @@ cross-dimension homes too); homes 1 matches the built-in player default. Since 2
 every rank has 1000 claims and 1000 chunkloaded chunks (`claims.max_chunks` and
 `chunkloader.max_chunks`; `[player]` was 100/50, `[vip]` 500/100), set on eclipse's copy
 in `~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.0_Server_Modified/` with the old
-file beside it as `ranks.txt.bak-2026-11-25`; the client copy already had 1000. Every rank has a 5 s cooldown on `homes`, `warps`, `tpa`, `spawn`, `back`
+file beside it as `ranks.txt.bak-2026-11-25`; the client copy already had 1000. The
+laptop's copy never got that change, so the 2.9.2 server started from 100/500. On
+2026-11-27 `[player]` and `[vip]` were set to 100,000 claims; `[admin]`, which ops get,
+has `claims.bypass_limits: true`. Every rank has a 5 s cooldown on `homes`, `warps`, `tpa`, `spawn`, `back`
 and `rtp`; warmups other than `/home`'s keep the built-in values. These edits are on the
 laptop's server copy; the old files are in `~/Documents/Minecraft_Servers/serverutilities-before-ranks-2026-11-05.tar.gz`.
 
