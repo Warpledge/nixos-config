@@ -24,7 +24,7 @@ Do not add these: the pack carries its own copy.
 | GTNHRates | 1.12.0-2.9 | B | release tag, 2026-11-01 |
 | Twist Space Technology | 0.8.0 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null; 0.8.0 is installed, see below |
 | 123Technology | 2.2.1.3 | B | its README says 2.1.9+ supports GTNH 2.9.0; 2.2.1's release notes say it's adapted to 2.9.0 stable |
-| Omni Hand | 6.6-balanced.15-pre21 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (all three testing) |
+| Omni Hand | 6.6-balanced.15-pre22 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (all three testing) |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
 | EZStorage | 1.8.3 | B | builds against GTNHLib 0.11.52, NEI 2.8.158; 1.8.3 fixes NEI bookmark pull with large stacks |
 | Programmable Hatches | 0.2.1p9-beta | B | p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; p7 notes: only 2.9.0 supported; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
@@ -582,6 +582,22 @@ the fork.
   steps to the next, wrapping (Alt+1, 1 is Mining Fuzzy). The highlight slides from the old
   card (or fan segment) to the new one with a short arrow, and the title bar shows
   `Mining · Fuzzy 2/2`.
+
+**2026-11-28: test build `6.6-balanced.15-pre22`, client only, batch 2.** The jar is
+`mods/omnihand-6.6-balanced.15-pre22.jar` in the 2.9.2 instance; pre21 sits beside it as
+`.disabled`. Committed in the fork (`61a066a`); items 5 and 8 of
+`docs/todo/omni-hand-batches.md`, tested in game. Picks from the "Omni Hand Quick Cycle
+Picks" page, https://claude.ai/artifact/QZtpU2HcykpRBXkW6YYADA.
+
+- The menu's mode previews match the planned ones in the "Omni Hand Menu Redesign" page:
+  Farming's ripe crops turn into replanted ones, Games' mines get flags, every block face is
+  outlined back to front, and Mining Basic no longer pauses on an ore it never takes.
+- Chain key + scroll cycles the modes ticked in Settings → Mode keys (`quickCycleModes`,
+  Mining, Farming, Games and Logistics to start); Shift + scroll steps the sub-mode, Ctrl +
+  scroll the main range, Ctrl + Shift + scroll the radius. Alt stays with the menu.
+- While the chain key is held the HUD shows the cycle strip with mouse-wheel tags and the
+  mode's animated preview; HUD size and opacity (`hudOpacity`) are sliders in the Look
+  panel, and HUD move mode takes Ctrl + scroll (size) and Shift + scroll (opacity).
 
 **2026-11-27, later: test build `6.6-balanced.15-pre21`, client only, batch 1 fixes.** The
 jar is `mods/omnihand-6.6-balanced.15-pre21.jar` in the 2.9.2 instance; pre20 sits beside it

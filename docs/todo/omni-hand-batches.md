@@ -47,14 +47,18 @@ can reorder the modes and hide or show each one, and the Reach Upgrades give 24,
 
 ## Batch 2: previews and quick keys (15-pre22)
 
-- [ ] 5. Fix the mode preview animations (Farming, Mining, check the rest) against the
+- [x] 5. Fix the mode preview animations (Farming, Mining, check the rest) against the
   planned "Omni Hand Menu Picks" preview artifact.
-- [ ] 8. Bring back vein-mine modifier + scroll to cycle modes (Mining, Farming, Games,
+- [x] 8. Bring back vein-mine modifier + scroll to cycle modes (Mining, Farming, Games,
   plus Logistics); Shift adds sub-mode cycling, Ctrl range, Alt stays with the menu.
   Client settings get a checkbox per mode for the cycle. The info panel shows the
   mode's animated icon (static if it costs frames), the HUD shows the modifier hints,
   and the HUD gets a transparency setting. In HUD move mode, Ctrl+scroll resizes and
   Shift+scroll changes transparency.
+
+Done 2026-11-28 in 15-pre22 (fork commit `61a066a`). The planned previews were in the "Omni
+Hand Menu Redesign" page. Testing asked for a split HUD next: a fixed square preview, a
+colour-coded info panel and a mode bar with sub-mode dropdowns, plus a dimmer wheel icon.
 
 ## Batch 3: menu layout (15-pre23, picks page first)
 
