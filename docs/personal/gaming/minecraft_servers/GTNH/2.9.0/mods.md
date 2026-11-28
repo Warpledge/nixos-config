@@ -24,7 +24,7 @@ Do not add these: the pack carries its own copy.
 | GTNHRates | 1.12.0-2.9 | B | release tag, 2026-11-01 |
 | Twist Space Technology | 0.8.0 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null; 0.8.0 is installed, see below |
 | 123Technology | 2.2.1.3 | B | its README says 2.1.9+ supports GTNH 2.9.0; 2.2.1's release notes say it's adapted to 2.9.0 stable |
-| Omni Hand | 6.6-balanced.15-pre25 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), and 15-pre25 batch 4: Swap's Pipes for GT, AE2 and EnderIO pipes (committed as `49d261a`; it swaps on the server, so a multiplayer server needs the jar too), see below |
+| Omni Hand | 6.6-balanced.15-pre26 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), and 15-pre25 batch 4: Swap's Pipes for GT, AE2 and EnderIO pipes (committed as `49d261a`; it swaps on the server, so a multiplayer server needs the jar too), see below |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
 | EZStorage | 1.8.3 | B | builds against GTNHLib 0.11.52, NEI 2.8.158; 1.8.3 fixes NEI bookmark pull with large stacks |
 | Programmable Hatches | 0.2.1p9-beta | B | p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; p7 notes: only 2.9.0 supported; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
@@ -582,6 +582,28 @@ the fork.
   steps to the next, wrapping (Alt+1, 1 is Mining Fuzzy). The highlight slides from the old
   card (or fan segment) to the new one with a short arrow, and the title bar shows
   `Mining · Fuzzy 2/2`.
+
+**2026-11-28, later: test build `6.6-balanced.15-pre26`, batch 5 phase 0.** The jar is
+`mods/omnihand-6.6-balanced.15-pre26.jar` in the 2.9.2 instance; pre25 sits beside it as
+`.disabled`. Committed in the fork (`199f9a5`), tested in game. Measure needs the jar on a
+multiplayer server too: an older server ignores the switch to it. Picks from the "Omni
+Hand View Picks" page, https://claude.ai/artifact/CXuMCKSjE5aQkbjwp1pY53.
+
+- The World / Building / Extras sets became three views: Explore (Mining, Farming,
+  Games), Build (Building, Swap, Guides, Measure) and Logistics (Logistics, Pipes). A pill
+  over the menu switches them; Alt+X steps, scrolling over the pill changes view, and
+  hovering another view lists its modes. Alt opens on the view of the mode in use.
+- Each view has its own layout, zen wheel and compact settings: Explore on the zen wheel
+  showing only the main range (More shows the rest), Build and Logistics on tabs.
+  Settings > Modes & keys has a View column in place of the Set column.
+- Widgets: floating panels per view with a title bar, drag with snapping, fold, opacity
+  and order, set in Settings > Menu > Views. Preview, Undo · Redo · Blocks, Mode info and
+  Tapes ship; the multiblock checklist and editor will be Logistics widgets.
+- Pipes left Swap and is its own Logistics mode (copper, key 8).
+- Measure, a client-only tape measure (lime, key M): Line with a tick per block and
+  dashed X/Y/Z legs, Box with W × H × D and volume, Path ended with Shift + right-click.
+  Tapes follow the aim before the next click, show faintly through blocks, take
+  Ctrl+Z / Ctrl+Y and are saved per world in `config/omnihand/tapes/`.
 
 **2026-11-28, later: test build `6.6-balanced.15-pre25`, batch 4, both sides for
 multiplayer.** The jar is `mods/omnihand-6.6-balanced.15-pre25.jar` in the 2.9.2 instance;

@@ -107,3 +107,25 @@ Pipe Swap Picks" page, https://claude.ai/artifact/S9cpNR6FFgbsaRHaKiXu1N.
   any still missing. A disassemble mode that returns every block, checking inventory
   space. Optional pull from and deposit to AE2 through a wireless terminal. Big enough to
   split into phases once planned.
+
+Planned 2026-11-28 as a new Building-set mode, **Multiblock**. Design, picks and per-phase
+lists are in the mod repo's `docs/multiblock-builder.md`; a fresh session can run any
+phase from that doc. Picks from the "Omni Hand Multiblock Picks" page,
+https://claude.ai/artifact/6B6mBorUYSZNAuEh4THPxB. Item 2 is checked off when all five
+phases are.
+
+- [x] Phase 0, first (added 2026-11-28): rework the Alt menu into view modes, each with its
+  own layout and widgets. Build view: Building, Guides, Swap's block modes, later a tape
+  measure. Logistics view: machines, storage, networks, with Multiblock and Swap's Pipes
+  moved here, later power and AE trackers. Mining and Farming get a minimal view or stay
+  on the vein-mine key + scroll only. A widget framework so later tools slot in. Picks page
+  and plan in its own session; details in the doc's Phase 0.
+  Done 2026-11-28 in 15-pre26: Explore, Build and Logistics views behind a pill switcher,
+  each with its own layout, floating widgets, Pipes as its own Logistics mode and a new
+  Measure (tape measure) Build mode. Picks from the "Omni Hand View Picks" page,
+  https://claude.ai/artifact/CXuMCKSjE5aQkbjwp1pY53.
+- [ ] Phase 1, 15-pre27: plan from the machine's own build code, hologram, HUD checklist
+- [ ] Phase 2, 15-pre28: right-click places what you have, Shift finishes, hatches auto
+- [ ] Phase 3, 15-pre29: 3D plan editor, tier list, hatches by hand, templates
+- [ ] Phase 4, 15-pre30: disassemble, AE-first return, space check
+- [ ] Phase 5, 15-pre31: searchable machine list, place the controller from it
