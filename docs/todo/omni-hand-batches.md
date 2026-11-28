@@ -1,0 +1,83 @@
+# Omni Hand Quick-Todo Batches
+
+**Goal:** work through the 14 Omni Hand items in `quick-todos.md` in five batches, one
+session per batch, checking each item off here as it lands.
+
+Added 2026-11-27.
+
+## What's already in the repo
+
+- Source: `~/Projects/ezminer-balanced` (warpledge's fork of EZMiner 6.6). As of
+  2026-11-27 the 15-pre20 work (Settings panel, mode keys) is uncommitted and in testing;
+  batch 1 builds on top of that tree.
+- Build record: the Omni Hand row in
+  `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/mods.md`, one line per pre build.
+- Test instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Java_17-26/`.
+
+## How each batch runs
+
+1. One session per batch, run one at a time in the mod folder itself (no worktree, so it
+   sees uncommitted work). Two batches never run at once: they share `OmniMenuScreen`,
+   `Config` and the lang file.
+2. The session reads this file, does only its batch and bumps the pre number.
+3. Design choices (layouts, HUD looks, mode previews) go through a picks page first, per
+   CLAUDE.md's **Any visual or design choice** workflow.
+4. It builds the jar, hands it back for in-game testing, and checks items off here only
+   after warpledge confirms they work. It commits in the mod repo when tested, and records
+   the build in `mods.md`.
+5. Item numbers below match `quick-todos.md` under **Omni Hand**.
+
+## Batch 1: bug fixes and small polish (15-pre21)
+
+- [x] 3. Pressing two Alt+number mode keys at once crashes. Crash 2026-11-27 21:32:
+  `IndexOutOfBoundsException: Index 4 out of bounds for length 2` at
+  `OmniMenuScreen.scene(OmniMenuScreen.java:850)` from `drawPane:1019`
+  (`crash-reports/crash-2026-11-27_21.32.45-client.txt`).
+- [x] 4. Switching modes with Alt+keys doesn't redraw the mode preview.
+- [x] 6. Block Swap sometimes refuses to swap; check for a leftover player-placed guard.
+- [x] 7. Raise the default build reach; show an indicator when the target is out of
+  reach.
+- [x] 9. Clicking a category remembers and reopens its last sub-mode.
+- [x] 10. Wheel labels follow rebound keys (Guide on G still shows 6).
+- [x] 11. Remove the numbers from the animated mode icons.
+
+Done 2026-11-27 in 15-pre21, which also added two asks from testing: Settings → Mode keys
+can reorder the modes and hide or show each one, and the Reach Upgrades give 24, 32 and 48.
+
+## Batch 2: previews and quick keys (15-pre22)
+
+- [ ] 5. Fix the mode preview animations (Farming, Mining, check the rest) against the
+  planned "Omni Hand Menu Picks" preview artifact.
+- [ ] 8. Bring back vein-mine modifier + scroll to cycle modes (Mining, Farming, Games,
+  plus Logistics); Shift adds sub-mode cycling, Ctrl range, Alt stays with the menu.
+  Client settings get a checkbox per mode for the cycle. The info panel shows the
+  mode's animated icon (static if it costs frames), the HUD shows the modifier hints,
+  and the HUD gets a transparency setting. In HUD move mode, Ctrl+scroll resizes and
+  Shift+scroll changes transparency.
+
+## Batch 3: menu layout (15-pre23, picks page first)
+
+- [ ] 12. Split the modes into World (Mining, Farming, Logistics) and Building (Guides,
+  Swap, Building) sets, Games under Extras. Switch sets by clicking the wheel centre or
+  an Alt+key.
+- [ ] 14. Zen view: only the wheel, with the panel and settings shown on demand.
+- [ ] 13. Optional hotbar slide-out menu (off by default): scroll to move, click to pick,
+  sub-options expand vertically, holding Alt frees the cursor for clicking, and an entry
+  opens the main settings GUI.
+
+## Batch 4: cable and pipe tier swap (15-pre24)
+
+- [ ] 1. A Swap sub-mode that upgrades GT cables and pipes in place, keeping wrench
+  side settings and connections. Highlight preview of what will change, a notification
+  naming the swap, right-click to apply. Likely needs the server side.
+
+## Batch 5: multiblock auto-builder (15-pre25 onward, plan mode and picks page first)
+
+- [ ] 2. A mode that builds GT multiblocks: pick or clear a multiblock with right-click,
+  save it as a build plan, a checklist of what's needed against what you have, place
+  blocks as you get them, Shift+right-click on the controller to finish. Tier choice for
+  coils, casings and the like (detected from inventory and storage, offered as a pick).
+  Hatches and buses placed automatically or by hand (a mode setting), with a prompt for
+  any still missing. A disassemble mode that returns every block, checking inventory
+  space. Optional pull from and deposit to AE2 through a wireless terminal. Big enough to
+  split into phases once planned.
