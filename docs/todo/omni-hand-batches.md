@@ -99,7 +99,7 @@ Pipe Swap Picks" page, https://claude.ai/artifact/S9cpNR6FFgbsaRHaKiXu1N.
 
 ## Batch 5: multiblock auto-builder (15-pre26 onward, plan mode and picks page first)
 
-- [ ] 2. A mode that builds GT multiblocks: pick or clear a multiblock with right-click,
+- [x] 2. A mode that builds GT multiblocks: pick or clear a multiblock with right-click,
   save it as a build plan, a checklist of what's needed against what you have, place
   blocks as you get them, Shift+right-click on the controller to finish. Tier choice for
   coils, casings and the like (detected from inventory and storage, offered as a pick).
