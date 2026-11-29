@@ -24,7 +24,7 @@ Do not add these: the pack carries its own copy.
 | GTNHRates | 1.12.0-2.9 | B | release tag, 2026-11-01 |
 | Twist Space Technology | 0.8.0 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null; 0.8.0 is installed, see below |
 | 123Technology | 2.2.1.3 | B | its README says 2.1.9+ supports GTNH 2.9.0; 2.2.1's release notes say it's adapted to 2.9.0 stable |
-| Omni Hand | 6.6-balanced.15-pre31 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), and 15-pre25 batch 4: Swap's Pipes for GT, AE2 and EnderIO pipes (committed as `49d261a`; it swaps on the server, so a multiplayer server needs the jar too), 15-pre26 the Alt menu views and widgets (`199f9a5`), and 15-pre27 to 15-pre30 the multiblock planner, hologram and Settings by mode (`1dff80c`), and 15-pre31 multiblock building and hatches by hand (`992c720`), see below |
+| Omni Hand | 6.6-balanced.15-pre32 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18 and Omni Hand on 2026-11-26; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), and 15-pre25 batch 4: Swap's Pipes for GT, AE2 and EnderIO pipes (committed as `49d261a`; it swaps on the server, so a multiplayer server needs the jar too), 15-pre26 the Alt menu views and widgets (`199f9a5`), and 15-pre27 to 15-pre30 the multiblock planner, hologram and Settings by mode (`1dff80c`), and 15-pre31 multiblock building and hatches by hand (`992c720`), and 15-pre32 the multiblock editor, hatch picks, tiers and templates (`ca8d199`), see below |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
 | EZStorage | 1.8.3 | B | builds against GTNHLib 0.11.52, NEI 2.8.158; 1.8.3 fixes NEI bookmark pull with large stacks |
 | Programmable Hatches | 0.2.1p9-beta | B | p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; p7 notes: only 2.9.0 supported; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
@@ -582,6 +582,27 @@ the fork.
   steps to the next, wrapping (Alt+1, 1 is Mining Fuzzy). The highlight slides from the old
   card (or fan segment) to the new one with a short arrow, and the title bar shows
   `Mining · Fuzzy 2/2`.
+
+**2026-11-29: test build `6.6-balanced.15-pre32`, batch 5 phase 3, both sides for
+multiplayer.** The jar is `mods/omnihand-6.6-balanced.15-pre32.jar` in the 2.9.2 instance;
+pre31 sits beside it as `.disabled`. Committed in the fork (`ca8d199`, not pushed), tested
+in game on a GTNL Large Steam Extruder and the Mega Bricked Blast Furnace. Picks and builds
+of picked hatches run on the server, so a multiplayer server needs
+`~/Projects/ezminer-balanced/build/server-jar/omnihand-6.6-balanced.15-pre32.jar`. Picks
+from the "Omni Hand Editor Picks" (https://claude.ai/artifact/Ws7w5Y5ezU1hkb2qbc2DMQ) and
+"Omni Hand Editor Panels" (https://claude.ai/artifact/79posNuPrzhnBfhfgEGaSE) pages.
+
+- A full-screen 3D editor in the machine's real place (world dimmed): turn, pan, zoom, a
+  layer slider and All / Missing / Special views. Opens from the Checklist widget, the
+  Alt menu or a middle-click on the controller.
+- Tier list per channel (glass and casings too), named at once and filtered to what you
+  have; templates as a chip bar per machine type, with delete.
+- Hatch picks: click any spot a hatch may go, pick from a list grouped by kind and mod
+  (GTNL, Twist Space, Programmable Hatches and the rest) with type-to-search; R turns it,
+  even a hatch placed by hand. The build places picks facing their way and moves a hatch
+  on Shift + build. Option to put hatches on any block.
+- Settings › Multiblock › Editor; Ctrl / Shift + scroll sizes widgets and sets their
+  background.
 
 **2026-11-28, later: test build `6.6-balanced.15-pre31`, batch 5 phase 2, both sides for
 multiplayer.** The jar is `mods/omnihand-6.6-balanced.15-pre31.jar` in the 2.9.2 instance;

@@ -133,6 +133,12 @@ phases are.
   casings included), and since GT only auto-places required hatches, the rest go on by hand
   in the world (hold one, right-click a lit spot). No undo for multiblock builds; a loading
   label; mode widgets show only in their mode.
-- [ ] Phase 3, 15-pre32: 3D plan editor, tier list, hatch spots in the editor, templates
+- [x] Phase 3, 15-pre32: 3D plan editor, tier list, hatch spots in the editor, templates.
+  Done 2026-11-29 (fork `ca8d199`). Picks from "Omni Hand Editor Picks" and "Omni Hand
+  Editor Panels". Testing changed it: picking through the frame's own matrices, glass as a
+  hidden tier channel, hatch lists tested in the dummy world (addon buses through the item
+  filter), every casing a hatch may replace as a spot plus an "any block" option, moving a
+  hatch on Shift + build, R on built hatches, paced count requests, and a redone picker
+  (kind rail, mod groups, type-to-search) with template chips.
 - [ ] Phase 4, 15-pre33: disassemble, AE-first return, space check
 - [ ] Phase 5, 15-pre34: searchable machine list, place the controller from it
