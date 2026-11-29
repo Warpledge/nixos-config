@@ -140,7 +140,11 @@ phases are.
   filter), every casing a hatch may replace as a spot plus an "any block" option, moving a
   hatch on Shift + build, R on built hatches, paced count requests, and a redone picker
   (kind rail, mod groups, type-to-search) with template chips.
-- [ ] Phase 4, 15-pre33: disassemble, AE-first return, space check
+- [x] Phase 4, 15-pre33: disassemble, AE-first return, space check. Done 2026-11-29 (fork
+  `30a71f1`). Picks from "Omni Hand Disassemble Picks". Right-click previews, Shift twice
+  takes it apart; full hatches, wrong blocks and items with no room stay; the plan is kept.
+  Testing changed it: the preview no longer fires Forge's break event (it left ghost
+  blocks), and the take needs the use key released after the confirm card.
 - [ ] Phase 5, 15-pre34: performance and quality pass. Hologram FPS cost first (it scales with
   the machine's size), then the rest of the mod; quality fixes, tweaks and fitting features,
   each proposed before it's built. Replaced the machine list on 2026-11-29: everything starts
