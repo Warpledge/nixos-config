@@ -141,4 +141,7 @@ phases are.
   hatch on Shift + build, R on built hatches, paced count requests, and a redone picker
   (kind rail, mod groups, type-to-search) with template chips.
 - [ ] Phase 4, 15-pre33: disassemble, AE-first return, space check
-- [ ] Phase 5, 15-pre34: searchable machine list, place the controller from it
+- [ ] Phase 5, 15-pre34: performance and quality pass. Hologram FPS cost first (it scales with
+  the machine's size), then the rest of the mod; quality fixes, tweaks and fitting features,
+  each proposed before it's built. Replaced the machine list on 2026-11-29: everything starts
+  from a placed controller, so the list wasn't worth the work.
