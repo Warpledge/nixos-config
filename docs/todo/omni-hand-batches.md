@@ -145,7 +145,11 @@ phases are.
   takes it apart; full hatches, wrong blocks and items with no room stay; the plan is kept.
   Testing changed it: the preview no longer fires Forge's break event (it left ghost
   blocks), and the take needs the use key released after the confirm card.
-- [ ] Phase 5, 15-pre34: performance and quality pass. Hologram FPS cost first (it scales with
-  the machine's size), then the rest of the mod; quality fixes, tweaks and fitting features,
-  each proposed before it's built. Replaced the machine list on 2026-11-29: everything starts
-  from a placed controller, so the list wasn't worth the work.
+- [x] Phase 5, 15-pre34: performance and quality pass. Done 2026-11-29 (fork `afe55d7`).
+  Picks from "Omni Hand Performance Picks". The hologram and Disassemble preview are baked into
+  display lists per 8-block section; an unchanged world check no longer rebuilds anything; the
+  editor, labels, the build's short items and AE counts got cheaper; hatch 5 no longer matches
+  15. New draw distance slider, draw-time HUD line, and a finished machine is let go. On the
+  Mega Bricked Blast Furnace the drop to about 40 FPS is gone. Testing changed it: the editor
+  turned with the 20 Hz tick and now turns every frame. Replaced the machine list on
+  2026-11-29: everything starts from a placed controller, so the list wasn't worth the work.
