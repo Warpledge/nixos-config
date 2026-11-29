@@ -128,7 +128,11 @@ phases are.
   checklist. Done 2026-11-28 (fork `1dff80c`). Testing added no block limit, planning a few
   ms a tick, HUD-pinned widgets, a redesigned hologram ("Omni Hand Hologram Picks") and
   Settings reorganized into a page per mode with live previews ("Omni Hand Settings Picks").
-- [ ] Phase 2, 15-pre31: right-click places what you have, Shift finishes, hatches auto
-- [ ] Phase 3, 15-pre32: 3D plan editor, tier list, hatches by hand, templates
+- [x] Phase 2, 15-pre31: right-click places what you have, Shift finishes, hatches auto.
+  Done 2026-11-28 (fork `992c720`). Testing changed it: blocks go in any order (hatch-spot
+  casings included), and since GT only auto-places required hatches, the rest go on by hand
+  in the world (hold one, right-click a lit spot). No undo for multiblock builds; a loading
+  label; mode widgets show only in their mode.
+- [ ] Phase 3, 15-pre32: 3D plan editor, tier list, hatch spots in the editor, templates
 - [ ] Phase 4, 15-pre33: disassemble, AE-first return, space check
 - [ ] Phase 5, 15-pre34: searchable machine list, place the controller from it
