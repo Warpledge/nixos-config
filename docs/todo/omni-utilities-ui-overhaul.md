@@ -6,7 +6,7 @@ Added 2026-11-30.
 
 ## What's already in the repo
 
-- Source: `~/Projects/ezminer-balanced`, branch `balanced`, last build 16-pre6 (commit `1ec4587`). `origin` is the private `Warpledge/omni-hand` repo. Builds are recorded in `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/mods.md`; test instance as in `omni-hand-batches.md`.
+- Source: `~/Projects/ezminer-balanced`, branch `balanced`, last build 16-pre8 (commit `a7a7a9f`). `origin` is the private `Warpledge/omni-hand` repo. Builds are recorded in `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/mods.md`; test instance as in `omni-hand-batches.md`.
 - Alt menu: `client/menu/OmniMenuScreen.java` (2041 lines: tabs window, wheel, zen and hotbar layouts, view pill), `MenuModel.java` (each mode's pane rows in `rows()`), `HotbarMenu.java`, `MenuLook.java`, widgets in `client/menu/widget/` (`WidgetHost`, `WidgetLayout`, `PreviewWidget`, `ToolsWidget`, `ModeInfoWidget`, `TapesWidget`, `MbChecklistWidget`, `MbHologramWidget`).
 - Settings: `client/gui/settings/SettingsPanel.java` (pages and categories), `ModeRows.java` (a mode's page), `LookRows.java` (Menu, HUD, Hotbar, Effects, Belt, Trash, Flair pages), `Previews.java` plus `EditorPreview`, `BeltPreview`, `TrashPreview`, `FlairPreview`, `MovePreview`; HUD editor `client/gui/HudConfigGui.java`.
 - Previews today: `client/menu/IsoRenderer.java` and `ModePreviews.java` draw flat-coloured iso cubes.
@@ -48,11 +48,21 @@ Added by warpledge with the picks (2026-11-30), not yet on a picks page:
 Each phase is one session in the mod folder, like `omni-hand-batches.md`: build the jar, hand it back for testing, commit and push `balanced` to `origin` once warpledge confirms, record the build in `mods.md`, tick the phase here. Start each phase in a fresh session; this note and the two picks pages hold everything it needs.
 
 1. [x] **Bug scan (16-pre7).** Read `SettingsPanel`, `ModeRows`, `LookRows`, `Previews` and the pane rows in `MenuModel` for bugs and errors: the mode previews that play at random and glitch, rows that write the wrong field, resets that miss fields. List them for warpledge before fixing; fix the agreed ones. Done 2026-11-30 in 16-pre7 (`fcfe6c7`): all nine found fixed, plus the hotbar menu's reversed sub-mode scroll; `SETTINGS_TAB` now allows pages up to 63 for phase 3.
-2. **Preview renderer.** Port the picks page renderer to GL: block icons from the atlas per face, per-face shading, side gradient, ground shadow, ghost blocks, target outline, particles, drops flying in, joined pipes. Replace the flat cubes in `IsoRenderer` and `ModePreviews`; use it for tiles, peek, HUD square and Settings. Add General › Previews. Picks page for the drop-flight styles first.
+2. [x] **Preview renderer.** Port the picks page renderer to GL: block icons from the atlas per face, per-face shading, side gradient, ground shadow, ghost blocks, target outline, particles, drops flying in, joined pipes. Replace the flat cubes in `IsoRenderer` and `ModePreviews`; use it for tiles, peek, HUD square and Settings. Add General › Previews. Picks page for the drop-flight styles first. Done 2026-11-30 in 16-pre8 (`a7a7a9f`), with the in-world chain ripple and styled drops folded in (Server › Performance › Chain Ripple).
 3. **Settings window.** Own scale and UI size, small text, the side panel with the icon rail, inline or ◂ ▸ rows, tooltips, hover callouts, option preview and dimming. Mode pages per the one-home split and the Previewing switch; Keys and Effects per the picks; HUD page out, Edit HUD in the header, HUD editor holds all HUD settings. Settings › Settings window page. Keep every setting: check each one against the old pages before committing.
 4. **Alt menu.** The switcher framework and the four switchers with their panels, quick buttons, block modes off, double-tap Alt with the popup and the delayed fade-in, hidden and pinned (slim) widgets, layout mode, widgets per view, Alt menu UI size. The in-game options from the round 2 checklist go in Settings › Menu and the Widgets page.
 
 ## Open questions
 
 - Retire the old Alt menu layouts (tabs window, wheel, zen, hotbar menu) and the Hotbar menu page, or keep them as options next to the switchers? Not answered in round 2.
-- Which drop-flight styles to offer (phase 2 picks page).
+- ~~Which drop-flight styles to offer (phase 2 picks page).~~ Answered below.
+
+## Drop-flight picks (phase 2)
+
+"Omni Utilities Drop Flight", https://claude.ai/artifact/KzpdretzduhLwaT1uwkcW7. Picks line from warpledge, 2026-11-30:
+
+```
+drops r1: default=hop offer=[hop,magnet,vortex,burst,bounce,stream,merge,fade] to=slot speed=normal fx=[trail,sparkle,count,shadow] where=world
+```
+
+`where=world` means real pickups use the style too. warpledge added that chain breaks (vein mining, farming harvest, multiblock disassemble) remove every block in one go, so the effects all pop at once. They asked for a real ripple (2026-11-30): blocks break in order outward from the mined block, a capped number per tick, each with a crack and particles, drops spawning as each goes. Folded into phase 2.
