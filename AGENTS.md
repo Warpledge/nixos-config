@@ -140,6 +140,12 @@ list at the start, and don't write your summary before step 4.
    page renders or the button fires once.
 5. Reply with what changed and the commit hash.
 
+Keep sessions short to save usage: after a commit, suggest a new chat for the next
+unrelated request. When this one has grown large and the rest fits in a handoff
+note, suggest writing one (steps in
+`modules/home/programs/ai/skills/handoff/SKILL.md`). Never switch mid-task without
+asking.
+
 ## Working habits
 
 **Tool calls**
