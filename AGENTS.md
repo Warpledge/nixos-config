@@ -58,6 +58,9 @@ When something fails repeatedly, when the user has to re-explain, or when a work
 - A plugin RPC needs `input` and `events`; V2 fails at load without them.
 - The Console API is `console.opencode.ai`; `opencode.ai/api` serves the app.
 - Usage divides by each model's monthly limit, not the plan's cap.
+- 1.7.10 mods: API from memory is modern Minecraft; grep `build/rfg/minecraft-src/java`.
+- Jabel is syntax only; 1.7.10 has no `List.of`, `Map.of` or records.
+- Craft Chain/Omni Utilities: `./gradlew clean` deletes the decompiled sources.
 
 ## Rules
 
@@ -254,6 +257,9 @@ fail silently, and act on a reasonable assumption for the rest.
 | Upstream releases, tags, issues, files | `gh` read-only: `gh release list -R <owner>/<repo>` |
 | How an upstream repo works (DMS, niri-flake, stylix, Tsunagu) | `deepwiki` |
 | How other public flakes configure something | the `grep` MCP tool (grep.app) |
+| 1.7.10 or GTNH API behaviour | `deepwiki` on `GTNewHorizons/GT5-Unofficial` or `NotEnoughItems` |
+| Real GTNH addon usage of an API | `gh search code --owner GTNewHorizons '<symbol>'` |
+| A 1.7.10 class or method | `rg` in `~/Projects/<mod>/build/rfg/minecraft-src/java` |
 | An app's own config syntax | `nix-shell -p <pkg> --run 'man <name>'` |
 | A plugin's RPC methods, events or config fields | the installed `.d.ts` under `node_modules/@opencode-ai/sdk/` |
 | What an endpoint actually returns | `curl -sI <url>`, then `curl -s <url> \| head -c 300` |
@@ -397,6 +403,28 @@ with `ls` and use none of warpledge's.
   `tools/pbrpack.py` generates the GT PBR resource pack from the jars; tune its
   tables and rerun it, never edit the maps (`0.6.0/shaders.md`).
 - `docs/CLAUDE.md` lists each pack's files and what to update when.
+
+**Minecraft mods** (warpledge's)
+
+- Sources: `~/Projects/ezminer-balanced` (Omni Utilities, private
+  `Warpledge/omni-hand`) and `~/Projects/craftchain` (private
+  `Warpledge/craftchain`). Each has its own `AGENTS.md`; read it before editing.
+- Stack: Minecraft 1.7.10, Forge 10.13.4.1614, GTNH 2.9.x, MCP stable_12, Jabel
+  (Java 17 syntax, Java 8 runtime). Exact GT5U and NEI pins are in each
+  `dependencies.gradle`.
+- The decompiled game source is the spec:
+  `rg <symbol> ~/Projects/<project>/build/rfg/minecraft-src/java`. Dependency
+  signatures: `javap -classpath <dev jar> <FQCN>`. Behaviour: `deepwiki` on
+  `GTNewHorizons/GT5-Unofficial` or `NotEnoughItems`. Usage in addons:
+  `gh search code --owner GTNewHorizons '<symbol>'`.
+- Build before claiming: `./gradlew build` (Omni Utilities also Spotless,
+  Checkstyle and tests). Craft Chain's live loop is `tools/deploy.sh` plus
+  `tools/hotswap.sh`; read `tools/CLAUDE.md`.
+- Never `./gradlew clean` (it deletes the decompiled sources), never bump
+  `dependencies.gradle` or the buildscript unasked, never edit `build/`, `run/`
+  or a deployed jar. In-game behaviour is the user's test.
+- The pack notes are under `docs/personal/gaming/minecraft_servers/GTNH/`; the
+  active PrismLauncher instance is GTNH 2.9.2.
 
 **tModLoader**
 
