@@ -114,7 +114,7 @@ Numbered as in CLAUDE.md, so a skill's "CLAUDE.md rule N" is rule N here.
    before saving one they didn't. Private or sensitive notes go to local memory;
    anything publishable that helps the config goes in CLAUDE.md, a skill or `docs/`.
 9. **`rm` takes literal absolute paths**, one deletion per command, never `$VAR`.
-10. **Do not make any changes until you have 95% confidence in what you need to build.** Ask me follow-up questions until you reach that confidence. For work across several files or modules, write out the plan and get it approved before editing.
+10. **Do not make any changes until you have 95% confidence in what you need to build.** Ask me follow-up questions until you reach that confidence. For work across several files or modules, write out the plan and get it approved before editing. End every plan with a **TL;DR**: two or three plain lines on what changes, where, and anything risky.
 
 ## Starting a task
 
