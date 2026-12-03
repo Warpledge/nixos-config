@@ -52,13 +52,49 @@ Each phase is one session in the mod folder, like `omni-hand-batches.md`: build 
 3. [x] **Settings window.** Own scale and UI size, small text, the side panel with the icon rail, inline or ◂ ▸ rows, tooltips, hover callouts, option preview and dimming. Mode pages per the one-home split and the Previewing switch; Keys and Effects per the picks; HUD page out, Edit HUD in the header, HUD editor holds all HUD settings. Settings › Settings window page. Keep every setting: check each one against the old pages before committing. Done 2026-12-02 in 16-pre9 (`a434792`), changed in testing by the round 2 and 3 picks below: Settings is centred and resizable with a labelled sidebar, the Alt menu hides behind it, and Menu, Hotbar menu and Widgets moved to Edit HUD's Alt menu tab beside the live menu. Also: whole-row hover, previews that keep playing on hover, a HUD that shrinks to its shown parts, and the held HUD view always on in block modes.
 4. **Alt menu.** The switcher framework and the four switchers with their panels, quick buttons, block modes off, double-tap Alt with the popup and the delayed fade-in, hidden and pinned (slim) widgets, layout mode, widgets per view, Alt menu UI size. The in-game options from the round 2 checklist go in Edit HUD › Alt menu (its Menu and Widgets pages, since 16-pre9). Split into three test builds on 2026-12-02:
    - [x] **4a.** Switcher framework, side rail, Mode panel, quick buttons, block modes off, double-tap Alt with the popup and delayed fade, Alt menu UI size; the old layouts and the Hotbar menu page retired; Edit HUD's Menu page rewritten. Done 2026-12-02 in 16-pre10 (`be291df`), tested by warpledge. Also retired: Reopen on last tab, the limit and hint lines, the big preview and the hover tooltip. Widgets still draw over the menu, so 4c should move Mode info and Tapes off the rail's edge.
-   - [ ] **4b.** Hotbar strip, ring (dials) and carousel.
+   - [ ] **4b.** Hotbar strip, ring (dials) and carousel. Committed with 4b2 in 16-pre11 (`bd4096e`); the ring is tested, the strip and carousel still need warpledge's check before this is ticked.
+   - [x] **4b2.** The ring's settings as pills, from "Ring settings picks (phase 4b2)" below. Done 2026-12-03 in 16-pre11 (`bd4096e`), tested by warpledge: the ring's third Mode panel choice, Pills, now the default. Guide Outline shows on the ring too, and value tiles always follow the choice.
    - [ ] **4c.** Widgets: hide (eye), slim pinned frame, layout mode, a set per view; the "your own" grouping with its group editor.
 
 ## Open questions
 
 - ~~Retire the old Alt menu layouts (tabs window, wheel, zen, hotbar menu) and the Hotbar menu page, or keep them as options next to the switchers?~~ Retire them (warpledge, 2026-12-02). Also decided then: the side rail is the default switcher, Recent modes is a setting that starts off, and picking a mode or sub-mode turns block modes back on.
 - ~~Which drop-flight styles to offer (phase 2 picks page).~~ Answered below.
+
+## Ring picks (phase 4b)
+
+"Omni Ring Controls Picks", https://claude.ai/artifact/TvCg7W2DMDvHLmMyPmWcYq: the ring's mode controls, quick buttons, setting pills and tooltips. Picks line from warpledge, 2026-12-03:
+
+```
+ring r4: pad=cross buttons=icon confirm=pill quick=inset,none modePills=right labels=text tip=pill tips=[modes,subs,dials]
+```
+
+The first 16-pre11 ring (not yet committed in the mod) needs reworking to match the page: every mode round the outer ring, view wedges spanning their modes, quick buttons (undo and redo top, Settings, block modes and widgets bottom) small and set into the band's inner edge, a mode's own toggles and actions on a second outer ring (Building's Mirror, Array and Radial glow when on; Guides' select, turn, flip, anchor, placing, fill, lock and delete, select icons blue and delete red), Guide arrows floating beside the dials with a 1/4/16 step pill under them, slim setting pills at the top right for active modifiers and the selected guide, delete asking in a pill at the cursor, a mode pill over the ring, and a shaded name pill as the only tooltip. No ⋯ card. Also from warpledge that day:
+
+- Edit HUD settings for ring labels (Text or Icons, Text by default) and for the shading (one view always lit, the others' modes shaded: the pointed-at view, else the mode in use's, also after a pick). The ring clicks pick a mode and then ignore pointing until Alt reopens.
+- A shaded mode must still be clickable.
+- Icons come from the mod's own sets (`ModeIcons`, `QuickButtons`, `GuideMenu`), not the page's drafts.
+
+## Ring settings picks (phase 4b2)
+
+"Omni Ring Settings Picks", https://claude.ai/artifact/6TtQMu8ZUb3kNdJPkYKyds (version 12): the ring's settings as preview pills instead of dials. Picks line from warpledge, 2026-12-03:
+
+```
+ring settings r1: layout=disc panel=beside chips=current look=named subs=band moved=[filling,thickness,replace,start,edge,terrain,variation,plane,gshape,outline]
+```
+
+`layout=disc` is the page's "Split": no dials at all. The ticked preview settings sit in pills right of the ring, the rest (numbers, on/off, text choices) in pills left of it. Each pill shows the picked choice (preview tile with its name under it) and opens the rest on click. Changes warpledge asked for that day, all on the page:
+
+- Pills sit 12 menu pixels from the band (no outer ring any more). The mode pill sits just above the band.
+- Sub-modes: a short arc in the band just outside the picked mode, centred on it and moving with it round the wheel, a fixed small span each (15°, less for Building's 12).
+- No outer ring. The mode's toggles and actions are icon pills on the left: Building's Modifiers (Mirror, Array, Radial); Guide's Select, Shape (turn, flip X/Z, anchor), Place (placing, fill) and Guide (lock, delete); Multiblock's editor.
+- Mirror, Radial and Array settings sit in pills right under the Modifiers pill while each is on.
+- Guide's arrows: a direction cross (N/S/W/E, up and down beside it) at the top of the left stack, bare buttons with no panel, the 1/4/16 Step pill under it.
+- The mode's Settings button (gear) is the last pill on the right.
+- Undo, redo, Settings, block modes and widgets together on one pill under the ring.
+- Keep it an Edit HUD option of the ring, next to the current dials layout.
+
+Where 16-pre11 stood (uncommitted in the mod, the jar in the 2.9.2 instance): the ring r4 build, plus fixes from warpledge's tests that day. Sub-mode previews animate when hovered (a clock per tile in `SubTile`). Name pills show for modes and views after a pick. Shaded modes and views get a hover highlight. Every Mode panel row is on the ring as a dial or a pill. Guide and modifier buttons use new `ModeIcons.drawNamed` icons. warpledge's Edit HUD look is the default (ring, size 110, rail widen/fold off, compact Explore off, hover previews off). Settings had seemed to reset after a new jar; the config keeps them, cause not found.
 
 ## Settings window picks, rounds 2 and 3 (phase 3)
 
