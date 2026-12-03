@@ -67,7 +67,6 @@ in {
   environment.systemPackages = [
     pkgs.sbctl # Secure Boot control utility
     config.boot.kernelPackages.cpupower # CPU frequency scaling tool
-    pkgs.refind # Advanced boot manager
     pkgs.efibootmgr # EFI boot entry management
   ];
 
@@ -97,4 +96,7 @@ in {
   #---
   #---   sudo nix-shell -p refind efibootmgr
   #---   refind-install
+  #---
+  #--- nixpkgs dropped the refind package (2026-12 flake update); the nix-shell
+  #--- line above only works again if it returns.
 }
