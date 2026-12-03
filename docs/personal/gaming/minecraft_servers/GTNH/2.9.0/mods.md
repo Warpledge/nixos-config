@@ -1237,6 +1237,13 @@ says "Inventory full", a GUI closing mid-run clears the step like Stop, the most
 tool that lasts the chain is picked, and a zero result count is guarded. Unit tests pass;
 the jar is deployed, not yet tried in game.
 
+On 2026-12-03 the expandable canvas overhaul was committed as `1964be1`, and `f13b919` on
+top of it was tested in game the same day: expanding over the player inventory works (the
+overlay's draw handler now runs after NEI's LayoutManager, which re-centres the inventory
+every frame), the expanded Craft card has the amount row with Max, the docked tree has
+Problems only, AE2's search box takes typing while expanded, and the minimap and craft log
+no longer sit over other panels.
+
 - Opens with `C` (rebindable) or the C button after GTNH Planner's P in NEI's
   bottom-left row, on any GUI where NEI has a `crafting` overlay: crafting tables, the AE2
   crafting terminal, the EZStorage crafting box. Shift opens it expanded.
