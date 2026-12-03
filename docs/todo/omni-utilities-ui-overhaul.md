@@ -6,7 +6,7 @@ Added 2026-11-30.
 
 ## What's already in the repo
 
-- Source: `~/Projects/ezminer-balanced`, branch `balanced`, last build 16-pre10 (commit `be291df`). `origin` is the private `Warpledge/omni-hand` repo. Builds are recorded in `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/mods.md`; test instance as in `omni-hand-batches.md`.
+- Source: `~/Projects/ezminer-balanced`, branch `balanced`, last build 16-pre12 (commit `664b75f`). `origin` is the private `Warpledge/omni-hand` repo. Builds are recorded in `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/mods.md`; test instance as in `omni-hand-batches.md`.
 - Alt menu: `client/menu/OmniMenuScreen.java` (2041 lines: tabs window, wheel, zen and hotbar layouts, view pill), `MenuModel.java` (each mode's pane rows in `rows()`), `HotbarMenu.java`, `MenuLook.java`, widgets in `client/menu/widget/` (`WidgetHost`, `WidgetLayout`, `PreviewWidget`, `ToolsWidget`, `ModeInfoWidget`, `TapesWidget`, `MbChecklistWidget`, `MbHologramWidget`).
 - Settings: `client/gui/settings/SettingsPanel.java` (pages and categories), `ModeRows.java` (a mode's page), `LookRows.java` (Menu, HUD, Hotbar, Effects, Belt, Trash, Flair pages), `Previews.java` plus `EditorPreview`, `BeltPreview`, `TrashPreview`, `FlairPreview`, `MovePreview`; HUD editor `client/gui/HudConfigGui.java`.
 - Previews today: `client/menu/IsoRenderer.java` and `ModePreviews.java` draw flat-coloured iso cubes.
@@ -54,12 +54,22 @@ Each phase is one session in the mod folder, like `omni-hand-batches.md`: build 
    - [x] **4a.** Switcher framework, side rail, Mode panel, quick buttons, block modes off, double-tap Alt with the popup and delayed fade, Alt menu UI size; the old layouts and the Hotbar menu page retired; Edit HUD's Menu page rewritten. Done 2026-12-02 in 16-pre10 (`be291df`), tested by warpledge. Also retired: Reopen on last tab, the limit and hint lines, the big preview and the hover tooltip. Widgets still draw over the menu, so 4c should move Mode info and Tapes off the rail's edge.
    - [x] **4b.** Hotbar strip, ring (dials) and carousel. Done 2026-12-03 in 16-pre11 (`bd4096e`) with 4b2, tested by warpledge.
    - [x] **4b2.** The ring's settings as pills, from "Ring settings picks (phase 4b2)" below. Done 2026-12-03 in 16-pre11 (`bd4096e`), tested by warpledge: the ring's third Mode panel choice, Pills, now the default. Guide Outline shows on the ring too, and value tiles always follow the choice.
-   - [ ] **4c.** Widgets: hide (eye), slim pinned frame, layout mode, a set per view; the "your own" grouping with its group editor.
+   - [x] **4c.** Widgets: hide (eye), slim pinned frame, layout mode, a set per view; the "your own" grouping with its group editor. Done 2026-12-03 in 16-pre12 (`664b75f`) from "Widgets picks (phase 4c)" below, plus places per switcher, which moved Mode info and Tapes off the rail. warpledge cut the "your own" grouping that day, so Grouping stays Views or None.
 
 ## Open questions
 
 - ~~Retire the old Alt menu layouts (tabs window, wheel, zen, hotbar menu) and the Hotbar menu page, or keep them as options next to the switchers?~~ Retire them (warpledge, 2026-12-02). Also decided then: the side rail is the default switcher, Recent modes is a setting that starts off, and picking a mode or sub-mode turns block modes back on.
 - ~~Which drop-flight styles to offer (phase 2 picks page).~~ Answered below.
+
+## Widgets picks (phase 4c)
+
+"Omni Widgets Picks", https://claude.ai/artifact/4ZBJz6nMbVJNh6kewoWkWh: layout mode, the slim HUD frame, hiding and placing, and the group editor. Picks line from warpledge, 2026-12-03:
+
+```
+widgets r1: enter=list gates=[drag,size] editShows=[outline,dim,banner,grid] titleBtns=few slim=border slimName=tab hideMsg=toast avoid=snap editor=cards maxGroups=6 sets=group newSet=copy
+```
+
+The last four picks (the group editor and widget sets per own group) went with the "your own" grouping, which warpledge cut after seeing it built. The Widgets page also gained the round 2 checklist's Frame (titled, slim, glass), Snap to edges, Hide button, Pin button, A set per view and Reset layout.
 
 ## Ring picks (phase 4b)
 
