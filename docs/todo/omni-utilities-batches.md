@@ -120,6 +120,18 @@ widget and editor share one condensed Saved list ("Omni Saved List Picks": 340 p
 rows then scrolling, colour chip, right-click menu, double-click to edit). Installed as
 `mods/omniutilities-16-pre38.jar`; not yet tested in game.
 
+## Quick-todo 4: Craft Chain plans follow saved multiblocks
+
+**Status (2026-12-04):** built, not yet tested in game. Omni Utilities 16-pre39
+(`e8f92f9`) adds `savedMultiblocks()`/`savedMultiblock(id)` to its API with placed
+counts per item (`client/multiblock/MbApi`). Craft Chain `7f2bc6a`: ⊞ From multiblock
+picks from the saved list and links the plan; placed blocks count as have on cards, the
+rail, the strip and the plan widget; last counts stay ("last seen") while the multiblock
+isn't checked; a finished one shows Built; the plan menu links or unlinks any plan.
+Installed as `mods/omniutilities-16-pre39.jar` and `mods/craftchain-7f2bc6a.jar` (old
+ones in `mods.bak-2026-12-04-omniutilities-16-pre38`). Client-only: the server can stay
+on 16-pre38.
+
 ## Batch 4: inspection mode (several sessions, plan first)
 
 - **2.** Inspection mode with sub-modes per network (GT cables, pipes, AE2, Ender IO),
