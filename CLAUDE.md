@@ -21,6 +21,7 @@ When something fails repeatedly, the user has to re-explain, or a tool limitatio
 - Scratch QML check files: don't name them `shell.qml`; the Bash hook blocks it.
 - Desktop app chat: markdown links in table cells show raw; link outside tables.
 - Any `$`, `|`, `;` or `&&` in a command containing `rm` is blocked; run `rm` alone.
+- Mod builds in `~/Projects`: run `./gradlew --stop` when done; daemons linger.
 
 ## Critical Rules
 
