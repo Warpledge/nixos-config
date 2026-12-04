@@ -94,6 +94,14 @@ show/hide/lock/delete, a hologram per shown entry, the Saved bar in the editor a
 folding checklist. The server needs the same jar for the list to work there. Ghosts
 (16-pre28), planning together (16-pre29) and item 1 (16-pre30) aren't built yet.
 
+**Status (2026-12-04):** batch 3 built, not yet tested in game. 16-pre28 (`17e885d`):
+flying pickups show the real drops. 16-pre29 (`4bb9a11`): ghosts from a held controller
+(Shift + right-click) or the machine picker (middle-click a block, or "+ Machine"),
+moved and turned in the editor's Move mode, bound when their controller is placed.
+16-pre30 (`e367920`): teammate tag, overlap red, footprint box, shared layer. 16-pre31
+(`a6fe758`): item 1's slot marks and tooltip line. Installed as
+`mods/omniutilities-16-pre31.jar`; the server still needs the same jar.
+
 ## Batch 4: inspection mode (several sessions, plan first)
 
 - **2.** Inspection mode with sub-modes per network (GT cables, pipes, AE2, Ender IO),
