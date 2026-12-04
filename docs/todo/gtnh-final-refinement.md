@@ -1,0 +1,66 @@
+# GTNH final refinement: testing, quality and performance
+
+**Goal:** after every batch in `omni-utilities-batches.md` is done, one wide pass over
+Craft Chain, Omni Utilities and the GT New Horizons 2.9.2 pack as a whole: find the
+bugs, rough edges, instability and slow spots, fix them in the two mods, and fix or
+work around the ones in other mods with a patch, a config change or a manual step.
+This is the last step, a final refinement, so it starts once batches 1 to 4 ship.
+
+Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
+2026-11-29).
+
+## What's already in the repo
+
+- Mod sources: Omni Utilities in `~/Projects/ezminer-balanced` (16-pre25 on
+  2026-12-04), Craft Chain in `~/Projects/craftchain`. Each has an `AGENTS.md` with the
+  build and lookup steps; run `./gradlew --stop` when a session's builds are done.
+- The pack's notes: `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/` (`mods.md`,
+  `config-tweaks.md`, `java-and-launch.md`, `shaders.md`, `mod-sources.json` for
+  hand-added mods, which the `gtnh-mod-updates` skill checks).
+- Client instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Java_17-26/`,
+  log at `.minecraft/logs/fml-client-latest.log`.
+
+## Scope
+
+1. **Craft Chain and Omni Utilities, every feature:** a checklist per mode, view and
+   widget, run in game, with bugs, visual glitches and confusing behaviour written
+   down as found. Include stability: long sessions, world reloads, a dedicated server
+   (`~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.2_Server_Modified/`), and both
+   mods together with shaders on.
+2. **Performance of the two mods:** frame time and tick time with each feature in use,
+   as Omni Hand's 15-pre34 pass did. Look for per-frame work that could be cached,
+   main-thread work that could move to a worker, and allocations in render paths.
+3. **Pack startup and load times:** time from launch to the title screen and from
+   "Load world" to in game; find the mods that take the longest and what can be cut
+   (config options, disabled features, JVM flags in `java-and-launch.md`).
+4. **Stalls in other mods:** one-off and recurring freezes, each traced to the mod and
+   method, then fixed by a config change, a mixin or class patch, a newer or older
+   build, or reported upstream with the trace.
+
+## How to test
+
+- **Profile with Java Flight Recorder** on the running game:
+  `jcmd <pid> JFR.start name=x duration=180s settings=profile filename=<scratch>/x.jfr`,
+  then `jcmd <pid> JFR.dump name=x filename=...` once the problem has happened. Use the
+  `jcmd` from the game's own JDK (`/proc/<pid>/exe`). Export samples with
+  `jfr print --events jdk.ExecutionSample --stack-depth 40` and group the
+  `Client thread` and `Server thread` samples by second: a stall shows as one second
+  with many samples in a single mod's frames. Check `jdk.GarbageCollection` for long
+  pauses too. async-profiler (nixpkgs) gives flame graphs.
+- **Read saved state** to check a server-side effect without a debugger: Baubles
+  Expanded saves worn items to `saves/<world>/playerdata/<name>.baub` at each autosave
+  (about every 45 s).
+- **Maybe:** a dev-only debug hook per mod (commands in from a file, state and frame
+  timings out as JSON) and `./gradlew runServer` test worlds Claude can run alone.
+
+## Found so far
+
+- **NEI Guess 1.2.2 stall (2026-12-04):** about 50 s after joining a world,
+  `ClientSearchAliases.buildSnapshot` ran on the main thread for about 1.5 s, the only
+  main-thread stall after joining. It rebuilds when NEI's item index or its word list
+  changes, which happens once or twice while NEI finishes loading, so it looks like a
+  freeze when you first look at a machine. 1.2.2 is the newest release (2026-11-30) and
+  the repo (`GTNotLeisure/NEI-Guess`) had no report of it. Source: a JFR recording of
+  the 2.9.2 client, `ClientSearchAliases.tick` decompiled from `neiguess-1.2.2.jar`.
+- **Better Search warm-up (2026-12-04):** about 0.6 s on the title screen
+  (`IndexWarmer.onTick`), before a world loads. Same recording.

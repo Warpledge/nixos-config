@@ -87,5 +87,5 @@ card's count; a card fed by several links says to set each link's ×n instead.
 
 ## Not in these batches
 
-The CraftChain AE2 pattern item and the Performance item in `quick-todos.md` stay
-there.
+The CraftChain AE2 pattern item stays in `quick-todos.md`. Testing, quality and
+performance come after batch 4, in `gtnh-final-refinement.md`.
