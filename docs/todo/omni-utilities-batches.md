@@ -49,6 +49,25 @@ card's count; a card fed by several links says to set each link's ×n instead.
   (`client/menu/widget/WidgetLayout.java`). Profile first; CraftChain's plans had the
   same issue, fixed by reading the pointer each frame (craftchain `70239a2`).
 
+**Status (2026-12-04):** built in ezminer-balanced and installed as
+`mods/omniutilities-16-pre20.jar`; not yet tested in game. Layout picks are on the
+"Omni Utilities Batch 2 Picks" artifact.
+
+- **5** (`9e7109e`, 16-pre16): Edit HUD sections under folding bands with a hidden-row
+  count; rows for one view, switcher or mode carry a coloured tag.
+- **3** (`4f5f038`, 16-pre17): Ctrl + mode key goes to the first sub-mode, each repeat
+  steps on, Shift starts from the last; a toggle sits in Edit HUD › Menu. The mode bar
+  left the top-left panel for a popup over the hotbar.
+- **4** (`6b853d7`, 16-pre18): drags follow the pointer every frame in the Alt menu,
+  Edit HUD and Settings. The cause is read from the code; no flight recording caught a
+  layout-mode drag.
+- **9** (`730b3fe`, 16-pre20): the tier scan stopped a tier early when a tier swaps
+  one block for another (Nickel to Silver; coils too), and tiers were named against
+  tier 1, so two read "Solid Steel Machine Casing". Gold, not iron, is the array's
+  tier-1 metal. The Tiers panel became a track with "have" and "highest" toggles, and
+  the checklist got tier and choice tags, click to swap and a done count. The "show 3
+  tiers around the current one" pick wasn't built: the track fits every tier.
+
 ## Batch 3: broad passes
 
 - **6.** Harvest animations: textureless grass icon and white particle spam with
