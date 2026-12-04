@@ -115,6 +115,10 @@ colour, the whole-shape outline, name tags at the controller (gone past 32 block
 past the draw distance, and a settings row per choice. Saved rows gained a look toggle
 and a team-shared colour swatch. Installed as `mods/omniutilities-16-pre36.jar`; not yet
 tested in game. The server needs the same jar for swatches.
+16-pre37 (`38da599`) stops the solid shell's static; 16-pre38 (`c2a820f`) makes the
+widget and editor share one condensed Saved list ("Omni Saved List Picks": 340 px, 8
+rows then scrolling, colour chip, right-click menu, double-click to edit). Installed as
+`mods/omniutilities-16-pre38.jar`; not yet tested in game.
 
 ## Batch 4: inspection mode (several sessions, plan first)
 
