@@ -109,6 +109,13 @@ move up to 512 blocks out with zoom-sized handles and a 512 draw distance, 16-pr
 (`4ce440b`) no text overlap in Saved rows. The client runs 16-pre35; the server's mods
 folder still has 16-pre31, so ghost moves past 64 blocks need 16-pre35 there too.
 
+**Status (2026-12-04):** 16-pre36 (`d422674`) adds a preview look for saved multiblocks,
+from the "Omni Utilities Preview Look Picks" artifact: a sun-shaded solid shell in one
+colour, the whole-shape outline, name tags at the controller (gone past 32 blocks), a box
+past the draw distance, and a settings row per choice. Saved rows gained a look toggle
+and a team-shared colour swatch. Installed as `mods/omniutilities-16-pre36.jar`; not yet
+tested in game. The server needs the same jar for swatches.
+
 ## Batch 4: inspection mode (several sessions, plan first)
 
 - **2.** Inspection mode with sub-modes per network (GT cables, pipes, AE2, Ender IO),
