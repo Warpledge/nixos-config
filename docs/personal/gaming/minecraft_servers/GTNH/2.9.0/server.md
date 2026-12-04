@@ -71,7 +71,9 @@ the friend needs the client jar for the team map. The server's update check skip
 legion still needs it. The server's `JourneyMapServer` stays.
 
 2.9.0 supplies its own lwjgl3ify, GTNHLib, FalsePatternLib and Extreme Sound Muffler
-Legacy, so do not copy the 2.8.4 versions of those to the server.
+Legacy, so do not copy the 2.8.4 versions of those to the server. GTNHLib is the
+exception: 0.12.14 overrides the pack's 0.11.58 for Dashboard 1.0.29, and legion needs
+the same jar.
 
 ### Synced from the client on 2026-11-19
 
