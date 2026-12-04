@@ -27,7 +27,7 @@ Do not add these: the pack carries its own copy.
 | Omni Utilities | 16-pre14 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18, Omni Hand on 2026-11-26 and Omni Utilities at 16-pre1, then merged Omni Tweaks by 16-pre8; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), and 15-pre25 batch 4: Swap's Pipes for GT, AE2 and EnderIO pipes (committed as `49d261a`; it swaps on the server, so a multiplayer server needs the jar too), 15-pre26 the Alt menu views and widgets (`199f9a5`), and 15-pre27 to 15-pre30 the multiblock planner, hologram and Settings by mode (`1dff80c`), and 15-pre31 multiblock building and hatches by hand (`992c720`), and 15-pre32 the multiblock editor, hatch picks, tiers and templates (`ca8d199`), and 15-pre33 multiblock disassemble (`30a71f1`), and 15-pre34 the multiblock performance pass (`afe55d7`), and 16-pre1 the rename to Omni Utilities (jar `omniutilities-<version>.jar`, `1133a0e`), 16-pre2 Omni Tweaks' trash, step-up and climbing (`2856fdf`), 16-pre5 its inventory flair (`fde49ed`), 16-pre6 Settings reopening where it was left (`1ec4587`), and 16-pre7 phase 1 of the UI overhaul (finished 2026-12-03 in 16-pre12): Settings bug fixes (a hidden-sub-mode crash, mode resets, previews following the hovered row) and the hotbar menu's sub-mode scroll the right way up (`fcfe6c7`), and 16-pre8 phase 2: textured, lit mode previews with drops flying in, General › Previews, and the chain ripple (chains break ring by ring with cracks ahead, drops fly to you in the picked style; `a7a7a9f`), and 16-pre9 phase 3: a centred, resizable Settings window with a labelled sidebar, hover previews and one home per setting, and Edit HUD's HUD and Alt menu tabs (`a434792`), and 16-pre10 phase 4a: the side rail Alt menu with the Mode panel and quick buttons, double-tap Alt for block modes, its own UI size, and the old layouts retired (`be291df`), and 16-pre11 phases 4b and 4b2: the hotbar strip, ring and carousel switchers, with the ring's settings as preview pills by default (`bd4096e`), and 16-pre12 phase 4c: widget places per switcher (clear of the switcher to start), layout mode, the eye on widget titles, a slim frame for pinned widgets and the Widgets page's frame and button settings (`664b75f`), and 16-pre13 and 16-pre14 quick fixes (2026-12-03): break shapes grow both ways from the first click with the whole box outlined, an amber reach marker while breaking, Block Swap and undo returning real GT and crop items, and reach checked from where you stand at each click (`2f66c4f`; Swap and reach fixes are server side), see below |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
 | EZStorage | 1.8.3 | B | builds against GTNHLib 0.11.52, NEI 2.8.158; 1.8.3 fixes NEI bookmark pull with large stacks |
-| Programmable Hatches | 0.2.1p9-beta | B | p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; p7 notes: only 2.9.0 supported; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
+| Programmable Hatches | 0.2.1p12-beta | B | p12 (2026-12-02) rebuilds for 2.9.2 and adds GT-Never-Reset 2-in-1 terminal support; p9 (2026-11-20) fixes a Crafting Dumper stall on item-and-essentia patterns; p8 fixes a startup crash with GT-Never-Reset; builds against GT 5.09.54.264, GTNHLib 0.11.54, NEI 2.8.171 |
 | NH-Utilities | 1.7.0 | B | commit "Fit 29x" |
 | YesSteveModel Unofficial | 3.1 | B | [czqwq fork](https://github.com/czqwq/YesSteveModel-Unofficial); 3.1 (2026-11-20) fixes the settings menu; 3.0's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`, and its one commit says "Fix Amim system"; 2.9 added the preview setting's entrance and fixed the math parser, 2.6 fixed the animation loop and 2.7 restored the animation storage system, 2.5 disabled the lighting map |
 | MineMenu | 1.2.0.B44 | C | latest on Modrinth, 2025-12-07 |
@@ -1715,6 +1715,24 @@ stays out: it still exposes `getLastSubmittedId` and not the `getLastSubmittedFr
 Core 0.2.33 calls, so the camera slice would crash. Old jars are in
 `backups/replaced-mods/2026-12-01/`. Legion needs the three side B jars.
 
+**2026-12-03: seven updates, on the client and this machine's debug server, after the
+Distant Horizons 3.4.0 switch.** Programmable Hatches 0.2.1p12, GT-Miao-Blueprint 0.3.94,
+GT-Steam-Reborn 2.2.5, GT:NH Processing+ 0.2.7.3-alpha, Dashboard 1.0.29, Dynamic
+Surroundings 1.0.10.0 and Wayfarer's Map 0.0.27. Blueprint adds machine resizing and
+dismantling with a block preview; Steam-Reborn makes the Tier III module controllers
+craftable; both name 2.9.0 to 2.9.2 and need Core 0.2.33. Processing+ names 2.9.2 and
+fixes its AAR init crash (upstream #3 closed): the local `-aarfix` jar is retired, and
+existing AARs need their Iodine frames swapped to Black Steel. Dashboard adds a movable
+chat element, effect level and text settings and JourneyMap minimap support; Dynamic
+Surroundings adds Dashboard HUD support; neither names a pack version. Wayfarer's adds
+waypoint import/export, server-wide map sharing and a GregTech pollution layer, and
+moves its settings to `config/Wayfarmap/{client,server}.cfg`; the debug server has 0.0.27
+for the team map, and legion still needs it. Programmable Hatches, Blueprint,
+Steam-Reborn and Processing+ are side B, so legion needs those four too. Translation
+diff: Blueprint has 28 reworded and 185 new strings for the backlog, Steam-Reborn has 2
+version lines, and the rest have none. Old jars are in
+`backups/replaced-mods/2026-12-03/` on the client and the debug server.
+
 ### The server, upgraded to 2.9.2 on 2026-11-27
 
 The laptop's played server, copied to the desktop, became
@@ -1755,18 +1773,21 @@ Check it again after its next release; it has no 2.9 build.
 
 These are in the 2.9 instance but have no explicit 2.9 release, so a launch is the proof.
 
-- **Wayfarer's Map 0.0.25** (2026-11-18, client only; optional on the server): replaces
+- **Wayfarer's Map 0.0.27** (2026-12-03, client only; optional on the server): replaces
   Xaero's Minimap 21.10.44 and World Map 1.14.1.33, whose jars are in
-  `backups/removed-mods/2026-11-25/`. The README says built for GTNH on 1.7.10 Forge; it has
-  no 2.9.0 version pin, so the client launch is the test. The 3D view is the world map's
-  **Modes → 3D map** (`M`, then the modes button; `Q`/`E` rotate, quality 8 to 64 px per
-  block). **Settings → 3D map → Record blocks** must be on; chunks explored before it was on
-  show as flat-colour pillars until revisited. With the same jar on the server and OP,
-  `/wf chunkload 3d <radius>` records a radius; otherwise walk the area. It is surface only;
-  caves and biomes stay on the 2D map (`K`). The server install is optional and unlocks the
-  shared team map with ServerUtilities, live teammate positions and `/wf chunkload`; the
-  friend needs the client jar. The server's update check skips it (side C), so copy the
-  client jar to the server on a bump. Navigator 1.1.10 is left in place but is now unused;
+  `backups/removed-mods/2026-11-25/`. 0.0.27 adds waypoint import/export, server-wide
+  map sharing and a GregTech pollution layer, and moves its settings to
+  `config/Wayfarmap/{client,server}.cfg`. The README says built for GTNH on 1.7.10 Forge;
+  it has no 2.9 version pin, so the client launch is the test. The 3D view is the world
+  map's **Modes → 3D map** (`M`, then the modes button; `Q`/`E` rotate, quality 8 to
+  64 px per block). **Settings → 3D map → Record blocks** must be on; chunks explored
+  before it was on show as flat-colour pillars until revisited. With the same jar on the
+  server and OP, `/wf chunkload 3d <radius>` records a radius; otherwise walk the area.
+  It is surface only; caves and biomes stay on the 2D map (`K`). The server install is
+  optional and unlocks the shared team map with ServerUtilities, live teammate positions
+  and `/wf chunkload`; the friend needs the client jar. The server's update check
+  skips it (side C), so copy the client jar to the server on a bump. Navigator 1.1.10 is
+  left in place but is now unused;
   it has no hard dependency on Xaero's.
 - **Angelica#2092** (open, checked 2026-11-07): the Xaero's World Map crash with an
   `OpenGLException` when Witching Gadgets' Thaumic Stone Extruder is on screen and a
@@ -1835,8 +1856,9 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   High and CPU Load Balanced in the mod's settings. The fork's known issues (memory
   creep, server-side instability and LODs that need a render-distance toggle) are not
   proven fixed yet; watch them at launch.
-- **Dynamic Surroundings 1.0.9.0** (2026-09-30): mist475's 1.7.10 fork, newer than the
-  2.8.4 jar's 1.0.7.7; adds Seasonal Horizons compatibility.
+- **Dynamic Surroundings 1.0.10.0** (2026-12-01): mist475's 1.7.10 fork, newer than the
+  2.8.4 jar's 1.0.7.7; 1.0.10.0 adds Dashboard HUD support, and 1.0.9.0 added Seasonal
+  Horizons compatibility.
 - **Sound-Physics 1.1.1** (2026-06-27): the 1.7.10 mixin edition.
 - **ChromaPatch 1.0.3** (2026-11-13, installed 2026-11-15): builds the patched Eclipse
   shader pack at launch. The asset names 1.7.10, not 2.9, so the launch is the test. 1.0.3
