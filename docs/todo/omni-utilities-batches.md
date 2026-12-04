@@ -86,8 +86,13 @@ are tinted quarter-size blocks that write depth, the camera-side firework sparks
 a glint on the "+N" counter, and waves drop two falling tinted crumbs per block. Saved
 multiblocks and item 1 are planned in the mod repo's `docs/saved-multiblocks-plan.md`
 (`3bece4c`): 16-pre27 list, 16-pre28 ghosts, 16-pre29 planning together, 16-pre30
-item 1. None of those is built yet. Picks are on the "Omni Utilities Batch 3 Picks"
-artifact.
+item 1. Picks are on the "Omni Utilities Batch 3 Picks" artifact.
+
+**Status (2026-12-04):** 16-pre27 built in `ff2ba1a` and installed as
+`mods/omniutilities-16-pre27.jar`; not yet tested in game. It has Save, the team list,
+show/hide/lock/delete, a hologram per shown entry, the Saved bar in the editor and the
+folding checklist. The server needs the same jar for the list to work there. Ghosts
+(16-pre28), planning together (16-pre29) and item 1 (16-pre30) aren't built yet.
 
 ## Batch 4: inspection mode (several sessions, plan first)
 
