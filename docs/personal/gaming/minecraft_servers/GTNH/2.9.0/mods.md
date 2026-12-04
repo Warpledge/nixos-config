@@ -1715,22 +1715,22 @@ stays out: it still exposes `getLastSubmittedId` and not the `getLastSubmittedFr
 Core 0.2.33 calls, so the camera slice would crash. Old jars are in
 `backups/replaced-mods/2026-12-01/`. Legion needs the three side B jars.
 
-**2026-12-03: seven updates, on the client and this machine's debug server, after the
+**2026-12-03: six updates, on the client and this machine's debug server, after the
 Distant Horizons 3.4.0 switch.** Programmable Hatches 0.2.1p12, GT-Miao-Blueprint 0.3.94,
-GT-Steam-Reborn 2.2.5, GT:NH Processing+ 0.2.7.3-alpha, Dashboard 1.0.29, Dynamic
-Surroundings 1.0.10.0 and Wayfarer's Map 0.0.27. Blueprint adds machine resizing and
-dismantling with a block preview; Steam-Reborn makes the Tier III module controllers
-craftable; both name 2.9.0 to 2.9.2 and need Core 0.2.33. Processing+ names 2.9.2 and
-fixes its AAR init crash (upstream #3 closed): the local `-aarfix` jar is retired, and
-existing AARs need their Iodine frames swapped to Black Steel. Dashboard adds a movable
-chat element, effect level and text settings and JourneyMap minimap support; Dynamic
-Surroundings adds Dashboard HUD support; neither names a pack version. Wayfarer's adds
-waypoint import/export, server-wide map sharing and a GregTech pollution layer, and
-moves its settings to `config/Wayfarmap/{client,server}.cfg`; the debug server has 0.0.27
-for the team map, and legion still needs it. Programmable Hatches, Blueprint,
-Steam-Reborn and Processing+ are side B, so legion needs those four too. Translation
-diff: Blueprint has 28 reworded and 185 new strings for the backlog, Steam-Reborn has 2
-version lines, and the rest have none. Old jars are in
+GT-Steam-Reborn 2.2.5, GT:NH Processing+ 0.2.7.3-alpha, Dynamic Surroundings 1.0.10.0 and
+Wayfarer's Map 0.0.27. Blueprint adds machine resizing and dismantling with a block
+preview; Steam-Reborn makes the Tier III module controllers craftable; both name 2.9.0
+to 2.9.2 and need Core 0.2.33. Processing+ names 2.9.2 and fixes its AAR init crash
+(upstream #3 closed): the local `-aarfix` jar is retired, and existing AARs need their
+Iodine frames swapped to Black Steel. Dynamic Surroundings adds Dashboard HUD support;
+neither it nor Wayfarer's names a pack version. Wayfarer's adds waypoint import/export,
+server-wide map sharing and a GregTech pollution layer, and moves its settings to
+`config/Wayfarmap/{client,server}.cfg`; the debug server has 0.0.27 for the team map, and
+legion still needs it. Programmable Hatches, Blueprint, Steam-Reborn and Processing+ are
+side B, so legion needs those four too. Dashboard 1.0.29 was installed and rolled back
+the same day: it requires GTNHLib 0.12.13, while 2.9.2 ships 0.11.58, so 1.0.28 stays
+until the pack moves. Translation diff: Blueprint has 28 reworded and 185 new strings for
+the backlog, Steam-Reborn has 2 version lines, and the rest have none. Old jars are in
 `backups/replaced-mods/2026-12-03/` on the client and the debug server.
 
 ### The server, upgraded to 2.9.2 on 2026-11-27
