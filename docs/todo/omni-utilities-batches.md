@@ -75,6 +75,19 @@ card's count; a card fed by several links says to set each link's ×n instead.
   shader pack in use to reproduce.
 - **1.** Highlight the items a planned multiblock needs inside the player's inventory
   and open containers.
+- **Saved multiblocks** (added 2026-12-04): Templates replaced by a team-shared list of
+  saved multiblocks (ServerUtilities team, live for teammates), several shown at once,
+  ghosts placed before the controller and moved like build guides, the list as a
+  widget, and a folding material tracker. Item 1 builds on this list.
+
+**Status (2026-12-04):** item 6 done in ezminer-balanced `8e44e83` (16-pre26) and
+installed as `mods/omniutilities-16-pre26.jar`; not yet tested in game. Flying drops
+are tinted quarter-size blocks that write depth, the camera-side firework sparks became
+a glint on the "+N" counter, and waves drop two falling tinted crumbs per block. Saved
+multiblocks and item 1 are planned in the mod repo's `docs/saved-multiblocks-plan.md`
+(`3bece4c`): 16-pre27 list, 16-pre28 ghosts, 16-pre29 planning together, 16-pre30
+item 1. None of those is built yet. Picks are on the "Omni Utilities Batch 3 Picks"
+artifact.
 
 ## Batch 4: inspection mode (several sessions, plan first)
 
