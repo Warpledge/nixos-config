@@ -102,6 +102,13 @@ moved and turned in the editor's Move mode, bound when their controller is place
 (`a6fe758`): item 1's slot marks and tooltip line. Installed as
 `mods/omniutilities-16-pre31.jar`; the server still needs the same jar.
 
+**Status (2026-12-04):** batch 3 done; warpledge checked it in game. Fixes after that
+review: 16-pre32 (`c64c1da`) the editor's Saved list as card rows, 16-pre33 (`b852138`)
+other saved holograms and clash red inside the editor, 16-pre34 (`7b7ed29`) huge ghosts
+move up to 512 blocks out with zoom-sized handles and a 512 draw distance, 16-pre35
+(`4ce440b`) no text overlap in Saved rows. The client runs 16-pre35; the server's mods
+folder still has 16-pre31, so ghost moves past 64 blocks need 16-pre35 there too.
+
 ## Batch 4: inspection mode (several sessions, plan first)
 
 - **2.** Inspection mode with sub-modes per network (GT cables, pipes, AE2, Ender IO),
