@@ -11,24 +11,27 @@ can't be redistributed, so the ChromaPatch mod builds it locally from the Eclips
 
 ### Versions
 
-Installed 2026-11-06; ChromaPatch 1.0.3 and Eclipse `e89e6c6` replaced 1.0.2 and
-`3c18afc` on 2026-11-15. It needs GTNH 2.9.0 stable on Java 25 or newer; the instance runs
-Java 25.0.4.1 and Angelica 2.2.46.
+Installed 2026-11-06; ChromaPatch 1.1.0 replaced 1.0.3 on 2026-11-30, with Eclipse still
+pinned to `e89e6c6` (1.0.3 had replaced 1.0.2 and `3c18afc` on 2026-11-15). It needs GTNH
+2.9.0 or newer on Java 25 or newer; the 2.9.2 instance runs Java 25.0.4.1 and Angelica
+2.2.47.
 
 | Part | Version | File |
 | --- | --- | --- |
-| ChromaPatch | 1.0.3 | `mods/chromapatch-1.0.3-forge1710-1.7.10.jar` |
+| ChromaPatch | 1.1.0 | `mods/chromapatch-1.1.0-forge1710-1.7.10.jar` |
 | Eclipse source | `e89e6c6` (2026-10-16) | `shaderpacks/Eclipse-Shader-e89e6c6.zip` |
-| Patched pack | Eclipse GTNH patch 1.0.3 | `shaderpacks/Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip` |
+| Patched pack | Eclipse GTNH patch 1.1.0 | `shaderpacks/Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip` |
 | KuramA's config | 2026-11-05 | the patched pack's name plus `.txt` |
 
 Avoid ChromaPatch 1.0.1 on GTNH: its changelog says most lamps gave no light until 1.0.2.
 
 Eclipse is pinned to the commit ChromaPatch's patch profile names as its base (`base=` in
 `data-forge1710/chromapatch/eclipse_gtnh.chroma` since 1.0.3, which gave the 1.7.10 jar its
-own GTNH patch). 1.0.3 also turned the OBS07 fog, godrays, dust and lamp beams off by
-default, raised the moonlight and lowered the fog; Warpledge Edit's settings pin the 1.0.2
-values (see [Settings](#settings)). The `gtnh-mod-updates` skill reports new commits to
+own GTNH patch). 1.0.3 turned the OBS07 fog, godrays, dust and lamp beams off by default,
+raised the moonlight and lowered the fog; 1.1.0 keeps the same base and adds the Color LUT,
+softer night fog, stronger lamp glow and Sharp Bloom, gives Ultimate the 1.0.2 atmosphere
+back and removes the Atmosphere preset. Warpledge Edit's settings pin the 1.0.2 values (see
+[Settings](#settings)). The `gtnh-mod-updates` skill reports new commits to
 Eclipse and to the Kura packs against the pins in
 [mod-sources.json](./mod-sources.json); change a `pin` when you move to that commit.
 
@@ -138,6 +141,9 @@ On 2026-11-07 the script's output from KuraEdit matched the hand-edited pack fil
 file. On 2026-11-15 all three anchors still matched ChromaPatch 1.0.3 on `e89e6c6`; the
 1.0.2 build is in `backups/replaced-mods/2026-11-15/`. On 2026-11-17 the beehive edit's
 anchor matched too, and the other three files came out identical to the 2026-11-15 build.
+On 2026-11-30 the three shader and block anchors matched ChromaPatch 1.1.0 on the same
+`e89e6c6`; the Atmosphere row is gone, so the menu-row edit skips it. The old zip is in
+`.minecraft/eclipse-tuning/Eclipse-Shader Warpledge Edit.zip.bak-2026-11-30`.
 
 #### Settings
 
@@ -274,6 +280,13 @@ Patcher jar. The patches from the earlier Eclipse and Photon experiments are in
 
 - **Distant Horizons** (see [mods.md](./mods.md)): enable Aggressive Chunk Loading under
   Video Settings → Performance to stop transparent chunks.
+- **Photonics NH 0.1.0 alpha** (see [mods.md](./mods.md)): client only,
+  `mods/photonicsgtnh-0.1.0.jar`, with the official `Photonics-0.3.4.jar` in `photonics/`
+  in the game folder, never `mods/`. It adds traced lamp light, sky light and world
+  reflections to Eclipse through ChromaPatch 1.1.0's Photonics screen; Basic is the default
+  and ReSTIR is optional. Expect lower FPS in large bases; GregTech LEDs and the AE2
+  controller do not give light yet. Settings: `photonics/photonics.properties` and the
+  shader's Photonics screen.
 - **Better Foliage** was tried at 1.2.4 and removed. `separateAo = false` did fix the
   black foliage, but the mod was too buggy under 2.9, so that key is back at its default
   `true`. If it is reinstalled, set it in the generated patched folder's

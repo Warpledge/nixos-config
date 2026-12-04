@@ -974,7 +974,12 @@ One mod written for this setup on 2026-11-04, client and server:
 
 | Mod | Build | Side | Note |
 | --- | --- | --- | --- |
-| Omni Tweaks | 0.3.4 | B | Step height 1.0 (0.5 while sneaking), better ladder and vine climbing, and since 0.3.0 a trash slot with an auto-trash filter, recovery and a valuables check |
+| Omni Tweaks | 0.3.4 | B | Historical: merged into Omni Utilities by 16-pre8. Step height 1.0 (0.5 while sneaking), better ladder and vine climbing, and since 0.3.0 a trash slot with an auto-trash filter, recovery and a valuables check |
+
+The merged Omni Utilities jar carries these features, so don't run a standalone Omni Tweaks
+build beside it. The client's `omnitweaks-0.5.0-pre1.jar.disabled` is a leftover, and the
+debug server's `omnitweaks-0.4.0-test.jar` was moved to
+`backups/replaced-mods/2026-11-30/`.
 
 It reimplements the wanted features of Keep Stepping and Better Climbing, neither of which
 has a 1.7.10 build; no code comes from them. Its climbing mixin hooks
@@ -983,7 +988,8 @@ jump in a climbable climbs up, and looking down 45° or more descends instead of
 when walking into a ladder. Toggles and speeds are in `config/omnitweaks.cfg`. These
 features passed in-game testing on 2026-11-04, under the mod's first name, Footwork. The
 source is in `~/Projects/omni-tweaks`, a local git repo built with GTNH's ExampleMod
-starter; the jar is `build/libs/omnitweaks-<version>.jar`.
+starter; the jar is `build/libs/omnitweaks-<version>.jar`. The features now live in
+`~/Projects/ezminer-balanced`; the standalone fork is historical.
 
 0.3.0 (2026-11-21, tag `0.3.0`) adds a trash slot that replaces Trash Slot 1.0.31,
 reimplementing its behaviour with no code from it: drop a stack in, take the last one back,
@@ -1244,6 +1250,25 @@ every frame), the expanded Craft card has the amount row with Max, the docked tr
 Problems only, AE2's search box takes typing while expanded, and the minimap and craft log
 no longer sit over other panels.
 
+On 2026-12-03, `8739571` keeps crafted items and fetched tools in storage, and `c8c4661`
+stops items being left on the cursor. `69bdf84` to `4efbd84` replace the bookmark tabs
+and bookmark screen with Plans: each NEI bookmark group is a plan (the old pinned
+favourites became a Favourites plan). A plan has a card canvas with "feeds into" links
+that carry amounts down, notes, a Still needed strip and a plan rail on every tab. A
+HUD card shows the active plan, the HUD has a layout editor (Ctrl+wheel size,
+Shift+wheel transparency), and Omni Utilities 16-pre15's API adds HUD widgets and the
+⊞ From multiblock import. Names, layout, links and notes are in
+`config/craftchain-plans.json`; items and amounts stay in NEI. `4efbd84` adds Outline,
+Tiles, Flow, Stages and Table views. `555b0ac` fixes link tags and the import layout and
+drops Lanes. `6b303d0` makes the expanded view the docked view, wider, with no floating
+panels. `5d53b28`, `bc416db` and `9d713bd` stop the planner picking a recipe whose
+ingredient is only made from the target (a Solid Steel Machine Casing planned from
+stripes blocks, Ztones rings). They also match stock by NBT as NEI's auto-craft does,
+and want an undamaged item for a consumed damageable ingredient; the recipe index format
+went to 3. Plans still felt choppy, and a JFR recording showed drags only moving on mouse
+events, which reach a GUI on the 20 Hz game tick. `70239a2` moves them every frame, as
+the Craft tree does. `craftchain-70239a2.jar` tested fine in game on 2026-12-03.
+
 - Opens with `C` (rebindable) or the C button after GTNH Planner's P in NEI's
   bottom-left row, on any GUI where NEI has a `crafting` overlay: crafting tables, the AE2
   crafting terminal, the EZStorage crafting box. Shift opens it expanded.
@@ -1300,8 +1325,8 @@ no longer sit over other panels.
   (100) are in the config's `server` section if the server lags. Picks are saved in
   `config/craftchain-picks.json` under registry-name item keys, so they carry across worlds.
 - The open key over an item (NEI's list, the inventory, a recipe card, NEI's recipe
-  screen) opens its chain. The Craftable tab has favourite and recent targets
-  (`config/craftchain-targets.json`, recents per GUI kind), a sort key (NEI, amount, name, mod) and category
+  screen) opens its chain. The Craftable tab has recent targets
+  (`config/craftchain-targets.json`, per GUI kind; favourites became a plan), a sort key (NEI, amount, name, mod) and category
   icons (building, machines, parts, materials, tools, weapons, armour, food, rest). Each
   kind of crafting GUI keeps its own chain and list across switches.
 - The recipe index is saved to `.minecraft/craftchain/recipe-index.bin` and reused at
@@ -1577,6 +1602,8 @@ How it was built:
   entries; reassign a collision the same way, never drop the key.
 - mods: 2.9.2's jars, plus every added and local jar from 2.9.0. Angelica 2.2.47 and RWG2
   replace the pack's 2.2.46 and 2.0.9 (in `backups/replaced-mods/2026-11-26-pack/`).
+  Personal Space stays at the pack's 1.0.42: its 1.0.42 backport and the 1.1.1 mainline
+  carry the same sky-type change, and 1.0.42 is the later publication.
   JourneyMap and InGameInfoXML are `.jar.disabled`, as on 2.9.0. TaskNH 0.14.4 is new in
   2.9.2.
 - Updated with the `gtnh-mod-updates` skill: MIAOKATZE Core 0.2.31, GT-Miao-Blueprint
@@ -1624,6 +1651,69 @@ On 2026-11-27 the test instance also took GT-Simple-Wireless-Network 2.1.55, AE2
 closed as fixed). It also brings 7.3.15's single ME node wiring for storage subsystems.
 Old jars are in `backups/replaced-mods/2026-11-27/`, and the translation diffs found only
 log lines. The client then reached a world.
+
+**2026-11-30: ten updates, on the 2.9.2 client and this machine's debug server copy.**
+GTNLLib 1.1.11, Angelica 2.2.47, MIAOKATZE Core 0.2.32, GT-Miao-Blueprint 0.3.77,
+GT-Steam-Reborn 2.2.1, GT-Simple-Wireless-Network 2.1.57, ThinkTech 0.3.6, NEI Guess
+1.2.2, Dashboard 1.0.28 and ChromaPatch 1.1.0. Later the same day, the three Miao builds
+went to Core 0.2.33, GT-Steam-Reborn 2.2.3 and GT-Simple-Wireless-Network 2.1.58: native
+Assembly Line research registration through Core for the 17 Tier III Mineral Integration
+Center modules and five TecTech Critical controllers on dedicated servers, the four Matrix
+warehouse recipes, and the Critical ME output casing fix. The two mod releases require Core
+0.2.33. Later again, GT-Miao-Blueprint went to 0.3.79: survival construction takes
+materials in one batch, unused materials refund to AE storage, backpacks, then the
+inventory, and refunds waiting at a server stop are collected on rejoin. Its 17 new strings
+join the Miao translation backlog. The four Miao mods name 2.9.0 to 2.9.2; NEI Guess 1.2
+changes the mixin priority and is the fix for 1.1's `GuiSelectWorld` crash
+(issue #7, closed 2026-11-28); Angelica, GTNLLib, ThinkTech and Dashboard name no pack
+version, so a launch is the test. GT-Steam-Reborn is a major update: the old ore-processing
+controller and modules are marked `[OLD]` and get crafting conversions to the new Mineral
+Processing Integration Center, with six-tier steam progression, six steam types, pressure
+hatches and storage, and a steam settlement ledger that survives reloads. **Back up the
+world before the 2.9.2 server loads it.** ChromaPatch 1.1.0 keeps the patch profile's
+`base=Eclipse Unstable e89e6c6`, so the Eclipse pin stays; it adds the Color LUT, softer
+night fog, stronger lamp glow and Sharp Bloom, gives Ultimate the 1.0.2 atmosphere back and
+removes the Atmosphere preset. The first launch rebuilt KuraEdit, and Warpledge Edit was
+rebuilt with `eclipse-warpledge-edit/build.py`; the 1.1.0 build drops the Atmosphere row,
+so that menu edit now skips (see [shaders.md](./shaders.md#rebuilding-it)). Translation
+diff: GT-Miao-Blueprint 0.3.62 to
+0.3.77 added 347 strings and moved 9 (7 re-keyed); its 0.3.62 backlog of 1,038 is still
+untranslated, so most new text stays Chinese until a full pass. GT-Steam-Reborn added 9,
+of which the 7 old-module migration messages are translated and 2 are version and init log
+lines; GT-Simple-Wireless-Network added 2 log lines; ThinkTech and Core added none. The
+three later builds added 4 version and init log lines, no table change. GT-Miao-Blueprint
+0.3.77 to 0.3.79 added 17 construction and refund strings, left in the backlog. Angelica
+2.2.49 was
+reverted to 2.2.47 the same day: MIAOKATZE Core 0.2.33's camera slice calls
+`RenderSection.getLastSubmittedFrame()`, which 2.2.49 renamed to `getLastSubmittedId()`, and
+the client crashed at world load. The 2.2.49 jar is in `backups/replaced-mods/2026-11-30/`.
+Old jars are in `backups/replaced-mods/2026-11-30/` on the client and the debug server. The
+debug server's old `omnihand-6.6-balanced.15-pre17.jar` (mod id `omniminer`) and standalone
+`omnitweaks-0.4.0-test.jar` were replaced by the merged `omniutilities-16-pre8.jar`, with
+the old jars in the server's `backups/replaced-mods/2026-11-30/`. Legion still needs the
+six side B jars and the merged Omni Utilities jar: GTNLLib, Core, Blueprint, Steam-Reborn,
+Wireless and ThinkTech.
+
+**2026-12-01: Photonics NH 0.1.0 alpha on the client.** `photonicsgtnh-0.1.0.jar` went
+into `mods/` and the official `Photonics-0.3.4.jar` into `photonics/` in the game folder,
+never `mods/`. It is client only, so the server and the server folder do not need it.
+ChromaPatch 1.1.0's Eclipse patch uses it through the Photonics screen: traced lamp light,
+sky light and reflections past the screen, Basic by default and ReSTIR optional. The port
+was tested on Angelica 2.2.43; this client runs 2.2.47. Alpha caveats: lower FPS in large
+bases, and GregTech LEDs and the AE2 controller do not give light yet. Settings are in
+`photonics/photonics.properties` and the shader's Photonics screen. `mod-sources.json`
+tracks the mod as Photonics NH; the official jar is a manual dependency.
+
+**2026-12-01, later: three side B updates, on the client and the debug server.**
+GT-Steam-Reborn 2.2.4 and GT-Simple-Wireless-Network 2.1.59 rewrite the steam and wireless
+questbooks; existing quest progress and rewards carry over, and both name 2.9.0 to 2.9.2
+and need Core 0.2.33. Thaumic Duality Interface 1.1.0 stores crafting essentia in the
+crafting CPU and returns it when a job is cancelled. It ignores old crafting buffers:
+finish or cancel active essentia jobs and extract old buffers before upgrading. It is built
+against AE2 rv3-beta-830, while the pack runs 1104, so watch for issues. Angelica 2.2.50
+stays out: it still exposes `getLastSubmittedId` and not the `getLastSubmittedFrame` that
+Core 0.2.33 calls, so the camera slice would crash. Old jars are in
+`backups/replaced-mods/2026-12-01/`. Legion needs the three side B jars.
 
 ### The server, upgraded to 2.9.2 on 2026-11-27
 

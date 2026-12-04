@@ -76,9 +76,17 @@ def lod_taa(text):
 
 
 def menu_row(text):
-    """shaders.properties: drop the blank row below ChromaPatch's Atmosphere row."""
+    """shaders.properties: drop the blank row below ChromaPatch's Atmosphere row.
+
+    ChromaPatch 1.1.0 removed the Atmosphere preset, so the row is gone there.
+    """
     lines = text.split("\n")
-    i = line_index(lines, "[Atmosphere] <empty>")
+    hits = [i for i in range(len(lines)) if "[Atmosphere] <empty>" in lines[i]]
+    if not hits:
+        return text
+    if len(hits) != 1:
+        sys.exit(f"anchor '[Atmosphere] <empty>' matched {len(hits)} lines, expected 1")
+    i = hits[0]
     if lines[i + 1].split() != ["<empty>", "<empty>", "\\"]:
         sys.exit("the row after [Atmosphere] is not the blank row any more")
     return "\n".join(lines[: i + 1] + lines[i + 2 :])
