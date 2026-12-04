@@ -1813,10 +1813,15 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   Only `RWG2_CONTINENTS` worlds read it, and changing it on an existing world leaves borders
   between old and new chunks, so it's for a new world. The server's `rwg2.cfg` has it at 1.7 too.
 
-- **Distant Horizons `upstream-preview8-rple-biomes`** (2026-10-18): the 2.8.4 jar was
-  `alpha18`; this is the newest build and the first from the 2.9 period. Enable
+- **Distant Horizons 3.4.0-1.7.10** (2026-12-03): the official build replaced the GTNH
+  fork's `upstream-preview8-rple-biomes` (2026-10-18), which was 169 commits behind.
+  This is the first official 1.7.10 release, with the backport upstreamed. It adds block
+  model rendering (not block entities), sloped water, grass-side rendering and 150+
+  languages, plus Hodgepodge and Angelica fixes; the launch is the 2.9.2 test. Enable
   Aggressive Chunk Loading under Video Settings, Performance, to stop transparent
-  chunks. `config/DistantHorizons.toml` has (checked 2026-11-07)
+  chunks. `config/DistantHorizons.toml` keeps (checked 2026-11-07; 3.4.0 adds block
+  model settings and bumps the config on first launch, and the old file is
+  `DistantHorizons.toml.bak-2026-12-03` beside it)
   `lodChunkRenderDistanceRadius=256`, HIGH horizontal and vertical quality,
   `numberOfThreads=6` (16 took every CPU thread from the game; it's raised to 16 only to
   build LODs fast in a test world, then set back), `threadRunTimeRatio="1.0"`,
@@ -1827,8 +1832,9 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   the GTNH build's settings offer),
   `pauseIfMovingQuickly=false`, four threads at a 0.5 ratio, a 128 chunk generation
   distance and no bandwidth limit on the LAN. The 2.8.4 setup also picked Quality Preset
-  High and CPU Load Balanced in the mod's settings. Known issues are unchanged: memory
-  creep, unstable server side, and LODs that need a render-distance toggle to refresh.
+  High and CPU Load Balanced in the mod's settings. The fork's known issues (memory
+  creep, server-side instability and LODs that need a render-distance toggle) are not
+  proven fixed yet; watch them at launch.
 - **Dynamic Surroundings 1.0.9.0** (2026-09-30): mist475's 1.7.10 fork, newer than the
   2.8.4 jar's 1.0.7.7; adds Seasonal Horizons compatibility.
 - **Sound-Physics 1.1.1** (2026-06-27): the 1.7.10 mixin edition.
