@@ -157,8 +157,17 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   backpacks and AE, undo. Installed as `mods/omniutilities-16-pre41.jar` (old one in
   `mods.bak-2026-12-04-omniutilities-16-pre40`). **The server needs 16-pre41 too.** Doors,
   beds, redstone and signs aren't copied yet (no `ItemBlock`).
-- **16-pre42:** saved schematics as a team list with previews; file export and import.
-- **16-pre43:** cut and move; fill and replace in the box.
+- **16-pre42** (`a2b4247`): the HUD panel stays up in Select, not only with the chain key.
+  Installed (16-pre41 in `mods.bak-2026-12-04-omniutilities-16-pre41`).
+- **Selection editor (planned 2026-12-04):** fine tuning like Matter Manipulator's, built
+  like the multiblock editor's ghost moving (axis handles, arrows, PgUp/PgDn, panels), with
+  copy, cut, paste, save and schematics inside it. Picks so far: a shared editor framework
+  pulled out of the multiblock editor first (16-pre43, no visible change, so Guide can reuse
+  it later); turns and flips on all three axes and repeats per axis; handles move the whole
+  box, each corner, each face and the paste ghost; it opens by middle-click, E or an Alt
+  menu row. Look and layout on the "Omni Selection Editor Picks" page.
+- **Then:** 16-pre44 three-axis transforms and the editor, 16-pre45 saved schematics as a
+  team list with file export and import, 16-pre46 cut and move, fill and replace.
 
 Design and safety rules: `docs/selection.md` in the mod repo.
 
