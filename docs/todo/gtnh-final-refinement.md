@@ -66,21 +66,19 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   a quadratic lookbehind regex. Patched in the client jar with
   `docs/personal/.../GTNH/2.9.0/tools/ocularregex/` (same output, 0.17 s); details in that
   folder's `mods.md` note. Next launch: 57 s to the menu, Omni Ocular's Init 0.24 s. The
-  dedicated server's jar is patched too (original in its
-  `mods.bak-2026-12-05-omniocular-1.7.2-unpatched/`); not yet started on it.
+  real server (laptop) is tracked in `gtnh-laptop-server.md`.
 - **WTCT mixins never load (2026-12-05):** all 26 errors in the client log's `mixin`
   ERROR lines are WTCT's late mixins, blocked by its own transformer exclusion (`mods.md`
   has the cause). A patched jar from `tools/wtctexclusion/build.sh` lets them load.
   Installed on the client only on 2026-12-05 (original in
   `mods.bak-2026-12-05-wtct-1.0.63-rc1-unpatched/`). Next launch: all 26 applied, no
   mixin errors, items fine in game; only its crafting-status icon turns itself off
-  (AE2 field not found in this build). The server jar is patched too (original in its
-  `mods.bak-2026-12-05-wtct-1.0.63-rc1-unpatched/`); not yet started on it.
+  (AE2 field not found in this build). Worth reporting to 233max258/Wtcts-1.7.10 with
+  the cause. The real server (laptop) is tracked in `gtnh-laptop-server.md`.
 - **World join (2026-12-05):** the 13 GB test world reached ServerStarted 9 s after
   clicking (ServerStarting 2.8 s, ServerStarted 2.4 s); the slowest steps are Twist Space
   1.5 s, BetterQuesting 1.2 s and Galacticraft 1.0 s. Nothing worth cutting, so scope
   item 3 is done apart from JVM flags.
-  Worth reporting to 233max258/Wtcts-1.7.10 with the cause.
 - **NEI Guess stall:** a fix means moving `buildSnapshot` to a worker thread in a class
   patch; left for later since it's one 1.5 s hitch per session. Report it upstream first.
 

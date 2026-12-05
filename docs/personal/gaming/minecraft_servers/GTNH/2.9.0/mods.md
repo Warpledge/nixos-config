@@ -1894,7 +1894,8 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   `coremod.mixin`, so each fails with `PACKAGE_TRANSFORMER_EXCLUSION` (found
   2026-12-05). `tools/wtctexclusion/build.sh` narrows the exclusion to the coremod's
   other classes; on the client since 2026-12-05, where all 26 apply and it works in game,
-  and on the server since the same day. Its `mcmod.info` has no homepage URL.
+  the laptop server still needs it (`docs/todo/gtnh-laptop-server.md`). Its `mcmod.info`
+  has no homepage URL.
 - **[GTNH Planner](https://github.com/jackwrichards/gtnh-planner-mod) 0.2.0-beta.3**
   (2026-11-09, client only; hash matches the release): in-game factory flowchart
   planner built on PlanNH. Add recipes from NEI with `+`, set a target rate or machine
