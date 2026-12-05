@@ -177,7 +177,7 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   a count and gap per axis, and the Selection editor with the picks above. Installed as
   `mods/omniutilities-16-pre44.jar` (16-pre43 in `mods.bak-2026-12-04-omniutilities-16-pre43`).
   **The server needs 16-pre44 too** (new KEEP bit in the paste plan). Not yet tested in game;
-  Cut and Save show disabled until 16-pre46 and 16-pre45.
+  Cut and Save show disabled until 16-pre48 and 16-pre47.
 - **16-pre45** (`d1eafec`): fixes from the first test (creative paste of LV machines, cables
   and coke-oven pipes): a basic machine's screen facing is copied and set before its output
   side, pipes and cables connect through GT's `connect`/`disconnect` as Matter Manipulator
@@ -185,12 +185,15 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   Installed (16-pre44 in `mods.bak-2026-12-04-omniutilities-16-pre44`); **server needs it
   too**. Multiblock controllers' rotation and flip aren't copied yet. **Tested 2026-12-04:**
   flicker fixed; LV machines not placed at all (their cables connect as if they were); pipes
-  still unconnected. Leads for the next session: the client capture may read 0 connections
-  (`GtPasteCompat.connections` reads `MetaPipeEntity.mConnections`, which may not be synced
-  client side; 16-pre44's `GT5BlockSwapCompat.saveConnections` read the base tile's synced
-  byte), and GT cells now carry bits 29-31 (main facing; bit 31 is the sign bit), so check
-  every `SelPasteQueue` and `PacketSelect` path that reads `info` before the `mte` check.
-- **Then:** 16-pre46 saved schematics as a team list with file export and import, 16-pre47
+  still unconnected.
+- **16-pre46** (`f68a0ab`): both causes confirmed and fixed in the client copy. A machine
+  facing south, west or east set bit 31, and the copy dropped every negative `info`; pipes
+  read `MetaPipeEntity.mConnections`, which GT never syncs to the client (always 0), so now
+  the base tile's byte. Installed as `mods/omniutilities-16-pre46.jar` (16-pre45 in
+  `mods.bak-2026-12-04-omniutilities-16-pre45`). Client-only change; the server can stay on
+  16-pre45 or take 16-pre46 to match. Not yet tested in game: recopy before pasting, since
+  old clipboards lack the machines and connections.
+- **Then:** 16-pre47 saved schematics as a team list with file export and import, 16-pre48
   cut and move, fill and replace.
 
 Design and safety rules: `docs/selection.md` in the mod repo.
