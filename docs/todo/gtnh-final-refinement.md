@@ -91,9 +91,13 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
 - **Craft Chain overlay cost (same recording):** `Overlay.postRenderObjects` took about
   10 s of client-thread time in GUIs, three times Omni Utilities' total. `Theme.rect` (3.9 s)
   draws each rectangle through `GuiDraw.drawRect`, one draw call and GL state change each
-  through Angelica's state manager; `Theme.item` (3.8 s) is item rendering. **Next:** batch
-  `Theme.rect` calls into one tessellator draw per pass, as `Theme.dots` does already,
-  and measure again. Omni Utilities' largest costs were `OmniMenuScreen` (2.9 s, menu
+  through Angelica's state manager; `Theme.item` (3.8 s) is item rendering. About 85% of
+  the rect time came from Theme's composites (`well`, `roundRing`, `round`, `keyFace`,
+  `bevel`), so those now queue their rects and draw them in one pass (`Theme.begin`/`end`);
+  batching across the whole overlay isn't safe, since it changes matrices and scissors
+  between draws. Craft Chain `92fcf37`, installed as `craftchain-7f2bc6a-rectbatch.jar`
+  (old jar in `mods.bak-2026-12-05-craftchain-7f2bc6a/`); warpledge checked it looks the
+  same in game. **To do:** measure again with JFR in the same GUIs. Omni Utilities' largest costs were `OmniMenuScreen` (2.9 s, menu
   open) and `MultiblockClient.statusesIn` (0.7 s).
 
 - **NEI Guess 1.2.2 stall (2026-12-04):** about 50 s after joining a world,
