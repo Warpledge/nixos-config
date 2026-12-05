@@ -134,7 +134,7 @@ on 16-pre38.
 
 ## Quick-todo 1: move and resize widgets anywhere
 
-**Status (2026-12-04):** built, not yet tested in game. Omni Utilities 16-pre40
+**Status (2026-12-04):** done; warpledge checked it in game. Omni Utilities 16-pre40
 (`f47ccef`) drops layout mode: the title drags a widget, Ctrl/Shift + scroll zoom or
 fade it, and a bottom-right grip sets its box anywhere in the Alt menu (right-click on
 the grip goes back to its own size). Lists reflow to the box (Saved fits its rows,
