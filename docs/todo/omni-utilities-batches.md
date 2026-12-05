@@ -178,7 +178,13 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   `mods/omniutilities-16-pre44.jar` (16-pre43 in `mods.bak-2026-12-04-omniutilities-16-pre43`).
   **The server needs 16-pre44 too** (new KEEP bit in the paste plan). Not yet tested in game;
   Cut and Save show disabled until 16-pre46 and 16-pre45.
-- **Then:** 16-pre45 saved schematics as a team list with file export and import, 16-pre46
+- **16-pre45** (`d1eafec`): fixes from the first test (creative paste of LV machines, cables
+  and coke-oven pipes): a basic machine's screen facing is copied and set before its output
+  side, pipes and cables connect through GT's `connect`/`disconnect` as Matter Manipulator
+  does, and box and hologram faces no longer flicker near block faces (polygon offset).
+  Installed (16-pre44 in `mods.bak-2026-12-04-omniutilities-16-pre44`); **server needs it
+  too**. Not yet tested in game. Multiblock controllers' rotation and flip aren't copied yet.
+- **Then:** 16-pre46 saved schematics as a team list with file export and import, 16-pre47
   cut and move, fill and replace.
 
 Design and safety rules: `docs/selection.md` in the mod repo.
