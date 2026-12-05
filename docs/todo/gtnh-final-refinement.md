@@ -81,6 +81,20 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   item 3 is done apart from JVM flags.
 - **NEI Guess stall:** a fix means moving `buildSnapshot` to a worker thread in a class
   patch; left for later since it's one 1.5 s hitch per session. Report it upstream first.
+  In the 2026-12-05 recording it was down to 0.33 s and 0.26 s.
+- **JFR on the server, 6 min of normal play (2026-12-05, 01:22 to 01:28):** no GC
+  trouble (ZGC, longest pause 0.01 ms); the multiblock-look freeze didn't happen. The
+  only busy seconds on the client thread were two world changes, each about 0.5 s of
+  BartWorks' `PacketServerJoined` rebuilding every GT recipe map's lookup
+  (`RecipeMapBackend.reInit`) plus Iris loading the shader pack's textures. Both run once
+  per world load, behind the loading screen.
+- **Craft Chain overlay cost (same recording):** `Overlay.postRenderObjects` took about
+  10 s of client-thread time in GUIs, three times Omni Utilities' total. `Theme.rect` (3.9 s)
+  draws each rectangle through `GuiDraw.drawRect`, one draw call and GL state change each
+  through Angelica's state manager; `Theme.item` (3.8 s) is item rendering. **Next:** batch
+  `Theme.rect` calls into one tessellator draw per pass, as `Theme.dots` does already,
+  and measure again. Omni Utilities' largest costs were `OmniMenuScreen` (2.9 s, menu
+  open) and `MultiblockClient.statusesIn` (0.7 s).
 
 - **NEI Guess 1.2.2 stall (2026-12-04):** about 50 s after joining a world,
   `ClientSearchAliases.buildSnapshot` ran on the main thread for about 1.5 s, the only
