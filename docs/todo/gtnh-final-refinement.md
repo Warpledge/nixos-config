@@ -97,7 +97,14 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   batching across the whole overlay isn't safe, since it changes matrices and scissors
   between draws. Craft Chain `92fcf37`, installed as `craftchain-7f2bc6a-rectbatch.jar`
   (old jar in `mods.bak-2026-12-05-craftchain-7f2bc6a/`); warpledge checked it looks the
-  same in game. **To do:** measure again with JFR in the same GUIs. Omni Utilities' largest costs were `OmniMenuScreen` (2.9 s, menu
+  same in game. Measured again 2026-12-05 (3 min of crafting and moving every panel):
+  rect drawing fell from 32% to 22% of the overlay's samples, about a third less against
+  item rendering, which is now half the overlay and the real cost. Most of what's left is
+  Browse's grid: `CraftableView.drawSlot` draws each cell's slot as its own pass under its
+  own translate and scale. Batching those needs the queue to take transformed float
+  coordinates and a pass that draws every cell's slot before the items; worth it only if
+  Browse still feels heavy.
+- **Omni Utilities' largest costs (first recording):** `OmniMenuScreen` (2.9 s, menu
   open) and `MultiblockClient.statusesIn` (0.7 s).
 
 - **NEI Guess 1.2.2 stall (2026-12-04):** about 50 s after joining a world,
