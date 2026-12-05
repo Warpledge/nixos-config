@@ -177,7 +177,7 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   a count and gap per axis, and the Selection editor with the picks above. Installed as
   `mods/omniutilities-16-pre44.jar` (16-pre43 in `mods.bak-2026-12-04-omniutilities-16-pre43`).
   **The server needs 16-pre44 too** (new KEEP bit in the paste plan). Not yet tested in game;
-  Cut and Save show disabled until 16-pre48 and 16-pre47.
+  Cut and Save show disabled until 16-pre50 and 16-pre49.
 - **16-pre45** (`d1eafec`): fixes from the first test (creative paste of LV machines, cables
   and coke-oven pipes): a basic machine's screen facing is copied and set before its output
   side, pipes and cables connect through GT's `connect`/`disconnect` as Matter Manipulator
@@ -191,10 +191,20 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   read `MetaPipeEntity.mConnections`, which GT never syncs to the client (always 0), so now
   the base tile's byte. Installed as `mods/omniutilities-16-pre46.jar` (16-pre45 in
   `mods.bak-2026-12-04-omniutilities-16-pre45`). Client-only change; the server can stay on
-  16-pre45 or take 16-pre46 to match. Not yet tested in game: recopy before pasting, since
-  old clipboards lack the machines and connections.
-- **Then:** 16-pre47 saved schematics as a team list with file export and import, 16-pre48
-  cut and move, fill and replace.
+  16-pre45 or take 16-pre46 to match. **Tested 2026-12-04:** LV machines placed with the
+  right facing; pipes connect except the tiny bronze fluid pipes into the coke ovens. A debug
+  build (16-pre46-dbg, not committed) showed why: a pasted GT coke oven hatch starts in Input
+  mode, which has no tank, so GT's fluid pipe refuses it. Select copied no GT settings.
+- **16-pre47** (`a238bae`): GT settings, picked 2026-12-04 as "everything Matter Manipulator
+  copies". The copy asks the server to read them (most aren't synced to the client), they
+  turn with the paste, and the server applies them to the machines it placed before the
+  pipes connect. MM's list minus covers, plus multiblock rotation and flip and the coke oven
+  hatch mode (MM doesn't copy that one). Installed as `mods/omniutilities-16-pre47.jar`
+  (16-pre46-dbg in `mods.bak-2026-12-05-omniutilities-16-pre46-dbg`); **the server needs it
+  too** (new packet). Not yet tested in game.
+- **Then:** 16-pre48 covers (items from inventory, backpacks or AE, the missing count, undo
+  gives them back), 16-pre49 saved schematics as a team list with file export and import,
+  16-pre50 cut and move, fill and replace.
 
 Design and safety rules: `docs/selection.md` in the mod repo.
 
