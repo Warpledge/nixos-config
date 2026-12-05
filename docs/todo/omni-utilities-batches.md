@@ -165,7 +165,14 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   pulled out of the multiblock editor first (16-pre43, no visible change, so Guide can reuse
   it later); turns and flips on all three axes and repeats per axis; handles move the whole
   box, each corner, each face and the paste ghost; it opens by middle-click, E or an Alt
-  menu row. Look and layout on the "Omni Selection Editor Picks" page.
+  menu row. Look and layout on the "Omni Selection Editor Picks" page, picked 2026-12-04:
+  `sel-editor: target=tabs handles=arrows big=shift4 nums=both turn=rows repeat=gap
+  actions=bar layout=sides show=all coords=abs x=[readout,faceClick,history,sizeLabels]`
+  (target tabs on top, Tab steps them; arrows with cube tips; Shift 4 and Ctrl 16; − value +
+  rows that also drag and type; a turn/flip row per axis; repeat count and gap per axis;
+  Copy/Cut/Paste/Save/Replace bar at the bottom; Box and Transform left, Repeat and
+  Clipboard right; world coordinates; Up/Forward readout, click a face to pick it, an edit
+  history panel, size on the box edges with a setting to turn it off).
 - **Then:** 16-pre44 three-axis transforms and the editor, 16-pre45 saved schematics as a
   team list with file export and import, 16-pre46 cut and move, fill and replace.
 
