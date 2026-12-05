@@ -79,6 +79,10 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   clicking (ServerStarting 2.8 s, ServerStarted 2.4 s); the slowest steps are Twist Space
   1.5 s, BetterQuesting 1.2 s and Galacticraft 1.0 s. Nothing worth cutting, so scope
   item 3 is done apart from JVM flags.
+- **Log check, 02:01 to 02:12 session (2026-12-05):** no errors or stack traces from
+  Omni Utilities or Craft Chain. Better Search logged about 170 caught
+  NullPointerExceptions on GT items while building its index (DEBUG, harmless; part of
+  its 0.6 s warm-up). The rest is the pack's usual texture and metadata noise.
 - **JVM flags (2026-12-05):** ZGC and compact headers were already set. Removed a
   leftover always-on JFR recording from the instance's `JvmArgs`. Untried, each needing
   two or three timed launches: an AppCDS archive (`-XX:+AutoCreateSharedArchive`; RFB
