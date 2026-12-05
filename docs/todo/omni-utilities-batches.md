@@ -183,7 +183,13 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   side, pipes and cables connect through GT's `connect`/`disconnect` as Matter Manipulator
   does, and box and hologram faces no longer flicker near block faces (polygon offset).
   Installed (16-pre44 in `mods.bak-2026-12-04-omniutilities-16-pre44`); **server needs it
-  too**. Not yet tested in game. Multiblock controllers' rotation and flip aren't copied yet.
+  too**. Multiblock controllers' rotation and flip aren't copied yet. **Tested 2026-12-04:**
+  flicker fixed; LV machines not placed at all (their cables connect as if they were); pipes
+  still unconnected. Leads for the next session: the client capture may read 0 connections
+  (`GtPasteCompat.connections` reads `MetaPipeEntity.mConnections`, which may not be synced
+  client side; 16-pre44's `GT5BlockSwapCompat.saveConnections` read the base tile's synced
+  byte), and GT cells now carry bits 29-31 (main facing; bit 31 is the sign bit), so check
+  every `SelPasteQueue` and `PacketSelect` path that reads `info` before the `mte` check.
 - **Then:** 16-pre46 saved schematics as a team list with file export and import, 16-pre47
   cut and move, fill and replace.
 
