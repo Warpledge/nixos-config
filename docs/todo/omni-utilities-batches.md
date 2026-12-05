@@ -201,7 +201,8 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   pipes connect. MM's list minus covers, plus multiblock rotation and flip and the coke oven
   hatch mode (MM doesn't copy that one). Installed as `mods/omniutilities-16-pre47.jar`
   (16-pre46-dbg in `mods.bak-2026-12-05-omniutilities-16-pre46-dbg`); **the server needs it
-  too** (new packet). Not yet tested in game.
+  too** (new packet). **Tested 2026-12-05** (single-player): the coke-oven row pastes
+  exactly like the original, fluid pipes and hatch modes included.
 - **Then:** 16-pre48 covers (items from inventory, backpacks or AE, the missing count, undo
   gives them back), 16-pre49 saved schematics as a team list with file export and import,
   16-pre50 cut and move, fill and replace.
