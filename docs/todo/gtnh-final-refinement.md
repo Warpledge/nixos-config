@@ -65,8 +65,17 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   took about 20 s on the 144 KB merged config, at startup and on every server join, from
   a quadratic lookbehind regex. Patched in the client jar with
   `docs/personal/.../GTNH/2.9.0/tools/ocularregex/` (same output, 0.17 s); details in that
-  folder's `mods.md` note. **To do:** check the next launch's Init time, and copy the
-  patched `-server.jar` to the dedicated server (built, not installed).
+  folder's `mods.md` note. Next launch: 57 s to the menu, Omni Ocular's Init 0.24 s. The
+  dedicated server's jar is patched too (original in its
+  `mods.bak-2026-12-05-omniocular-1.7.2-unpatched/`); not yet started on it.
+- **WTCT mixins never load (2026-12-05):** all 26 errors in the client log's `mixin`
+  ERROR lines are WTCT's late mixins, blocked by its own transformer exclusion (`mods.md`
+  has the cause). A patched jar from `tools/wtctexclusion/build.sh` lets them load. **To
+  do:** back up the world, install it on the client and server, and check the launch log
+  for mixin apply failures, then WTCT's NEI transfer and wireless terminal in game.
+  Worth reporting to 233max258/Wtcts-1.7.10 with the cause.
+- **NEI Guess stall:** a fix means moving `buildSnapshot` to a worker thread in a class
+  patch; left for later since it's one 1.5 s hitch per session. Report it upstream first.
 
 - **NEI Guess 1.2.2 stall (2026-12-04):** about 50 s after joining a world,
   `ClientSearchAliases.buildSnapshot` ran on the main thread for about 1.5 s, the only

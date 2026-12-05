@@ -1889,7 +1889,11 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   hash matches that release, checked 2026-11-06): ME combined work terminal, 63-slot extended buses,
   pattern auto-upload, wireless transceiver and upgrade cards. Built against 2.9.0-RC-1
   and AE2 `rv3-beta-1073`; the pack runs `rv3-beta-1095`, so the launch is the test. It
-  ships `en_US.lang`.
+  ships `en_US.lang`. None of its 26 late mixins (NEI, GT, wireless terminal, network)
+  load: `WtctCore`'s `@TransformerExclusions("com.asdflj.wtct.coremod")` also covers
+  `coremod.mixin`, so each fails with `PACKAGE_TRANSFORMER_EXCLUSION` (found
+  2026-12-05). `tools/wtctexclusion/build.sh` narrows the exclusion to the coremod's
+  other classes; built, not yet installed or tested.
 - **[GTNH Planner](https://github.com/jackwrichards/gtnh-planner-mod) 0.2.0-beta.3**
   (2026-11-09, client only; hash matches the release): in-game factory flowchart
   planner built on PlanNH. Add recipes from NEI with `+`, set a target rate or machine
