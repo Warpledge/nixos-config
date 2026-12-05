@@ -173,8 +173,13 @@ blank with facing and pipe connections; air only, with a Replace toggle for plai
   Copy/Cut/Paste/Save/Replace bar at the bottom; Box and Transform left, Repeat and
   Clipboard right; world coordinates; Up/Forward readout, click a face to pick it, an edit
   history panel, size on the box edges with a setting to turn it off).
-- **Then:** 16-pre44 three-axis transforms and the editor, 16-pre45 saved schematics as a
-  team list with file export and import, 16-pre46 cut and move, fill and replace.
+- **16-pre44** (`2b13bea`): turns and flips on all three axes (48 orientations), repeats with
+  a count and gap per axis, and the Selection editor with the picks above. Installed as
+  `mods/omniutilities-16-pre44.jar` (16-pre43 in `mods.bak-2026-12-04-omniutilities-16-pre43`).
+  **The server needs 16-pre44 too** (new KEEP bit in the paste plan). Not yet tested in game;
+  Cut and Save show disabled until 16-pre46 and 16-pre45.
+- **Then:** 16-pre45 saved schematics as a team list with file export and import, 16-pre46
+  cut and move, fill and replace.
 
 Design and safety rules: `docs/selection.md` in the mod repo.
 
