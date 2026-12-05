@@ -79,6 +79,10 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   clicking (ServerStarting 2.8 s, ServerStarted 2.4 s); the slowest steps are Twist Space
   1.5 s, BetterQuesting 1.2 s and Galacticraft 1.0 s. Nothing worth cutting, so scope
   item 3 is done apart from JVM flags.
+- **JVM flags (2026-12-05):** ZGC and compact headers were already set. Removed a
+  leftover always-on JFR recording from the instance's `JvmArgs`. Untried, each needing
+  two or three timed launches: an AppCDS archive (`-XX:+AutoCreateSharedArchive`; RFB
+  transforms most mod classes, so expect a few seconds at most) and `-Xms` equal to `-Xmx`.
 - **NEI Guess stall:** a fix means moving `buildSnapshot` to a worker thread in a class
   patch; left for later since it's one 1.5 s hitch per session. Report it upstream first.
   In the 2026-12-05 recording it was down to 0.33 s and 0.26 s.

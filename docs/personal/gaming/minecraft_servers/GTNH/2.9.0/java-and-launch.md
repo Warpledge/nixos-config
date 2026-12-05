@@ -28,7 +28,10 @@ Prism's `MinecraftInstance.cpp`), so the Aikar-style G1 flags in `prismlauncher.
 only reach the other instances. ZGC is generational-only on Java 25, so there is no
 `-XX:+ZGenerational`; removing `-XX:+UseZGC` falls back to G1.
 
-Memory is overridden too (`OverrideMemory=true`, 14336 MB min and max). A GC log from a
+Memory is overridden too (`OverrideMemory=true`; on 2026-12-05 the 2.9.2 instance had 4096
+MB min and 14208 MB max). A leftover `-XX:StartFlightRecording` at the front of its
+`JvmArgs` profiled every session until it was removed on 2026-12-05; start JFR with `jcmd`
+when needed instead. A GC log from a
 21-minute session on the laptop server at 12 GB (2026-11-07) showed a steady 5-6 GB live
 set but five allocation stalls of 50-107 ms. They lined up with five Waystones teleports
 of 1k-3k blocks, where Angelica and Distant Horizons rebuild the whole view at once and
