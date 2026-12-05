@@ -72,9 +72,13 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   ERROR lines are WTCT's late mixins, blocked by its own transformer exclusion (`mods.md`
   has the cause). A patched jar from `tools/wtctexclusion/build.sh` lets them load.
   Installed on the client only on 2026-12-05 (original in
-  `mods.bak-2026-12-05-wtct-1.0.63-rc1-unpatched/`). **To do:** check the next launch log
-  for mixin apply failures, test WTCT's NEI transfer and wireless terminal in a test
-  world, then the server.
+  `mods.bak-2026-12-05-wtct-1.0.63-rc1-unpatched/`). Next launch: all 26 applied, no
+  mixin errors, items fine in game; only its crafting-status icon turns itself off
+  (AE2 field not found in this build). **To do:** the server jar.
+- **World join (2026-12-05):** the 13 GB test world reached ServerStarted 9 s after
+  clicking (ServerStarting 2.8 s, ServerStarted 2.4 s); the slowest steps are Twist Space
+  1.5 s, BetterQuesting 1.2 s and Galacticraft 1.0 s. Nothing worth cutting, so scope
+  item 3 is done apart from JVM flags.
   Worth reporting to 233max258/Wtcts-1.7.10 with the cause.
 - **NEI Guess stall:** a fix means moving `buildSnapshot` to a worker thread in a class
   patch; left for later since it's one 1.5 s hitch per session. Report it upstream first.
