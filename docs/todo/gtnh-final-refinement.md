@@ -55,6 +55,19 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
 
 ## Found so far
 
+- **Load-time breakdown (2026-12-05):** launch to main menu took 93 s (FML's `Bar Step`
+  timings in `fml-client-latest.log`): Construction 4 s, PreInit 15 s, Init 44 s, PostInit
+  12 s, LoadComplete 7 s. Omni Ocular's Init alone was 35 s; next were GregTech 7.2 s in
+  total, Twist Space Technology 4.0 s and NEI 2.3 s, nothing else over 1.6 s. So after the
+  Omni Ocular fix below, the rest is spread thin; the next look is the JVM flags and
+  Twist Space's ServerStarted/LoadComplete work (1.9 s and 1.5 s).
+- **Omni Ocular config merge, fixed (2026-12-05):** `XMLConfigHandler.escapeTagBodies`
+  took about 20 s on the 144 KB merged config, at startup and on every server join, from
+  a quadratic lookbehind regex. Patched in the client jar with
+  `docs/personal/.../GTNH/2.9.0/tools/ocularregex/` (same output, 0.17 s); details in that
+  folder's `mods.md` note. **To do:** check the next launch's Init time, and copy the
+  patched `-server.jar` to the dedicated server (built, not installed).
+
 - **NEI Guess 1.2.2 stall (2026-12-04):** about 50 s after joining a world,
   `ClientSearchAliases.buildSnapshot` ran on the main thread for about 1.5 s, the only
   main-thread stall after joining. It rebuilds when NEI's item index or its word list

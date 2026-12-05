@@ -962,8 +962,13 @@ default): on 2026-11-10 it overwrote eight English scripts with Chinese ones, ad
 `config/OmniOcular/oo-backup/`. On 2026-11-15 the client got the English files back from
 there, `gtnhConfigAutoUpdate=false`, and `forceUseClientXml=true` so a server's copy can't
 override them; the upstream files are in `config/OmniOcular.upstream-zh-2026-11-10/`. The
-server needs the same. 1.7.2 still stalls on the config merge for
-10+ seconds at startup; the fix is in a commit after the release. The English scripts
+server needs the same. 1.7.2 stalls on the config merge: its `TAG_BODY_REGEX` has an
+unbounded lookbehind, so `escapeTagBodies` is quadratic, about 20 s at startup (35 s of the
+client's 93 s load on 2026-12-05) and again on each server join. Upstream fixed it in
+`fcecf96` (2026-10-17), not yet released. Until then `tools/ocularregex/build.sh` bounds the
+lookbehind in the jar (same matches, 0.17 s); the client jar was patched on 2026-12-05, the
+unpatched one is in `mods.bak-2026-12-05-omniocular-1.7.2-unpatched/`. Rerun it on a new
+release that doesn't include `fcecf96`. The English scripts
 came from the CCYF78 pack, which wrote line breaks as `"\\n"`; 1.7.x prints that
 literally, so multi-line fields overlapped the next column. On 2026-11-20 every `"\\n"` in
 `GregTech5U.xml`, `Avaritia.xml` and `AWWayofTime.xml` became `"\n"` (what the upstream
