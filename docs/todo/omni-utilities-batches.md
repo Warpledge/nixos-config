@@ -144,6 +144,24 @@ layouts. `OmniHudWidget.box()` is a default hook Craft Chain's plan widget can a
 later; until then it only clips. Installed as `mods/omniutilities-16-pre40.jar` (old one
 in `mods.bak-2026-12-04-omniutilities-16-pre39`). Client-only.
 
+## Quick-todo 2: Select mode (copy, paste, schematics)
+
+**Status (2026-12-04):** step 1 of 3 built, not yet tested in game. Picks from the "Omni
+Select Mode Picks" page: sky, Select and Paste sub-modes, box with faint faces, preview-look
+ghost, missing items red and counted, ghost follows the aim, right-click pastes, R/M turn
+and mirror, Shift + scroll repeats, full HUD, Saved-style rows, auto names, an outline per
+repeat, ghost kept after a paste. Freeze is F, not Alt (Alt opens the menu). Machines paste
+blank with facing and pipe connections; air only, with a Replace toggle for plain blocks.
+
+- **16-pre41** (`75725bf`): box, copy, ghost, turn, mirror, repeat, paste from inventory,
+  backpacks and AE, undo. Installed as `mods/omniutilities-16-pre41.jar` (old one in
+  `mods.bak-2026-12-04-omniutilities-16-pre40`). **The server needs 16-pre41 too.** Doors,
+  beds, redstone and signs aren't copied yet (no `ItemBlock`).
+- **16-pre42:** saved schematics as a team list with previews; file export and import.
+- **16-pre43:** cut and move; fill and replace in the box.
+
+Design and safety rules: `docs/selection.md` in the mod repo.
+
 ## Batch 4: inspection mode (several sessions, plan first)
 
 - **2.** Inspection mode with sub-modes per network (GT cables, pipes, AE2, Ender IO),
