@@ -70,9 +70,11 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
   `mods.bak-2026-12-05-omniocular-1.7.2-unpatched/`); not yet started on it.
 - **WTCT mixins never load (2026-12-05):** all 26 errors in the client log's `mixin`
   ERROR lines are WTCT's late mixins, blocked by its own transformer exclusion (`mods.md`
-  has the cause). A patched jar from `tools/wtctexclusion/build.sh` lets them load. **To
-  do:** back up the world, install it on the client and server, and check the launch log
-  for mixin apply failures, then WTCT's NEI transfer and wireless terminal in game.
+  has the cause). A patched jar from `tools/wtctexclusion/build.sh` lets them load.
+  Installed on the client only on 2026-12-05 (original in
+  `mods.bak-2026-12-05-wtct-1.0.63-rc1-unpatched/`). **To do:** check the next launch log
+  for mixin apply failures, test WTCT's NEI transfer and wireless terminal in a test
+  world, then the server.
   Worth reporting to 233max258/Wtcts-1.7.10 with the cause.
 - **NEI Guess stall:** a fix means moving `buildSnapshot` to a worker thread in a class
   patch; left for later since it's one 1.5 s hitch per session. Report it upstream first.

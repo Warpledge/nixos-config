@@ -1893,7 +1893,7 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   load: `WtctCore`'s `@TransformerExclusions("com.asdflj.wtct.coremod")` also covers
   `coremod.mixin`, so each fails with `PACKAGE_TRANSFORMER_EXCLUSION` (found
   2026-12-05). `tools/wtctexclusion/build.sh` narrows the exclusion to the coremod's
-  other classes; built, not yet installed or tested.
+  other classes; on the client since 2026-12-05, not yet tested or on the server.
 - **[GTNH Planner](https://github.com/jackwrichards/gtnh-planner-mod) 0.2.0-beta.3**
   (2026-11-09, client only; hash matches the release): in-game factory flowchart
   planner built on PlanNH. Add recipes from NEI with `+`, set a target rate or machine
