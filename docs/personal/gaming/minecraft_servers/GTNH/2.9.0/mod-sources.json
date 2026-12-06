@@ -17,7 +17,7 @@
     {"name": "Omni Utilities", "jar": "^omni(hand|miner|utilities)-", "side": "B", "source": "local:~/Projects/ezminer-balanced", "note": "warpledge's own fork of EZMiner 6.6 (GTO Ultimine block limits, per-mode feature switches, Logistics), called Omni Miner until 15-pre8 and Omni Hand until 16-pre1, and merged Omni Tweaks by 16-pre8; see mods.md. Side B, so the server needs the same jar. Upstream is tracked by the parked EZMiner entry."},
     {"name": "EZMiner", "status": "parked", "lastTried": "6.6", "side": "B", "source": "github:czqwq/EZMiner", "asset": "^EZMiner-", "note": "Upstream of Omni Utilities, never installed again. On a new release, read its changes and port into ~/Projects/ezminer-balanced only what's needed (crash, 2.9 or pack fixes), then bump lastTried."},
     {"name": "EZNuclear", "jar": "^eznuclear-", "side": "B", "source": "github:czqwq/EZNuclear", "asset": "^eznuclear-.*\\+.*\\.jar$"},
-    {"name": "EZStorage", "jar": "^ezstorage-", "side": "B", "source": "modrinth:ezstorage", "note": "scripts/simplestorage_gregified.zs names its ids; recheck them on a bump."},
+    {"name": "EZStorage", "status": "parked", "lastTried": "1.8.4", "jar": "^ezstorage-", "side": "B", "source": "modrinth:ezstorage", "note": "Parked on 2026-12-06 with 1.8.4 installed: 1.8.5 shipped without a changelog. On a retry, recheck the ids named in scripts/simplestorage_gregified.zs."},
     {"name": "Programmable Hatches", "jar": "^programmablehatches-", "side": "B", "source": "github:reobf/Programmable-Hatches-Mod"},
     {"name": "NH-Utilities", "jar": "^NHUtilities-", "side": "B", "source": "github:Keriils/NH-Utilities"},
     {"name": "YesSteveModel Unofficial", "jar": "^ysmu-", "side": "B", "source": "github:czqwq/YesSteveModel-Unofficial"},
