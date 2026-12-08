@@ -1787,6 +1787,14 @@ hand, and the active Eclipse setup does not use it. None of the three names 2.9,
 `backups/replaced-mods/2026-12-08/` on the client. The side B updates (Twist,
 GT-Miao-Blueprint and Core, AE2Things) are not installed yet.
 
+**2026-12-08, hand-added: two client-only mods.** Reflex AntiLag 1.1.6 is frame pacing
+in the style of NVIDIA Reflex that works on any GPU and needs MixinBootstrap. Its jar
+carries CurseForge's file name, `reflex-forge-1.1.6-1.7.10.jar`, but is byte-identical
+to the Modrinth 1.1.6 build, so the check matches it by hash. Living Horizons
+1.14.3+1.7.10 adds depth haze, sun glare, swaying grass, water ripples and ambient
+wildlife without shaders, and needs UniMixins; CurseForge is its only page. Neither is
+in the 2.9 pack, and both are now in `mod-sources.json` as side C.
+
 ### The server, upgraded to 2.9.2 on 2026-11-27
 
 The laptop's played server, copied to the desktop, became
