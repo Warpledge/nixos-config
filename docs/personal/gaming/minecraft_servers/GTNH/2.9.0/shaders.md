@@ -186,6 +186,12 @@ Faithful x32 base instead, so:
   doesn't name this combination, so try removing it if a block looks wrong. Without it,
   Ztones Lave stops reflecting: only Neon Horizons has `_s` maps for most variants,
   `KuraReflectionsGTNH` only for (8) and (12) (off 2026-11-06 to 2026-11-17).
+- `Neon.Horizons.v1.2.zip` is authored for Complementary; the `- Eclipse-Photon` copy is
+  tuned for Eclipse and Photon. `GTNH Addon Speculars - Complementary.zip` and
+  `GTNH CTM Speculars - Complementary.zip` are the Eclipse coverage with Complementary
+  values; the `- Eclipse` specular packs are for Eclipse. Generate the Complementary
+  packs with `eclipse-tuning/generate_addon_speculars_complementary.py` and
+  `generate_ctm_speculars_complementary.py`.
 
 Also in `resourcepacks/` since 2026-11-06, not enabled when added:
 `Modernity-2.9.x-fa35a3d` (Modernity-GTNH weekly 2026-10-26),
@@ -214,9 +220,10 @@ and can be removed.
 
 ### Switching back
 
-Set `shaderPack=ComplementaryUnbound_r5.8.1 + EuphoriaPatches_1.9.3` and drop the four
-Kura packs, in game or in the two files from the install steps. ChromaPatch can stay in
-`mods/`.
+Set `shaderPack=ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.6` and drop the four
+Kura packs, in game or in the two files from the install steps. For Complementary, enable
+the standard `Neon.Horizons.v1.2.zip` and the `- Complementary` addon and CTM speculars;
+the `- Eclipse` variants are for Eclipse. ChromaPatch can stay in `mods/`.
 
 ## NeonTech
 
@@ -231,29 +238,34 @@ The guide (last updated 2026-07-01) was tested with:
 
 - GTNH 2.9.x
 - Angelica 2.1.32 (the pack ships 2.2.43)
-- Complementary Unbound 5.8.1
-- Euphoria Patches 1.9.3
+- Complementary Unbound 5.10.1
+- Euphoria Patches 1.11.6
 
-The config works on newer releases, but its values then have to be copied across by
-hand. Complementary Reimagined 5.7 is not compatible with 2.9; the GTNH wiki gives
-5.6.1 for 2.8.x and 5.8.1 or newer for 2.9.x.
+The 5.8.1 / 1.9.3 pair was the earlier tested set; its values were copied into
+`ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.6.txt` by hand. The config works
+on newer releases, but its values then have to be copied across by hand. Complementary
+Reimagined 5.7 is not compatible with 2.9; the GTNH wiki gives 5.6.1 for 2.8.x and
+5.8.1 or newer for 2.9.x.
 
 ### Install
 
-1. Complementary Unbound from <https://www.complementary.dev/shaders/> into
-   `shaderpacks/`.
-2. Euphoria Patches for Forge 1.7.10 into `mods/`; it detects Unbound and writes a
-   patched variant into `shaderpacks/` on first launch.
+1. Complementary Unbound 5.10.1 (`ComplementaryUnbound_r5.10.1.zip`) from
+   <https://www.complementary.dev/shaders/> into `shaderpacks/`.
+2. Euphoria Patches 1.11.6 for Forge 1.7.10 into `mods/`; it detects Unbound and writes
+   a patched variant into `shaderpacks/` on first launch.
 3. Neon Horizons v1.2 (`Neon.Horizons.v1.2.zip`) from
    <https://github.com/S4mpsa/NeonHorizons/releases> into `resourcepacks/`.
 4. The NeonTech config zip (`NeonTech Shader v1.1.zip`), unzipped into `shaderpacks/`.
-   It holds a single settings file, `ComplementaryUnbound_r5.8.1 + EuphoriaPatches_1.9.3.txt`,
-   which must carry the patched pack's exact name.
-5. Enable Neon Horizons under Resource Packs, and the patched Unbound pack under Video
-   Settings, Shader Packs.
+   It holds a single settings file,
+   `ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.6.txt`, which must carry the
+   patched pack's exact name.
+5. Enable the standard `Neon.Horizons.v1.2.zip`, `GTNH Addon Speculars - Complementary.zip`
+   and `GTNH CTM Speculars - Complementary.zip` under Resource Packs, and the patched
+   Unbound pack under Video Settings, Shader Packs.
 
-The settings file names the patched pack, so install the tested pair. With newer
-versions the file has to be renamed and its values copied by hand.
+The settings file names the patched pack, so keep the `.txt` name in step with the
+folder. The 5.10.1 / 1.11.6 pair is newer than the guide; its values were copied from
+the 1.9.3 file, so retune the material and reflection settings if the look is off.
 
 ### Settings
 
@@ -271,10 +283,11 @@ versions the file has to be renamed and its values copied by hand.
 
 ### Files kept
 
-Its files stay in place while Eclipse is active: `ComplementaryUnbound_r5.8.1.zip`, the
-patched folder and its `.txt` in `shaderpacks/`, `Neon.Horizons.v1.2.zip`, and the Euphoria
-Patcher jar. The patches from the earlier Eclipse and Photon experiments are in
-`.minecraft/eclipse-tuning/`.
+Its files stay in place while Eclipse is active: `ComplementaryUnbound_r5.10.1.zip`, the
+patched folder and its `.txt` in `shaderpacks/`, `Neon.Horizons.v1.2.zip`, the
+`- Complementary` addon and CTM speculars, and the Euphoria Patcher jar. The earlier
+5.8.1 / 1.9.3 base and patched folder are kept for rollback. The patches from the earlier
+Eclipse and Photon experiments are in `.minecraft/eclipse-tuning/`.
 
 ### Extra mods
 
