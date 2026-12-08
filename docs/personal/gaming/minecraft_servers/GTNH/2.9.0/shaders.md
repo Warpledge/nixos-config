@@ -192,6 +192,9 @@ Faithful x32 base instead, so:
   values; the `- Eclipse` specular packs are for Eclipse. Generate the Complementary
   packs with `eclipse-tuning/generate_addon_speculars_complementary.py` and
   `generate_ctm_speculars_complementary.py`.
+- `POM Bricks and Steel Casings v1 (rebuilt).zip` (2026-12-08) restores the deleted v1
+  normal maps for bricks and steel casings; v5 was bricks only. The MyCTMLib 1.5.1
+  PBR/CTM fix is the retry; the generator is `eclipse-tuning/regen_pom_v1.py`.
 
 Also in `resourcepacks/` since 2026-11-06, not enabled when added:
 `Modernity-2.9.x-fa35a3d` (Modernity-GTNH weekly 2026-10-26),
@@ -245,7 +248,10 @@ The 5.8.1 / 1.9.3 pair was the earlier tested set; its values were copied into
 `ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.6.txt` by hand. The config works
 on newer releases, but its values then have to be copied across by hand. Complementary
 Reimagined 5.7 is not compatible with 2.9; the GTNH wiki gives 5.6.1 for 2.8.x and
-5.8.1 or newer for 2.9.x.
+5.8.1 or newer for 2.9.x. On 2026-12-08 the 5.10.1 / 1.11.6 pair worked with the
+standard Neon Horizons and the two `- Complementary` specular packs; keeping the
+`- Eclipse` packs enabled had caused a two-second shader reload loop and an invisible
+world.
 
 ### Install
 
