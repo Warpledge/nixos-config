@@ -195,6 +195,9 @@ Faithful x32 base instead, so:
 - `POM Bricks and Steel Casings v1 (rebuilt).zip` (2026-12-08) restores the deleted v1
   normal maps for bricks and steel casings; v5 was bricks only. The MyCTMLib 1.5.1
   PBR/CTM fix is the retry; the generator is `eclipse-tuning/regen_pom_v1.py`.
+- `POM Extras v1.zip` (2026-12-08) adds 44 vanilla normal maps, 110 GT casing maps and
+  377 Chisel lab/factory/technical/metals maps; enable it above the v1 pack. The
+  generator is `eclipse-tuning/regen_pom_extras.py`.
 
 Also in `resourcepacks/` since 2026-11-06, not enabled when added:
 `Modernity-2.9.x-fa35a3d` (Modernity-GTNH weekly 2026-10-26),
