@@ -258,11 +258,20 @@ as `mods/omniutilities-16-pre49.jar` (16-pre48 in
 `mods.bak-2026-12-09-omniutilities-16-pre48`); the laptop server still needs 16-pre48 or
 later.
 
-**16-pre50 (built 2026-12-09, untested in game):** mod repo `b94cdac`. The HUD card now
+**16-pre50 (built and tested OK 2026-12-09):** mod repo `b94cdac`. The HUD card now
 shows Inspect's live lines (network, totals, warnings, look readout), and the side panel is
 only as tall as its rows, scrolling at the bottom of the screen. Installed as
 `mods/omniutilities-16-pre50.jar` (16-pre49 in `mods.bak-2026-12-09-omniutilities-16-pre49`).
 The later builds move up one: GT pipes 16-pre51, AE2 + EnderIO 16-pre52, Find tab 16-pre53.
+
+**16-pre51 (built 2026-12-09, untested in game):** mod repo `3a7326f`, saved areas (picks
+on the "Omni Saved Areas Picks" page). A team list of bases (the whole base's box, its master
+view) and sections inside them, 128 per team, in an Alt menu widget and a Saved panel tab;
+selecting one scans it, middle-click or View opens the base view, Select's editor edits a box,
+and a section outside its base grows the base. Installed as `mods/omniutilities-16-pre51.jar`
+(16-pre50 in `mods.bak-2026-12-09-omniutilities-16-pre50`). **New packet: the laptop server
+needs this jar.** Later builds move up again: GT pipes 16-pre52, AE2 + EnderIO 16-pre53, Find
+tab 16-pre54.
 
 ## Not in these batches
 
