@@ -228,8 +228,18 @@ All four sub-modes and the base view are in this batch, as 16-pre48 framework + 
 16-pre49 base view, 16-pre50 GT pipes, 16-pre51 AE2 + EnderIO, 16-pre52 Locator. Scans
 read only the player's team claims and unclaimed chunks (ops bypass). No placed block;
 live monitoring comes later as HUD widgets. Select's covers, schematics and cut move to
-16-pre53 onward. Look picks are on the "Omni Inspection Picks" artifact; no UI code
-before they're back.
+16-pre53 onward. Look picks are on the "Omni Inspection Picks" artifact.
+
+**Picks (2026-12-09):** `inspect: colour=pale farm=wheat look=omni subs=split box=reuse
+refresh=live scale=heat route=flow xray=faded marks=[src,sink,trans,buf,warn,loss]
+tip=shift tipPos=world panel=right tabs=[overview,parts,buffers,warnings,find]
+tabStyle=top pfilter=[text,cats,group,sort] locator=tab warnClick=beam pipeLook=both
+io=arrows ae=usage search=panel results=dist found=outline outside=dim layers=bar
+top=button hud=[net,totals,warns]`. Inspect is pale phosphor green and Farming's default
+turns wheat. Sub-modes are Power, Pipes, AE2 and EnderIO; the Locator is a Find tab in
+every panel instead of a sub-mode. The panel has tabs (Overview, Parts, Buffers,
+Warnings, Find) and the Parts list scrolls, with a filter, category chips, sort and
+grouping.
 
 ## Not in these batches
 
