@@ -231,6 +231,17 @@ Kura packs, in game or in the two files from the install steps. For Complementar
 the standard `Neon.Horizons.v1.2.zip` and the `- Complementary` addon and CTM speculars;
 the `- Eclipse` variants are for Eclipse. ChromaPatch can stay in `mods/`.
 
+Coloured blocklight in Complementary is Advanced Color Tracing (`COLORED_LIGHTING`, under
+Performance Settings): `0` is off, and the bundled profiles turn it on from VERYHIGH up.
+The settings file has `384` (12 chunks) and it needs shadows on. Light colours come from
+block IDs `21000` to `21024` in `shaders/blockProperties/1.7.10/block.properties`, one
+group per dye colour (white, brown, red, orange, yellow, lime, green, cyan, light blue,
+blue, purple, magenta, pink); the merged `block.properties` is generated from that folder.
+Euphoria ships the ProjectRed illumar lamps there but not ExtraUtilities' colour lightgems
+or Chisel anti-blocks, so `ExtraUtilities:color_lightgem` and `chisel:antiBlock` were
+added on 2026-12-09 in both files, using ChromaPatch's GTNH mapping. Another lamp family
+goes in by listing its 1.7.10 name under the group for its dye colour.
+
 ## NeonTech
 
 NeonTech is S4mpsa's Euphoria Patches configuration for GTNH 2.9: neon emissives and
