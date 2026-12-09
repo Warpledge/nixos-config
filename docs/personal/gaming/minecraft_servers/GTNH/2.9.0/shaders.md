@@ -200,8 +200,10 @@ Faithful x32 base instead, so:
   The generator is `eclipse-tuning/regen_pom_extras.py`. MyCTMLib lays a compact sheet
   out in padded 2x2 cells (8 px around each 16 px unit, so 32x32 becomes 64x64), and
   the CTM map is written as `<sheet>_ctm_n.png` in that same padded layout. A map cut
-  from the raw sheet lands 8 px off and breaks the connection seams. 59 animated
-  sheets and the glass, glow, lamp, overlay and active families are skipped.
+  from the raw sheet lands 8 px off and breaks the connection seams. Alpha stays in a
+  240-254 band: Complementary reads it as POM height, and a full luminance range turns
+  every texture into carved crystal. 59 animated sheets and the glass, glow, lamp,
+  overlay and active families are skipped.
 
 Also in `resourcepacks/` since 2026-11-06, not enabled when added:
 `Modernity-2.9.x-fa35a3d` (Modernity-GTNH weekly 2026-10-26),
