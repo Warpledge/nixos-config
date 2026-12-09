@@ -1795,12 +1795,18 @@ update check reports it as baseline-unknown. Twist's `TwistSpaceTechnology.cfg` 
 moved to `backups/reset-configs/2026-12-08/` on both sides and will regenerate; it
 held only defaults. Client only: MyCTMLib 1.5.2-292, whose one commit adds CTM face
 connection, and Angelica 2.2.47 → 2.2.52, taken to test the camera crash that 2.2.49
-and 2.2.50 hit against MIAOKATZE Core. Angelica also adds fluid culling, a
-video-settings API for mods and defaults terrain multi-draw to Auto. Translation diff:
-Blueprint has 14 new strings, Wireless 2 (version lines in its log), nothing moved, so
-`tsvtool.py rekey` has nothing to do. Old jars are in `backups/replaced-mods/2026-12-08/`
-on both sides; if Angelica crashes at launch, restore `angelica-2.2.47.jar` from the
-client's copy.
+and 2.2.50 hit against MIAOKATZE Core. Translation diff: Blueprint has 14 new strings,
+Wireless 2 (version lines in its log), nothing moved, so `tsvtool.py rekey` has
+nothing to do. Old jars are in `backups/replaced-mods/2026-12-08/` on both sides.
+
+Angelica 2.2.52 still fails: a white screen while loading the world, then
+`NoSuchMethodError: 'int org.embeddedt.embeddium.impl.render.chunk.RenderSection.getLastSubmittedFrame()'`
+from `miaokatzecore.client.camera.slice.SliceMeshes.uploaded`, called from Angelica's
+`AngelicaRenderSectionManager.uploadChunks` during the shader shadow pass. It is the
+camera slice again, so Angelica is back on 2.2.47 and 2.2.52 is in
+`backups/replaced-mods/2026-12-08/` on the client. Angelica 2.2.49 and later will not
+work until Core's camera slice calls the new method. Fluid culling, the video-settings
+API and multi-draw Auto stay unavailable until then.
 
 **2026-12-08, hand-added: two client-only mods.** Reflex AntiLag 1.1.6 is frame pacing
 in the style of NVIDIA Reflex that works on any GPU and needs MixinBootstrap. Its jar
