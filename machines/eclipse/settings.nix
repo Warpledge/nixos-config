@@ -19,7 +19,7 @@
       media.moku = true;
       media.boorusama = true;
       defaultApps.fileManager = "duxFiles";
-      fileBrowsers.nautilus = true;
+      fileBrowsers.nautilus = false;
       fileBrowsers.yazi = false;
       claudeDesktop.enable = true;
       artcraft.photocraft = false;
@@ -49,7 +49,7 @@
       dev.node = false;
       dev.rust = false;
       editors.helix = false;
-      fileBrowsers.duxFiles = false;
+      fileBrowsers.duxFiles = true;
       gaming.satisfactoryModManager = false;
       gaming.r2modman = false;
       gaming.ludusavi = false;
