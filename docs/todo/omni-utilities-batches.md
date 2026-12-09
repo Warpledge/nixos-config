@@ -241,7 +241,7 @@ every panel instead of a sub-mode. The panel has tabs (Overview, Parts, Buffers,
 Warnings, Find) and the Parts list scrolls, with a filter, category chips, sort and
 grouping.
 
-**16-pre48 (built 2026-12-09, untested in game):** mod repo `07e6866` (Inspect group,
+**16-pre48 (built and tested OK 2026-12-09):** mod repo `07e6866` (Inspect group,
 key I; right-click a cable or GT machine to follow its power net, two blocks for a box,
 Enter takes Select's box; server scan on GT's analyzer with claim filter; x-ray routes,
 role outlines, warnings, look tag, HUD) and `03d6ba2` (side panel: Overview, Parts,
@@ -249,6 +249,14 @@ Buffers, Warnings; E frees the mouse; a click raises a 10 s beam). The Find tab 
 16-pre52. Installed as `mods/omniutilities-16-pre48.jar` (16-pre47 in
 `mods.bak-2026-12-09-omniutilities-16-pre47`); **the laptop server needs it too** (new
 packet). Design and status: `docs/inspection.md` in the mod repo.
+
+**16-pre49 (built 2026-12-09, untested in game):** mod repo `91d604c`, the base view.
+Middle-click the scanned area, or the Base view button in E's panel, to orbit it with the
+editor camera; the world outside is dimmed, the layer bar has Power (the rest greyed until
+their builds) and Top. Hovering a part shows its tag, clicking raises the beam. Installed
+as `mods/omniutilities-16-pre49.jar` (16-pre48 in
+`mods.bak-2026-12-09-omniutilities-16-pre48`); the laptop server still needs 16-pre48 or
+later.
 
 ## Not in these batches
 
