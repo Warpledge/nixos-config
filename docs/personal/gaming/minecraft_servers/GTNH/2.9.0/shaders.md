@@ -309,6 +309,12 @@ Eclipse and Photon experiments are in `.minecraft/eclipse-tuning/`.
   and ReSTIR is optional. Expect lower FPS in large bases; GregTech LEDs and the AE2
   controller do not give light yet. Settings: `photonics/photonics.properties` and the
   shader's Photonics screen.
+- **Living Horizons** (see [mods.md](./mods.md)): built for vanilla looks, not shaders.
+  Its `sunShadows` and `contactShadows` capture each entity mid-frame and switch buffers,
+  which makes mobs flicker invisible under Eclipse; keep both off. Its fog, sky, colour
+  grading, lightmap warmth, shadows and water-surface effects duplicate the shader and
+  should be off too. Ground decor, particles, critters, the Wind & Waves sway and slanted
+  rain are safe to keep.
 - **Better Foliage** was tried at 1.2.4 and removed. `separateAo = false` did fix the
   black foliage, but the mod was too buggy under 2.9, so that key is back at its default
   `true`. If it is reinstalled, set it in the generated patched folder's

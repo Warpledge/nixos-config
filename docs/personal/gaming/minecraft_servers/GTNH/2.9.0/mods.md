@@ -1821,7 +1821,11 @@ carries CurseForge's file name, `reflex-forge-1.1.6-1.7.10.jar`, but is byte-ide
 to the Modrinth 1.1.6 build, so the check matches it by hash. Living Horizons
 1.14.3+1.7.10 adds depth haze, sun glare, swaying grass, water ripples and ambient
 wildlife without shaders, and needs UniMixins; CurseForge is its only page. Neither is
-in the 2.9 pack, and both are now in `mod-sources.json` as side C.
+in the 2.9 pack, and both are now in `mod-sources.json` as side C. Living Horizons is a
+no-shader mod: its `sunShadows` and `contactShadows` hook the entity draw to capture
+shadow casters, which makes mobs flicker under Eclipse. Keep those off with a shader;
+its fog, sky, grading and water effects also duplicate one. The split is in
+[shaders.md](./shaders.md#extra-mods).
 
 ### The server, upgraded to 2.9.2 on 2026-11-27
 
