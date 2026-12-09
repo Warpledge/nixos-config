@@ -237,10 +237,18 @@ The settings file has `384` (12 chunks) and it needs shadows on. Light colours c
 block IDs `21000` to `21024` in `shaders/blockProperties/1.7.10/block.properties`, one
 group per dye colour (white, brown, red, orange, yellow, lime, green, cyan, light blue,
 blue, purple, magenta, pink); the merged `block.properties` is generated from that folder.
-Euphoria ships the ProjectRed illumar lamps there but not ExtraUtilities' colour lightgems
-or Chisel anti-blocks, so `ExtraUtilities:color_lightgem` and `chisel:antiBlock` were
-added on 2026-12-09 in both files, using ChromaPatch's GTNH mapping. Another lamp family
-goes in by listing its 1.7.10 name under the group for its dye colour.
+Euphoria shipped only part of the set, so the 13 groups were filled on 2026-12-09 with
+everything ChromaPatch gives Eclipse and Photon: ProjectRed lamps, ExtraUtilities colour
+lightgems, greenscreens and the chandelier, Chisel anti-blocks and torch7, Botania shiny
+flowers and blaze block, Natura glowshrooms and thornvines, sciencenotleisure glow blocks
+and water candle, Blood Arsenal lamps, Thaumic Horizons crystal, fether glow flowers,
+Twilight Forest firefly jar and Troll Ber, Ztones lampf, Biomes O' Plenty coral and
+crystal, Galacticraft Mars cavern vines, witchery glintweed and the AE2 quartz lamp. The
+entries are in the 1.7.10 fragment and the merged file. Another lamp family goes in by
+listing its 1.7.10 name under the group for its dye colour.
+
+Photon's ChromaPatch mapping is the full set; Eclipse's Warpledge Edit carries a smaller
+one, so Photon is missing nothing from it.
 
 ## NeonTech
 
