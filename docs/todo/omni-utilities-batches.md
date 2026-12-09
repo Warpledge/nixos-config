@@ -15,6 +15,10 @@ Added 2026-12-03.
   added in 16-pre15) are where items 7 and 8 live, so those two are CraftChain changes.
 - Each built jar goes into the 2.9.2 client's `mods/` folder (the old one moved to a
   dated `mods.bak-*` folder first).
+- The server played on runs on the laptop (legion). The desktop's server folder is an
+  older test copy, so "the server needs X" below means the laptop's.
+- Quick-todo 5's Lay pipe run mode (2026-12-09) didn't work out. It's parked on the mod
+  repo's `feature/logistics-lay` branch, off `balanced`.
 
 ## Batch 1: small and contained (this session)
 
@@ -217,6 +221,15 @@ Design and safety rules: `docs/selection.md` in the mod repo.
   (GT energy net load, EU/t, amps, losses, warnings, a panel and a Grid Monitor
   block; server-side scan synced to the client), then the Contents sub-mode (the
   Locator). Needs its own plan approved before any code.
+
+**Status (2026-12-09):** plan approved (`~/.claude/plans/rosy-watching-hinton.md`).
+Power uses GT 5.09.54's own Network Analyzer maths (`PowerNetworkBuilder`) on the server.
+All four sub-modes and the base view are in this batch, as 16-pre48 framework + Power,
+16-pre49 base view, 16-pre50 GT pipes, 16-pre51 AE2 + EnderIO, 16-pre52 Locator. Scans
+read only the player's team claims and unclaimed chunks (ops bypass). No placed block;
+live monitoring comes later as HUD widgets. Select's covers, schematics and cut move to
+16-pre53 onward. Look picks are on the "Omni Inspection Picks" artifact; no UI code
+before they're back.
 
 ## Not in these batches
 
