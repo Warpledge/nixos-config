@@ -235,9 +235,11 @@ and can be removed.
 Set `shaderPack=ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.6` and drop the four
 Kura packs, in game or in the two files from the install steps. For Complementary, enable
 the standard `Neon.Horizons.v1.2.zip` and the `- Complementary` addon and CTM speculars;
-the `- Eclipse` variants are for Eclipse. ChromaPatch can stay in `mods/`. Set **POM** on
-under Custom PBR settings: the POM packs supply `_n` maps only and do nothing while it is
-off. `GENERATED_NORMALS` can stay on; it fills blocks without a `_n` map.
+the `- Eclipse` variants are for Eclipse. ChromaPatch can stay in `mods/`. **RP Support**
+must be **labPBR** (or seuspbr); **Integrated PBR+** ignores the resource pack's `_n` and
+`_s` maps and builds its own materials from the albedo. Set **POM** on under Custom PBR
+settings: the POM packs supply `_n` maps only and do nothing while it is off.
+`GENERATED_NORMALS` can stay on; it fills blocks without a `_n` map.
 
 Coloured blocklight in Complementary is Advanced Color Tracing (`COLORED_LIGHTING`, under
 Performance Settings): `0` is off, and the bundled profiles turn it on from VERYHIGH up.
