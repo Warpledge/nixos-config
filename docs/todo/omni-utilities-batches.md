@@ -250,13 +250,19 @@ Buffers, Warnings; E frees the mouse; a click raises a 10 s beam). The Find tab 
 `mods.bak-2026-12-09-omniutilities-16-pre47`); **the laptop server needs it too** (new
 packet). Design and status: `docs/inspection.md` in the mod repo.
 
-**16-pre49 (built 2026-12-09, untested in game):** mod repo `91d604c`, the base view.
+**16-pre49 (built and tested OK 2026-12-09):** mod repo `91d604c`, the base view.
 Middle-click the scanned area, or the Base view button in E's panel, to orbit it with the
 editor camera; the world outside is dimmed, the layer bar has Power (the rest greyed until
 their builds) and Top. Hovering a part shows its tag, clicking raises the beam. Installed
 as `mods/omniutilities-16-pre49.jar` (16-pre48 in
 `mods.bak-2026-12-09-omniutilities-16-pre48`); the laptop server still needs 16-pre48 or
 later.
+
+**16-pre50 (built 2026-12-09, untested in game):** mod repo `b94cdac`. The HUD card now
+shows Inspect's live lines (network, totals, warnings, look readout), and the side panel is
+only as tall as its rows, scrolling at the bottom of the screen. Installed as
+`mods/omniutilities-16-pre50.jar` (16-pre49 in `mods.bak-2026-12-09-omniutilities-16-pre49`).
+The later builds move up one: GT pipes 16-pre51, AE2 + EnderIO 16-pre52, Find tab 16-pre53.
 
 ## Not in these batches
 
