@@ -22,7 +22,7 @@ Do not add these: the pack carries its own copy.
 | Mod | 2.9 build | Side | Evidence |
 | --- | --- | --- | --- |
 | GTNHRates | 1.12.0-2.9 | B | release tag, 2026-11-01 |
-| Twist Space Technology | 0.8.0 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null; 0.8.0 is installed, see below |
+| Twist Space Technology | 0.8.6 | B | 0.8.1 and 0.8.2 both crash world start on the Bottled Chaos null, fixed by 0.8.5; 0.8.6 (2026-12-07) fixes the Bottled Chaos capacity block II recipe, sets Meteor Miner overclock by tier, and fixes the virtual star animation and render settings, advanced circuit imprint matching, the Tower of Abstraction structure check and IndustrialMagicMatrix's speed bonus |
 | 123Technology | 2.2.1.4 | B | its README says 2.1.9+ supports GTNH 2.9.0; 2.2.1's release notes say it's adapted to 2.9.0 stable; 2.2.1.4 (2026-12-06) is tagged WIP and adds the Void Link Matrix, SpeakingStone, a large essentia generator and a circuit rework |
 | Omni Utilities | 16-pre47 | B | warpledge's fork of EZMiner 6.6, renamed Omni Miner on 2026-11-18, Omni Hand on 2026-11-26 and Omni Utilities at 16-pre1, then merged Omni Tweaks by 16-pre8; local fork at `~/Projects/ezminer-balanced`, pushed to the private `Warpledge/omni-hand` since 2026-11-27; ten Tinkers tiers, per-tool block lists, one-tree felling, empty-hand ground clearing, feature switches and a building-only Block Swap, see below. 6.4 fixed a toolbox crash; 6.5 and 6.6 add a config validation tooltip and fix its message system, and 6.6's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`. 15-pre10 (tagged in the fork) has the mode-group work, Logistics and the Block Swap sub-modes; pre11 adds the hold-Alt mode menu and Swap on right-click, pre12 the menu-style HUD and settings, and 15-pre13 Building (placement shapes, undo, Reach Upgrades), 15-pre14 click-to-place, sliders, HUD cards, bigger limits, Pulse Wave preview, crumble and item pull, 15-pre15 Mirror, Array and Radial modifiers, blocks from backpacks and AE2, breaking in shapes and slab merging (committed with pre14 as `6352784`), 15-pre16 Guides and 15-pre17 Guide's controls as buttons beside Undo and Redo (both tested and committed as `a464936`), 15-pre18 the tabs-and-cards menu with mode previews, a size setting and the Graphite look, 15-pre19 the Look panel with three layouts and the menu's visual settings, 15-pre20 a new Settings panel and mode keys (pre18 to pre21 tested and committed as `1f92759`), and 15-pre21 to 15-pre23 batches 1 and 2 of `docs/todo/omni-hand-batches.md` (pre23 committed as `53b2b5e`), and 15-pre24 batch 3: World and Building sets, zen view, the hotbar menu and one settings window (committed as `9d1bb71`), and 15-pre25 batch 4: Swap's Pipes for GT, AE2 and EnderIO pipes (committed as `49d261a`; it swaps on the server, so a multiplayer server needs the jar too), 15-pre26 the Alt menu views and widgets (`199f9a5`), and 15-pre27 to 15-pre30 the multiblock planner, hologram and Settings by mode (`1dff80c`), and 15-pre31 multiblock building and hatches by hand (`992c720`), and 15-pre32 the multiblock editor, hatch picks, tiers and templates (`ca8d199`), and 15-pre33 multiblock disassemble (`30a71f1`), and 15-pre34 the multiblock performance pass (`afe55d7`), and 16-pre1 the rename to Omni Utilities (jar `omniutilities-<version>.jar`, `1133a0e`), 16-pre2 Omni Tweaks' trash, step-up and climbing (`2856fdf`), 16-pre5 its inventory flair (`fde49ed`), 16-pre6 Settings reopening where it was left (`1ec4587`), and 16-pre7 phase 1 of the UI overhaul (finished 2026-12-03 in 16-pre12): Settings bug fixes (a hidden-sub-mode crash, mode resets, previews following the hovered row) and the hotbar menu's sub-mode scroll the right way up (`fcfe6c7`), and 16-pre8 phase 2: textured, lit mode previews with drops flying in, General › Previews, and the chain ripple (chains break ring by ring with cracks ahead, drops fly to you in the picked style; `a7a7a9f`), and 16-pre9 phase 3: a centred, resizable Settings window with a labelled sidebar, hover previews and one home per setting, and Edit HUD's HUD and Alt menu tabs (`a434792`), and 16-pre10 phase 4a: the side rail Alt menu with the Mode panel and quick buttons, double-tap Alt for block modes, its own UI size, and the old layouts retired (`be291df`), and 16-pre11 phases 4b and 4b2: the hotbar strip, ring and carousel switchers, with the ring's settings as preview pills by default (`bd4096e`), and 16-pre12 phase 4c: widget places per switcher (clear of the switcher to start), layout mode, the eye on widget titles, a slim frame for pinned widgets and the Widgets page's frame and button settings (`664b75f`), and 16-pre13 and 16-pre14 quick fixes (2026-12-03): break shapes grow both ways from the first click with the whole box outlined, an amber reach marker while breaking, Block Swap and undo returning real GT and crop items, and reach checked from where you stand at each click (`2f66c4f`; Swap and reach fixes are server side), see below |
 | EZNuclear | 1.1.1 | B | README table: 2.9+ uses 1.0.8 to 1.1.1 |
@@ -899,10 +899,10 @@ server, and the server boots with all of them.
 | Mod | Build | Side | Note |
 | --- | --- | --- | --- |
 | Waystones-X | 1.0.18 | B | [JackOfNoneTrades fork](https://github.com/JackOfNoneTrades/WaystonesFork) of BlayTheNinth's mod; 1.0.18 (2026-12-06) fixes a startup crash with Angelica shaders when Supernova is not installed, and 1.0.17 stops disconnects past 128 waystones and adds the `naming` config category; `config/waystones.cfg` sets `xpBaseCost=-1` |
-| MIAOKATZE Core | 1.0.3 | B | required by the three Miao mods below, on both sides; 1.0.3 (2026-12-06) names 2.9.0 to 2.9.2 and works with GTMB 1.0.7, GTIT 2.1.40, GTSR 2.2.16 and GTSWN 2.1.88; it adds machine panel skins and seven instrument readout styles, and Blueprint and Steam-Reborn need 1.0.1 or later |
-| GT-Miao-Blueprint | 1.0.8 | B | Neko Blueprint Hologram Projector: blueprint, cut and demolition modes; 1.0.8 (2026-12-06) adds hatch presets with per-casing placement, hatch picks by type and tier and area import progress, and names 2.9.0 to 2.9.2; cut previews need the update on both sides |
+| MIAOKATZE Core | 1.0.4 | B | required by the three Miao mods below, on both sides; 1.0.4 ships only as an asset of the GT-Miao-Blueprint release and is otherwise backwards compatible, and 1.0.3 (2026-12-06) names 2.9.0 to 2.9.2, works with GTMB 1.0.7, GTIT 2.1.40, GTSR 2.2.16 and GTSWN 2.1.88, and adds machine panel skins and seven instrument readout styles |
+| GT-Miao-Blueprint | 1.0.16 | B | Neko Blueprint Hologram Projector: blueprint, cut and demolition modes; 1.0.16 (2026-12-08) previews an unformed controller instantly on the client, aligns carried structures, allows continuous placement and works on a dedicated server without opening the Library first; 1.0.15 added building from a carried controller; needs Core 1.0.4 |
 | GT-Steam-Reborn | 2.2.13 | B | steam industry, hubs and nodes, singularity tech, the Prosperity dimension, portable weapons, a BQ line; 2.2.13 (2026-12-05) fixes a dedicated-server startup crash from the Machine Terminal's recent machines window and crashes opening TCDS controls, hubs and cache nodes; names 2.9.0 to 2.9.2 |
-| GT-Simple-Wireless-Network | 2.1.90 | B | wireless EU link nodes, monitors, ME quantum terminal; 2.1.90 (2026-12-06) adds the Wireless Link Anchor, Dynamo Hatch, energy cells and capacitor banks, and native AE2 cable buses on Quantum Nodes; names 2.9.0 to 2.9.2 |
+| GT-Simple-Wireless-Network | 2.1.93 | B | wireless EU link nodes, monitors, ME quantum terminal; 2.1.93 (2026-12-08) cuts idle tick cost to near zero on Matrix Grouped Item/Fluid Input Buses, Hatches and Mirrors with GT5U tick sleeping; 2.1.90 added the Wireless Link Anchor, Dynamo Hatch, energy cells and capacitor banks, and native AE2 cable buses on Quantum Nodes; names 2.9.0 to 2.9.2 |
 
 All but Waystones come from [MIAOKATZE](https://github.com/MIAOKATZE) and are tagged
 "for GTNH 2.9.0 stable". Their `en_US.lang` files are complete, so the in-game text is
@@ -927,7 +927,7 @@ Four client-side additions on 2026-11-02:
 | Mod | Build | Side | Note |
 | --- | --- | --- | --- |
 | World Tooltips | 1.2.3-90 | C | floating tooltip over dropped items; shader-compatible continuation of GenuineSounds' mod; [source code](https://github.com/GTNotLeisure/WorldTooltipsContinuation) |
-| MyCTMLib | 1.5.1-292 | C | connected-texture support for resource packs; 1.5.0-292 (2026-12-06) updates the license and redstone torch model and adds Stellaris rocket models for tiers 1-4; 1.4.8 moved to GTNHLib 0.11.58 and NEI 2.8.175, the 2.9.1 pair. Unproven on 2.9.0's 0.11.54 and 2.8.171; 1.5.1-292 (2026-12-07) fixes the PBR inner seam, model and CTM PBR texture and Angelica CTM priority; client only |
+| MyCTMLib | 1.5.2-292 | C | connected-texture support for resource packs; 1.5.2-292 (2026-12-09) adds CTM face connection; 1.5.1-292 fixed the PBR inner seam, model and CTM PBR texture and Angelica CTM priority; 1.5.0-292 updated the license and redstone torch model and added Stellaris rocket models for tiers 1-4; 1.4.8 moved to GTNHLib 0.11.58 and NEI 2.8.175, the 2.9.1 pair. Unproven on 2.9.0's 0.11.54 and 2.8.171; client only |
 | OmniOcular Unofficial | 1.7.2 | B | WAILA add-on showing machine internals; client full jar, server `-server.jar`; see the scripts note below |
 
 World Tooltips moved from 1.2.3-87 to 1.2.3-90 on 2026-11-17. Builds 88 to 90 have no
@@ -1784,8 +1784,23 @@ seam is the test. NEI Guess adds a candidate-panel API for external search boxes
 Euphoria was updated on request; the NeonTech fallback values still need copying by
 hand, and the active Eclipse setup does not use it. None of the three names 2.9, but
 1.5.0-292 and 1.2.2 already run on 2.9.2, so a launch is the test. Old jars are in
-`backups/replaced-mods/2026-12-08/` on the client. The side B updates (Twist,
-GT-Miao-Blueprint and Core, AE2Things) are not installed yet.
+`backups/replaced-mods/2026-12-08/` on the client. The side B updates followed on
+2026-12-08; see below.
+
+**2026-12-08, later: every stable update, Angelica included.** The side B set is now
+Twist 0.8.6, GT-Miao-Blueprint 1.0.16 with MIAOKATZE Core 1.0.4, GT-Simple-Wireless-
+Network 2.1.93, AE2Things 1.4.6 and Distant Horizons 3.4.1, on the client and the
+debug server. Core 1.0.4 exists only as an asset of the Blueprint release, so the
+update check reports it as baseline-unknown. Twist's `TwistSpaceTechnology.cfg` was
+moved to `backups/reset-configs/2026-12-08/` on both sides and will regenerate; it
+held only defaults. Client only: MyCTMLib 1.5.2-292, whose one commit adds CTM face
+connection, and Angelica 2.2.47 → 2.2.52, taken to test the camera crash that 2.2.49
+and 2.2.50 hit against MIAOKATZE Core. Angelica also adds fluid culling, a
+video-settings API for mods and defaults terrain multi-draw to Auto. Translation diff:
+Blueprint has 14 new strings, Wireless 2 (version lines in its log), nothing moved, so
+`tsvtool.py rekey` has nothing to do. Old jars are in `backups/replaced-mods/2026-12-08/`
+on both sides; if Angelica crashes at launch, restore `angelica-2.2.47.jar` from the
+client's copy.
 
 **2026-12-08, hand-added: two client-only mods.** Reflex AntiLag 1.1.6 is frame pacing
 in the style of NVIDIA Reflex that works on any GPU and needs MixinBootstrap. Its jar
