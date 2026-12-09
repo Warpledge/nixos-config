@@ -241,6 +241,15 @@ every panel instead of a sub-mode. The panel has tabs (Overview, Parts, Buffers,
 Warnings, Find) and the Parts list scrolls, with a filter, category chips, sort and
 grouping.
 
+**16-pre48 (built 2026-12-09, untested in game):** mod repo `07e6866` (Inspect group,
+key I; right-click a cable or GT machine to follow its power net, two blocks for a box,
+Enter takes Select's box; server scan on GT's analyzer with claim filter; x-ray routes,
+role outlines, warnings, look tag, HUD) and `03d6ba2` (side panel: Overview, Parts,
+Buffers, Warnings; E frees the mouse; a click raises a 10 s beam). The Find tab waits for
+16-pre52. Installed as `mods/omniutilities-16-pre48.jar` (16-pre47 in
+`mods.bak-2026-12-09-omniutilities-16-pre47`); **the laptop server needs it too** (new
+packet). Design and status: `docs/inspection.md` in the mod repo.
+
 ## Not in these batches
 
 The CraftChain AE2 pattern item stays in `quick-todos.md`. Testing, quality and
