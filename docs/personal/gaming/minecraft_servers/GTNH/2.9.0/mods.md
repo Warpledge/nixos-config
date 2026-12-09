@@ -1808,6 +1808,13 @@ camera slice again, so Angelica is back on 2.2.47 and 2.2.52 is in
 work until Core's camera slice calls the new method. Fluid culling, the video-settings
 API and multi-draw Auto stay unavailable until then.
 
+Running 2.2.52 once poisons `config/angelica-options.json` for 2.2.47: 2.2.52 writes
+`"multi_draw_mode": "AUTO"`, 2.2.47's `MultiDrawMode` has no AUTO, Gson turns the unknown
+name into a null field, and opening video settings then dies in `OptionImpl.hasChanged`.
+2.2.47 rewrites the file without the key when it exits, so the null persists. Put
+`"multi_draw_mode": "DIRECT"` back under `advanced` and the screen opens again; the
+pre-fix file is in `backups/reset-configs/2026-12-08/`.
+
 **2026-12-08, hand-added: two client-only mods.** Reflex AntiLag 1.1.6 is frame pacing
 in the style of NVIDIA Reflex that works on any GPU and needs MixinBootstrap. Its jar
 carries CurseForge's file name, `reflex-forge-1.1.6-1.7.10.jar`, but is byte-identical
