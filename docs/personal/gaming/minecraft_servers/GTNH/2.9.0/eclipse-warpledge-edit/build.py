@@ -118,11 +118,80 @@ def block_ids(text):
     return unlit_hives(lamp_ids(text))
 
 
+SPREAD = "ROUGH_REFLECTION_SPREAD"
+SPREAD_ROUGHNESS = "warpledgeReflectRoughness"
+
+
+def spread_option(text):
+    """settings.glsl: declare the rough reflection spread slider."""
+    lines = text.split("\n")
+    i = line_index(lines, "#define ROUGHNESS_THRESHOLD ")
+    steps = " ".join(str(v) for v in range(10, 101, 5))
+    lines[i + 1 : i + 1] = [
+        "// Warpledge: scales the roughness rough reflections spread by, so rough",
+        "// surfaces keep a blurred reflection instead of averaging to a flat colour.",
+        f"#define {SPREAD} 100 // [{steps}]",
+    ]
+    return "\n".join(lines)
+
+
+def spread_use(text):
+    """specular.glsl: aim and blur reflections with the scaled roughness."""
+    lines = text.split("\n")
+    i = line_index(lines, "SampleVNDFGGX(viewDir, roughness, noise.xy)")
+    lines[i] = lines[i].replace("roughness", SPREAD_ROUGHNESS)
+    if not lines[i - 1].strip().startswith("#if defined FORWARD_ROUGH_REFLECTION"):
+        sys.exit("the GGX sample is no longer the first line of the rough block")
+    lines[i - 1 : i - 1] = [
+        "\t// Warpledge: the sun highlight and Fresnel keep the full roughness.",
+        f"\tfloat {SPREAD_ROUGHNESS} = roughness * (float({SPREAD}) / 100.0);",
+    ]
+    j = line_index(lines, "= getEnvironmentReflections(reflectedVector_L,")
+    lines[j] = lines[j].replace("isHand, roughness,", f"isHand, {SPREAD_ROUGHNESS},")
+    if SPREAD_ROUGHNESS not in lines[j]:
+        sys.exit("getEnvironmentReflections no longer takes isHand, roughness")
+    return "\n".join(lines)
+
+
+def properties(text):
+    """shaders.properties: the menu row fix and the spread slider."""
+    lines = menu_row(text).split("\n")
+    i = line_index(lines, "sliders = ")
+    lines[i] = lines[i].rstrip() + f" {SPREAD}"
+    j = line_index(lines, "DEFERRED_ROUGH_REFLECTION DENOISED_REFLECTIONS <empty>")
+    lines[j] = lines[j].replace(
+        "DENOISED_REFLECTIONS <empty>", f"DENOISED_REFLECTIONS {SPREAD} <empty>"
+    )
+    return "\n".join(lines)
+
+
+def spread_lang(text):
+    """en_us.lang: the slider's name and tooltip."""
+    lines = text.split("\n")
+    i = line_index(lines, "option.DENOISED_REFLECTIONS =")
+    indent = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+    lines[i + 1 : i + 1] = [
+        f"{indent}option.{SPREAD} =^ Rough reflection spread",
+        f"{indent}    suffix.{SPREAD} = %",
+    ]
+    j = line_index(lines, "option.FORWARD_ROUGH_REFLECTION.comment =")
+    lines[j + 1 : j + 1] = [
+        f"{indent}option.{SPREAD}.comment = How far rough reflections spread, as a share"
+        " of the material's roughness. §bWhat is this?§r 100% is the material's own"
+        " roughness; lower keeps a blurred but recognisable reflection on rough stone"
+        " and metal. Only applies with Rough reflections on. §aPERFORMANCE COST:§r none"
+    ]
+    return "\n".join(lines)
+
+
 EDITS = {
     "shaders/dimensions/all_solid.fsh": emission_fix,
     "shaders/dimensions/composite6.fsh": lod_taa,
-    "shaders/shaders.properties": menu_row,
+    "shaders/shaders.properties": properties,
     "shaders/block.properties": block_ids,
+    "shaders/lib/settings.glsl": spread_option,
+    "shaders/lib/specular.glsl": spread_use,
+    "shaders/lang/en_us.lang": spread_lang,
 }
 
 

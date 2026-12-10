@@ -114,6 +114,17 @@ spot by a short anchor and adds the lines below. The full diffs are local, in
    which ChromaPatch uses for Ztones Lave as a solid block without light. If the ground
    around a hive still lights up, that's 1.0.3's `OBS07_VANILLA_LIGHT_FALLBACK`
    (Atmosphere page), which brings back vanilla light the shader's own lighting misses.
+6. **Rough reflection spread** (`lib/settings.glsl`, `lib/specular.glsl`,
+   `shaders.properties`, `lang/en_us.lang`; since 2026-12-10, not yet tuned in game).
+   With Rough reflections off, every surface reflects along the exact mirror direction,
+   so stone bricks and frame boxes look like glass. With it on, each pixel traces a
+   direction picked from the material's full roughness, and on the speculars' middling
+   stone and steel values the denoised result averages to a flat colour plus the sun
+   highlight. The new `ROUGH_REFLECTION_SPREAD` slider (Materials / Resource Pack Support
+   → Specular Reflections, under Denoised rough reflections, 10 to 100%, default 100 =
+   stock) scales the roughness used for the
+   reflection direction and the SSR blur. The sun highlight, Fresnel, the visibility
+   threshold and the denoiser keep the full value.
 
 Tried and dropped on 2026-11-07: steadier anti-aliasing on distant real chunks (no
 change; the false lights were the cause), and Mipmap Levels 0 (only a test).
