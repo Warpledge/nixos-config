@@ -331,8 +331,14 @@ fixed rule order (input hatch, cover, output face, simulated give/take, GT's rec
 the rule named in the block's look tag; green diamond and cyan square end marks with bolder
 arrows; look settings (pipe ends, width, strength in view and through walls, moving marks).
 Installed as `mods/omniutilities-16-pre59.jar` (16-pre58 in
-`mods.bak-2026-12-09-omniutilities-16-pre58`). **The laptop server needs this jar.** Later
-builds: AE2 16-pre60, EnderIO conduits 16-pre61, Find tab 16-pre62.
+`mods.bak-2026-12-09-omniutilities-16-pre58`). **The laptop server needs this jar.** Tested
+2026-12-09: steam still backwards; nothing showed after a restart; HUD "Format error" on %.
+
+**16-pre60 (built 2026-12-09, untested in game):** mod repo `47b2ec1`. A full input tank no
+longer reads as feeding; input hatches by type; right-click air goes back to the scan before;
+last scan and toggles saved at once; % fixed. Installed as `mods/omniutilities-16-pre60.jar`
+(16-pre59 in `mods.bak-2026-12-09-omniutilities-16-pre59`). **The laptop server needs this
+jar.** Later builds: AE2 16-pre61, EnderIO conduits 16-pre62, Find tab 16-pre63.
 
 ## Not in these batches
 
