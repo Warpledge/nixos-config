@@ -345,15 +345,17 @@
       name = "Qwen3.8 27B Q3";
     };
     qwen4-35b-a3b = {
-      name = "Qwen4 35B A3B";
       dir = "unsloth/Qwen4-35B-A3B-GGUF";
       match = "Qwen4-35B-A3B-UD-Q3_K_XL-*-of-*.gguf";
-      context = 131072;
-      cache = "q4_0";
-      gpuLayers = "auto";
-      batch = 512;
-      cacheRam = 8192;
+      name = "Qwen4 35B A3B";
       mmproj = "mmproj-F32.gguf";
+      mtp = "mtp-Qwen4-35B-A3B-Q4_K.gguf";
+      context = 262144;
+      cache = "q8_0";
+      batch = 4096;
+      cacheRam = 16384;
+      gpuLayers = "all";
+      cpuMoe = 40;
     };
   };
   localModels.backend = "vulkan";

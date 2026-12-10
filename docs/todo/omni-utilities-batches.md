@@ -407,8 +407,17 @@ Installed as `mods/omniutilities-16-pre68.jar` (16-pre67 in
 second row instead of running off the panel. Client only. Installed as
 `mods/omniutilities-16-pre69.jar` (16-pre68 in `mods.bak-2026-12-10-omniutilities-16-pre68`).
 
+**16-pre70 (built 2026-12-10, untested in game):** frame timer plus the first frame rate fixes
+(projection read once a frame, tags batched under one state push, network tags cached per
+answer, no `Random` per power run); the look is unchanged. `inspectProfile=true` is set in the
+client's `config/omniutilities/omniutilities.cfg`, so the log gets one line a second of ms per
+drawing part. Client only. Installed as `mods/omniutilities-16-pre70.jar` (16-pre69 in
+`mods.bak-2026-12-10-omniutilities-16-pre69`).
+
 **Next: frame rate.** With Inspect on, the client drops from about 200 fps (120 capped) to
-30-50 on the Home base. EnderIO conduits and the Find tab come after.
+30-50 on the Home base. Read the 16-pre70 timer lines from a session on Home and fix the
+biggest part (candidates: caching runs per answer and camera, the x-ray pass). EnderIO
+conduits and the Find tab come after.
 
 ## Not in these batches
 
