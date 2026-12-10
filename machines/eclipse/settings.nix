@@ -275,8 +275,8 @@
       context = 262144;
       dir = "unsloth/gemma-4-12B-it-qat-GGUF";
       fast = {
-        chat_template_kwargs.enable_thinking = false;
-        temperature = 1.0;
+        chat_template_kwargs = {enable_thinking = false;};
+        temperature = 1;
         top_k = 64;
         top_p = 0.95;
       };
@@ -302,16 +302,16 @@
       loadMode = "none";
     };
     "ornith-1.5-35b-a3b-apex-mtp-i-mini" = {
-      dir = "mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF";
-      match = "Ornith-1.5-35B-A3B-APEX-MTP-I-Mini.gguf";
-      name = "Ornith 1.5 35B A3B APEX MTP I Mini";
-      mmproj = "mmproj.gguf";
-      context = 131072;
-      cache = "f16";
       batch = 4096;
+      cache = "f16";
       cacheRam = 16384;
-      gpuLayers = "all";
+      context = 131072;
       cpuMoe = 10;
+      dir = "mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF";
+      gpuLayers = "all";
+      match = "Ornith-1.5-35B-A3B-APEX-MTP-I-Mini.gguf";
+      mmproj = "mmproj.gguf";
+      name = "Ornith 1.5 35B A3B APEX MTP I Mini";
     };
     "qwen3.8-27b" = {
       batch = 2048;
@@ -343,6 +343,17 @@
       match = "Qwen3.8-27B-UD-Q3_K_XL.gguf";
       mtp = "mtp-Qwen3.8-27B-Q4_0.gguf";
       name = "Qwen3.8 27B Q3";
+    };
+    qwen4-35b-a3b = {
+      name = "Qwen4 35B A3B";
+      dir = "unsloth/Qwen4-35B-A3B-GGUF";
+      match = "Qwen4-35B-A3B-UD-Q3_K_XL-*-of-*.gguf";
+      context = 131072;
+      cache = "q4_0";
+      gpuLayers = "auto";
+      batch = 512;
+      cacheRam = 8192;
+      mmproj = "mmproj-F32.gguf";
     };
   };
   localModels.backend = "vulkan";

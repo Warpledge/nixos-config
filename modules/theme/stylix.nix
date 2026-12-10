@@ -18,14 +18,15 @@
       #--- cursor. VS Code has no live template here, so it keeps the palette.
       stylix = lib.mkMerge [
         {
-          #--- Stylix's removed targets are invisible options that assert if set
-          targets = lib.mapAttrs (name: t:
-            lib.optionalAttrs (t ? colors
+          #--- A removed target is one invisible leaf option that asserts when defined,
+          #--- even as {}, so drop those names; the rest lose Stylix's palette only
+          targets =
+            lib.mapAttrs (_: _: {colors.enable = lib.mkDefault false;})
+            (lib.filterAttrs (name: t:
+              t ? colors
               && !(lib.elem name ["vscode" "vscodium"])
-              && (t.colors.enable.visible or true)) {
-              colors.enable = lib.mkDefault false;
-            })
-          options.stylix.targets;
+              && (t.colors.enable.visible or true))
+            options.stylix.targets);
         }
         (lib.mkDefault {
           enable = true;
