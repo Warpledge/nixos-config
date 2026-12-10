@@ -45,6 +45,87 @@ def emission_fix(text):
     return "\n".join(lines[: i + 1] + add + lines[i + 1 :])
 
 
+POM_BOX = "warpledgePomAM"
+POM_START = "warpledgePomStart"
+
+POM_HELPER = f"""\t// Warpledge: the POM box, grown to the whole face for part quads.
+\tvec4 {POM_BOX};
+\tvec3 warpledgeSnapAxis(vec3 a) {{
+\t\tvec3 m = abs(a);
+\t\tif (m.x >= m.y && m.x >= m.z) return vec3(sign(a.x), 0.0, 0.0);
+\t\tif (m.y >= m.z) return vec3(0.0, sign(a.y), 0.0);
+\t\treturn vec3(0.0, 0.0, sign(a.z));
+\t}}"""
+
+# Runs before Eclipse's `if (falloff > 0.0)`: derivatives need uniform control flow.
+POM_PARTS = f"""
+\t// Warpledge: MyCTMLib draws each CTM face as four quarter quads, and slabs and
+\t// stairs use half quads. POM wrapped inside each part and drew seams through
+\t// the block, so find the part's size and place on the face and trace the face.
+\t{POM_BOX} = data_in.texcoordam;
+\tvec2 {POM_START} = data_in.texcoord.st;
+\t{{
+\t\tvec2 partCoord = data_in.texcoord.st;
+\t\tvec2 dtx = dFdx(partCoord);
+\t\tvec2 dty = dFdy(partCoord);
+\t\tvec3 dpx = dFdx(playerpos);
+\t\tvec3 dpy = dFdy(playerpos);
+\t\tfloat det = dtx.x * dty.y - dtx.y * dty.x;
+\t\tif (det != 0.0) {{
+\t\t\t// world distance per unit of the part's own 0-1 coordinate
+\t\t\tvec3 dPds = (dpx * dty.y - dpy * dtx.y) / det;
+\t\t\tvec3 dPdt = (dpy * dtx.x - dpx * dty.x) / det;
+\t\t\tvec2 size = vec2(length(dPds), length(dPdt));
+\t\t\tvec2 snapSize = clamp(round(size * 2.0) * 0.5, 0.5, 1.0);
+\t\t\tvec3 axisS = warpledgeSnapAxis(dPds);
+\t\t\tvec3 axisT = warpledgeSnapAxis(dPdt);
+\t\t\t// the part's centre is inside the block, so fract() is safe there
+\t\t\tvec2 centre = vec2(dot(worldpos, axisS), dot(worldpos, axisT))
+\t\t\t\t+ snapSize * (0.5 - partCoord);
+\t\t\tvec2 offset = fract(centre) - 0.5 * snapSize;
+\t\t\tvec2 snapOffset = clamp(round(offset * 2.0) * 0.5, vec2(0.0), 1.0 - snapSize);
+\t\t\t// only axis-aligned half and quarter parts; other models keep Eclipse's box
+\t\t\tbool aligned = dot(dPds, axisS) > 0.98 * size.x
+\t\t\t\t&& dot(dPdt, axisT) > 0.98 * size.y;
+\t\t\tbool onGrid = all(lessThan(abs(size - snapSize), vec2(0.06)))
+\t\t\t\t&& all(lessThan(abs(offset - snapOffset), vec2(0.06)));
+\t\t\tif (aligned && onGrid && snapSize.x * snapSize.y < 1.0) {{
+\t\t\t\t{POM_BOX}.pq = data_in.texcoordam.pq / snapSize;
+\t\t\t\t{POM_BOX}.st = data_in.texcoordam.st - {POM_BOX}.pq * snapOffset;
+\t\t\t\t{POM_START} = snapOffset + snapSize * partCoord;
+\t\t\t}}
+\t\t}}
+\t}}"""
+
+
+def pom_parts(text):
+    """all_solid.fsh: trace POM over the whole block face, not each part quad."""
+    lines = text.split("\n")
+    i = line_index(lines, "vec4 readNormal(in vec2 coord)")
+    lines[i:i] = POM_HELPER.split("\n")
+    for name in ("vec4 readNormal(in vec2 coord)", "vec4 readTexture(in vec2 coord)"):
+        j = line_index(lines, name) + 2
+        if "data_in.texcoordam" not in lines[j]:
+            sys.exit(f"{name} no longer reads data_in.texcoordam on its second line")
+        lines[j] = lines[j].replace("data_in.texcoordam", POM_BOX)
+    k = line_index(lines, "if(!ifPOM) maxdist = 0.0;")
+    lines[k + 1 : k + 1] = POM_PARTS.split("\n")
+    swaps = [
+        ("float depthmap = readNormal(data_in.texcoord.st).a;", "data_in.texcoord.st"),
+        ("vec3 coord = vec3(data_in.texcoord.st , 1.0);", "data_in.texcoord.st "),
+        ("= mix(fract(coord.st)*data_in.texcoordam", "data_in.texcoordam"),
+    ]
+    for anchor, old in swaps:
+        m = line_index(lines, anchor, k)
+        new = POM_BOX if "texcoordam" in old else POM_START
+        lines[m] = lines[m].replace(old, new)
+    return "\n".join(lines)
+
+
+def all_solid(text):
+    return pom_parts(emission_fix(text))
+
+
 def lod_taa(text):
     """composite6.fsh: steadier anti-aliasing on Distant Horizons LOD pixels."""
     lines = text.split("\n")
@@ -286,7 +367,7 @@ def spread_lang(text):
 
 
 EDITS = {
-    "shaders/dimensions/all_solid.fsh": emission_fix,
+    "shaders/dimensions/all_solid.fsh": all_solid,
     "shaders/dimensions/composite6.fsh": lod_taa,
     "shaders/dimensions/composite2.fsh": denoiser,
     "shaders/shaders.properties": properties,

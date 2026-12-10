@@ -137,6 +137,17 @@ spot by a short anchor and adds the lines below. The full diffs are local, in
    then mixes in `REFLECTION_DENOISE_HISTORY`% of the reprojected last frame, clipped
    to the blur's mean ± 1.5 standard deviations. Both sliders sit under the spread
    slider; the options only act with Denoised rough reflections on.
+8. **POM seams through CTM blocks** (`dimensions/all_solid.fsh`; since 2026-12-10, not
+   yet checked in game). POM in every shader takes its texture box from
+   `mc_midTexCoord`, the centre of the quad being drawn, and wraps the ray inside it.
+   MyCTMLib draws each CTM face as four quarter quads, so the ray wrapped inside each
+   8 px quarter and drew a line across and down the middle of the block, at half depth.
+   Slabs and stairs do the same with half quads. The edit measures each quad's size and
+   place on the block face from screen derivatives and, for axis-aligned half and
+   quarter parts, traces POM over a box the size of the whole face. A CTM quarter then
+   reads the rest of its 16 px cell and MyCTMLib's padding instead of wrapping. Other
+   quads keep Eclipse's box. The pack before this edit is
+   `eclipse-tuning/Eclipse-Shader Warpledge Edit.zip.bak-2026-12-10-pre-edit8`.
 
 Tried and dropped on 2026-11-07: steadier anti-aliasing on distant real chunks (no
 change; the false lights were the cause), and Mipmap Levels 0 (only a test).
