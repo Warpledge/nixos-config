@@ -59,10 +59,17 @@ RULES = (
     ("machine", re.compile(r"^(gregtech|miscutils|bartworks|gtnhlanth)/iconsets/")),
     ("polished", re.compile(r"^(chisel|ztones)/|tile|smooth")),
 )
-# GT machine faces: a cutout overlay quad over the casing, matched before SKIP. POM on
-# it needs Photonics on: Eclipse's POM depth write hides a sunken overlay otherwise.
+# GT machine faces, hatches, buses and covers: a cutout overlay quad over the casing,
+# matched before SKIP. POM on it needs Photonics on: Eclipse's POM depth write hides a
+# sunken overlay otherwise. materialicons overlays tint ores and casings; left out.
 OVERLAY = re.compile(
-    r"^gregtech/(basicmachines/[^/]+|iconsets)/overlay_(front|side|top|bottom|back)")
+    r"^(gregtech|miscutils|bartworks|tectech|gtnhlanth|kekztech|goodgenerator|ggfab"
+    r"|gtnhcommunitymod|sciencenotleisure|nhutilities|gtsr|twistspacetechnology)/"
+    r"(?!materialicons/)(?:[^/]+/)*(?:overlay|[^/]*_overlay|controllerfaces/)")
+# GT pipes, tinted by material. Only the metal icon sets; gem, wood and fluid pipes keep
+# their family. Plastic pipes share the dull set, so they come out metal too.
+PIPE = re.compile(
+    r"^gregtech/materialicons/(dull|metallic|shiny|magnetic|rough)/pipe[a-z]*$")
 LAYER = re.compile(r"(_active|_paused)?(_glow)?$", re.I)  # _paused comes from a pack
 GLOW_LAYER = re.compile(r"_glow$", re.I)
 # labPBR hardcoded metals (G channel); anything else metal is iron. Not 255: Eclipse
@@ -98,6 +105,9 @@ DEFAULTS = {
     # levels: height steps from dark to bright, so screens and vents sink as flat panels
     "overlay": {"smooth": [140, 190], "f0": "metal", "porosity": 0, "normal": 0.5,
                 "depth": 0.3, "ao": 60, "edge": "none", "edge_px": 0, "levels": 4},
+    # The dark bore of a pipe end sinks; half the usual blur keeps a tiny pipe's bore
+    "pipe": {"smooth": [130, 185], "f0": "metal", "porosity": 0, "normal": 0.6,
+             "depth": 0.35, "ao": 70, "edge": "none", "edge_px": 0, "blur": 0.5},
     "polished": {"smooth": [170, 215], "f0": 14, "porosity": 0, "normal": 0.4,
                  "depth": 0.1, "ao": 40, "edge": "groove", "edge_px": 1.0},
     "default": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.0,
@@ -155,7 +165,8 @@ def tile_maps(rgba, fam, metal, sides):
     lo, hi = float(lum.min()), float(lum.max())
     t = (lum - lo) * min(1.0 / max(hi - lo, 1.0), MAX_STRETCH / 255.0)
     img = Image.fromarray(np.clip(t * 255, 0, 255).astype(np.uint8), "L")
-    h = np.asarray(img.filter(ImageFilter.GaussianBlur(scale)), np.float32) / 255.0
+    blur = ImageFilter.GaussianBlur(scale * fam.get("blur", 1.0))
+    h = np.asarray(img.filter(blur), np.float32) / 255.0
     h += 1.0 - h.max()  # the highest texel sits on the block face, not below it
 
     ramp = edge_ramp(size, sides, fam["edge_px"] * scale)
@@ -376,7 +387,7 @@ def build(mc, picks, dry_run, sample_dir):
         key = ("%s/%s" % m.groups()).lower()
         sheet = path in sheets
         overlay = bool(OVERLAY.search(key))
-        family = "overlay" if overlay else classify(key)
+        family = "overlay" if overlay else "pipe" if PIPE.search(key) else classify(key)
         if family is None:
             counts["skip"] += 1
             continue
@@ -460,7 +471,8 @@ SAMPLE = re.compile(
     r"minecraft/(planks_oak|stonebrick|sand|brick|iron_block)$"
     r"|machine_casing_(solid_steel|gearbox_steel|clean_stainlesssteel)(_ctm)?$"
     r"|chisel/marble/a1-stoneornamental-marblebrick|ztones/.*agon_ \(0\)"
-    r"|basicmachines/(circuitassembler|assembler|macerator)/overlay_front(_active)?$")
+    r"|basicmachines/(circuitassembler|assembler|macerator)/overlay_front(_active)?$"
+    r"|materialicons/metallic/pipe(small|large|side)$|iconsets/overlay_(pipe_in|energy_in)$")
 
 
 def contact_sheet(samples, out_dir):

@@ -265,15 +265,21 @@ Faithful x32 base instead, so:
   - Polished and default textures keep a hand-made Neon Horizons or Kura map when one
     exists: a generated polished map turned Ztones Lave, the usual floor, from a mirror
     into grooved tiles. Glass, lamps, coils, screens and cables are skipped.
-  - GT machine overlays (`basicmachines/*/OVERLAY_*` and the `iconsets/OVERLAY_FRONT_*`
-    style faces, 790 layers) get POM height from 2026-12-10: the darkest parts (screens,
-    vents) sink in four flat steps and the bezel stays on the face, using the 10th to
-    70th brightness percentile. The `_ACTIVE`, `_PAUSED` and `_GLOW` layers take their
-    base overlay's height, so lit parts stay on their panel. A hand-made overlay `_s`
-    is kept and only `_n` is added. An overlay is its own quad over the casing, so it
-    sinks only within itself, and only with Photonics on: without it Eclipse's POM
-    depth write hides the sunken overlay behind the casing. Covers, hatch IO and other
-    mods' overlays are still skipped.
+  - GT overlays get POM height from 2026-12-10: machine fronts, controllers, hatches,
+    buses, covers and energy ports, in GregTech and its addons (GT++, BartWorks,
+    TecTech, GTNH Community Mod, Science Not Leisure and the rest in `OVERLAY`), about
+    1,650 layers. The darkest parts (screens, vents, ports) sink in four flat steps and
+    the bezel stays on the face, using the 10th to 70th brightness percentile. The
+    `_ACTIVE`, `_PAUSED` and `_GLOW` layers take their base overlay's height, so lit
+    parts stay on their panel. A hand-made overlay `_s` is kept and only `_n` is added.
+    An overlay is its own quad over the casing, so it sinks only within itself, and
+    only with Photonics on: without it Eclipse's POM depth write hides the sunken
+    overlay behind the casing. The `materialicons` overlays (ore and casing tints) are
+    left out.
+  - GT pipes in the metal icon sets (dull, metallic, shiny, magnetic, rough) are metal
+    with POM: the bore of a pipe end sinks, with half the usual blur so a tiny pipe
+    keeps it. Plastic pipes share the dull set, so they come out metal too. Gem, wood
+    and fluid pipes keep their family.
   - Hand-made glow (alpha 1-254) is copied into the maps that replace it; see-through
     textures get material but no POM or edges.
   - Casings get a chamfered groove round the block edge. On MyCTMLib compact sheets the
