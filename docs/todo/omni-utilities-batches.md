@@ -317,7 +317,15 @@ invisible (white on steam, nothing on idle power and items).
 each pipe's distance to its fed ends, so idle routes show still chevrons; moving ones stream,
 slide or crackle in a contrasting shade, and power gets running chevrons. Client only. Installed
 as `mods/omniutilities-16-pre57.jar` (16-pre56 in `mods.bak-2026-12-09-omniutilities-16-pre56`).
-Later builds: AE2 16-pre58, EnderIO conduits 16-pre59, Find tab 16-pre60.
+Tested 2026-12-09: pipes easier to read; steam into an input hatch ran backwards.
+
+**16-pre58 (built 2026-12-09, untested in game):** mod repo `4895f9c`. Input hatches and buses
+no longer count as feeding; routes, HUD, panel and strip stay up with block modes off;
+right-click air clears with an empty hand; the last scan comes back with the mode; the HUD card
+shrinks again. Installed as `mods/omniutilities-16-pre58.jar` (16-pre57 in
+`mods.bak-2026-12-09-omniutilities-16-pre57`). **The laptop server needs this jar** (the hatch
+rule is server side). Later builds: AE2 16-pre59, EnderIO conduits 16-pre60, Find tab
+16-pre61.
 
 ## Not in these batches
 
