@@ -386,8 +386,16 @@ skipped parts); no AE2 settings in the Alt menu; the saved area outline distract
 found (AE2 marks every part's node but the cable's as not in the world, and the scan skipped
 those). Alt menu settings: ME cable colour, ME device dots, ME device names, and Area outlines
 (off, faint, full; faint by default). Installed as `mods/omniutilities-16-pre66.jar` (16-pre65 in
-`mods.bak-2026-12-10-omniutilities-16-pre65`). **The laptop server needs this jar.** Later
-builds: EnderIO conduits 16-pre67, Find tab 16-pre68.
+`mods.bak-2026-12-10-omniutilities-16-pre65`). **The laptop server needs this jar.** Tested OK
+2026-12-10.
+
+**16-pre67 (built 2026-12-10, untested in game):** mod repo `4eb103d`. Round 5 picks: fluids
+roll as a glowing current with drops, items tumble as turning squares, power crackles with
+bolts, ME cables streak like warping stars. The motion always plays: idle routes slower, softer
+and half grey (less dim than the preview), busy ones faster and glowing. Pipe ends run
+chevrons (doubled for items) instead of the bold arrow. Client only. Installed as
+`mods/omniutilities-16-pre67.jar` (16-pre66 in `mods.bak-2026-12-10-omniutilities-16-pre66`).
+Later builds: EnderIO conduits 16-pre68, Find tab 16-pre69.
 
 ## Not in these batches
 
