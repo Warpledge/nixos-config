@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Generate one LabPBR material pack (_s and _n maps) for GTNH 2.9 block textures.
+
+Usage, from anywhere, with the game closed or the pack reloaded afterwards:
+    nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [p.pillow p.numpy])' \\
+        -c python3 -I <this file> <.minecraft> [-n] [--sample DIR] [--picks FILE]
+
+Each map is generated from the albedo actually in use: the mod jars, then the packs in
+options.txt's resourcePacks (later wins), leaving out the packs this one replaces.
+Families (wood, stone, casing, ...) are matched by path in RULES; their values come from
+materials-picks.json beside this file, which the picks page writes. Hand-made maps in
+the kept packs (Neon Horizons, Kura) stay for glass, glow and lamp families, and their
+glow is copied into the maps that replace them. MyCTMLib compact sheets get maps in its
+padded 2x2 layout, with plate edges only on unconnected sides. Nothing from the jars or
+packs is copied; shaders.md explains the values.
+"""
+
+import argparse
+import io
+import json
+import re
+import sys
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+PACK_NAME = "GTNH Materials.zip"
+# Packs this one replaces, by name prefix; any shader variant of them.
+REPLACED = ("GTNH CTM Speculars", "GTNH Addon Speculars", "POM ")
+TEXTURE = re.compile(r"^assets/([^/]+)/textures/blocks/(.+)\.png$")
+MAP_SUFFIX = ("_n", "_s")
+PADDING = 8  # MyCTMLib CtmSheetSprite.DEFAULT_PADDING
+
+#-- Rules, matched in order against "<mod>/<path>" in lower case
+
+SKIP = re.compile(
+    r"glass|pane(?!l)|window|lens|screen|monitor|display|lamp|glow|emissive|overlay"
+    r"|(?<![a-z])light(?!_?(gray|grey|blue|brick|cobble|smooth|tile))|_active(?!_casing)"
+    r"|status|liquid|(?<!pipe_)fluid(?![a-z_]*casing)|water(?!_?plant)|lava"
+    r"|fire(?!box|brick|clay|hazard|wall|stone)"
+    r"|portal|leaves|(?<![a-z])leaf(?!/)|sapling|(?<!water_)plant|flower|crop|coil|animations/"
+    r"|cable|wire(?!less)|torch"
+)
+RULES = (
+    ("polished", re.compile(r"marble|polished|ruby|sapphire|emerald|diamond|crystal"
+                            r"|gem|amethyst|topaz|opal|jade|quartz")),
+    ("brick", re.compile(r"^(?!.*plated).*brick")),  # bronze plated bricks are casings
+    ("casing", re.compile(
+        r"casing|plated|iconsets/block_|frame|materialicons/.*/block"
+        r"|(iron|gold|steel|copper|tin|bronze|lead|silver|platinum|alumin\w*)_block$")),
+    ("wood", re.compile(r"plank|log|wood|bark|timber")),
+    ("sand", re.compile(r"sand(?!stone)|gravel|dirt|soil|clay|grass|mud|snow|farmland"
+                        r"|wool|carpet|cloth")),
+    ("stone", re.compile(r"stone|cobble|rock|granite|diorite|andesite|basalt|netherrack"
+                         r"|obsidian|bedrock|_ore|ore_|concrete|asphalt")),
+    ("machine", re.compile(r"^(gregtech|miscutils|bartworks|gtnhlanth)/iconsets/")),
+    ("polished", re.compile(r"^(chisel|ztones)/|tile|smooth")),
+)
+# labPBR hardcoded metals (G channel); anything else metal is iron. Not 255: Eclipse
+# multiplies the F0 by the albedo again, so albedo-as-F0 squares it and dark steel
+# goes black (specular.glsl, HCM_F0 and metalAlbedoTint).
+METAL_FALLBACK = 230
+METALS = (
+    (re.compile(r"gold"), 231), (re.compile(r"alumin"), 232),
+    (re.compile(r"chrome"), 233), (re.compile(r"copper|bronze|brass"), 234),
+    (re.compile(r"lead"), 235), (re.compile(r"platinum"), 236),
+    (re.compile(r"silver"), 237), (re.compile(r"(?<!wrought)iron(?!wood)"), 230),
+)
+
+#--- Family values; materials-picks.json overrides any key
+# smooth: labPBR R range, dark pixels get the low end. f0: 0-229 dielectric, or
+# "metal". porosity: B 0-64. normal: bump strength. depth: POM band as a share of
+# the alpha range. ao: cavity darkening in _n blue. edge: groove, rim or none,
+# edge_px: its width in 16 px texels. invert: height from inverted brightness.
+DEFAULTS = {
+    "wood": {"smooth": [40, 80], "f0": 10, "porosity": 40, "normal": 0.35,
+             "depth": 0.08, "ao": 0, "edge": "none", "edge_px": 0},
+    "stone": {"smooth": [30, 70], "f0": 10, "porosity": 30, "normal": 0.45,
+              "depth": 0.12, "ao": 40, "edge": "none", "edge_px": 0},
+    "sand": {"smooth": [20, 50], "f0": 10, "porosity": 50, "normal": 0.35,
+             "depth": 0.06, "ao": 0, "edge": "none", "edge_px": 0},
+    "brick": {"smooth": [40, 90], "f0": 10, "porosity": 25, "normal": 0.6,
+              "depth": 0.25, "ao": 80, "edge": "none", "edge_px": 0, "invert": True},
+    # True metal: a high non-metal F0 (51 or 120) lost the metal look in game.
+    "casing": {"smooth": [120, 175], "f0": "metal", "porosity": 0, "normal": 0.7,
+               "depth": 0.3, "ao": 80, "edge": "groove", "edge_px": 1.5},
+    "machine": {"smooth": [140, 190], "f0": "metal", "porosity": 0, "normal": 0.6,
+                "depth": 0.2, "ao": 60, "edge": "groove", "edge_px": 1.0},
+    "polished": {"smooth": [170, 215], "f0": 14, "porosity": 0, "normal": 0.4,
+                 "depth": 0.1, "ao": 40, "edge": "groove", "edge_px": 1.0},
+    "default": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.0,
+                "depth": 0.0, "ao": 0, "edge": "none", "edge_px": 0},
+}
+MAX_STRETCH = 2.0  # cap on each tile's contrast stretch, or noise turns into relief
+# Families where a hand-made map wins outright: Neon Horizons' glossy Ztones Lave is
+# the pack's usual floor, and its tuning beats a generated polished map.
+KEEP_HANDMADE = ("default", "polished")
+
+
+def classify(key):
+    if SKIP.search(key.replace("inactive", "")):
+        return None
+    for family, rule in RULES:
+        if rule.search(key):
+            return family
+    return "default"
+
+
+def metal_code(key):
+    for rule, code in METALS:
+        if rule.search(key):
+            return code
+    return METAL_FALLBACK
+
+#-- Map maths, on one square tile (a frame, a CTM unit or the whole texture)
+
+
+def edge_ramp(size, sides, width):
+    """0 at a bevelled edge, 1 from `width` px in. sides: l, r, t, b, or c (corners)."""
+    if not sides or width <= 0:
+        return np.ones((size, size), np.float32)
+    idx = np.arange(size, dtype=np.float32) + 0.5
+    x, y = np.meshgrid(idx, idx)
+    dist = {"l": x, "r": size - x, "t": y, "b": size - y}
+    ramp = np.ones((size, size), np.float32)
+    for side in sides:
+        if side == "c":
+            for dx in (x, size - x):
+                for dy in (y, size - y):
+                    ramp = np.minimum(ramp, np.clip(np.maximum(dx, dy) / width, 0, 1))
+        else:
+            ramp = np.minimum(ramp, np.clip(dist[side] / width, 0, 1))
+    return ramp * ramp * (3 - 2 * ramp)  # smoothstep, so the chamfer has no hard crease
+
+
+def tile_maps(rgba, fam, metal, sides):
+    """Return (_s, _n) uint8 RGBA arrays for one square tile."""
+    size = rgba.shape[0]
+    scale = size / 16.0
+    lum = rgba[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    if fam.get("invert"):
+        lum = 255.0 - lum
+    lo, hi = float(lum.min()), float(lum.max())
+    t = (lum - lo) * min(1.0 / max(hi - lo, 1.0), MAX_STRETCH / 255.0)
+    img = Image.fromarray(np.clip(t * 255, 0, 255).astype(np.uint8), "L")
+    h = np.asarray(img.filter(ImageFilter.GaussianBlur(scale)), np.float32) / 255.0
+    h += 1.0 - h.max()  # the highest texel sits on the block face, not below it
+
+    ramp = edge_ramp(size, sides, fam["edge_px"] * scale)
+    if fam["edge"] == "groove":
+        h = np.minimum(h, ramp)
+    elif fam["edge"] == "rim":
+        h = np.maximum(h * 0.8, 1.0 - ramp)
+
+    dx = np.roll(h, -1, 1) - np.roll(h, 1, 1)
+    dy = np.roll(h, -1, 0) - np.roll(h, 1, 0)
+    # labPBR normals are DirectX style: green points down the image (POM v2 flipped it)
+    nx, ny = -dx * fam["normal"] * 2, -dy * fam["normal"] * 2
+    ln = np.sqrt(nx * nx + ny * ny + 1)
+    cavity = np.clip((0.3 - h) / 0.3, 0, 1)
+    n = np.empty((size, size, 4), np.float32)
+    n[..., 0] = (nx / ln * 0.5 + 0.5) * 255
+    n[..., 1] = (ny / ln * 0.5 + 0.5) * 255
+    n[..., 2] = 255 - fam["ao"] * cavity  # labPBR blue is AO, 255 = none
+    n[..., 3] = 255 - fam["depth"] * 254 * (1 - h)  # alpha 0 turns POM off in Eclipse
+
+    s = np.empty((size, size, 4), np.float32)
+    s[..., 0] = fam["smooth"][0] + (fam["smooth"][1] - fam["smooth"][0]) * (0.5 * t + 0.5 * h)
+    s[..., 1] = metal if fam["f0"] == "metal" else fam["f0"]
+    s[..., 2] = fam["porosity"]
+    s[..., 3] = 255  # no glow
+    return (np.clip(s.round(), 0, 255).astype(np.uint8),
+            np.clip(n.round(), 0, 255).astype(np.uint8))
+
+
+def frames(rgba):
+    """Square tiles of a texture: animation frames stack vertically."""
+    w = rgba.shape[1]
+    return [rgba[i:i + w] for i in range(0, rgba.shape[0] - w + 1, w)]
+
+
+def plain_maps(rgba, fam, metal):
+    out = [tile_maps(f, fam, metal, "lrtb") for f in frames(rgba)]
+    return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
+
+
+# MyCTMLib compact sheet units, per CtmIconManager and Textures.fillCompactIndices:
+# fully connected, up/down connected, left/right connected, inner corners.
+UNIT_SIDES = ("", "lr", "tb", "c")
+
+
+def sheet_maps(rgba, fam, metal):
+    """Maps for a compact sheet, laid out like MyCTMLib's padded 2x2 sprite."""
+    w = rgba.shape[1]
+    unit = w // 2
+    cell = unit + PADDING * 2
+    s_out, n_out = [], []
+    for frame in [rgba[i:i + w] for i in range(0, rgba.shape[0] - w + 1, w)]:
+        s_sheet = np.zeros((cell * 2, cell * 2, 4), np.uint8)
+        n_sheet = np.zeros((cell * 2, cell * 2, 4), np.uint8)
+        for u in range(4):
+            cx, cy = u % 2, u // 2
+            tile = frame[cy * unit:(cy + 1) * unit, cx * unit:(cx + 1) * unit]
+            s, n = tile_maps(tile, fam, metal, UNIT_SIDES[u])
+            pad = ((PADDING, PADDING), (PADDING, PADDING), (0, 0))
+            y0, x0 = cy * cell, cx * cell
+            s_sheet[y0:y0 + cell, x0:x0 + cell] = np.pad(s, pad, mode="edge")
+            n_sheet[y0:y0 + cell, x0:x0 + cell] = np.pad(n, pad, mode="edge")
+        s_out.append(s_sheet)
+        n_out.append(n_sheet)
+    return np.concatenate(s_out), np.concatenate(n_out)
+
+#-- Sources
+
+
+class Sources:
+    """Mod jars, then the enabled packs; get() returns the top copy of a path."""
+
+    def __init__(self, mc):
+        self.mc = mc
+        self.zips = []  # (name, ZipFile, is_pack), lowest priority first
+        for jar in sorted((mc / "mods").glob("*.jar")):
+            self.open(jar, False)
+        opts = (mc / "options.txt").read_text(errors="ignore").splitlines()
+        line = next((x for x in opts if x.startswith("resourcePacks:")), "resourcePacks:[]")
+        self.enabled = json.loads(line.split(":", 1)[1])
+        for name in self.enabled:
+            if name == PACK_NAME or name.startswith(REPLACED):
+                continue
+            path = mc / "resourcepacks" / name
+            if path.is_file():
+                self.open(path, True)
+        self.index = {}
+        for i, (_, z, _) in enumerate(self.zips):
+            for n in z.namelist():
+                self.index[n] = i  # later wins
+
+    def open(self, path, is_pack):
+        try:
+            self.zips.append((path.name, zipfile.ZipFile(path), is_pack))
+        except zipfile.BadZipFile:
+            pass
+
+    def get(self, path):
+        i = self.index.get(path)
+        return None if i is None else self.zips[i][1].read(path)
+
+    def from_pack(self, path):
+        i = self.index.get(path)
+        return i is not None and self.zips[i][2]
+
+
+def decode(raw):
+    try:
+        return np.asarray(Image.open(io.BytesIO(raw)).convert("RGBA"))
+    except Exception:
+        return None
+
+
+def png(arr):
+    buf = io.BytesIO()
+    Image.fromarray(arr, "RGBA").save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def compact_sheets(src):
+    """Sheet paths named by the top myctmlib .mcmeta of each texture."""
+    sheets = set()
+    for path in list(src.index):
+        if not path.endswith(".png.mcmeta") or not src.from_pack(path):
+            continue
+        try:
+            meta = json.loads(src.get(path).decode("utf-8", "ignore"))
+        except (ValueError, AttributeError):
+            continue
+        ctm = meta.get("myctmlib") if isinstance(meta, dict) else None
+        if not ctm or not ctm.get("connection") or ctm.get("method", "compact") != "compact":
+            continue
+        domain, _, rel = ctm["connection"].partition(":")
+        if not rel:
+            domain, rel = "minecraft", domain
+        sheets.add("assets/%s/textures/blocks/%s.png" % (domain.lower(), rel))
+    return sheets
+
+
+def glow_alpha(src, path, shape, sheet):
+    """Glow channel of the hand-made _s for path, resized to shape, or None."""
+    raw = src.get(path[:-4] + "_s.png")
+    arr = decode(raw) if raw else None
+    if arr is None:
+        return None
+    a = arr[..., 3]
+    if not ((a > 0) & (a < 255)).any():
+        return None
+    if a.shape != shape:
+        if sheet:  # a raw-layout sheet map can't be scaled onto the padded layout
+            return None
+        a = np.asarray(Image.fromarray(a, "L").resize(shape[::-1], Image.NEAREST))
+    return a
+
+#-- Build
+
+
+def build(mc, picks, dry_run, sample_dir):
+    fams = {k: dict(v, **picks.get(k, {})) for k, v in DEFAULTS.items()}
+    src = Sources(mc)
+    sheets = compact_sheets(src)
+    counts = Counter()
+    entries = {}
+    samples = []
+    for path in sorted(src.index):
+        m = TEXTURE.match(path)
+        if not m or m.group(2).endswith(MAP_SUFFIX):
+            continue
+        key = ("%s/%s" % m.groups()).lower()
+        sheet = path in sheets
+        family = classify(key)
+        if family is None:
+            counts["skip"] += 1
+            continue
+        handmade = src.from_pack(path[:-4] + "_s.png")
+        if family in KEEP_HANDMADE and handmade:
+            counts["kept"] += 1
+            continue
+        rgba = decode(src.get(path))
+        if rgba is None or rgba.shape[0] % rgba.shape[1] or rgba.shape[1] < 4:
+            counts["bad-size"] += 1
+            continue
+        fam = fams[family]
+        if rgba[..., 3].min() < 255:  # cutout: keep the material, but no POM through holes
+            fam = dict(fam, depth=0.0, edge="none")
+            counts["see-through"] += 1
+        metal = metal_code(key)
+        if sheet:
+            s, n = sheet_maps(rgba, fam, metal)
+        else:
+            s, n = plain_maps(rgba, fam, metal)
+        glow = glow_alpha(src, path, s.shape[:2], sheet) if handmade else None
+        if glow is not None:
+            s[..., 3] = glow
+            counts["glow-kept"] += 1
+        counts[("ctm-" if sheet else "") + family] += 1
+        if sample_dir and len(samples) < 400 and SAMPLE.search(key):
+            samples.append((key, rgba, s, n, sheet))
+        if dry_run:
+            continue
+        entries[path[:-4] + "_s.png"] = png(s)
+        if fam["normal"] > 0 or fam["depth"] > 0:
+            entries[path[:-4] + "_n.png"] = png(n)
+        meta = src.get(path + ".mcmeta")
+        if meta and b"animation" in meta:
+            for suffix in MAP_SUFFIX:
+                if path[:-4] + suffix + ".png" in entries:
+                    entries[path[:-4] + suffix + ".png.mcmeta"] = meta
+
+    print("counts", dict(sorted(counts.items())))
+    gaps(mc, src, entries, dry_run)
+    if sample_dir:
+        contact_sheet(samples, sample_dir)
+    if dry_run:
+        return
+    out = mc / "resourcepacks" / PACK_NAME
+    tmp = out.with_suffix(".zip.part")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("pack.mcmeta", json.dumps({"pack": {
+            "pack_format": 1,
+            "description": "Generated labPBR materials for GTNH (Eclipse, Complementary)"}}))
+        for name, data in entries.items():
+            z.writestr(name, data)
+    tmp.replace(out)
+    print("wrote", out, len(entries), "files")
+
+
+def gaps(mc, src, entries, dry_run):
+    """Maps the replaced packs had that this pack and the kept packs don't."""
+    if dry_run:
+        return
+    missing = Counter()
+    for name in sorted((mc / "resourcepacks").glob("*.zip")):
+        if not name.name.startswith(REPLACED) or name.name not in src.enabled:
+            continue
+        with zipfile.ZipFile(name) as z:
+            for n in z.namelist():
+                if n.endswith(("_s.png", "_n.png")) and n not in entries and n not in src.index:
+                    missing[n.split("/")[1]] += 1
+    print("gaps by mod (kept on purpose: glass, glow, see-through)", dict(missing.most_common(15)))
+
+
+SAMPLE = re.compile(
+    r"minecraft/(planks_oak|stonebrick|sand|brick|iron_block)$"
+    r"|machine_casing_(solid_steel|gearbox_steel|clean_stainlesssteel)(_ctm)?$"
+    r"|chisel/marble/a1-stoneornamental-marblebrick|ztones/.*agon_ \(0\)")
+
+
+def contact_sheet(samples, out_dir):
+    """One row per sample: albedo, smoothness, F0, normal, height (POM alpha)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cell = 128
+    rows = []
+    for key, rgba, s, n, sheet in samples:
+        if sheet:  # show the albedo padded the same way, so the maps line up
+            unit = rgba.shape[1] // 2
+            rgba = rgba[:rgba.shape[1]]
+            padded = np.zeros(s[:s.shape[1]].shape, np.uint8)
+            c = unit + PADDING * 2
+            for u in range(4):
+                cx, cy = u % 2, u // 2
+                tile = rgba[cy * unit:(cy + 1) * unit, cx * unit:(cx + 1) * unit]
+                padded[cy * c:(cy + 1) * c, cx * c:(cx + 1) * c] = np.pad(
+                    tile, ((PADDING, PADDING), (PADDING, PADDING), (0, 0)), mode="edge")
+            rgba = padded
+        w = rgba.shape[1]
+        a, s1, n1 = rgba[:w], s[:s.shape[1]], n[:n.shape[1]]
+        grey = lambda ch: np.dstack([ch, ch, ch, np.full_like(ch, 255)])
+        tiles = [a, grey(s1[..., 0]), grey(s1[..., 1]),
+                 np.dstack([n1[..., :2], np.full_like(n1[..., 0], 255), np.full_like(n1[..., 0], 255)]),
+                 grey(n1[..., 3])]
+        row = Image.new("RGBA", (cell * 5, cell), (30, 30, 30, 255))
+        for i, t in enumerate(tiles):
+            row.paste(Image.fromarray(np.ascontiguousarray(t), "RGBA").resize((cell, cell), Image.NEAREST),
+                      (i * cell, 0))
+        rows.append((key, row))
+    sheet = Image.new("RGBA", (cell * 5, cell * len(rows)), (0, 0, 0, 255))
+    for i, (_, row) in enumerate(rows):
+        sheet.paste(row, (0, i * cell))
+    sheet.save(out_dir / "materials-contact.png")
+    (out_dir / "materials-contact.txt").write_text("\n".join(k for k, _ in rows) + "\n")
+    print("contact sheet", out_dir / "materials-contact.png", len(rows), "rows")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("minecraft", type=Path, help="the instance's .minecraft folder")
+    ap.add_argument("-n", "--dry-run", action="store_true", help="count, write nothing")
+    ap.add_argument("--sample", type=Path, help="write a contact sheet PNG here")
+    ap.add_argument("--picks", type=Path,
+                    default=Path(__file__).with_name("materials-picks.json"))
+    args = ap.parse_args()
+    picks = json.loads(args.picks.read_text()) if args.picks.is_file() else {}
+    if not (args.minecraft / "options.txt").is_file():
+        sys.exit("%s has no options.txt" % args.minecraft)
+    build(args.minecraft, picks, args.dry_run, args.sample)
+
+
+if __name__ == "__main__":
+    main()

@@ -148,6 +148,11 @@ spot by a short anchor and adds the lines below. The full diffs are local, in
    reads the rest of its 16 px cell and MyCTMLib's padding instead of wrapping. Other
    quads keep Eclipse's box. The pack before this edit is
    `eclipse-tuning/Eclipse-Shader Warpledge Edit.zip.bak-2026-12-10-pre-edit8`.
+9. **Metal Base Color past 0.4** (`lib/settings.glsl`; since 2026-12-10). labPBR metals
+   have no diffuse, and Eclipse multiplies their reflectance by the albedo, so the GT
+   casings in `GTNH Materials.zip` read near black. ChromaPatch's `OBS07_METAL_DIFFUSE`
+   (Chroma Settings → Neeyo → Metal Base Color) keeps part of the lit colour but stopped
+   at 0.4; the edit adds 0.5 to 0.8. 0.8 matched the casings' own texture in game.
 
 Tried and dropped on 2026-11-07: steadier anti-aliasing on distant real chunks (no
 change; the false lights were the cause), and Mipmap Levels 0 (only a test).
@@ -238,8 +243,35 @@ Faithful x32 base instead, so:
   240-254 band: Complementary reads it as POM height, and a full luminance range turns
   every texture into carved crystal. 59 animated sheets and the glass, glow, lamp,
   overlay and active families are skipped.
-- `POM Eclipse v2.zip` (2026-12-10, not yet checked in game) replaces both v1 packs
-  under Eclipse; the generator is `eclipse-tuning/regen_pom_v2.py`, a copy of the
+- `GTNH Materials.zip` (2026-12-10) replaces `GTNH CTM Speculars - Eclipse`,
+  `GTNH Addon Speculars - Eclipse` and `POM Eclipse v2` under Eclipse; those three are
+  in `eclipse-tuning/replaced-2026-12/`. It goes at the top of the list, above Kura and
+  Neon Horizons. [tools/materials.py](./tools/materials.py) generates it from the
+  albedo each texture actually uses (mod jars, then the enabled packs), writing both
+  `_s` and `_n`. Path rules sort textures into wood, stone, sand, brick, casing,
+  machine, polished and default; each family's values are in its `DEFAULTS`, and a
+  `materials-picks.json` beside it overrides them (the "GTNH Material Picks" artifact
+  previews them). What was tried in game on 2026-12-10:
+  - Casings and machines are labPBR metals. The fallback is iron (230), not albedo as
+    F0 (255): Eclipse multiplies the reflectance by the albedo again, so 255 squares it
+    and steel went black. A high non-metal F0 (51, then 120) kept the colour but lost
+    the metal look. The brightness comes from Metal Base Color 0.8 (edit 9).
+  - Polished and default textures keep a hand-made Neon Horizons or Kura map when one
+    exists: a generated polished map turned Ztones Lave, the usual floor, from a mirror
+    into grooved tiles. Glass, lamps, coils, screens, cables and overlays are skipped.
+  - Hand-made glow (alpha 1-254) is copied into the maps that replace it; see-through
+    textures get material but no POM or edges.
+  - Casings get a chamfered groove round the block edge. On MyCTMLib compact sheets the
+    groove follows the connections, per `CtmIconManager` and `fillCompactIndices`: the
+    top-left unit is fully connected (no groove), top-right is connected up and down
+    (left and right edges), bottom-left left and right (top and bottom edges),
+    bottom-right is inner corners (corner notches only), so a connected wall has one
+    border round its outline. Sheet maps use MyCTMLib's padded layout.
+  - Normals are DirectX style (green points down the image), as in KuramA's hand-made
+    maps; POM v2 had green flipped, so its bumps were lit from the wrong side vertically.
+  Untested under Complementary; the `- Complementary` packs still serve it.
+- `POM Eclipse v2.zip` (2026-12-10, replaced the same day by `GTNH Materials.zip`)
+  replaced both v1 packs under Eclipse; the generator is `eclipse-tuning/regen_pom_v2.py`, a copy of the
   Extras one. The v1 maps looked baked and crystallised under Eclipse: they wrote
   normal Z into blue, which labPBR reads as AO, so `MATERIAL_AO` darkened every
   brightness edge, and each 16 px texel got a steep bevel (strength 1.8, 0.6 px blur,

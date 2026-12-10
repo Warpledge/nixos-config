@@ -16,6 +16,7 @@ created under 2.9.
 - [java-and-launch.md](./java-and-launch.md): Java, Prism's JVM args, lwjgl3ify
 - [shaders.md](./shaders.md): Eclipse with ChromaPatch and the Kura packs (active), and NeonTech, Complementary Unbound with Euphoria Patches and Neon Horizons
 - [eclipse-warpledge-edit/](./eclipse-warpledge-edit/): `build.py`, which rebuilds the Warpledge Edit shader pack from KuraEdit, and `settings.txt`, its shader settings
+- [tools/materials.py](./tools/materials.py): generates `GTNH Materials.zip`, the labPBR `_s` and `_n` pack for Eclipse (see [shaders.md](./shaders.md#resource-pack-choices))
 - [server.md](./server.md): the desktop and laptop servers, their mods and the current world
 
 The translation agent for the hand-added mods is outside this repo, in

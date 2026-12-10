@@ -224,6 +224,21 @@ def spread_option(text):
     return "\n".join(lines)
 
 
+def metal_diffuse_steps(text):
+    """settings.glsl: let Metal Base Color go past ChromaPatch's 0.4 cap."""
+    lines = text.split("\n")
+    i = line_index(lines, "#define OBS07_METAL_DIFFUSE ")
+    if not lines[i].rstrip().endswith("0.3 0.4]"):
+        sys.exit("OBS07_METAL_DIFFUSE's steps no longer end at 0.4")
+    # Warpledge: labPBR metals have no diffuse, so generated GT casings need about half
+    lines[i] = lines[i].rstrip()[:-1] + " 0.5 0.6 0.7 0.8]"
+    return "\n".join(lines)
+
+
+def settings(text):
+    return metal_diffuse_steps(spread_option(text))
+
+
 # Bilateral disk blur of the rough reflection buffer (colortex0), weighted by
 # depth and normal so it stays on one surface, then a short reprojected history
 # clipped to the blurred neighbourhood's mean and spread.
@@ -372,7 +387,7 @@ EDITS = {
     "shaders/dimensions/composite2.fsh": denoiser,
     "shaders/shaders.properties": properties,
     "shaders/block.properties": block_ids,
-    "shaders/lib/settings.glsl": spread_option,
+    "shaders/lib/settings.glsl": settings,
     "shaders/lib/specular.glsl": spread_use,
     "shaders/lang/en_us.lang": spread_lang,
 }
