@@ -344,7 +344,14 @@ jar.** Tested 2026-12-09: some ends still backwards; end colours read from the p
 first (fluid only out feeds, only in takes); end marks read from the machine's side: cyan
 square at its output, green diamond at its input. Installed as `mods/omniutilities-16-pre61.jar`
 (16-pre60 in `mods.bak-2026-12-09-omniutilities-16-pre60`). **The laptop server needs this
-jar.** Later builds: AE2 16-pre62, EnderIO conduits 16-pre63, Find tab 16-pre64.
+jar.** Tested 2026-12-09: GTSR hatches right; GTNL's Large Steam Hatch read as an output
+("its output face points at the pipe").
+
+**16-pre62 (built 2026-12-09, untested in game):** mod repo `122b61e`. Hatches are judged by
+name, never by their front (every hatch faces its pipe): named for output feeds, any other
+takes. Installed as `mods/omniutilities-16-pre62.jar` (16-pre61 in
+`mods.bak-2026-12-09-omniutilities-16-pre61`). **The laptop server needs this jar.** Later
+builds: AE2 16-pre63, EnderIO conduits 16-pre64, Find tab 16-pre65.
 
 ## Not in these batches
 
