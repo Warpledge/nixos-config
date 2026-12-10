@@ -275,8 +275,21 @@ needs this jar.** Tested OK 2026-12-09.
 **16-pre52 (built 2026-12-09, untested in game):** mod repo `ad52f31`. Inspect outlines sit off
 block faces (no flicker), a saved area's scan draws one outline, and editor panning keeps a speed
 floor when zoomed in (all editors). Installed as `mods/omniutilities-16-pre52.jar` (16-pre51 in
-`mods.bak-2026-12-09-omniutilities-16-pre51`). Later builds: GT pipes 16-pre53, AE2 + EnderIO
-16-pre54, Find tab 16-pre55.
+`mods.bak-2026-12-09-omniutilities-16-pre51`). Tested 2026-12-09: the box still flickered at
+grazing angles.
+
+**16-pre53 (built and tested OK 2026-12-09):** mod repo `66b2d0f`. Box edges pull toward the
+camera by an amount that grows with range, and the base view counts the floor under the box
+as inside, so neither flickers. Later builds: GT pipes 16-pre54, AE2 + EnderIO 16-pre55, Find
+tab 16-pre56.
+
+**16-pre54 (built 2026-12-09, untested in game):** mod repo `d5b3303`, the Pipes sub-mode
+(picks `pipeLook=both io=arrows`). GT fluid and item pipes draw in their fluid's colour,
+brighter when fuller, with chevrons along the flow; green arrows where a block feeds a pipe,
+blue where a pipe hands on; restrictive item pipes marked; pipe-full and gas-leak warnings;
+look tag, panel and HUD rows; the base view's Pipes layer works. Installed as
+`mods/omniutilities-16-pre54.jar` (16-pre53 in `mods.bak-2026-12-09-omniutilities-16-pre53`).
+**The scan ask changed: the laptop server needs this jar**, or it turns Pipes scans down.
 
 ## Not in these batches
 
