@@ -361,8 +361,17 @@ channel moving away from the controller (still on ad-hoc grids), controller and 
 warnings for devices without a channel, ad-hoc grids past 8 channels and controller conflicts,
 panel and HUD rows. Installed as `mods/omniutilities-16-pre63.jar` (16-pre62 in
 `mods.bak-2026-12-09-omniutilities-16-pre62`). **The laptop server needs this jar**: an older
-server drops asks with the AE2 layer on. Later builds: EnderIO conduits 16-pre64, Find tab
-16-pre65.
+server drops asks with the AE2 layer on. Tested 2026-12-10: AE2 draws; a selected saved area
+and the restored last scan cleared each other every second (flicker), the sub-modes fought the
+layer strip, and boxes were too small for big bases.
+
+**16-pre64 (built 2026-12-10, untested in game):** mod repo `f17d432`. Inspect is one mode:
+the strip's layers alone decide what's scanned and drawn. Boxes are limited by chunk area at any
+height (`inspectMaxChunks`, 32 × 32 default, 64 × 64 max) within render distance; parts 16384.
+A saved area clears only its own scan, cut-short scans keep the same parts, big scans rescan
+more slowly. Installed as `mods/omniutilities-16-pre64.jar` (16-pre63 in
+`mods.bak-2026-12-10-omniutilities-16-pre63`). **The laptop server needs this jar** (new
+option). Later builds: EnderIO conduits 16-pre65, Find tab 16-pre66.
 
 ## Not in these batches
 
