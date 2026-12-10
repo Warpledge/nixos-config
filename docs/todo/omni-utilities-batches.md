@@ -324,8 +324,15 @@ no longer count as feeding; routes, HUD, panel and strip stay up with block mode
 right-click air clears with an empty hand; the last scan comes back with the mode; the HUD card
 shrinks again. Installed as `mods/omniutilities-16-pre58.jar` (16-pre57 in
 `mods.bak-2026-12-09-omniutilities-16-pre57`). **The laptop server needs this jar** (the hatch
-rule is server side). Later builds: AE2 16-pre59, EnderIO conduits 16-pre60, Find tab
-16-pre61.
+rule is server side). Tested 2026-12-09: steam still ran out of an input.
+
+**16-pre59 (built 2026-12-09, untested in game):** mod repo `782cd27`. Pipe ends decided by a
+fixed rule order (input hatch, cover, output face, simulated give/take, GT's received side) with
+the rule named in the block's look tag; green diamond and cyan square end marks with bolder
+arrows; look settings (pipe ends, width, strength in view and through walls, moving marks).
+Installed as `mods/omniutilities-16-pre59.jar` (16-pre58 in
+`mods.bak-2026-12-09-omniutilities-16-pre58`). **The laptop server needs this jar.** Later
+builds: AE2 16-pre60, EnderIO conduits 16-pre61, Find tab 16-pre62.
 
 ## Not in these batches
 
