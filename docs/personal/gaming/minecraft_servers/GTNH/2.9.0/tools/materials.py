@@ -59,6 +59,12 @@ RULES = (
     ("machine", re.compile(r"^(gregtech|miscutils|bartworks|gtnhlanth)/iconsets/")),
     ("polished", re.compile(r"^(chisel|ztones)/|tile|smooth")),
 )
+# GT machine faces: a cutout overlay quad over the casing, matched before SKIP. POM on
+# it needs Photonics on: Eclipse's POM depth write hides a sunken overlay otherwise.
+OVERLAY = re.compile(
+    r"^gregtech/(basicmachines/[^/]+|iconsets)/overlay_(front|side|top|bottom|back)")
+LAYER = re.compile(r"(_active|_paused)?(_glow)?$", re.I)  # _paused comes from a pack
+GLOW_LAYER = re.compile(r"_glow$", re.I)
 # labPBR hardcoded metals (G channel); anything else metal is iron. Not 255: Eclipse
 # multiplies the F0 by the albedo again, so albedo-as-F0 squares it and dark steel
 # goes black (specular.glsl, HCM_F0 and metalAlbedoTint).
@@ -89,6 +95,9 @@ DEFAULTS = {
                "depth": 0.3, "ao": 80, "edge": "groove", "edge_px": 1.5},
     "machine": {"smooth": [140, 190], "f0": "metal", "porosity": 0, "normal": 0.6,
                 "depth": 0.2, "ao": 60, "edge": "groove", "edge_px": 1.0},
+    # levels: height steps from dark to bright, so screens and vents sink as flat panels
+    "overlay": {"smooth": [140, 190], "f0": "metal", "porosity": 0, "normal": 0.5,
+                "depth": 0.3, "ao": 60, "edge": "none", "edge_px": 0, "levels": 4},
     "polished": {"smooth": [170, 215], "f0": 14, "porosity": 0, "normal": 0.4,
                  "depth": 0.1, "ao": 40, "edge": "groove", "edge_px": 1.0},
     "default": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.0,
@@ -155,6 +164,12 @@ def tile_maps(rgba, fam, metal, sides):
     elif fam["edge"] == "rim":
         h = np.maximum(h * 0.8, 1.0 - ramp)
 
+    return encode(h, t, fam, metal)
+
+
+def encode(h, t, fam, metal):
+    """(_s, _n) from a height map h (1 = block face) and brightness t, both 0-1."""
+    size = h.shape[0]
     dx = np.roll(h, -1, 1) - np.roll(h, 1, 1)
     dy = np.roll(h, -1, 0) - np.roll(h, 1, 0)
     # labPBR normals are DirectX style: green points down the image (POM v2 flipped it)
@@ -180,6 +195,48 @@ def frames(rgba):
     """Square tiles of a texture: animation frames stack vertically."""
     w = rgba.shape[1]
     return [rgba[i:i + w] for i in range(0, rgba.shape[0] - w + 1, w)]
+
+
+def overlay_height(rgba, levels):
+    """Height for one cutout overlay frame: dark parts sink in steps, holes on top."""
+    opaque = rgba[..., 3] > 0
+    if not opaque.any():
+        return None
+    lum = rgba[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    # Percentiles, not min/max: the bezel is dark grey and the screen black, and a few
+    # white highlights would otherwise put both on the bottom level.
+    lo, hi = np.percentile(lum[opaque], [10, 70])
+    t = np.clip((lum - lo) / max(hi - lo, 8.0), 0, 1)
+    t = np.round(t * (levels - 1)) / (levels - 1)  # flat plateaus read as inset panels
+    h = np.where(opaque, t, 1.0).astype(np.float32)
+    h = np.where(opaque, h + 1.0 - h[opaque].max(), 1.0)
+    return h.astype(np.float32)
+
+
+def overlay_maps(src, path, rgba, fam, metal, heights):
+    """Maps for a GT overlay layer, with the height of its base overlay.
+
+    The _ACTIVE, _PAUSED and _GLOW layers sit where the base does, so they
+    take its height (first frame, scaled to fit); otherwise lit parts float off the
+    panel under POM. Returns (None, None) for a glow layer whose base is missing.
+    """
+    base = LAYER.sub("", path[:-4]) + ".png"
+    if base not in heights:
+        b = decode(src.get(base)) if base in src.index else None
+        ok = b is not None and b.shape[1] >= 4 and b.shape[0] % b.shape[1] == 0
+        heights[base] = overlay_height(b[:b.shape[1]], fam["levels"]) if ok else None
+    h = heights[base]
+    if h is None and GLOW_LAYER.search(path[:-4]):
+        return None, None
+    out = []
+    for f in frames(rgba):
+        fh = h if h is not None else overlay_height(f, fam["levels"])
+        if fh is None:
+            return None, None
+        if fh.shape != f.shape[:2]:
+            fh = np.asarray(Image.fromarray(fh, "F").resize(f.shape[1::-1], Image.NEAREST))
+        out.append(encode(fh, fh, fam, metal))
+    return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
 
 
 def plain_maps(rgba, fam, metal):
@@ -311,13 +368,15 @@ def build(mc, picks, dry_run, sample_dir):
     counts = Counter()
     entries = {}
     samples = []
+    heights = {}  # base overlay path -> height, shared by its _ACTIVE and _GLOW layers
     for path in sorted(src.index):
         m = TEXTURE.match(path)
         if not m or m.group(2).endswith(MAP_SUFFIX):
             continue
         key = ("%s/%s" % m.groups()).lower()
         sheet = path in sheets
-        family = classify(key)
+        overlay = bool(OVERLAY.search(key))
+        family = "overlay" if overlay else classify(key)
         if family is None:
             counts["skip"] += 1
             continue
@@ -330,24 +389,32 @@ def build(mc, picks, dry_run, sample_dir):
             counts["bad-size"] += 1
             continue
         fam = fams[family]
-        if rgba[..., 3].min() < 255:  # cutout: keep the material, but no POM through holes
-            fam = dict(fam, depth=0.0, edge="none")
-            counts["see-through"] += 1
         metal = metal_code(key)
-        if sheet:
-            s, n = sheet_maps(rgba, fam, metal)
+        if overlay:
+            s, n = overlay_maps(src, path, rgba, fam, metal, heights)
+            if n is None:
+                counts["overlay-empty"] += 1  # GT's fully transparent placeholders
+                continue
         else:
-            s, n = plain_maps(rgba, fam, metal)
-        glow = glow_alpha(src, path, s.shape[:2], sheet) if handmade else None
-        if glow is not None:
-            s[..., 3] = glow
-            counts["glow-kept"] += 1
+            if rgba[..., 3].min() < 255:  # cutout: keep the material, no POM via holes
+                fam = dict(fam, depth=0.0, edge="none")
+                counts["see-through"] += 1
+            if sheet:
+                s, n = sheet_maps(rgba, fam, metal)
+            else:
+                s, n = plain_maps(rgba, fam, metal)
+            glow = glow_alpha(src, path, s.shape[:2], sheet) if handmade else None
+            if glow is not None:
+                s[..., 3] = glow
+                counts["glow-kept"] += 1
         counts[("ctm-" if sheet else "") + family] += 1
         if sample_dir and len(samples) < 400 and SAMPLE.search(key):
             samples.append((key, rgba, s, n, sheet))
         if dry_run:
             continue
-        entries[path[:-4] + "_s.png"] = png(s)
+        # A hand-made overlay _s keeps its glow and tuning; glow layers need only height
+        if not (overlay and (handmade or GLOW_LAYER.search(path[:-4]))):
+            entries[path[:-4] + "_s.png"] = png(s)
         if fam["normal"] > 0 or fam["depth"] > 0:
             entries[path[:-4] + "_n.png"] = png(n)
         meta = src.get(path + ".mcmeta")
@@ -392,7 +459,8 @@ def gaps(mc, src, entries, dry_run):
 SAMPLE = re.compile(
     r"minecraft/(planks_oak|stonebrick|sand|brick|iron_block)$"
     r"|machine_casing_(solid_steel|gearbox_steel|clean_stainlesssteel)(_ctm)?$"
-    r"|chisel/marble/a1-stoneornamental-marblebrick|ztones/.*agon_ \(0\)")
+    r"|chisel/marble/a1-stoneornamental-marblebrick|ztones/.*agon_ \(0\)"
+    r"|basicmachines/(circuitassembler|assembler|macerator)/overlay_front(_active)?$")
 
 
 def contact_sheet(samples, out_dir):
