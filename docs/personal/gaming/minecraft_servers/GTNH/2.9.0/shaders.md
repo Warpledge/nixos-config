@@ -341,6 +341,27 @@ Faithful x32 base instead, so:
       and stands proud, and the wood panels, found by matching the iron chest's
       brown texels, get wood's material and sink. Obsidian, crystal, dirt and dark
       steel are one material throughout, with blur scaled to the 64 px skin.
+  - `GTNH Ground Materials.zip` (2026-12-10), written by the same run: vanilla
+    textures in the sand family (grass, dirt, gravel, sand, clay, hardened clay,
+    farmland, podzol, mud, snow, soul sand) at depth 0.4 with a 10th-70th percentile
+    stretch and no steps (`ground`), instead of sand's 0.06, which read as flat.
+    `grass_side_overlay` takes `grass_side`'s height so the fringe stays on the dirt.
+    It's a separate pack placed above GTNH Materials, so switching it off brings back
+    the flat maps.
+  - `GTNH Emissives.zip` (2026-12-10), also from the same run: labPBR emission (`_s`
+    alpha 60-240) for 910 textures that look lit but had none in any pack,
+    each `_s` copied from the map it would otherwise use (ours, a kept hand-made
+    one, or a flat default), with only the alpha changed. A survey of light-named
+    textures without emission found them. Which ones (`EMISSIVE`, `unlit_twin`):
+    GT and addon `_GLOW` layers (GT's own fully transparent placeholders have
+    nothing to light), Science Not Leisure glow blocks, GTSR `_emission` masks,
+    AE2-family lights and screens, Chisel lamps, LEDs and lanterns, Catwalks light
+    strips, vanilla and backported lit blocks, and any texture with an unlit twin
+    (`foo_on`/`foo_off`, `On`/`Off`, an `on/` folder, `_lit`, `w_lights`/`no_lights`),
+    such as Nuclear Control's panels and Forestry's alveary heater. Where it glows
+    (`glow_mask`): where it differs from its twin and is brighter, else the whole of
+    a cutout layer, else its bright body (60% of the 90th percentile), which leaves
+    a lamp's dark frame out. A texture any pack already made glow is left alone.
   - CTM pairs (`ctm_pairs`, 2026-12-10): a connected face draws its outer corners from
     the base texture and the rest from the sheet (MyCTMLib's `_ctm` or Chisel's
     `-ctm`), so a base and sheet with different maps showed as matte or unlit corners.

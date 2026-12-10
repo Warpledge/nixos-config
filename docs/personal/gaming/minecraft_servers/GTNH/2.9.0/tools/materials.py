@@ -28,6 +28,27 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 PACK_NAME = "GTNH Materials.zip"
+# Deeper vanilla ground maps, kept apart so they can be switched off; goes above
+# PACK_NAME in the pack list. GROUND picks the textures, by key and family.
+GROUND_PACK = "GTNH Ground Materials.zip"
+GROUND = re.compile(r"^minecraft/(?!wool)")  # wool shares the sand family
+GRASS_OVERLAY = "assets/minecraft/textures/blocks/grass_side_overlay.png"
+# labPBR emission (_s alpha) for lit textures no pack gave any; above both packs.
+EMISSIVE_PACK = "GTNH Emissives.zip"
+EMISSIVE = re.compile(
+    r"^(gregtech|miscutils|bartworks|tectech|gtnhlanth|kekztech|goodgenerator|ggfab"
+    r"|gtnhcommunitymod|sciencenotleisure|nhutilities|gtsr|twistspacetechnology)/.*glow"
+    r"|^gtsr/.*emission"
+    r"|^(appliedenergistics2|ae2stuff|ae2thing|ae2wtx|neoecoae)/.*(light|screen|status)"
+    r"|^chisel/.*(lamp|lantern|glow|(?<![a-z])led|led(?![a-z]))"
+    r"|^catwalks/.*(?<!no_)lights$"
+    r"|^minecraft/(.*_lit(_|$)|redstone_torch_on|redstone_lamp_on|glowstone|shroomlight"
+    r"|sea_lantern|pumpkin_face_on|furnace_front_on|beacon|end_rod|magma)")
+# The unlit twin of a lit texture: (pattern, replacement) tried in order. Any texture
+# with a twin glows where it differs from it, so on/off pairs need no name list.
+UNLIT = ((re.compile(r"_ON(?=_?\d*$)"), "_OFF"), (re.compile(r"On(?=_?\d*$)"), "Off"),
+         (re.compile(r"on(?=_?\d*$|_|/)"), "off"), (re.compile(r"_lit(?=_|$)"), ""),
+         (re.compile(r"(?<![a-z])w_lights$"), "no_lights"))
 # Packs this one replaces, by name prefix; any shader variant of them.
 REPLACED = ("GTNH CTM Speculars", "GTNH Addon Speculars", "POM ")
 # Block textures, plus Iron Chests' model skins: a chest is a model, not a block face
@@ -167,6 +188,11 @@ DEFAULTS = {
     # Full ore textures (vanilla and other mods): stone's material, chunks raised
     "ore_block": {"smooth": [30, 120], "f0": 10, "porosity": 20, "normal": 0.9,
                   "depth": 0.5, "ao": 60, "edge": "none", "edge_px": 0},
+    # Vanilla ground (sand family) in the separate GROUND_PACK: sand's material, real
+    # depth. percentile: brick's stretch without its steps, so grain stays a slope.
+    "ground": {"smooth": [20, 50], "f0": 10, "porosity": 50, "normal": 0.6,
+               "depth": 0.4, "ao": 40, "edge": "none", "edge_px": 0,
+               "percentile": True},
     # Iron Chests' metal frames; their wood panels take wood's material (chest_maps)
     "chest": {"smooth": [120, 175], "f0": "metal", "porosity": 0, "normal": 0.6,
               "depth": 0.5, "ao": 60, "edge": "none", "edge_px": 0, "levels": 4},
@@ -220,8 +246,8 @@ def luma(rgba):
 def tone(rgbas, fam):
     """(lo, hi, invert): one brightness range for textures that must tile together.
 
-    Families with levels stretch the 10th-70th percentile, as overlays do, so the
-    height uses its whole range. invert "auto" sinks whichever side is the minority:
+    Families with levels or percentile stretch the 10th-70th percentile, as
+    overlays do, so the height uses its whole range. invert "auto" sinks whichever side is the minority:
     light mortar in red brick, dark mortar in stone brick.
     """
     lum = np.concatenate([luma(a)[a[..., 3] > 0] for a in rgbas])
@@ -232,7 +258,7 @@ def tone(rgbas, fam):
         inv = bool((lum > lum.mean()).mean() < 0.4)
     if inv:
         lum = 255.0 - lum
-    if fam.get("levels"):
+    if fam.get("levels") or fam.get("percentile"):
         lo, hi = np.percentile(lum, [10, 70])
     else:
         lo, hi = lum.min(), lum.max()
@@ -257,9 +283,11 @@ def tile_height(rgba, fam, sides, norm=None):
     lum = luma(rgba)
     if inv:
         lum = 255.0 - lum
-    if fam.get("levels"):
+    stretched = fam.get("levels") or fam.get("percentile")
+    if stretched:
         t = np.clip((lum - lo) / max(hi - lo, 8.0), 0, 1)
-        t = np.round(t * (fam["levels"] - 1)) / (fam["levels"] - 1)
+        if fam.get("levels"):
+            t = np.round(t * (fam["levels"] - 1)) / (fam["levels"] - 1)
     else:
         t = (lum - lo) * min(1.0 / max(hi - lo, 1.0), MAX_STRETCH / 255.0)
     img = Image.fromarray(np.clip(t * 255, 0, 255).astype(np.uint8), "L")
@@ -268,7 +296,7 @@ def tile_height(rgba, fam, sides, norm=None):
     if norm is None:
         h += 1.0 - h.max()  # the highest texel sits on the block face, not below it
     else:  # one offset for the whole set, or neighbouring units step at the seam
-        top = 1.0 if fam.get("levels") else min(1.0, (hi - lo) * MAX_STRETCH / 255.0)
+        top = 1.0 if stretched else min(1.0, (hi - lo) * MAX_STRETCH / 255.0)
         h = np.clip(h + 1.0 - top, 0, 1)
 
     ramp = edge_ramp(size, sides, fam["edge_px"] * scale)
@@ -512,7 +540,7 @@ class Sources:
         line = next((x for x in opts if x.startswith("resourcePacks:")), "resourcePacks:[]")
         self.enabled = json.loads(line.split(":", 1)[1])
         for name in self.enabled:
-            if name == PACK_NAME or name.startswith(REPLACED):
+            if name in (PACK_NAME, GROUND_PACK, EMISSIVE_PACK) or name.startswith(REPLACED):
                 continue
             path = mc / "resourcepacks" / name
             if path.is_file():
@@ -643,6 +671,7 @@ def build(mc, picks, dry_run, sample_dir):
     sheets = compact_sheets(src)
     counts = Counter()
     entries = {}
+    ground = {}  # GROUND_PACK's maps
     samples = []
     heights = {}  # base layer path -> height, shared by its _ACTIVE, _GLOW, _OVERLAY
     twin_heights = {}  # the same for full _ACTIVE textures
@@ -779,6 +808,14 @@ def build(mc, picks, dry_run, sample_dir):
         counts[("ctm-" if sheet else "") + family] += 1
         if sample_dir and len(samples) < 400 and SAMPLE.search(key):
             samples.append((key, rgba, s, n, sheet))
+        if family == "sand" and not (cutout or sheet) and GROUND.search(key):
+            gs, gn = plain_maps(rgba, fams["ground"], metal)
+            counts["ground"] += 1
+            if sample_dir and len(samples) < 400 and SAMPLE.search(key):
+                samples.append((key + " (ground)", rgba, gs, gn, False))
+            if not dry_run:
+                ground[path[:-4] + "_s.png"] = png(gs)
+                ground[path[:-4] + "_n.png"] = png(gn)
         if dry_run:
             continue
         # Overlay glow layers need only the height
@@ -792,20 +829,123 @@ def build(mc, picks, dry_run, sample_dir):
                 if path[:-4] + suffix + ".png" in entries:
                     entries[path[:-4] + suffix + ".png.mcmeta"] = meta
 
+    # The fringe drawn over grass_side takes its height, or it floats off the dirt
+    base = GRASS_OVERLAY.replace("_overlay", "")
+    if not dry_run and base[:-4] + "_n.png" in ground and GRASS_OVERLAY in src.index:
+        rgba = decode(src.get(GRASS_OVERLAY))
+        fam = fams["ground"]
+        s, n = overlay_maps(src, GRASS_OVERLAY, rgba, fam, METAL_FALLBACK, {}, base,
+                            lambda b, _levels: tile_height(b, fam, "")[0])
+        if n is not None:
+            ground[GRASS_OVERLAY[:-4] + "_s.png"] = png(s)
+            ground[GRASS_OVERLAY[:-4] + "_n.png"] = png(n)
+
+    emissive = emissives(src, entries, fams, counts)
     print("counts", dict(sorted(counts.items())))
     gaps(mc, src, entries, dry_run)
     if sample_dir:
         contact_sheet(samples, sample_dir)
     if dry_run:
         return
-    out = mc / "resourcepacks" / PACK_NAME
+    write_pack(mc, PACK_NAME, entries,
+               "Generated labPBR materials for GTNH (Eclipse, Complementary)")
+    write_pack(mc, GROUND_PACK, ground,
+               "Deeper vanilla ground POM; above GTNH Materials, off to undo")
+    write_pack(mc, EMISSIVE_PACK, emissive,
+               "Emission for lit textures; above GTNH Materials, off to undo")
+
+
+#-- Emission
+
+
+def unlit_twin(src, path):
+    """The unlit version of a lit texture (foo_on -> foo_off), or None."""
+    stem = path[:-4]
+    for rule, repl in UNLIT:
+        for mt in reversed(list(rule.finditer(stem))):  # the last token, by its name
+            twin = stem[:mt.start()] + repl + stem[mt.end():] + ".png"
+            if twin != path and twin in src.index:
+                return twin
+    return None
+
+
+def glow_mask(rgba, twin):
+    """Where a lit texture glows: where it differs from its unlit twin, else the whole
+    of a cutout layer, else its bright body (a lamp inside a dark frame)."""
+    opaque = rgba[..., 3] > 0
+    lum = luma(rgba)
+    if twin is not None and twin.shape == rgba.shape:
+        dist = np.linalg.norm(rgba[..., :3].astype(np.float32) - twin[..., :3], axis=-1)
+        return opaque & (dist > 40) & (lum > luma(twin) + 10)
+    if not opaque.all():
+        return opaque
+    return lum >= 0.6 * np.percentile(lum, 90)
+
+
+def emission_map(src, path, rgba, base_s):
+    """base_s with emission in its alpha where path lights up, or None if it doesn't."""
+    twin_path = unlit_twin(src, path)
+    twin = decode(src.get(twin_path)) if twin_path else None
+    mask = glow_mask(rgba, twin)
+    if mask.mean() < 0.005:
+        return None
+    lum = luma(rgba)
+    lo, hi = np.percentile(lum[mask], [5, 95])
+    if hi - lo < 16:  # one flat lit colour (a panel): all of it glows fully
+        t = np.ones(lum.shape, np.float32)
+    else:
+        t = np.clip((lum - lo) / (hi - lo), 0, 1)
+    alpha = np.where(mask, 60 + 180 * t, 255).astype(np.uint8)  # 255: no emission
+    if alpha.shape != base_s.shape[:2]:
+        alpha = np.asarray(Image.fromarray(alpha, "L").resize(
+            base_s.shape[1::-1], Image.NEAREST))
+    s = base_s.copy()
+    s[..., 3] = np.where(alpha < 255, alpha, s[..., 3])
+    return s
+
+
+def emissives(src, entries, fams, counts):
+    """{_s path: png} for lit textures without emission in any map they now have."""
+    out = {}
+    flat = fams["default"]
+    for path in sorted(src.index):
+        m = TEXTURE.match(path)
+        if not m or m.group(2).endswith(MAP_SUFFIX):
+            continue
+        key = ("%s/%s" % m.groups()).lower()
+        if not (EMISSIVE.search(key) or unlit_twin(src, path)):
+            continue
+        rgba = decode(src.get(path))
+        if rgba is None or rgba.shape[1] < 4 or rgba.shape[0] % rgba.shape[1]:
+            continue
+        sp = path[:-4] + "_s.png"
+        raw = entries.get(sp) or (src.get(sp) if src.from_pack(sp) else None)
+        base = decode(raw) if raw else None
+        if base is None:  # e.g. GT _GLOW layers, which get no _s of their own
+            base = np.empty(rgba.shape, np.uint8)
+            base[...] = (flat["smooth"][1], flat["f0"], 0, 255)
+        a = base[..., 3]
+        if ((a > 0) & (a < 255)).mean() > 0.01:  # a pack already made it glow
+            continue
+        s = emission_map(src, path, rgba, base)
+        if s is None:
+            continue
+        counts["emissive"] += 1
+        out[sp] = png(s)
+        meta = src.get(path + ".mcmeta")
+        if meta and b"animation" in meta:
+            out[sp + ".mcmeta"] = meta
+    return out
+
+
+def write_pack(mc, name, entries, description):
+    out = mc / "resourcepacks" / name
     tmp = out.with_suffix(".zip.part")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("pack.mcmeta", json.dumps({"pack": {
-            "pack_format": 1,
-            "description": "Generated labPBR materials for GTNH (Eclipse, Complementary)"}}))
-        for name, data in entries.items():
-            z.writestr(name, data)
+            "pack_format": 1, "description": description}}))
+        for path, data in entries.items():
+            z.writestr(path, data)
     tmp.replace(out)
     print("wrote", out, len(entries), "files")
 
@@ -840,7 +980,8 @@ SAMPLE = re.compile(
     r"|enderio/alloysmelterfront$|projectred/fabrication/icworkbench/side1$"
     r"|gtsr/critical/(turbine_stator__top|heat_grille__top)$|blockcoppercablei\.red$"
     r"|metallic/wire$|storagedrawers/drawers_spruce_front_1$|ic2/blockalloy$"
-    r"|ironchest/model/(iron|gold|diamond|obsidian)chest$")
+    r"|ironchest/model/(iron|gold|diamond|obsidian)chest$"
+    r"|minecraft/(grass_top|grass_side|dirt|gravel|clay|soul_sand)$")
 
 
 def contact_sheet(samples, out_dir):
