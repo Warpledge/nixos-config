@@ -371,7 +371,16 @@ height (`inspectMaxChunks`, 32 × 32 default, 64 × 64 max) within render distan
 A saved area clears only its own scan, cut-short scans keep the same parts, big scans rescan
 more slowly. Installed as `mods/omniutilities-16-pre64.jar` (16-pre63 in
 `mods.bak-2026-12-10-omniutilities-16-pre63`). **The laptop server needs this jar** (new
-option). Later builds: EnderIO conduits 16-pre65, Find tab 16-pre66.
+option). Tested OK 2026-12-10; AE2 buses and other devices had no marks.
+
+**16-pre65 (built 2026-12-10, untested in game):** mod repo `6fa8861`. AE2 devices, from the
+round 4 picks on "Omni Inspect Clarity Picks": ME cables in their dye colour (Fluix purple
+undyed) with a load-coloured core and white channel dots; a kind-coloured dot where each part
+sits, red and slashed without a channel; chevrons on import and export buses; name tags within
+12 blocks; a colour key in the panel and Parts grouped by kind. Installed as
+`mods/omniutilities-16-pre65.jar` (16-pre64 in `mods.bak-2026-12-10-omniutilities-16-pre64`).
+**The laptop server needs this jar.** Later builds: EnderIO conduits 16-pre66, Find tab
+16-pre67.
 
 ## Not in these batches
 
