@@ -3,6 +3,12 @@
 Two setups are installed side by side: [Eclipse with ChromaPatch](#eclipse-with-chromapatch)
 is the active one, and [NeonTech](#neontech) is the one to switch back to.
 
+Eclipse is the pick (2026-12-10). With `GTNH Materials.zip` under both at the same spots,
+Complementary r5.10.1 + Euphoria 1.11.6 fell well short. It has no Photonics path
+(ChromaPatch 1.1.0 patches only Eclipse and Photon), so its SSR and world-space
+reflections smear on modded blocks, and it shows the same CTM POM seams Eclipse had
+before edit 8. Porting Photonics reflections into it was judged not worth the work.
+
 ## Eclipse with ChromaPatch
 
 KuramA's and OBS07's setup, from KuramA's install post dated 2026-11-05: an edit of the
