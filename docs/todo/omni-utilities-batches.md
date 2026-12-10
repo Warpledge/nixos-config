@@ -407,17 +407,25 @@ Installed as `mods/omniutilities-16-pre68.jar` (16-pre67 in
 second row instead of running off the panel. Client only. Installed as
 `mods/omniutilities-16-pre69.jar` (16-pre68 in `mods.bak-2026-12-10-omniutilities-16-pre68`).
 
-**16-pre70 (built 2026-12-10, untested in game):** frame timer plus the first frame rate fixes
+**16-pre70 (built 2026-12-10):** frame timer plus the first frame rate fixes
 (projection read once a frame, tags batched under one state push, network tags cached per
 answer, no `Random` per power run); the look is unchanged. `inspectProfile=true` is set in the
 client's `config/omniutilities/omniutilities.cfg`, so the log gets one line a second of ms per
 drawing part. Client only. Installed as `mods/omniutilities-16-pre70.jar` (16-pre69 in
-`mods.bak-2026-12-10-omniutilities-16-pre69`).
+`mods.bak-2026-12-10-omniutilities-16-pre69`). Tested 2026-12-10: 14 ms a frame, nearly all
+building pipe motion vertices.
 
-**Next: frame rate.** With Inspect on, the client drops from about 200 fps (120 capped) to
-30-50 on the Home base. Read the 16-pre70 timer lines from a session on Home and fix the
-biggest part (candidates: caching runs per answer and camera, the x-ray pass). EnderIO
-conduits and the Find tab come after.
+**16-pre75 (built and tested OK 2026-12-10):** mod repo `b2f4030`, after 16-pre71 to 16-pre74
+on the way. Inspect is down to 0.7-2.2 ms a frame and holds the 120 fps cap on Home. Lighter
+discs, off-screen runs skipped, fluid pipes redrawn per the "Omni Fluid Pipe Picks"
+(https://claude.ai/artifact/6VHiaCJEuvdcQsHL7iNBVQ: glass body, light dashes, colour from the
+fluid's texture), and routes shown by whether their block is in view instead of the depth
+test, which hid open routes with through walls off. Client only. Installed as
+`mods/omniutilities-16-pre75.jar` (16-pre70 to 16-pre74 in their own
+`mods.bak-2026-12-10-omniutilities-16-preNN` folders). The timer is back off
+(`inspectProfile=false`).
+
+**Next:** EnderIO conduits into Power, Fluids and Items, then the Find tab.
 
 ## Not in these batches
 
