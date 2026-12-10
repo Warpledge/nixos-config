@@ -275,7 +275,8 @@ Faithful x32 base instead, so:
     the metal look. The brightness comes from Metal Base Color 0.8 (edit 9).
   - Polished and default textures keep a hand-made Neon Horizons or Kura map when one
     exists: a generated polished map turned Ztones Lave, the usual floor, from a mirror
-    into grooved tiles. Glass, lamps, screens and cables are skipped.
+    into grooved tiles. Glass, lamps, screens, fluids, plants, particles, emission
+    masks and NEI's ore-list blocks are skipped.
   - GT overlays get POM height from 2026-12-10: machine fronts, controllers, hatches,
     buses, covers and energy ports, in GregTech and its addons (GT++, BartWorks,
     TecTech, GTNH Community Mod, Science Not Leisure and the rest in `OVERLAY`), about
@@ -291,7 +292,7 @@ Faithful x32 base instead, so:
     with POM: the bore of a pipe end sinks, with half the usual blur so a tiny pipe
     keeps it. Plastic pipes share the dull set, so they come out metal too. Gem, wood
     and fluid pipes keep their family.
-  - Also from 2026-12-10 (`COIL`, `ORE`, `DEPTH_KEPT`, `CUTOUT_DEPTH`):
+  - Also from 2026-12-10 (`COIL`, `ORE`, `CUTOUT_DEPTH`):
     - GT and addon coils are metal with grooves between the windings; Kura's cutout
       `_FOREGROUND` winding gets stepped heights like an overlay.
     - GT ore chunks (`materialicons/*/ore`, `oreSmall` and their `_OVERLAY`) are a
@@ -304,10 +305,11 @@ Faithful x32 base instead, so:
       `ore_block` family: texels far in colour from the texture's median are the
       chunks, kept on the face, and the stone round them sinks (depth 0.5). A
       hand-made `_s` is kept.
-    - Chisel, Ztones and vanilla textures with a hand-made `_s` but no `_n` keep the
-      `_s` and get a generated `_n` (the `detail` family: default's material plus
-      depth). Ztones Lave (`FLAT`) and anything with a hand-made `_n` stay as they are.
-      Vanilla textures that had no map at all get `detail` too.
+    - Textures with a hand-made `_s` but no `_n` keep the `_s` and get a generated
+      `_n` (the `detail` family: default's material plus depth). Ztones Lave (`FLAT`)
+      and anything with a hand-made `_n` stay as they are. Textures no rule matches
+      get `detail` too, not the flat `default`. First Chisel, Ztones and vanilla only;
+      the coverage sweep (below) opened it to every mod.
     - Ladders, rails, scaffolds, doors, trapdoors, iron bars, anvils, hoppers and
       cauldrons get stepped POM with their holes on top, instead of none.
     - Bricks, polished and `detail` textures had POM so shallow it didn't show: the
@@ -316,6 +318,29 @@ Faithful x32 base instead, so:
       with depth 0.5 (brick) and 0.3-0.35, reaching alpha 128-180. Brick mortar sinks
       on whichever side is the minority (`invert: auto`): light in red brick, dark in
       stone brick. Stone, wood, sand, casings and machines keep the old stretch.
+  - Coverage sweep (2026-12-10): a dry run listed what still had no `_n` by mod, about
+    6,500 kept hand-made `_s` (AE2, EnderIO, Project Red, Forestry, Thaumcraft, IC2,
+    OpenComputers, Galacticraft, Nuclear Control, Botania, drawers) and 3,000 flat
+    `default` textures. All now get `detail` depth, except:
+    - GT-addon casings that matched no rule (GTSR's `critical/`, Science Not
+      Leisure's meta blocks, GTNH Community Mod, GT++ `metro`, `qft`, `chrono` and
+      the rest in the `machine` rule, GT's `icons/`) are `machine` metal. GTSR's
+      `ctm/` pieces (`CTM_PIECE`) get no edge groove, and its coils join `COIL`.
+    - A full GT texture swapped in while a machine runs (`_ACTIVE`, or `_ACTIVE8`
+      with a frame number) was skipped, so turbine and generator faces lost their
+      depth when running. It now takes its idle twin's height (`twin_maps`), about
+      70 faces.
+    - GT material wires and bare IC2 copper, gold, iron and tin cables (`WIRE`) are
+      `pipe` metal; insulated IC2 cables (`CABLE`) are `detail`. Glass fibre stays
+      skipped.
+    - Iron Chests draws its chests from model skins (`textures/model/*chest.png`,
+      Modernity's on top), not block textures, so `TEXTURE` takes those too
+      (`chest_maps`). Angelica loads `_n`/`_s` for model textures as it does for
+      Neon's OpenBlocks models. In Modernity's skins the frame is the chest's
+      material (labPBR metal for iron, gold, copper, silver; polished for diamond)
+      and stands proud, and the wood panels, found by matching the iron chest's
+      brown texels, get wood's material and sink. Obsidian, crystal, dirt and dark
+      steel are one material throughout, with blur scaled to the 64 px skin.
   - CTM pairs (`ctm_pairs`, 2026-12-10): a connected face draws its outer corners from
     the base texture and the rest from the sheet (MyCTMLib's `_ctm` or Chisel's
     `-ctm`), so a base and sheet with different maps showed as matte or unlit corners.

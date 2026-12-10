@@ -30,7 +30,10 @@ from PIL import Image, ImageFilter
 PACK_NAME = "GTNH Materials.zip"
 # Packs this one replaces, by name prefix; any shader variant of them.
 REPLACED = ("GTNH CTM Speculars", "GTNH Addon Speculars", "POM ")
-TEXTURE = re.compile(r"^assets/([^/]+)/textures/blocks/(.+)\.png$")
+# Block textures, plus Iron Chests' model skins: a chest is a model, not a block face
+TEXTURE = re.compile(
+    r"^assets/([^/]+)/textures/"
+    r"(?:blocks/|(?<=^assets/ironchest/textures/)(?=model/[a-z]+chest\.png$))(.+)\.png$")
 MAP_SUFFIX = ("_n", "_s")
 PADDING = 8  # MyCTMLib CtmSheetSprite.DEFAULT_PADDING
 
@@ -42,7 +45,8 @@ SKIP = re.compile(
     r"|status|liquid|(?<!pipe_)fluid(?![a-z_]*casing)|water(?!_?plant)|lava"
     r"|fire(?!box|brick|clay|hazard|wall|stone)"
     r"|portal|leaves|(?<![a-z])leaf(?!/)|sapling|(?<!water_)plant|flower|crop|coil|animations/"
-    r"|cable|wire(?!less|frame)|torch"
+    r"|cable|wire(?!less|frame)|torch|emission|particle"
+    r"|^gtneioreplugin/"  # NEI's ore-list blocks, never placed
 )
 RULES = (
     ("polished", re.compile(r"marble|polished|ruby|sapphire|emerald|diamond|crystal"
@@ -56,7 +60,10 @@ RULES = (
                         r"|wool|carpet|cloth")),
     ("stone", re.compile(r"stone|cobble|rock|granite|diorite|andesite|basalt|netherrack"
                          r"|obsidian|bedrock|_ore|ore_|concrete|asphalt")),
-    ("machine", re.compile(r"^(gregtech|miscutils|bartworks|gtnhlanth)/iconsets/")),
+    ("machine", re.compile(
+        r"^(gregtech|miscutils|bartworks|gtnhlanth)/iconsets/|^gregtech/icons/"
+        r"|^gtsr/critical/|^sciencenotleisure/meta_block|^gtnhcommunitymod/"
+        r"|^miscutils/(metro|qft|special|chrono|redox)/")),
     ("polished", re.compile(r"^(chisel|ztones)/|tile|smooth")),
 )
 # GT machine faces, hatches, buses and covers: a cutout overlay quad over the casing,
@@ -72,17 +79,30 @@ PIPE = re.compile(
     r"^gregtech/materialicons/(dull|metallic|shiny|magnetic|rough)/pipe[a-z]*$")
 LAYER = re.compile(r"(_active|_paused)?(_glow)?$", re.I)  # _paused comes from a pack
 GLOW_LAYER = re.compile(r"_glow$", re.I)
+# A full texture swapped in while a machine runs; it shares its idle twin's height
+ACTIVE = re.compile(r"_active(\d*)$", re.I)  # LARGETURBINE_NEW_ACTIVE8 -> _NEW8
+# GT wires and IC2 cables. Bare IC2 copper, gold, iron and tin are metal like GT wires;
+# insulated ones (CableI, CableII, plain blockCable) are rubber.
+WIRE = re.compile(
+    r"^gregtech/materialicons/.*/wire$|^ic2/wiring/cable/block(copper|gold|iron|tin)cable$")
+CABLE = re.compile(r"^ic2/wiring/cable/")
+# Iron Chests model skins, by material; the iron chest's wood panels are the reference
+CHEST = re.compile(r"^ironchest/model/([a-z]+)chest$")
+CHEST_REF = "assets/ironchest/textures/model/ironchest.png"
+CHEST_TRIM = {"iron": "chest", "gold": "chest", "copper": "chest", "silver": "chest",
+              "netherite": "chest", "darksteel": "chest", "diamond": "polished",
+              "crystal": "polished", "obsidian": "polished", "dirt": "sand"}
+# GTSR's connected-texture pieces: no plate edges, or every seam shows a groove
+CTM_PIECE = re.compile(r"^gtsr/.*/ctm/")
 # GT coils: an opaque frame and winding, plus a cutout winding layer (Kura's _foreground)
 COIL = re.compile(
     r"^(gregtech|miscutils|bartworks|tectech|gtnhlanth|kekztech|goodgenerator"
-    r"|gtnhcommunitymod)/.*coil(?!.*glow)")
+    r"|gtnhcommunitymod|gtsr)/.*coil(?!.*(glow|emission))")
 # GT ores: cutout chunks tinted by material over the stone, plus an untinted _OVERLAY
 ORE = re.compile(r"^gregtech/materialicons/(?:custom/)?([^/]+)/ore(small)?(_overlay)?$")
 # Full ore textures by name: iron_ore, ore_zinc, amberore; not core, store or more
 ORE_BLOCK = re.compile(r"(?<![a-z])ores?(?![a-z])|_ores?(?![a-z])|(?<![cmbt])ores?$")
 METAL_SETS = ("dull", "metallic", "shiny", "magnetic", "rough")
-# Kept hand-made _s maps that still get a generated _n when the pack has none
-DEPTH_KEPT = re.compile(r"^(chisel|ztones|minecraft)/")
 FLAT = re.compile(r"^ztones/sets/lave/")  # the usual floor; it stays a mirror
 # Cutout textures that get stepped POM (holes on top) instead of none
 CUTOUT_DEPTH = re.compile(
@@ -131,7 +151,8 @@ DEFAULTS = {
                  "blur": 0.5},
     "default": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.0,
                 "depth": 0.0, "ao": 0, "edge": "none", "edge_px": 0},
-    # default's material plus depth: vanilla blocks, kept Chisel and Ztones, ladders
+    # default's material plus depth: every texture no rule matches, kept hand-made
+    # _s maps without an _n, ladders, IC2's insulated cables
     "detail": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.45,
                "depth": 0.35, "ao": 40, "edge": "none", "edge_px": 0, "levels": 5,
                "blur": 0.5},
@@ -146,6 +167,9 @@ DEFAULTS = {
     # Full ore textures (vanilla and other mods): stone's material, chunks raised
     "ore_block": {"smooth": [30, 120], "f0": 10, "porosity": 20, "normal": 0.9,
                   "depth": 0.5, "ao": 60, "edge": "none", "edge_px": 0},
+    # Iron Chests' metal frames; their wood panels take wood's material (chest_maps)
+    "chest": {"smooth": [120, 175], "f0": "metal", "porosity": 0, "normal": 0.6,
+              "depth": 0.5, "ao": 60, "edge": "none", "edge_px": 0, "levels": 4},
 }
 MAX_STRETCH = 2.0  # cap on each tile's contrast stretch, or noise turns into relief
 # Families where a hand-made map wins outright: Neon Horizons' glossy Ztones Lave is
@@ -221,6 +245,12 @@ def tile_maps(rgba, fam, metal, sides, norm=None):
     norm: a shared tone() for CTM units and their base texture. Without it the tile
     is normalized alone and tiles with itself, so normals wrap round its edges.
     """
+    h, t = tile_height(rgba, fam, sides, norm)
+    return encode(h, t, fam, metal, wrap=norm is None)
+
+
+def tile_height(rgba, fam, sides, norm=None):
+    """(height, brightness) for one square tile, both 0-1; see tile_maps."""
     size = rgba.shape[0]
     scale = size / 16.0
     lo, hi, inv = norm or tone([rgba], fam)
@@ -246,8 +276,7 @@ def tile_maps(rgba, fam, metal, sides, norm=None):
         h = np.minimum(h, ramp)
     elif fam["edge"] == "rim":
         h = np.maximum(h * 0.8, 1.0 - ramp)
-
-    return encode(h, t, fam, metal, wrap=norm is None)
+    return h, t
 
 
 def encode(h, t, fam, metal, wrap=True):
@@ -368,6 +397,62 @@ def overlay_maps(src, path, rgba, fam, metal, heights, base=None, height=overlay
             fh = np.asarray(Image.fromarray(fh, "F").resize(f.shape[1::-1], Image.NEAREST))
         out.append(encode(fh, fh, fam, metal))
     return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
+
+
+def twin_maps(src, rgba, fam, metal, heights, base):
+    """Maps for a full texture swapped in while a machine runs (GT's _ACTIVE faces).
+
+    It takes the idle texture's height, so the face doesn't change depth when the
+    machine starts; only the material follows its own brightness.
+    """
+    b = decode(src.get(base))
+    if b is None or b.shape[1] < 4 or b.shape[0] % b.shape[1]:
+        return plain_maps(rgba, fam, metal)
+    b = b[:b.shape[1]]
+    if base not in heights:
+        heights[base] = tile_height(b, fam, "lrtb")[0]
+    norm = tone([b], fam)
+    out = []
+    for f in frames(rgba):
+        h = heights[base]
+        if h.shape != f.shape[:2]:
+            h = np.asarray(Image.fromarray(h, "F").resize(f.shape[1::-1], Image.NEAREST))
+        out.append(encode(h, tile_height(f, fam, "lrtb", norm)[1], fam, metal))
+    return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
+
+
+def chest_maps(rgba, ref, fams, kind, metal):
+    """Maps for an Iron Chests model skin: frame on the face, wood panels sunk.
+
+    A UV skin, not a tile: transparent texels are unused, so they aren't holes and
+    there are no plate edges. Wood is where the skin matches the iron chest's own
+    brown texels, so a copper or gold frame isn't taken for wood.
+    """
+    fam = dict(fams[CHEST_TRIM.get(kind, "chest")], edge="none")
+    opaque = rgba[..., 3] > 0
+    solid = rgba.copy()
+    solid[..., 3] = 255
+    wood = np.zeros(opaque.shape, bool)
+    if ref is not None and ref.shape == rgba.shape:
+        r, g, b = (ref[..., i].astype(int) for i in range(3))
+        brown = (r > g) & (g > b) & (r - b > 30)
+        wood = opaque & brown & (rgba[..., :3] == ref[..., :3]).all(-1)
+    if not wood.any():  # one material throughout: obsidian, crystal, dirt, dark steel
+        # tile_height scales blur to a 16 px face; a 64 px skin has 1 px detail
+        fam = dict(fam, blur=0.25 * fam.get("blur", 1.0))
+        h, t = tile_height(solid, fam, "", tone([rgba], fam))
+        return encode(h, t, fam, metal)
+    lum = luma(rgba)
+    w = lum[wood]
+    grain = np.clip((lum - w.min()) / max(float(np.ptp(w)), 8.0), 0, 1)
+    h = np.where(wood, 0.45 + 0.25 * grain, 1.0).astype(np.float32)
+    img = Image.fromarray(np.clip(h * 255, 0, 255).astype(np.uint8), "L")
+    h = np.asarray(img.filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255.0
+    h = np.where(wood, np.minimum(h, 0.7), np.maximum(h, 0.9))  # keep the frame's step
+    s, n = encode(h, h, fam, metal)
+    s_wood, _ = encode(h, grain, fams["wood"], metal)
+    s[wood] = s_wood[wood]
+    return s, n
 
 
 def plain_maps(rgba, fam, metal, norm=None):
@@ -560,12 +645,28 @@ def build(mc, picks, dry_run, sample_dir):
     entries = {}
     samples = []
     heights = {}  # base layer path -> height, shared by its _ACTIVE, _GLOW, _OVERLAY
+    twin_heights = {}  # the same for full _ACTIVE textures
     pairs = ctm_pairs(src, sheets)
     for path in sorted(src.index):
         m = TEXTURE.match(path)
         if not m or m.group(2).endswith(MAP_SUFFIX):
             continue
         key = ("%s/%s" % m.groups()).lower()
+        chest = CHEST.search(key)
+        if chest:
+            rgba = decode(src.get(path))
+            if rgba is None or rgba.shape[0] != rgba.shape[1]:
+                counts["bad-size"] += 1
+                continue
+            ref = decode(src.get(CHEST_REF)) if CHEST_REF in src.index else None
+            s, n = chest_maps(rgba, ref, fams, chest.group(1), metal_code(key))
+            counts["chest"] += 1
+            if sample_dir and len(samples) < 400 and SAMPLE.search(key):
+                samples.append((key, rgba, s, n, False))
+            if not dry_run:
+                entries[path[:-4] + "_s.png"] = png(s)
+                entries[path[:-4] + "_n.png"] = png(n)
+            continue
         sheet = path in sheets
         # A CTM sheet follows its base texture's rules, so both get the same maps
         partner = pairs.get(path)
@@ -573,6 +674,7 @@ def build(mc, picks, dry_run, sample_dir):
         akey = TEXTURE.match(partner).group(2).lower() if is_ctm else m.group(2).lower()
         akey = "%s/%s" % (m.group(1).lower(), akey)
         layer = None  # a cutout drawn as its own quad: (base path, height function)
+        twin = None  # the idle texture an _ACTIVE face takes its height from
         ore = ORE.search(akey)
         if OVERLAY.search(akey):
             family, layer = "overlay", (None, overlay_height)
@@ -581,10 +683,15 @@ def build(mc, picks, dry_run, sample_dir):
             family, layer = "ore", (base, chunk_height)
         elif COIL.search(akey):
             family = "coil"
-        elif PIPE.search(akey):
+        elif PIPE.search(akey) or WIRE.search(akey):
             family = "pipe"
+        elif CABLE.search(akey):  # glass fibre stays see-through
+            family = None if "glass" in akey else "detail"
         else:
-            family = classify(akey)
+            base = ACTIVE.sub(r"\1", path[:-4]) + ".png"
+            if base != path and base in src.index:
+                twin = base
+            family = classify(ACTIVE.sub(r"\1", akey))
             if family in ("stone", "sand", "default", "polished") and ORE_BLOCK.search(
                     akey.rsplit("/", 1)[-1]):
                 family = "ore_block"
@@ -605,14 +712,13 @@ def build(mc, picks, dry_run, sample_dir):
                 counts["ctm-matched"] += 1
         # keep_s: the hand-made _s keeps its glow and tuning, only _n is generated
         keep_s = handmade and family in ("overlay", "ore", "coil", "ore_block")
+        # Anything without a family of its own gets detail's depth; a hand-made _s stays
         if family in KEEP_HANDMADE and handmade:
-            if hand_n or FLAT.search(key) or not (
-                    DEPTH_KEPT.search(key) or CUTOUT_DEPTH.search(key)):
+            if hand_n or FLAT.search(key):
                 counts["kept"] += 1
                 continue
             family, keep_s = "detail", True
-        elif family == "default" and (
-                key.startswith("minecraft/") or CUTOUT_DEPTH.search(key)):
+        elif family == "default":
             family = "detail"
         if keep_s and hand_n:
             counts["kept"] += 1
@@ -627,6 +733,8 @@ def build(mc, picks, dry_run, sample_dir):
             fam = dict(fam, f0=fam["f0_gem"])
         if partner and not (sheet or partner in sheets):
             fam = dict(fam, edge="none")  # Chisel's sheet holds block edges mid-tile
+        if CTM_PIECE.search(akey):
+            fam = dict(fam, edge="none")
         cutout = rgba[..., 3].min() < 255
         stepped = layer is None and cutout and (
             family == "coil" or bool(CUTOUT_DEPTH.search(akey)))
@@ -643,6 +751,9 @@ def build(mc, picks, dry_run, sample_dir):
                 continue
             if not overlay:
                 counts["cutout-" + family] += 1
+        elif twin and not (cutout or sheet):
+            s, n = twin_maps(src, rgba, fam, metal, twin_heights, twin)
+            counts["twin"] += 1
         else:
             if cutout and not stepped:  # cutout: keep the material, no POM via holes
                 fam = dict(fam, depth=0.0, edge="none")
@@ -724,7 +835,12 @@ SAMPLE = re.compile(
     r"|iconsets/machine_coil_cupronickel(_background|_foreground)?$"
     r"|materialicons/(dull|diamond)/ore(_overlay)?$|ztones/sets/(agon|azur)/\w+_ \(1\)$"
     r"|chisel/factory/dots(-ctm)?$|chisel/stonebrick/largebricks$"
-    r"|sciencenotleisure/meta_casing02/2(_ctm)?$|minecraft/(coal|diamond|redstone)_ore$")
+    r"|sciencenotleisure/meta_casing02/2(_ctm)?$|minecraft/(coal|diamond|redstone)_ore$"
+    r"|iconsets/large_?turbine_new_?(active)?5$|controller/blockcontroller_blue$"
+    r"|enderio/alloysmelterfront$|projectred/fabrication/icworkbench/side1$"
+    r"|gtsr/critical/(turbine_stator__top|heat_grille__top)$|blockcoppercablei\.red$"
+    r"|metallic/wire$|storagedrawers/drawers_spruce_front_1$|ic2/blockalloy$"
+    r"|ironchest/model/(iron|gold|diamond|obsidian)chest$")
 
 
 def contact_sheet(samples, out_dir):
