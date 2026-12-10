@@ -137,8 +137,8 @@ spot by a short anchor and adds the lines below. The full diffs are local, in
    then mixes in `REFLECTION_DENOISE_HISTORY`% of the reprojected last frame, clipped
    to the blur's mean ± 1.5 standard deviations. Both sliders sit under the spread
    slider; the options only act with Denoised rough reflections on.
-8. **POM seams through CTM blocks** (`dimensions/all_solid.fsh`; since 2026-12-10, not
-   yet checked in game). POM in every shader takes its texture box from
+8. **POM seams through CTM blocks** (`dimensions/all_solid.fsh`; since 2026-12-10,
+   seams confirmed gone in game that day). POM in every shader takes its texture box from
    `mc_midTexCoord`, the centre of the quad being drawn, and wraps the ray inside it.
    MyCTMLib draws each CTM face as four quarter quads, so the ray wrapped inside each
    8 px quarter and drew a line across and down the middle of the block, at half depth.
