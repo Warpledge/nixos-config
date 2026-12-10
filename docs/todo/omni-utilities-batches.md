@@ -310,8 +310,14 @@ knots; one saved set of layers for the world and the base view; a bottom-left ic
 (click in E's screen or the base view, hold I + 1-4, F, X, D in play); item and fluid ends feed
 when a GT machine's output face or a mover cover points at the pipe. Installed as
 `mods/omniutilities-16-pre56.jar` (16-pre55 in `mods.bak-2026-12-09-omniutilities-16-pre55`).
-**The laptop server needs this jar.** Later builds: AE2 16-pre57, EnderIO conduits 16-pre58,
-Find tab 16-pre59.
+**The laptop server needs this jar.** Tested OK 2026-12-09, but the flow marks were nearly
+invisible (white on steam, nothing on idle power and items).
+
+**16-pre57 (built 2026-12-09, untested in game):** mod repo `44429f6`. Flow direction comes from
+each pipe's distance to its fed ends, so idle routes show still chevrons; moving ones stream,
+slide or crackle in a contrasting shade, and power gets running chevrons. Client only. Installed
+as `mods/omniutilities-16-pre57.jar` (16-pre56 in `mods.bak-2026-12-09-omniutilities-16-pre56`).
+Later builds: AE2 16-pre58, EnderIO conduits 16-pre59, Find tab 16-pre60.
 
 ## Not in these batches
 
