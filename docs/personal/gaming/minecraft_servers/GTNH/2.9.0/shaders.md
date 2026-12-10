@@ -125,6 +125,18 @@ spot by a short anchor and adds the lines below. The full diffs are local, in
    stock) scales the roughness used for the
    reflection direction and the SSR blur. The sun highlight, Fresnel, the visibility
    threshold and the denoiser keep the full value.
+7. **Rough reflection denoiser** (`dimensions/composite2.fsh` plus the same four files;
+   since 2026-12-10, not yet tuned in game). Rough reflections trace one random ray per
+   pixel, so without Denoised rough reflections they show as static that TAA can't
+   clear. Eclipse's denoiser keeps 97.5% of the last frame, so it only cleans up when
+   you stand still, and on 2026-12-10 it dimmed Photonics reflections on stone compared
+   with the denoiser off at the same spread (cause not found). `REFLECTION_DENOISER`
+   (1 = Warpledge, default; 0 = Eclipse) swaps in a 12-sample disk blur of the
+   reflection buffer weighted by depth and normal, with a radius from
+   `REFLECTION_DENOISE_RADIUS` (px at full roughness, scaled by the spread roughness),
+   then mixes in `REFLECTION_DENOISE_HISTORY`% of the reprojected last frame, clipped
+   to the blur's mean ± 1.5 standard deviations. Both sliders sit under the spread
+   slider; the options only act with Denoised rough reflections on.
 
 Tried and dropped on 2026-11-07: steadier anti-aliasing on distant real chunks (no
 change; the false lights were the cause), and Mipmap Levels 0 (only a test).
@@ -215,6 +227,20 @@ Faithful x32 base instead, so:
   240-254 band: Complementary reads it as POM height, and a full luminance range turns
   every texture into carved crystal. 59 animated sheets and the glass, glow, lamp,
   overlay and active families are skipped.
+- `POM Eclipse v2.zip` (2026-12-10, not yet checked in game) replaces both v1 packs
+  under Eclipse; the generator is `eclipse-tuning/regen_pom_v2.py`, a copy of the
+  Extras one. The v1 maps looked baked and crystallised under Eclipse: they wrote
+  normal Z into blue, which labPBR reads as AO, so `MATERIAL_AO` darkened every
+  brightness edge, and each 16 px texel got a steep bevel (strength 1.8, 0.6 px blur,
+  full contrast stretch) that glints in the sun. Bricks and Steel Casings v1 also
+  carved alpha over the full 18-253 range. v2 writes blue 255 except a light cavity
+  AO, uses strength 0.6 (0.35 on grainy textures), a 1 px blur and at most a 2x
+  stretch, and gives POM height only to structured textures (file names with brick,
+  casing, tile, panel, plate, pillar and similar), in a 200-255 band. Grainy (sand,
+  planks, dirt, ore) and other textures get alpha 255, so Eclipse skips POM on them.
+  Vanilla `brick.png` takes height from inverted brightness for its light mortar. It
+  also covers the bricked blast furnace casing, which v1 Extras skipped because
+  "inactive" matched its `active` filter.
 
 Also in `resourcepacks/` since 2026-11-06, not enabled when added:
 `Modernity-2.9.x-fa35a3d` (Modernity-GTNH weekly 2026-10-26),

@@ -120,10 +120,13 @@ def block_ids(text):
 
 SPREAD = "ROUGH_REFLECTION_SPREAD"
 SPREAD_ROUGHNESS = "warpledgeReflectRoughness"
+DENOISER = "REFLECTION_DENOISER"
+RADIUS = "REFLECTION_DENOISE_RADIUS"
+HISTORY = "REFLECTION_DENOISE_HISTORY"
 
 
 def spread_option(text):
-    """settings.glsl: declare the rough reflection spread slider."""
+    """settings.glsl: declare the spread slider and the denoiser options."""
     lines = text.split("\n")
     i = line_index(lines, "#define ROUGHNESS_THRESHOLD ")
     steps = " ".join(str(v) for v in range(10, 101, 5))
@@ -131,6 +134,86 @@ def spread_option(text):
         "// Warpledge: scales the roughness rough reflections spread by, so rough",
         "// surfaces keep a blurred reflection instead of averaging to a flat colour.",
         f"#define {SPREAD} 100 // [{steps}]",
+        "// Warpledge: 0 = Eclipse's long temporal denoiser, 1 = a spatial blur plus",
+        "// a short history (composite2.fsh), for less smear and grain when moving.",
+        f"#define {DENOISER} 1 // [0 1]",
+        f"#define {RADIUS} 8 // [0 2 4 6 8 10 12 16 20 24 32]",
+        f"#define {HISTORY} 80 // [0 25 50 60 70 75 80 85 90 95]",
+    ]
+    return "\n".join(lines)
+
+
+# Bilateral disk blur of the rough reflection buffer (colortex0), weighted by
+# depth and normal so it stays on one surface, then a short reprojected history
+# clipped to the blurred neighbourhood's mean and spread.
+DENOISE_FN = """
+// Warpledge: rough reflection denoiser. A depth and normal aware disk blur
+// cleans each frame on its own; a short history clipped to that blur's
+// spread steadies it without the stock pass's long accumulation.
+vec3 warpledgeDenoise(vec3 playerPosIn, float referenceDepth, vec3 centerNormal,
+\tvec3 currentFrame, float roughness) {
+\tfloat spreadRoughness = roughness * (float(ROUGH_REFLECTION_SPREAD) / 100.0);
+\tfloat radius = float(REFLECTION_DENOISE_RADIUS)
+\t\t* clamp(sqrt(spreadRoughness) * 2.0, 0.0, 1.0);
+\tvec3 sum = currentFrame;
+\tvec3 sumSq = currentFrame * currentFrame;
+\tfloat weightSum = 1.0;
+\tif (radius > 0.5) {
+\t\tfloat rotation = blueNoise() * 6.2831853;
+\t\tivec2 maxPixel = ivec2(viewWidth, viewHeight) - 1;
+\t\tfor (int i = 0; i < 12; i++) {
+\t\t\tfloat angle = float(i) * 2.3999632 + rotation;
+\t\t\tvec2 offset = vec2(cos(angle), sin(angle))
+\t\t\t\t* sqrt((float(i) + 0.5) / 12.0) * radius;
+\t\t\tivec2 pixel = clamp(ivec2(gl_FragCoord.xy + offset), ivec2(0), maxPixel);
+\t\t\tfloat sampleDepth = linearize(texelFetch(depthtex1, pixel, 0).x);
+\t\t\tvec3 sampleNormal = normalize(decode(texelFetch(colortex8, pixel, 0).xy));
+\t\t\tfloat weight = exp(-abs(sampleDepth - referenceDepth)
+\t\t\t\t/ max(referenceDepth * 0.02, 0.001));
+\t\t\tweight *= pow(max(dot(sampleNormal, centerNormal), 0.0), 16.0);
+\t\t\tvec3 sampleColor = texelFetch(colortex0, pixel, 0).rgb;
+\t\t\tsum += sampleColor * weight;
+\t\t\tsumSq += sampleColor * sampleColor * weight;
+\t\t\tweightSum += weight;
+\t\t}
+\t}
+\tvec3 mean = sum / weightSum;
+\tvec3 sigma = sqrt(max(sumSq / weightSum - mean * mean, 0.0));
+
+\tvec3 playerPos = playerPosIn + (cameraPosition - previousCameraPosition);
+\tvec3 previousPosition = mat3(gbufferPreviousModelView) * playerPos
+\t\t+ gbufferPreviousModelView[3].xyz;
+\tpreviousPosition = toClipSpace3Prev(previousPosition);
+\tif (previousPosition.x < 0.0 || previousPosition.y < 0.0
+\t\t|| previousPosition.x > 1.0 || previousPosition.y > 1.0) return mean;
+
+\tvec4 history = texture(colortex12, previousPosition.xy * RENDER_SCALE);
+\tfloat linPrevDepth = linearize(previousPosition.z);
+\tbool emptyHistory = history.r == 0.0 && history.g == 0.0 && history.b == 0.0;
+\tif (emptyHistory || abs(history.a - linPrevDepth) >= max(linPrevDepth * 0.02, 0.001))
+\t\treturn mean;
+
+\tvec3 clipped = clamp(history.rgb, mean - sigma * 1.5, mean + sigma * 1.5);
+\treturn mix(mean, clipped, float(REFLECTION_DENOISE_HISTORY) / 100.0);
+}
+"""
+
+
+def denoiser(text):
+    """composite2.fsh: add the Warpledge denoiser and pick it by option."""
+    lines = text.split("\n")
+    i = line_index(lines, "/* RENDERTARGETS:12,3 */")
+    lines[i:i] = DENOISE_FN.split("\n")
+    call = "denoisedReflections = VLTemporalFiltering2("
+    j = line_index(lines, call)
+    indent = lines[j][: len(lines[j]) - len(lines[j].lstrip())]
+    lines[j : j + 1] = [
+        f"{indent}#if {DENOISER} == 1",
+        f"{indent}denoisedReflections = warpledgeDenoise(playerPos, frDepth, normal,"
+        " currentFrame.rgb, roughness);",
+        f"{indent}#else",
+        lines[j],
+        f"{indent}#endif",
     ]
     return "\n".join(lines)
 
@@ -157,10 +240,11 @@ def properties(text):
     """shaders.properties: the menu row fix and the spread slider."""
     lines = menu_row(text).split("\n")
     i = line_index(lines, "sliders = ")
-    lines[i] = lines[i].rstrip() + f" {SPREAD}"
+    lines[i] = lines[i].rstrip() + f" {SPREAD} {RADIUS} {HISTORY}"
     j = line_index(lines, "DEFERRED_ROUGH_REFLECTION DENOISED_REFLECTIONS <empty>")
     lines[j] = lines[j].replace(
-        "DENOISED_REFLECTIONS <empty>", f"DENOISED_REFLECTIONS {SPREAD} <empty>"
+        "DENOISED_REFLECTIONS <empty>",
+        f"DENOISED_REFLECTIONS {SPREAD} {DENOISER} {RADIUS} {HISTORY} <empty>",
     )
     return "\n".join(lines)
 
@@ -173,13 +257,30 @@ def spread_lang(text):
     lines[i + 1 : i + 1] = [
         f"{indent}option.{SPREAD} =^ Rough reflection spread",
         f"{indent}    suffix.{SPREAD} = %",
+        f"{indent}option.{DENOISER} =^ Rough reflection denoiser",
+        f"{indent}    value.{DENOISER}.0 = Eclipse",
+        f"{indent}    value.{DENOISER}.1 = Warpledge",
+        f"{indent}option.{RADIUS} =^ Denoiser blur radius",
+        f"{indent}    suffix.{RADIUS} = px",
+        f"{indent}option.{HISTORY} =^ Denoiser history",
+        f"{indent}    suffix.{HISTORY} = %",
     ]
     j = line_index(lines, "option.FORWARD_ROUGH_REFLECTION.comment =")
     lines[j + 1 : j + 1] = [
         f"{indent}option.{SPREAD}.comment = How far rough reflections spread, as a share"
         " of the material's roughness. §bWhat is this?§r 100% is the material's own"
         " roughness; lower keeps a blurred but recognisable reflection on rough stone"
-        " and metal. Only applies with Rough reflections on. §aPERFORMANCE COST:§r none"
+        " and metal. Only applies with Rough reflections on. §aPERFORMANCE COST:§r none",
+        f"{indent}option.{DENOISER}.comment = Which denoiser cleans rough reflections"
+        " when Denoised rough reflections is on. §bWhat is this?§r Eclipse averages"
+        " many frames, so it smears and goes grainy while moving. Warpledge blurs"
+        " each frame across the same surface and keeps a short history."
+        " §aPERFORMANCE COST:§r Warpledge is medium",
+        f"{indent}option.{RADIUS}.comment = How far the Warpledge denoiser blurs, in"
+        " pixels, at full roughness; smoother surfaces blur less. Higher is cleaner"
+        " but softer. 0 = history only. §aPERFORMANCE COST:§r none, it uses 12 samples",
+        f"{indent}option.{HISTORY}.comment = How much of the last frame the Warpledge"
+        " denoiser keeps. Higher is steadier but trails more when moving.",
     ]
     return "\n".join(lines)
 
@@ -187,6 +288,7 @@ def spread_lang(text):
 EDITS = {
     "shaders/dimensions/all_solid.fsh": emission_fix,
     "shaders/dimensions/composite6.fsh": lod_taa,
+    "shaders/dimensions/composite2.fsh": denoiser,
     "shaders/shaders.properties": properties,
     "shaders/block.properties": block_ids,
     "shaders/lib/settings.glsl": spread_option,
