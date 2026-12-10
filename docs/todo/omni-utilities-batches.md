@@ -353,8 +353,16 @@ takes. Installed as `mods/omniutilities-16-pre62.jar` (16-pre61 in
 `mods.bak-2026-12-09-omniutilities-16-pre61`). **The laptop server needs this jar.** Tested OK
 2026-12-09: GT pipes in Inspect are done. GTNL blocks caused most of this batch's direction bugs
 (they skip GT's usual classes and hooks); the mod repo's AGENTS.md now says to suspect them
-first (`654b2c5`). Later
-builds: AE2 16-pre63, EnderIO conduits 16-pre64, Find tab 16-pre65.
+first (`654b2c5`).
+
+**16-pre63 (built 2026-12-09, untested in game):** mod repo `bcb1f8f`. The AE2 sub-mode: a
+clicked block's grid or every grid in a box, cables coloured by channels used with a dot per
+channel moving away from the controller (still on ad-hoc grids), controller and P2P boxes,
+warnings for devices without a channel, ad-hoc grids past 8 channels and controller conflicts,
+panel and HUD rows. Installed as `mods/omniutilities-16-pre63.jar` (16-pre62 in
+`mods.bak-2026-12-09-omniutilities-16-pre62`). **The laptop server needs this jar**: an older
+server drops asks with the AE2 layer on. Later builds: EnderIO conduits 16-pre64, Find tab
+16-pre65.
 
 ## Not in these batches
 
