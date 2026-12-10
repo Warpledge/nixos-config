@@ -440,8 +440,21 @@ the next conduit's body sits.
 pass through blocks carrying a scanned route. Installed as `mods/omniutilities-16-pre77.jar` (16-pre76 in
 `mods.bak-2026-12-10-omniutilities-16-pre76/`).
 
-**Next:** the Find tab (the Locator). The laptop server still runs 16-pre68 and needs
-16-pre77 for EnderIO scans.
+**16-pre78 and 16-pre79 (built and tested OK 2026-12-10):** mod repo `c73239e`, the Find tab
+(the Locator), plan in `~/.claude/plans/squishy-noodling-lighthouse.md`. Picks on the "Omni Find
+Picks" page (https://claude.ai/artifact/4C9C2BonnourRBE1KX38tu): `find1: mark=glow wall=faint
+outside=world count=all rows=item dir=arrow net=chip click=beam browse=grid hudline=on keep=on
+heldauto=off`. Typed or held search of the scan area (else 4 chunks round you) in inventories,
+tanks and GT super chests; found blocks outlined, filled and tagged with the world darkened
+around them; rows by kind with distance and arrow. 16-pre79: while results are up the scan
+hides and clicks reach the world; the panel opens on the chain key (V) instead of E; no grey
+EnderIO lines with every layer off. New packet, so the laptop server needs the same jar.
+Installed as `mods/omniutilities-16-pre79.jar` (16-pre77 and 16-pre78 in
+`mods.bak-2026-12-10-omniutilities-16-preNN/`).
+
+**Next:** Find's AE2 cells and storage-bus tags (16-pre80), Logistics Pipes tags (16-pre81),
+then I + H, the NEI hover key and the Browse grid (16-pre82). Count tags pile up when hundreds
+of blocks match (seen with superheated steam); cap or fade them by distance.
 
 ## Not in these batches
 
