@@ -255,8 +255,8 @@ Faithful x32 base instead, so:
   Neon Horizons. [tools/materials.py](./tools/materials.py) generates it from the
   albedo each texture actually uses (mod jars, then the enabled packs), writing both
   `_s` and `_n`. Path rules sort textures into wood, stone, sand, brick, casing,
-  machine, polished and default; each family's values are in its `DEFAULTS`, and a
-  `materials-picks.json` beside it overrides them (the "GTNH Material Picks" artifact
+  machine, overlay, pipe, coil, ore, polished, detail and default; each family's
+  values are in its `DEFAULTS`, and a `materials-picks.json` beside it overrides them (the "GTNH Material Picks" artifact
   previews them). What was tried in game on 2026-12-10:
   - Casings and machines are labPBR metals. The fallback is iron (230), not albedo as
     F0 (255): Eclipse multiplies the reflectance by the albedo again, so 255 squares it
@@ -264,7 +264,7 @@ Faithful x32 base instead, so:
     the metal look. The brightness comes from Metal Base Color 0.8 (edit 9).
   - Polished and default textures keep a hand-made Neon Horizons or Kura map when one
     exists: a generated polished map turned Ztones Lave, the usual floor, from a mirror
-    into grooved tiles. Glass, lamps, coils, screens and cables are skipped.
+    into grooved tiles. Glass, lamps, screens and cables are skipped.
   - GT overlays get POM height from 2026-12-10: machine fronts, controllers, hatches,
     buses, covers and energy ports, in GregTech and its addons (GT++, BartWorks,
     TecTech, GTNH Community Mod, Science Not Leisure and the rest in `OVERLAY`), about
@@ -280,6 +280,44 @@ Faithful x32 base instead, so:
     with POM: the bore of a pipe end sinks, with half the usual blur so a tiny pipe
     keeps it. Plastic pipes share the dull set, so they come out metal too. Gem, wood
     and fluid pipes keep their family.
+  - Also from 2026-12-10 (`COIL`, `ORE`, `DEPTH_KEPT`, `CUTOUT_DEPTH`):
+    - GT and addon coils are metal with grooves between the windings; Kura's cutout
+      `_FOREGROUND` winding gets stepped heights like an overlay.
+    - GT ore chunks (`materialicons/*/ore`, `oreSmall` and their `_OVERLAY`) are a
+      cutout quad over the stone. Domed normals alone were too faint, so since the
+      same day the chunks sit on the face and the holes at the bottom (depth 0.45,
+      `chunk_height`): a ray entering a hole meets the chunk's side, which shows as a
+      wall and makes the chunk stand proud. The metal icon sets are rough metal, gem
+      sets stay dielectric.
+    - Full ore textures (vanilla and other mods' `*_ore`, `ORE_BLOCK`) get the
+      `ore_block` family: texels far in colour from the texture's median are the
+      chunks, kept on the face, and the stone round them sinks (depth 0.5). A
+      hand-made `_s` is kept.
+    - Chisel, Ztones and vanilla textures with a hand-made `_s` but no `_n` keep the
+      `_s` and get a generated `_n` (the `detail` family: default's material plus
+      depth). Ztones Lave (`FLAT`) and anything with a hand-made `_n` stay as they are.
+      Vanilla textures that had no map at all get `detail` too.
+    - Ladders, rails, scaffolds, doors, trapdoors, iron bars, anvils, hoppers and
+      cauldrons get stepped POM with their holes on top, instead of none.
+    - Bricks, polished and `detail` textures had POM so shallow it didn't show: the
+      min/max stretch, capped by `MAX_STRETCH`, left their alpha at 221-245. They now
+      stretch the 10th-70th brightness percentile into flat `levels` like overlays,
+      with depth 0.5 (brick) and 0.3-0.35, reaching alpha 128-180. Brick mortar sinks
+      on whichever side is the minority (`invert: auto`): light in red brick, dark in
+      stone brick. Stone, wood, sand, casings and machines keep the old stretch.
+  - CTM pairs (`ctm_pairs`, 2026-12-10): a connected face draws its outer corners from
+    the base texture and the rest from the sheet (MyCTMLib's `_ctm` or Chisel's
+    `-ctm`), so a base and sheet with different maps showed as matte or unlit corners.
+    A sheet now follows its base texture's family, a pair counts as hand-made only when
+    both halves have a hand-made `_s`, the base's glow is spread over the sheet when it
+    covers most of the base, and a cutout sheet gets the same stepped POM as its base.
+    Chisel pairs get no edge groove, since Chisel's sheet holds block edges mid-tile.
+    A pair shares one brightness range (`tone`) and one height offset, and its
+    normals clamp at unit edges instead of wrapping, so neighbouring units meet at the
+    same height; per-unit stretching drew faint seams across connected walls.
+    Where Neon Horizons' own base and sheet disagree (Chisel factory blocks among
+    them), the base takes the sheet's smoothness and F0. Chisel's wireframe was caught
+    by the `wire` skip rule and is now a metal casing.
   - Hand-made glow (alpha 1-254) is copied into the maps that replace it; see-through
     textures get material but no POM or edges.
   - Casings get a chamfered groove round the block edge. On MyCTMLib compact sheets the

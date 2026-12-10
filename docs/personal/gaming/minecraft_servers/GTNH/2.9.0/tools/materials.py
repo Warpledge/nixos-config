@@ -42,7 +42,7 @@ SKIP = re.compile(
     r"|status|liquid|(?<!pipe_)fluid(?![a-z_]*casing)|water(?!_?plant)|lava"
     r"|fire(?!box|brick|clay|hazard|wall|stone)"
     r"|portal|leaves|(?<![a-z])leaf(?!/)|sapling|(?<!water_)plant|flower|crop|coil|animations/"
-    r"|cable|wire(?!less)|torch"
+    r"|cable|wire(?!less|frame)|torch"
 )
 RULES = (
     ("polished", re.compile(r"marble|polished|ruby|sapphire|emerald|diamond|crystal"
@@ -72,6 +72,21 @@ PIPE = re.compile(
     r"^gregtech/materialicons/(dull|metallic|shiny|magnetic|rough)/pipe[a-z]*$")
 LAYER = re.compile(r"(_active|_paused)?(_glow)?$", re.I)  # _paused comes from a pack
 GLOW_LAYER = re.compile(r"_glow$", re.I)
+# GT coils: an opaque frame and winding, plus a cutout winding layer (Kura's _foreground)
+COIL = re.compile(
+    r"^(gregtech|miscutils|bartworks|tectech|gtnhlanth|kekztech|goodgenerator"
+    r"|gtnhcommunitymod)/.*coil(?!.*glow)")
+# GT ores: cutout chunks tinted by material over the stone, plus an untinted _OVERLAY
+ORE = re.compile(r"^gregtech/materialicons/(?:custom/)?([^/]+)/ore(small)?(_overlay)?$")
+# Full ore textures by name: iron_ore, ore_zinc, amberore; not core, store or more
+ORE_BLOCK = re.compile(r"(?<![a-z])ores?(?![a-z])|_ores?(?![a-z])|(?<![cmbt])ores?$")
+METAL_SETS = ("dull", "metallic", "shiny", "magnetic", "rough")
+# Kept hand-made _s maps that still get a generated _n when the pack has none
+DEPTH_KEPT = re.compile(r"^(chisel|ztones|minecraft)/")
+FLAT = re.compile(r"^ztones/sets/lave/")  # the usual floor; it stays a mirror
+# Cutout textures that get stepped POM (holes on top) instead of none
+CUTOUT_DEPTH = re.compile(
+    r"ladder|(?<![a-z])rail|scaffold|trapdoor|door|iron_bars|anvil|hopper|cauldron")
 # labPBR hardcoded metals (G channel); anything else metal is iron. Not 255: Eclipse
 # multiplies the F0 by the albedo again, so albedo-as-F0 squares it and dark steel
 # goes black (specular.glsl, HCM_F0 and metalAlbedoTint).
@@ -95,8 +110,11 @@ DEFAULTS = {
               "depth": 0.12, "ao": 40, "edge": "none", "edge_px": 0},
     "sand": {"smooth": [20, 50], "f0": 10, "porosity": 50, "normal": 0.35,
              "depth": 0.06, "ao": 0, "edge": "none", "edge_px": 0},
+    # levels: stepped heights from a percentile stretch (see tone); flat brick faces
+    # over sunken mortar. Depth raised 2026-12-10: 0.25 on the old stretch was flat.
     "brick": {"smooth": [40, 90], "f0": 10, "porosity": 25, "normal": 0.6,
-              "depth": 0.25, "ao": 80, "edge": "none", "edge_px": 0, "invert": True},
+              "depth": 0.5, "ao": 80, "edge": "none", "edge_px": 0, "invert": "auto",
+              "levels": 3, "blur": 0.5},
     # True metal: a high non-metal F0 (51 or 120) lost the metal look in game.
     "casing": {"smooth": [120, 175], "f0": "metal", "porosity": 0, "normal": 0.7,
                "depth": 0.3, "ao": 80, "edge": "groove", "edge_px": 1.5},
@@ -109,9 +127,25 @@ DEFAULTS = {
     "pipe": {"smooth": [130, 185], "f0": "metal", "porosity": 0, "normal": 0.6,
              "depth": 0.35, "ao": 70, "edge": "none", "edge_px": 0, "blur": 0.5},
     "polished": {"smooth": [170, 215], "f0": 14, "porosity": 0, "normal": 0.4,
-                 "depth": 0.1, "ao": 40, "edge": "groove", "edge_px": 1.0},
+                 "depth": 0.3, "ao": 40, "edge": "groove", "edge_px": 1.0, "levels": 5,
+                 "blur": 0.5},
     "default": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.0,
                 "depth": 0.0, "ao": 0, "edge": "none", "edge_px": 0},
+    # default's material plus depth: vanilla blocks, kept Chisel and Ztones, ladders
+    "detail": {"smooth": [150, 190], "f0": 16, "porosity": 0, "normal": 0.45,
+               "depth": 0.35, "ao": 40, "edge": "none", "edge_px": 0, "levels": 5,
+               "blur": 0.5},
+    # Grooves between the windings; the cutout winding layer gets stepped heights
+    "coil": {"smooth": [120, 175], "f0": "metal", "porosity": 0, "normal": 0.6,
+             "depth": 0.25, "ao": 60, "edge": "none", "edge_px": 0, "blur": 0.5,
+             "levels": 4},
+    # GT ore chunks, a cutout quad over the stone: see chunk_height. Gem sets use
+    # f0_gem. Was normals only until 2026-12-10, too faint to notice.
+    "ore": {"smooth": [90, 150], "f0": "metal", "f0_gem": 14, "porosity": 0,
+            "normal": 1.2, "depth": 0.45, "ao": 0, "edge": "none", "edge_px": 0},
+    # Full ore textures (vanilla and other mods): stone's material, chunks raised
+    "ore_block": {"smooth": [30, 120], "f0": 10, "porosity": 20, "normal": 0.9,
+                  "depth": 0.5, "ao": 60, "edge": "none", "edge_px": 0},
 }
 MAX_STRETCH = 2.0  # cap on each tile's contrast stretch, or noise turns into relief
 # Families where a hand-made map wins outright: Neon Horizons' glossy Ztones Lave is
@@ -155,19 +189,57 @@ def edge_ramp(size, sides, width):
     return ramp * ramp * (3 - 2 * ramp)  # smoothstep, so the chamfer has no hard crease
 
 
-def tile_maps(rgba, fam, metal, sides):
-    """Return (_s, _n) uint8 RGBA arrays for one square tile."""
+def luma(rgba):
+    return rgba[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+
+
+def tone(rgbas, fam):
+    """(lo, hi, invert): one brightness range for textures that must tile together.
+
+    Families with levels stretch the 10th-70th percentile, as overlays do, so the
+    height uses its whole range. invert "auto" sinks whichever side is the minority:
+    light mortar in red brick, dark mortar in stone brick.
+    """
+    lum = np.concatenate([luma(a)[a[..., 3] > 0] for a in rgbas])
+    if lum.size == 0:
+        return 0.0, 255.0, False
+    inv = fam.get("invert", False)
+    if inv == "auto":
+        inv = bool((lum > lum.mean()).mean() < 0.4)
+    if inv:
+        lum = 255.0 - lum
+    if fam.get("levels"):
+        lo, hi = np.percentile(lum, [10, 70])
+    else:
+        lo, hi = lum.min(), lum.max()
+    return float(lo), float(hi), inv
+
+
+def tile_maps(rgba, fam, metal, sides, norm=None):
+    """Return (_s, _n) uint8 RGBA arrays for one square tile.
+
+    norm: a shared tone() for CTM units and their base texture. Without it the tile
+    is normalized alone and tiles with itself, so normals wrap round its edges.
+    """
     size = rgba.shape[0]
     scale = size / 16.0
-    lum = rgba[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
-    if fam.get("invert"):
+    lo, hi, inv = norm or tone([rgba], fam)
+    lum = luma(rgba)
+    if inv:
         lum = 255.0 - lum
-    lo, hi = float(lum.min()), float(lum.max())
-    t = (lum - lo) * min(1.0 / max(hi - lo, 1.0), MAX_STRETCH / 255.0)
+    if fam.get("levels"):
+        t = np.clip((lum - lo) / max(hi - lo, 8.0), 0, 1)
+        t = np.round(t * (fam["levels"] - 1)) / (fam["levels"] - 1)
+    else:
+        t = (lum - lo) * min(1.0 / max(hi - lo, 1.0), MAX_STRETCH / 255.0)
     img = Image.fromarray(np.clip(t * 255, 0, 255).astype(np.uint8), "L")
     blur = ImageFilter.GaussianBlur(scale * fam.get("blur", 1.0))
     h = np.asarray(img.filter(blur), np.float32) / 255.0
-    h += 1.0 - h.max()  # the highest texel sits on the block face, not below it
+    if norm is None:
+        h += 1.0 - h.max()  # the highest texel sits on the block face, not below it
+    else:  # one offset for the whole set, or neighbouring units step at the seam
+        top = 1.0 if fam.get("levels") else min(1.0, (hi - lo) * MAX_STRETCH / 255.0)
+        h = np.clip(h + 1.0 - top, 0, 1)
 
     ramp = edge_ramp(size, sides, fam["edge_px"] * scale)
     if fam["edge"] == "groove":
@@ -175,14 +247,19 @@ def tile_maps(rgba, fam, metal, sides):
     elif fam["edge"] == "rim":
         h = np.maximum(h * 0.8, 1.0 - ramp)
 
-    return encode(h, t, fam, metal)
+    return encode(h, t, fam, metal, wrap=norm is None)
 
 
-def encode(h, t, fam, metal):
+def encode(h, t, fam, metal, wrap=True):
     """(_s, _n) from a height map h (1 = block face) and brightness t, both 0-1."""
     size = h.shape[0]
-    dx = np.roll(h, -1, 1) - np.roll(h, 1, 1)
-    dy = np.roll(h, -1, 0) - np.roll(h, 1, 0)
+    if wrap:
+        dx = np.roll(h, -1, 1) - np.roll(h, 1, 1)
+        dy = np.roll(h, -1, 0) - np.roll(h, 1, 0)
+    else:  # a CTM unit's neighbours are other units, so its edge texels carry on
+        hp = np.pad(h, 1, mode="edge")
+        dx = hp[1:-1, 2:] - hp[1:-1, :-2]
+        dy = hp[2:, 1:-1] - hp[:-2, 1:-1]
     # labPBR normals are DirectX style: green points down the image (POM v2 flipped it)
     nx, ny = -dx * fam["normal"] * 2, -dy * fam["normal"] * 2
     ln = np.sqrt(nx * nx + ny * ny + 1)
@@ -224,24 +301,67 @@ def overlay_height(rgba, levels):
     return h.astype(np.float32)
 
 
-def overlay_maps(src, path, rgba, fam, metal, heights):
-    """Maps for a GT overlay layer, with the height of its base overlay.
+def chunk_height(rgba, _levels=None):
+    """Height for GT ore chunks: chunks on the face, holes at the bottom.
 
-    The _ACTIVE, _PAUSED and _GLOW layers sit where the base does, so they
-    take its height (first frame, scaled to fit); otherwise lit parts float off the
-    panel under POM. Returns (None, None) for a glow layer whose base is missing.
+    The opposite of overlays: a ray entering a hole meets the chunk's side, so under
+    POM a chunk shows a wall on its far side and reads as standing proud of the stone.
+    The holes themselves are discarded, so the stone quad shows through as usual.
     """
-    base = LAYER.sub("", path[:-4]) + ".png"
+    opaque = rgba[..., 3] > 0
+    if not opaque.any():
+        return None
+    lum = luma(rgba)
+    lo, hi = np.percentile(lum[opaque], [5, 95])
+    t = np.clip((lum - lo) / max(hi - lo, 8.0), 0, 1)
+    return np.where(opaque, 0.75 + 0.25 * t, 0.0).astype(np.float32)
+
+
+def ore_block_height(rgba):
+    """Height for a full ore texture: chunks on the face, the stone round them sunk.
+
+    Chunks are the texels furthest in colour from the texture's median, the stone.
+    """
+    rgb = rgba[..., :3].astype(np.float32)
+    dist = np.linalg.norm(rgb - np.median(rgb.reshape(-1, 3), 0), axis=-1)
+    chunk = dist > max(float(np.percentile(dist, 70)), 40.0)
+    lum = luma(rgba)
+    lo, hi = np.percentile(lum, [5, 95])
+    t = np.clip((lum - lo) / max(hi - lo, 8.0), 0, 1)
+    h = np.where(chunk, 0.85 + 0.15 * t, 0.2 + 0.3 * t)
+    img = Image.fromarray(np.clip(h * 255, 0, 255).astype(np.uint8), "L")
+    h = np.asarray(img.filter(ImageFilter.GaussianBlur(rgba.shape[1] / 32.0)), np.float32)
+    h /= 255.0
+    return h + 1.0 - h.max()
+
+
+def ore_block_maps(rgba, fam, metal):
+    out = []
+    for f in frames(rgba):
+        h = ore_block_height(f)
+        out.append(encode(h, h, fam, metal))
+    return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
+
+
+def overlay_maps(src, path, rgba, fam, metal, heights, base=None, height=overlay_height):
+    """Maps for a cutout layer, with the height of its base layer.
+
+    The _ACTIVE, _PAUSED and _GLOW layers of a GT overlay sit where the base does, so
+    they take its height (first frame, scaled to fit); otherwise lit parts float off
+    the panel under POM. base defaults to that GT naming. Returns (None, None) for a
+    glow layer whose base is missing, and for a fully see-through texture.
+    """
+    base = base or LAYER.sub("", path[:-4]) + ".png"
     if base not in heights:
         b = decode(src.get(base)) if base in src.index else None
         ok = b is not None and b.shape[1] >= 4 and b.shape[0] % b.shape[1] == 0
-        heights[base] = overlay_height(b[:b.shape[1]], fam["levels"]) if ok else None
+        heights[base] = height(b[:b.shape[1]], fam.get("levels", 4)) if ok else None
     h = heights[base]
     if h is None and GLOW_LAYER.search(path[:-4]):
         return None, None
     out = []
     for f in frames(rgba):
-        fh = h if h is not None else overlay_height(f, fam["levels"])
+        fh = h if h is not None else height(f, fam.get("levels", 4))
         if fh is None:
             return None, None
         if fh.shape != f.shape[:2]:
@@ -250,8 +370,8 @@ def overlay_maps(src, path, rgba, fam, metal, heights):
     return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
 
 
-def plain_maps(rgba, fam, metal):
-    out = [tile_maps(f, fam, metal, "lrtb") for f in frames(rgba)]
+def plain_maps(rgba, fam, metal, norm=None):
+    out = [tile_maps(f, fam, metal, "lrtb", norm) for f in frames(rgba)]
     return np.concatenate([s for s, _ in out]), np.concatenate([n for _, n in out])
 
 
@@ -260,8 +380,13 @@ def plain_maps(rgba, fam, metal):
 UNIT_SIDES = ("", "lr", "tb", "c")
 
 
-def sheet_maps(rgba, fam, metal):
-    """Maps for a compact sheet, laid out like MyCTMLib's padded 2x2 sprite."""
+def sheet_maps(rgba, fam, metal, stepped=False, norm=None):
+    """Maps for a compact sheet, laid out like MyCTMLib's padded 2x2 sprite.
+
+    stepped: a cutout sheet gets overlay_height per unit, like its base texture.
+    norm: the tone() shared with the base texture; by default the sheet's own.
+    """
+    norm = norm or tone([rgba], fam)
     w = rgba.shape[1]
     unit = w // 2
     cell = unit + PADDING * 2
@@ -272,7 +397,13 @@ def sheet_maps(rgba, fam, metal):
         for u in range(4):
             cx, cy = u % 2, u // 2
             tile = frame[cy * unit:(cy + 1) * unit, cx * unit:(cx + 1) * unit]
-            s, n = tile_maps(tile, fam, metal, UNIT_SIDES[u])
+            if stepped:
+                h = overlay_height(tile, fam.get("levels", 4))
+                if h is None:
+                    h = np.ones(tile.shape[:2], np.float32)
+                s, n = encode(h, h, fam, metal, wrap=False)
+            else:
+                s, n = tile_maps(tile, fam, metal, UNIT_SIDES[u], norm)
             pad = ((PADDING, PADDING), (PADDING, PADDING), (0, 0))
             y0, x0 = cy * cell, cx * cell
             s_sheet[y0:y0 + cell, x0:x0 + cell] = np.pad(s, pad, mode="edge")
@@ -335,8 +466,8 @@ def png(arr):
 
 
 def compact_sheets(src):
-    """Sheet paths named by the top myctmlib .mcmeta of each texture."""
-    sheets = set()
+    """{sheet path: base texture path}, from the top myctmlib .mcmeta of each texture."""
+    sheets = {}
     for path in list(src.index):
         if not path.endswith(".png.mcmeta") or not src.from_pack(path):
             continue
@@ -350,8 +481,57 @@ def compact_sheets(src):
         domain, _, rel = ctm["connection"].partition(":")
         if not rel:
             domain, rel = "minecraft", domain
-        sheets.add("assets/%s/textures/blocks/%s.png" % (domain.lower(), rel))
+        sheets["assets/%s/textures/blocks/%s.png" % (domain.lower(), rel)] = path[:-7]
     return sheets
+
+
+def ctm_pairs(src, sheets):
+    """{texture: its CTM partner}, both ways: MyCTMLib sheets and Chisel's X-ctm.png.
+
+    A connected face draws its outer corners from the base texture and the rest from
+    the sheet, so the two need the same material, glow and POM or the corners show.
+    """
+    pairs = {}
+    for sheet, base in sheets.items():
+        if base in src.index and sheet in src.index:
+            pairs[sheet], pairs[base] = base, sheet
+    for path in src.index:
+        if path.endswith("-ctm.png") and path[:-8] + ".png" in src.index:
+            pairs[path], pairs[path[:-8] + ".png"] = path[:-8] + ".png", path
+    return pairs
+
+
+def glow_level(src, path):
+    """The hand-made glow of path as one level, if it covers most of the texture."""
+    raw = src.get(path[:-4] + "_s.png")
+    arr = decode(raw) if raw else None
+    if arr is None:
+        return None
+    a = arr[..., 3]
+    lit = (a > 0) & (a < 255)
+    return int(np.median(a[lit])) if lit.mean() > 0.5 else None
+
+
+def match_material(base_s, sheet_s):
+    """base_s with the sheet's average smoothness and its F0, glow kept.
+
+    F0 is copied, not shifted: a shift could land between dielectric and metal codes.
+    """
+    out = base_s.astype(np.float32)
+    out[..., 0] += sheet_s[..., 0].mean() - out[..., 0].mean()
+    out[..., 1] = np.median(sheet_s[..., 1])
+    return np.clip(out.round(), 0, 255).astype(np.uint8)
+
+
+def pair_fix(src, base, sheet):
+    """A matched _s for a base whose hand-made _s disagrees with its sheet's, or None."""
+    b, s = (decode(src.get(p[:-4] + "_s.png")) for p in (base, sheet))
+    if b is None or s is None:
+        return None
+    if (abs(float(b[..., 0].mean()) - float(s[..., 0].mean())) <= 30
+            and np.median(b[..., 1]) == np.median(s[..., 1])):
+        return None
+    return match_material(b, s)
 
 
 def glow_alpha(src, path, shape, sheet):
@@ -379,20 +559,62 @@ def build(mc, picks, dry_run, sample_dir):
     counts = Counter()
     entries = {}
     samples = []
-    heights = {}  # base overlay path -> height, shared by its _ACTIVE and _GLOW layers
+    heights = {}  # base layer path -> height, shared by its _ACTIVE, _GLOW, _OVERLAY
+    pairs = ctm_pairs(src, sheets)
     for path in sorted(src.index):
         m = TEXTURE.match(path)
         if not m or m.group(2).endswith(MAP_SUFFIX):
             continue
         key = ("%s/%s" % m.groups()).lower()
         sheet = path in sheets
-        overlay = bool(OVERLAY.search(key))
-        family = "overlay" if overlay else "pipe" if PIPE.search(key) else classify(key)
+        # A CTM sheet follows its base texture's rules, so both get the same maps
+        partner = pairs.get(path)
+        is_ctm = partner is not None and (sheet or path.endswith("-ctm.png"))
+        akey = TEXTURE.match(partner).group(2).lower() if is_ctm else m.group(2).lower()
+        akey = "%s/%s" % (m.group(1).lower(), akey)
+        layer = None  # a cutout drawn as its own quad: (base path, height function)
+        ore = ORE.search(akey)
+        if OVERLAY.search(akey):
+            family, layer = "overlay", (None, overlay_height)
+        elif ore:
+            base = re.sub(r"_overlay$", "", path[:-4], flags=re.I) + ".png"
+            family, layer = "ore", (base, chunk_height)
+        elif COIL.search(akey):
+            family = "coil"
+        elif PIPE.search(akey):
+            family = "pipe"
+        else:
+            family = classify(akey)
+            if family in ("stone", "sand", "default", "polished") and ORE_BLOCK.search(
+                    akey.rsplit("/", 1)[-1]):
+                family = "ore_block"
         if family is None:
             counts["skip"] += 1
             continue
-        handmade = src.from_pack(path[:-4] + "_s.png")
+        overlay = family == "overlay"
+        own_hand = src.from_pack(path[:-4] + "_s.png")
+        # A pair counts as hand-made only if both halves are; otherwise both generate
+        def both(sfx):
+            return src.from_pack(path[:-4] + sfx) and (
+                partner is None or src.from_pack(partner[:-4] + sfx))
+        handmade, hand_n = both("_s.png"), both("_n.png")
+        if handmade and partner and not is_ctm and not dry_run:
+            fixed = pair_fix(src, path, partner)
+            if fixed is not None:  # Neon's own base and sheet disagree; follow the sheet
+                entries[path[:-4] + "_s.png"] = png(fixed)
+                counts["ctm-matched"] += 1
+        # keep_s: the hand-made _s keeps its glow and tuning, only _n is generated
+        keep_s = handmade and family in ("overlay", "ore", "coil", "ore_block")
         if family in KEEP_HANDMADE and handmade:
+            if hand_n or FLAT.search(key) or not (
+                    DEPTH_KEPT.search(key) or CUTOUT_DEPTH.search(key)):
+                counts["kept"] += 1
+                continue
+            family, keep_s = "detail", True
+        elif family == "default" and (
+                key.startswith("minecraft/") or CUTOUT_DEPTH.search(key)):
+            family = "detail"
+        if keep_s and hand_n:
             counts["kept"] += 1
             continue
         rgba = decode(src.get(path))
@@ -400,21 +622,46 @@ def build(mc, picks, dry_run, sample_dir):
             counts["bad-size"] += 1
             continue
         fam = fams[family]
-        metal = metal_code(key)
-        if overlay:
-            s, n = overlay_maps(src, path, rgba, fam, metal, heights)
+        metal = metal_code(akey)
+        if ore and ore.group(1) not in METAL_SETS:
+            fam = dict(fam, f0=fam["f0_gem"])
+        if partner and not (sheet or partner in sheets):
+            fam = dict(fam, edge="none")  # Chisel's sheet holds block edges mid-tile
+        cutout = rgba[..., 3].min() < 255
+        stepped = layer is None and cutout and (
+            family == "coil" or bool(CUTOUT_DEPTH.search(akey)))
+        if stepped:
+            d = fams["detail"]
+            fam = dict(fam, normal=max(fam["normal"], d["normal"]),
+                       depth=max(fam["depth"], d["depth"]), levels=d["levels"])
+            if not sheet:
+                layer = (path, overlay_height)
+        if layer:
+            s, n = overlay_maps(src, path, rgba, fam, metal, heights, *layer)
             if n is None:
-                counts["overlay-empty"] += 1  # GT's fully transparent placeholders
+                counts["empty-layer"] += 1  # e.g. GT's fully transparent placeholders
                 continue
+            if not overlay:
+                counts["cutout-" + family] += 1
         else:
-            if rgba[..., 3].min() < 255:  # cutout: keep the material, no POM via holes
+            if cutout and not stepped:  # cutout: keep the material, no POM via holes
                 fam = dict(fam, depth=0.0, edge="none")
                 counts["see-through"] += 1
+            norm = None  # a CTM pair shares one brightness range, so heights meet
+            other = decode(src.get(partner)) if partner else None
+            if other is not None and other.shape[1] >= 4:
+                norm = tone([rgba[:rgba.shape[1]], other[:other.shape[1]]], fam)
             if sheet:
-                s, n = sheet_maps(rgba, fam, metal)
+                s, n = sheet_maps(rgba, fam, metal, stepped, norm)
+            elif family == "ore_block" and not cutout:
+                s, n = ore_block_maps(rgba, fam, metal)
             else:
-                s, n = plain_maps(rgba, fam, metal)
-            glow = glow_alpha(src, path, s.shape[:2], sheet) if handmade else None
+                s, n = plain_maps(rgba, fam, metal, norm)
+        if not overlay:
+            glow = glow_alpha(src, path, s.shape[:2], sheet) if own_hand else None
+            if glow is None and is_ctm:  # the base's glow, when it covers the texture
+                level = glow_level(src, partner)
+                glow = None if level is None else np.full(s.shape[:2], level, np.uint8)
             if glow is not None:
                 s[..., 3] = glow
                 counts["glow-kept"] += 1
@@ -423,8 +670,8 @@ def build(mc, picks, dry_run, sample_dir):
             samples.append((key, rgba, s, n, sheet))
         if dry_run:
             continue
-        # A hand-made overlay _s keeps its glow and tuning; glow layers need only height
-        if not (overlay and (handmade or GLOW_LAYER.search(path[:-4]))):
+        # Overlay glow layers need only the height
+        if not (keep_s or overlay and GLOW_LAYER.search(path[:-4])):
             entries[path[:-4] + "_s.png"] = png(s)
         if fam["normal"] > 0 or fam["depth"] > 0:
             entries[path[:-4] + "_n.png"] = png(n)
@@ -472,7 +719,12 @@ SAMPLE = re.compile(
     r"|machine_casing_(solid_steel|gearbox_steel|clean_stainlesssteel)(_ctm)?$"
     r"|chisel/marble/a1-stoneornamental-marblebrick|ztones/.*agon_ \(0\)"
     r"|basicmachines/(circuitassembler|assembler|macerator)/overlay_front(_active)?$"
-    r"|materialicons/metallic/pipe(small|large|side)$|iconsets/overlay_(pipe_in|energy_in)$")
+    r"|materialicons/metallic/pipe(small|large|side)$|iconsets/overlay_(pipe_in|energy_in)$"
+    r"|minecraft/(ladder|furnace_front_off|crafting_table_front|iron_ore)$"
+    r"|iconsets/machine_coil_cupronickel(_background|_foreground)?$"
+    r"|materialicons/(dull|diamond)/ore(_overlay)?$|ztones/sets/(agon|azur)/\w+_ \(1\)$"
+    r"|chisel/factory/dots(-ctm)?$|chisel/stonebrick/largebricks$"
+    r"|sciencenotleisure/meta_casing02/2(_ctm)?$|minecraft/(coal|diamond|redstone)_ore$")
 
 
 def contact_sheet(samples, out_dir):
