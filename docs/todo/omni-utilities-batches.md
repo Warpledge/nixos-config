@@ -290,6 +290,18 @@ blue where a pipe hands on; restrictive item pipes marked; pipe-full and gas-lea
 look tag, panel and HUD rows; the base view's Pipes layer works. Installed as
 `mods/omniutilities-16-pre54.jar` (16-pre53 in `mods.bak-2026-12-09-omniutilities-16-pre53`).
 **The scan ask changed: the laptop server needs this jar**, or it turns Pipes scans down.
+Tested 2026-12-09: works, but hard to read; led to the "Omni Inspect Clarity Picks" page.
+
+**16-pre55 (built 2026-12-09, untested in game):** mod repo `e460b8c`, the clarity overhaul
+(picks `group=content rf=tint size=min solid=s85 xray=x50 itemAnim=dots fluidAnim=shimmer
+powerAnim=crackle aeAnim=channels ends=arrow focus=pin full=stuck far=all wlist=group
+extra=[netname]`). Sub-modes by content: Power, Fluids, Items, AE2, with EnderIO's conduits to
+join the first three. Routes are true-width tubes with crackle, streaks and dots; right-click a
+scanned route pins its network; box corners need Shift; fade, through-walls and dim-empty
+toggles; backed-up and stuck warnings, grouped; item in/out and fill fixed. Installed as
+`mods/omniutilities-16-pre55.jar` (16-pre54 in `mods.bak-2026-12-09-omniutilities-16-pre54`).
+**The laptop server needs this jar.** Later builds: AE2 16-pre56, EnderIO conduits 16-pre57,
+Find tab 16-pre58.
 
 ## Not in these batches
 
