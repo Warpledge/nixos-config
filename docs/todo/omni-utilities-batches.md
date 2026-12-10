@@ -350,7 +350,10 @@ jar.** Tested 2026-12-09: GTSR hatches right; GTNL's Large Steam Hatch read as a
 **16-pre62 (built 2026-12-09, untested in game):** mod repo `122b61e`. Hatches are judged by
 name, never by their front (every hatch faces its pipe): named for output feeds, any other
 takes. Installed as `mods/omniutilities-16-pre62.jar` (16-pre61 in
-`mods.bak-2026-12-09-omniutilities-16-pre61`). **The laptop server needs this jar.** Later
+`mods.bak-2026-12-09-omniutilities-16-pre61`). **The laptop server needs this jar.** Tested OK
+2026-12-09: GT pipes in Inspect are done. GTNL blocks caused most of this batch's direction bugs
+(they skip GT's usual classes and hooks); the mod repo's AGENTS.md now says to suspect them
+first (`654b2c5`). Later
 builds: AE2 16-pre63, EnderIO conduits 16-pre64, Find tab 16-pre65.
 
 ## Not in these batches
