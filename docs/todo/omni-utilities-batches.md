@@ -400,8 +400,15 @@ Tested OK 2026-12-10.
 **16-pre68 (built 2026-12-10, untested in game):** mod repo `252ae0f`. Rescans keep running with
 block modes off; the server turned them down, so the routes froze until block modes came back.
 Installed as `mods/omniutilities-16-pre68.jar` (16-pre67 in
-`mods.bak-2026-12-10-omniutilities-16-pre67`). **The laptop server needs this jar.** Later
-builds: EnderIO conduits 16-pre69, Find tab 16-pre70.
+`mods.bak-2026-12-10-omniutilities-16-pre67`). **The laptop server needs this jar.** Tested OK
+2026-12-10.
+
+**16-pre69 (built 2026-12-10, untested in game):** mod repo `2ce2df7`. Panel tabs wrap onto a
+second row instead of running off the panel. Client only. Installed as
+`mods/omniutilities-16-pre69.jar` (16-pre68 in `mods.bak-2026-12-10-omniutilities-16-pre68`).
+
+**Next: frame rate.** With Inspect on, the client drops from about 200 fps (120 capped) to
+30-50 on the Home base. EnderIO conduits and the Find tab come after.
 
 ## Not in these batches
 
