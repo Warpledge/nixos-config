@@ -338,7 +338,13 @@ Installed as `mods/omniutilities-16-pre59.jar` (16-pre58 in
 longer reads as feeding; input hatches by type; right-click air goes back to the scan before;
 last scan and toggles saved at once; % fixed. Installed as `mods/omniutilities-16-pre60.jar`
 (16-pre59 in `mods.bak-2026-12-09-omniutilities-16-pre59`). **The laptop server needs this
-jar.** Later builds: AE2 16-pre61, EnderIO conduits 16-pre62, Find tab 16-pre63.
+jar.** Tested 2026-12-09: some ends still backwards; end colours read from the pipe's side.
+
+**16-pre61 (built 2026-12-09, untested in game):** mod repo `ce428b4`. GT machine sides decide
+first (fluid only out feeds, only in takes); end marks read from the machine's side: cyan
+square at its output, green diamond at its input. Installed as `mods/omniutilities-16-pre61.jar`
+(16-pre60 in `mods.bak-2026-12-09-omniutilities-16-pre60`). **The laptop server needs this
+jar.** Later builds: AE2 16-pre62, EnderIO conduits 16-pre63, Find tab 16-pre64.
 
 ## Not in these batches
 
