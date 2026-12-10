@@ -425,7 +425,23 @@ test, which hid open routes with through walls off. Client only. Installed as
 `mods.bak-2026-12-10-omniutilities-16-preNN` folders). The timer is back off
 (`inspectProfile=false`).
 
-**Next:** EnderIO conduits into Power, Fluids and Items, then the Find tab.
+**16-pre76 (built 2026-12-10):** EnderIO conduits in
+Inspect, per the "Omni Conduit Bundle Picks" (https://claude.ai/artifact/1RMgkedXAvzy7Xf2c78AVv:
+`layout=eio casing=eio ender=source items=run junction=off ghost=on`). Power conduits join
+Power (RF/t, one average per EnderIO network), liquid conduits Fluids, item conduits Items and
+ME conduits AE2, each at EnderIO's own spot in the bundle with a rim in its tier colour, and
+conduits on layers that are off as faint grey lines. Scanning is server side, so the laptop
+server needs this jar too. Installed as `mods/omniutilities-16-pre76.jar` (16-pre75 in
+`mods.bak-2026-12-10-omniutilities-16-pre75/`). In game it drew, but routes near a row of
+conduits dropped to through-walls strength: the sight rays aim at each face's middle, where
+the next conduit's body sits.
+
+**16-pre77 (built and tested OK 2026-12-10):** mod repo `c630fa3` (with 16-pre76). Sight rays
+pass through blocks carrying a scanned route. Installed as `mods/omniutilities-16-pre77.jar` (16-pre76 in
+`mods.bak-2026-12-10-omniutilities-16-pre76/`).
+
+**Next:** the Find tab (the Locator). The laptop server still runs 16-pre68 and needs
+16-pre77 for EnderIO scans.
 
 ## Not in these batches
 
