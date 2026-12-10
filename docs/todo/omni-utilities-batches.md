@@ -379,8 +379,15 @@ undyed) with a load-coloured core and white channel dots; a kind-coloured dot wh
 sits, red and slashed without a channel; chevrons on import and export buses; name tags within
 12 blocks; a colour key in the panel and Parts grouped by kind. Installed as
 `mods/omniutilities-16-pre65.jar` (16-pre64 in `mods.bak-2026-12-10-omniutilities-16-pre64`).
-**The laptop server needs this jar.** Later builds: EnderIO conduits 16-pre66, Find tab
-16-pre67.
+**The laptop server needs this jar.** Tested 2026-12-10: cables right; no bus marks (the scan
+skipped parts); no AE2 settings in the Alt menu; the saved area outline distracts.
+
+**16-pre66 (built 2026-12-10, untested in game):** mod repo `d4ff04d`. Parts on cable buses are
+found (AE2 marks every part's node but the cable's as not in the world, and the scan skipped
+those). Alt menu settings: ME cable colour, ME device dots, ME device names, and Area outlines
+(off, faint, full; faint by default). Installed as `mods/omniutilities-16-pre66.jar` (16-pre65 in
+`mods.bak-2026-12-10-omniutilities-16-pre65`). **The laptop server needs this jar.** Later
+builds: EnderIO conduits 16-pre67, Find tab 16-pre68.
 
 ## Not in these batches
 
