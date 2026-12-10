@@ -159,6 +159,17 @@ spot by a short anchor and adds the lines below. The full diffs are local, in
    casings in `GTNH Materials.zip` read near black. ChromaPatch's `OBS07_METAL_DIFFUSE`
    (Chroma Settings → Neeyo → Metal Base Color) keeps part of the lit colour but stopped
    at 0.4; the edit adds 0.5 to 0.8. 0.8 matched the casings' own texture in game.
+10. **Dark patches on water with Photonics** (`lib/specular.glsl`; since 2026-12-10,
+    confirmed gone in game that day). With Photonics NH 0.1.0 on, some water faces come
+    out of chunk building with sky light 0, while Photonics off does not do this.
+    Wherever a water reflection misses (past the screen for SSR, or a world-space ray
+    that hits nothing), Eclipse falls back to the sky reflection, scaled by that sky
+    light. Those blocks then showed as dark, reflectionless squares, and as thin strips
+    at a distance. They were worst on lakes and oceans and moved on every shader reload
+    or block update. The edit raises water's sky reflection to the player's own sky
+    light (`eyeBrightnessSmooth`), so water in caves stays dark. Ruled out on the way:
+    Photonics GI, the alpha mode, the voxel cache, its voxel and shadow passes, the
+    water's block ID, stacked faces, NaNs and the LPV.
 
 Tried and dropped on 2026-11-07: steadier anti-aliasing on distant real chunks (no
 change; the false lights were the cause), and Mipmap Levels 0 (only a test).

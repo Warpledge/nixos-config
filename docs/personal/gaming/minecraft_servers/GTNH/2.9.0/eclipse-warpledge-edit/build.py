@@ -332,6 +332,21 @@ def spread_use(text):
     return "\n".join(lines)
 
 
+def water_sky(text):
+    """specular.glsl: water reflects the sky at the player's sky light at least."""
+    lines = text.split("\n")
+    i = line_index(lines, "float backgroundReflectMask = lightmap;")
+    lines[i + 1 : i + 1] = [
+        "\t#ifdef FORWARD_SPECULAR",
+        "\t\t// Warpledge: Photonics leaves some water faces at sky light 0, which",
+        "\t\t// drops their sky reflection; caves stay dark as the player's is low too",
+        "\t\tif (isWater) backgroundReflectMask = max(backgroundReflectMask,"
+        " eyeBrightnessSmooth.y / 240.0);",
+        "\t#endif",
+    ]
+    return "\n".join(lines)
+
+
 def properties(text):
     """shaders.properties: the menu row fix and the spread slider."""
     lines = menu_row(text).split("\n")
@@ -388,7 +403,7 @@ EDITS = {
     "shaders/shaders.properties": properties,
     "shaders/block.properties": block_ids,
     "shaders/lib/settings.glsl": settings,
-    "shaders/lib/specular.glsl": spread_use,
+    "shaders/lib/specular.glsl": lambda text: water_sky(spread_use(text)),
     "shaders/lang/en_us.lang": spread_lang,
 }
 
