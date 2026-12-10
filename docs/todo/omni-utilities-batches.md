@@ -300,8 +300,18 @@ join the first three. Routes are true-width tubes with crackle, streaks and dots
 scanned route pins its network; box corners need Shift; fade, through-walls and dim-empty
 toggles; backed-up and stuck warnings, grouped; item in/out and fill fixed. Installed as
 `mods/omniutilities-16-pre55.jar` (16-pre54 in `mods.bak-2026-12-09-omniutilities-16-pre54`).
-**The laptop server needs this jar.** Later builds: AE2 16-pre56, EnderIO conduits 16-pre57,
-Find tab 16-pre58.
+**The laptop server needs this jar.** Tested 2026-12-09: true widths looked blocky, only one
+layer showed as a player, the toggles only worked through the Alt menu, items still "0 in".
+
+**16-pre56 (built 2026-12-09, untested in game):** mod repo `18f5183` (round 3 picks
+`width=blend joint=round look=shaded strip=icons where=row worldUse=both layersShare=shared
+extra3=[keyhint]`). Routes are shaded screen-width bands (6 px near to 3 px far) with round
+knots; one saved set of layers for the world and the base view; a bottom-left icon strip
+(click in E's screen or the base view, hold I + 1-4, F, X, D in play); item and fluid ends feed
+when a GT machine's output face or a mover cover points at the pipe. Installed as
+`mods/omniutilities-16-pre56.jar` (16-pre55 in `mods.bak-2026-12-09-omniutilities-16-pre55`).
+**The laptop server needs this jar.** Later builds: AE2 16-pre57, EnderIO conduits 16-pre58,
+Find tab 16-pre59.
 
 ## Not in these batches
 
