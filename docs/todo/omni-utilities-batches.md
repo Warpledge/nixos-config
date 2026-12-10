@@ -395,7 +395,13 @@ bolts, ME cables streak like warping stars. The motion always plays: idle routes
 and half grey (less dim than the preview), busy ones faster and glowing. Pipe ends run
 chevrons (doubled for items) instead of the bold arrow. Client only. Installed as
 `mods/omniutilities-16-pre67.jar` (16-pre66 in `mods.bak-2026-12-10-omniutilities-16-pre66`).
-Later builds: EnderIO conduits 16-pre68, Find tab 16-pre69.
+Tested OK 2026-12-10.
+
+**16-pre68 (built 2026-12-10, untested in game):** mod repo `252ae0f`. Rescans keep running with
+block modes off; the server turned them down, so the routes froze until block modes came back.
+Installed as `mods/omniutilities-16-pre68.jar` (16-pre67 in
+`mods.bak-2026-12-10-omniutilities-16-pre67`). **The laptop server needs this jar.** Later
+builds: EnderIO conduits 16-pre69, Find tab 16-pre70.
 
 ## Not in these batches
 
