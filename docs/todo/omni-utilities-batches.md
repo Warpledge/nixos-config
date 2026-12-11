@@ -17,8 +17,8 @@ Added 2026-12-03.
   dated `mods.bak-*` folder first).
 - The server played on runs on the laptop (legion). The desktop's server folder is an
   older test copy, so "the server needs X" below means the laptop's.
-- Quick-todo 5's Lay pipe run mode (2026-12-09) didn't work out. It's parked on the mod
-  repo's `feature/logistics-lay` branch, off `balanced`.
+- Quick-todo 5's Lay pipe run mode (2026-12-09) never worked; it's left on the mod repo's
+  `feature/logistics-lay` branch and is being redone from scratch (see Quick-todo 5 below).
 
 ## Batch 1: small and contained (this session)
 
@@ -124,7 +124,15 @@ widget and editor share one condensed Saved list ("Omni Saved List Picks": 340 p
 rows then scrolling, colour chip, right-click menu, double-click to edit). Installed as
 `mods/omniutilities-16-pre38.jar`; not yet tested in game.
 
-## Quick-todo 5: pickups fill the main inventory first
+## Quick-todo 6: pickups fill the main inventory first
+
+**16-pre80 (built 2026-12-11, untested in game):** mod repo `b2017e7`. A mixin on the same
+targets as PickupIntoInventory; Settings › Belt › Pickups, "Keep the Hotbar Clean" (off).
+Hotbar stacks still top up; new items go to main slots, the hotbar only when main is full.
+New packet, so the laptop server needs this jar. Installed as
+`mods/omniutilities-16-pre80.jar` in the Omni instance (16-pre79 in
+`mods.bak-2026-12-11-omniutilities-16-pre79/`). The Find builds planned as 16-pre80 to 82
+move up one.
 
 Added 2026-12-11. A settings toggle, off by default, that sends picked-up items into the
 main inventory before empty hotbar slots, so the hotbar keeps its layout. warpledge wants it
@@ -133,6 +141,15 @@ in Omni Utilities instead of installing
 Forge/Mixin mod built for GTNH with a per-player toggle). Read that mod's mixin target before
 writing one. It decides on the server, so the toggle has to reach the server. Install new
 builds into the Omni instance (`GT_New_Horizons_2.9.2_Omni`), not 2.9.2.
+
+## Quick-todo 5: pipe and cable drag
+
+Redone from scratch on 2026-12-11, following Matter Manipulator's cable mode (read from its
+installed jar with javap: `MMState.getCablePath`, `getGTCables`, `getAECables`). Decided: GT
+pipes, cables and wires plus AE2 cables (EnderIO later if wanted); A, then corners snapped to
+an axis from the last point, as MM does. Plan in
+`~/.claude/plans/tender-cooking-valley.md`. Look and controls on the "Omni Pipe Drag Picks"
+page (https://claude.ai/artifact/AeAYnZdsgvHnaQPaMvgU1G); building waits on those picks.
 
 ## Quick-todo 4: Craft Chain plans follow saved multiblocks
 
