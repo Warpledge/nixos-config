@@ -61,7 +61,7 @@ When something fails repeatedly, when the user has to re-explain, or when a work
 - Usage divides by each model's monthly limit, not the plan's cap.
 - 1.7.10 mods: API from memory is modern Minecraft; grep `build/rfg/minecraft-src/java`.
 - Jabel is syntax only; 1.7.10 has no `List.of`, `Map.of` or records.
-- Craft Chain/Omni Utilities: `./gradlew clean` deletes the decompiled sources.
+- Omni Crafter/Omni Utilities: `./gradlew clean` deletes the decompiled sources.
 
 ## Rules
 
@@ -408,8 +408,9 @@ with `ls` and use none of warpledge's.
 **Minecraft mods** (warpledge's)
 
 - Sources: `~/Projects/ezminer-balanced` (Omni Utilities, private
-  `Warpledge/omni-hand`) and `~/Projects/craftchain` (private
-  `Warpledge/craftchain`). Each has its own `AGENTS.md`; read it before editing.
+  `Warpledge/omni-hand`) and `~/Projects/omnicrafter` (Omni Crafter, ex Craft
+  Chain, private `Warpledge/craftchain`). Each has its own `AGENTS.md`; read it
+  before editing.
 - Stack: Minecraft 1.7.10, Forge 10.13.4.1614, GTNH 2.9.x, MCP stable_12, Jabel
   (Java 17 syntax, Java 8 runtime). Exact GT5U and NEI pins are in each
   `dependencies.gradle`.
@@ -419,7 +420,7 @@ with `ls` and use none of warpledge's.
   `GTNewHorizons/GT5-Unofficial` or `NotEnoughItems`. Usage in addons:
   `gh search code --owner GTNewHorizons '<symbol>'`.
 - Build before claiming: `./gradlew build` (Omni Utilities also Spotless,
-  Checkstyle and tests). Craft Chain's live loop is `tools/deploy.sh` plus
+  Checkstyle and tests). Omni Crafter's live loop is `tools/deploy.sh` plus
   `tools/hotswap.sh`; read `tools/CLAUDE.md`.
 - Never `./gradlew clean` (it deletes the decompiled sources), never bump
   `dependencies.gradle` or the buildscript unasked, never edit `build/`, `run/`

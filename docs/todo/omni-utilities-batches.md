@@ -10,9 +10,10 @@ Added 2026-12-03.
 
 - Omni Utilities source: `~/Projects/ezminer-balanced` (16-pre15 on 2026-12-03). Its
   `AGENTS.md` has the build and lookup steps; build with `./gradlew spotlessApply build`.
-- CraftChain source: `~/Projects/craftchain`. Its plans (`ui/PlansView.java`) and the
-  plan widget it hands Omni Utilities (`ui/OmniBridge.java`, through the HUD widget API
-  added in 16-pre15) are where items 7 and 8 live, so those two are CraftChain changes.
+- Omni Crafter source (Craft Chain until 2026-12-11): `~/Projects/omnicrafter`. Its
+  plans (`ui/PlansView.java`) and the plan widget it hands Omni Utilities
+  (`ui/OmniBridge.java`, through the HUD widget API added in 16-pre15) are where items 7
+  and 8 live, so those two are Omni Crafter changes.
 - Each built jar goes into the 2.9.2 client's `mods/` folder (the old one moved to a
   dated `mods.bak-*` folder first).
 - The server played on runs on the laptop (legion). The desktop's server folder is an

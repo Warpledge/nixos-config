@@ -1,7 +1,7 @@
 # GTNH final refinement: testing, quality and performance
 
 **Goal:** after every batch in `omni-utilities-batches.md` is done, one wide pass over
-Craft Chain, Omni Utilities and the GT New Horizons 2.9.2 pack as a whole: find the
+Omni Crafter, Omni Utilities and the GT New Horizons 2.9.2 pack as a whole: find the
 bugs, rough edges, instability and slow spots, fix them in the two mods, and fix or
 work around the ones in other mods with a patch, a config change or a manual step.
 This is the last step, a final refinement, so it starts once batches 1 to 4 ship.
@@ -12,7 +12,8 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
 ## What's already in the repo
 
 - Mod sources: Omni Utilities in `~/Projects/ezminer-balanced` (16-pre25 on
-  2026-12-04), Craft Chain in `~/Projects/craftchain`. Each has an `AGENTS.md` with the
+  2026-12-04), Omni Crafter (Craft Chain until 2026-12-11) in `~/Projects/omnicrafter`.
+  Each has an `AGENTS.md` with the
   build and lookup steps; run `./gradlew --stop` when a session's builds are done.
 - The pack's notes: `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/` (`mods.md`,
   `config-tweaks.md`, `java-and-launch.md`, `shaders.md`, `mod-sources.json` for
@@ -23,7 +24,7 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
 
 ## Scope
 
-1. **Craft Chain and Omni Utilities, every feature:** a checklist per mode, view and
+1. **Omni Crafter and Omni Utilities, every feature:** a checklist per mode, view and
    widget, run in game, with bugs, visual glitches and confusing behaviour written
    down as found. Include stability: long sessions, world reloads, a dedicated server
    (`~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.2_Server_Modified/`), and both

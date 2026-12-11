@@ -1147,8 +1147,11 @@ coke oven. The mixin now cancels `drawItemStack` for a null stack. The old jar i
 
 ## Craft Chain, written for this setup on 2026-11-20
 
+Renamed Omni Crafter (mod id `omnicrafter`, `omnicrafter-*.jar`) on 2026-12-11; the
+history below keeps the old jar names. Source is `~/Projects/omnicrafter`.
+
 `craftchain` is a crafting overlay in the spirit of Magic Storage's crafting interface,
-client only. Source is `~/Projects/craftchain` (own git repo, MIT), built with GTNH's
+client only. Source was `~/Projects/craftchain` (own git repo, MIT), built with GTNH's
 ExampleMod starter against NEI 2.8.171. The first build (`fae8311`) worked in game with
 Simple Storage on 2026-11-20. The docked redesign (`f5d9f99`) was tested the same day: no
 C button, clicks and the wheel went through to AE2 and Simple Storage, and GT tools on
