@@ -38,6 +38,14 @@ Added 2026-12-11.
   The slot tree top down with stepped zoom, drag pan and recentre, the part card on
   click, Tree and Overview icon buttons, and the height tab under the drawer. Checked
   by warpledge in Cosmic Frontiers.
+- UI slice 4, cards around the drawer (`d1af580`, 2026-12-11): rounds 9 and 10's picks.
+  Header and tag cards above the window line, raw materials, history and progress
+  cards below it (the height tab is gone), Craft as an icon, Browse with whole-chain
+  counts and one-short items, EMI sidebar counts, the side tab with auto-expand and a
+  folded target card, and a recipe picker in the part card with saved picks. Also
+  fixed: the planner now prefers recipes the inventory can make, as the 1.7.10
+  Overlay did (sticks planned through bamboo without it; a test guards it), and
+  "Made 1 Air" on first open. Checked by warpledge in Cosmic Frontiers.
 - Omni Utilities already finds the mod under either name
   (`compat/OmniCrafterCompat.java` in `~/Projects/ezminer-balanced`).
 
@@ -191,6 +199,18 @@ Added 2026-12-11.
        progress. Under the arrows, an auto-expand toggle (hover the arrows to open, it
        closes 300 ms after the mouse leaves everything the drawer owns) and, while
        that's on, a lock that keeps it open. Both remembered.
+   - **Round 10, folded drawer and recipe picks (done 2026-12-11):** "Omni Crafter
+     Folded Picks" artifact (`design/round10-folded-picks.html`), after warpledge
+     checked round 9. Picked `Q1A Q2A Q3A | extras: why, mark`:
+     - Folded, the empty rail goes: the side tab stays on the window's edge and the
+       target sits on its own small card above it, with a run's progress under it.
+     - The lock is dropped; auto-expand's icon is an "A" in a circular arrow.
+     - The part card steps through a part's recipes with arrows ("Recipe 2 of 4"),
+       with an Auto chip to hand back to the planner. Picks are kept per item.
+     - Extras: a line saying why the recipe was chosen, and a dot on parts picked by
+       hand. The "only from inventory" switch was turned down.
+   - Still pending from earlier rounds: keys (arrows, Enter, F), remembering zoom and
+     pan per target, and the planner's iron ingot/block cycle message.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
