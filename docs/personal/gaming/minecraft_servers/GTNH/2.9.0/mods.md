@@ -900,7 +900,7 @@ server, and the server boots with all of them.
 | --- | --- | --- | --- |
 | Waystones-X | 1.0.18 | B | [JackOfNoneTrades fork](https://github.com/JackOfNoneTrades/WaystonesFork) of BlayTheNinth's mod; 1.0.18 (2026-12-06) fixes a startup crash with Angelica shaders when Supernova is not installed, and 1.0.17 stops disconnects past 128 waystones and adds the `naming` config category; `config/waystones.cfg` sets `xpBaseCost=-1` |
 | MIAOKATZE Core | 1.0.4 | B | required by the three Miao mods below, on both sides; 1.0.4 ships only as an asset of the GT-Miao-Blueprint release and is otherwise backwards compatible, and 1.0.3 (2026-12-06) names 2.9.0 to 2.9.2, works with GTMB 1.0.7, GTIT 2.1.40, GTSR 2.2.16 and GTSWN 2.1.88, and adds machine panel skins and seven instrument readout styles |
-| GT-Miao-Blueprint | 1.0.16 | B | Neko Blueprint Hologram Projector: blueprint, cut and demolition modes; 1.0.16 (2026-12-08) previews an unformed controller instantly on the client, aligns carried structures, allows continuous placement and works on a dedicated server without opening the Library first; 1.0.15 added building from a carried controller; needs Core 1.0.4 |
+| GT-Miao-Blueprint | 1.0.17 | B | Neko Blueprint Hologram Projector: blueprint, cut and demolition modes; 1.0.17 (2026-12-09) fixes dedicated-server crashes when inspecting or placing multiblocks; 1.0.16 (2026-12-08) previews an unformed controller instantly on the client, aligns carried structures, allows continuous placement and works on a dedicated server without opening the Library first; 1.0.15 added building from a carried controller; needs Core 1.0.4 |
 | GT-Steam-Reborn | 2.2.13 | B | steam industry, hubs and nodes, singularity tech, the Prosperity dimension, portable weapons, a BQ line; 2.2.13 (2026-12-05) fixes a dedicated-server startup crash from the Machine Terminal's recent machines window and crashes opening TCDS controls, hubs and cache nodes; names 2.9.0 to 2.9.2 |
 | GT-Simple-Wireless-Network | 2.1.93 | B | wireless EU link nodes, monitors, ME quantum terminal; 2.1.93 (2026-12-08) cuts idle tick cost to near zero on Matrix Grouped Item/Fluid Input Buses, Hatches and Mirrors with GT5U tick sleeping; 2.1.90 added the Wireless Link Anchor, Dynamo Hatch, energy cells and capacitor banks, and native AE2 cable buses on Quantum Nodes; names 2.9.0 to 2.9.2 |
 
@@ -1826,6 +1826,17 @@ no-shader mod: its `sunShadows` and `contactShadows` hook the entity draw to cap
 shadow casters, which makes mobs flicker under Eclipse. Keep those off with a shader;
 its fog, sky, grading and water effects also duplicate one. The split is in
 [shaders.md](./shaders.md#extra-mods).
+
+**2026-12-11: four updates in the Omni instance.** Side B, on the client and the debug
+server: GT-Miao-Blueprint 1.0.16 → 1.0.17 (dedicated-server crash fix when inspecting or
+placing multiblocks; still bundles Core 1.0.4), Neo ECO AE Extension 7.3.17-beta → 7.3.17
+(crafting planner rework, Assembly Matrix batch loss fix #33, essentia I/O fix #32) and
+AE2Things 1.4.6 → 1.4.8 (quick order from baubles slots, external GUIs for EnderIO,
+Forestry and Thaumcraft). Client only: NEI Guess 1.2.3 → 1.2.4 (async init). Only
+Blueprint names 2.9.0 to 2.9.2; the rest follow builds already running on 2.9.2, so a
+launch is the test. Translation diff: no changes in any of the four. Old jars are in
+`backups/replaced-mods/2026-12-11/` on both sides. Legion still needs Blueprint, Neo ECO
+and AE2Things; back up the world before the server loads them.
 
 ### The server, upgraded to 2.9.2 on 2026-11-27
 
