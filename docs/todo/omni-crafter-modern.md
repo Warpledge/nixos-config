@@ -59,7 +59,24 @@ Added 2026-12-11.
      - Extras: hovering lights the branch, a tools strip sits above the tree, Flow
        can group by maker into bands (the old Lanes), big trees get a minimap, and a
        plan HUD shows while playing.
-   - Round 3, getting started, so a new player needs no explanation.
+   - **Round 3, getting started (done 2026-12-11):** "Omni Crafter Start Picks"
+     artifact. Picked `Q1A Q2C Q3A Q4A Q5A | extras: replay, legend, crumb, hud`:
+     - The empty drawer offers ways to start: the search, a line saying an EMI click
+       works too, and tiles for what the inventory can make now.
+     - Hints are a four-step tour on first open (drawer, search, EMI's list, the
+       fold button) with Skip, and nothing after it. A ? button replays it.
+     - A short row (red) opens in place on a click: have and need, then buttons for
+       its recipes in EMI and for making it the target. Targeting it leaves a ←
+       link back to the old target.
+     - At a machine step, Craft makes the machine's inputs, then a card says what
+       to put in which machine. Continue lights up once the output is in the
+       inventory; it doesn't continue on its own. The plan HUD shows the same step.
+     - An EMI click targets at once. Until the first craft, a note under the
+       target says EMI's recipes are on R while the drawer is open.
+     - A chip legend (have, craft, machine, short) sits above the tree until the
+       first craft.
+     - Open issue: under the target row, note and legend, the drawer only has room
+       for about four tree rows.
    - Round 4, theme presets. The clean dark look is the default; no pixel-MC style.
 2. **Later:**
    - AE2 terminal crafting and requests.
