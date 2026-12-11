@@ -77,7 +77,24 @@ Added 2026-12-11.
        first craft.
      - Open issue: under the target row, note and legend, the drawer only has room
        for about four tree rows.
-   - Round 4, theme presets. The clean dark look is the default; no pixel-MC style.
+   - **Round 4, theme presets (done 2026-12-11):** "Omni Crafter Theme Picks"
+     artifact. Picked `Q1A Q2A Q3A Q4A Q5A | presets: slate, midnight, mocha |
+     extras: cb, motionset, scale, pack`:
+     - Three presets ship: Slate (the rounds 1 to 3 look, default), Midnight (navy,
+       cornflower accent) and Mocha (Catppuccin Mocha base and mauve, peach for
+       machine steps). Ember, Moss, Steel, Paper and High contrast were turned down.
+     - Players pick a preset and can swap its accent from a row of swatches; no
+       full colour editor or share code.
+     - Panels are frosted: mostly opaque with a soft blur.
+     - Rounded shape as mocked: 10 px panels, pill chips.
+     - Text uses a clean font bundled with the mod (IBM Plex Sans and Mono, open
+       licence), drawn through Minecraft's TrueType font support. Not Minecraft's
+       pixel font.
+     - Full motion by default, as 1.7.10: the drawer wipes open, rows slide in, the
+       current step glows, made chips pop and the tree grows its branches.
+     - Extras: a colour-blind status set (blue for have, orange for short, symbols
+       kept), motion as a player setting (full, calm, off), the mod's own UI scale
+       apart from Minecraft's GUI scale, and a modpack-set starting preset.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
