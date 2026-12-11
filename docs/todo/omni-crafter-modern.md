@@ -154,6 +154,17 @@ Added 2026-12-11.
      - Extras: the widen animates, the tab, zoom and position come back per target,
        keys (arrows move, Enter opens, F fits, Tab cycles views), and Craft runs
        while widened with round 6's flights landing on the tree's parts.
+   - **Round 8, the tree in the drawer (done 2026-12-11):** "Omni Crafter Drawer Tree
+     Picks" artifact (`design/round8-drawer-tree-picks.html`), after the first full
+     tree build. The full-screen widen hid EMI and its bookmarks, the same trouble the
+     1.7.10 mod had, and broke the drawer's flow; the tree needs little room anyway.
+     Picked `Q1A Q2A Q3A Q4A`:
+     - Two icon buttons on the tag line switch the drawer's body: Tree (the default,
+       round 7's slots) and Overview (the list). warpledge's idea; remembered.
+     - No expand at all: round 2's widen and round 7's Flow and Outline tabs are dropped.
+       Nothing moves the crafting window or hides EMI.
+     - The tree runs top down, target on top.
+     - Zoom steps ×1 to ×3 with drag to pan, opening at the biggest step that fits.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
