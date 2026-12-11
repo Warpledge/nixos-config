@@ -138,6 +138,22 @@ Added 2026-12-11.
      - Extras: the grid's slots outline while EMI fills them, and sounds (a tick per
        craft rising in pitch, a chime at the end, a low note on a stop) at Minecraft's
        UI volume with their own off switch. Finished branches don't fold.
+     - Slice 2's Craft button turned out cyan and off-centre; it's now a deep green
+       (the ok green darkened) with white text, centred, like Retry's red.
+   - **Round 7, the full tree (done 2026-12-11):** "Omni Crafter Full Tree Picks"
+     artifact (`design/round7-tree-picks.html`). Picked
+     `Q1A Q2A Q3A Q4A Q5A | extras: grow, keys, remember, runtree`:
+     - Each part is a slot: the icon, the amount in its corner and a border in the
+       status colour; the name shows on hover. Cards (the recommendation) and pills turned down.
+     - Links are right angles, org-chart style, with no amounts on them.
+     - A chain opens fitted to the view; drag pans, scroll zooms, double-click fits,
+       with a zoom chip in a corner and the minimap once zoomed past the edges.
+     - Flow's columns follow depth (raw left, target right), not crafting order.
+     - Clicking a part opens a card beside it: recipe grid or machine, have and need,
+       Show in EMI and Make target. Right-click opens EMI's recipe.
+     - Extras: the widen animates, the tab, zoom and position come back per target,
+       keys (arrows move, Enter opens, F fits, Tab cycles views), and Craft runs
+       while widened with round 6's flights landing on the tree's parts.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
