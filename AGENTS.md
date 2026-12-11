@@ -409,8 +409,9 @@ with `ls` and use none of warpledge's.
 
 - Sources: `~/Projects/ezminer-balanced` (Omni Utilities, private
   `Warpledge/omni-hand`) and `~/Projects/omnicrafter` (Omni Crafter, ex Craft
-  Chain, private `Warpledge/craftchain`). Each has its own `AGENTS.md`; read it
-  before editing.
+  Chain, private `Warpledge/omnicrafter`). Each has its own `AGENTS.md`; read it
+  before editing. Its NeoForge 1.21.1 port is `~/Projects/omnicrafter-modern`
+  (`docs/todo/omni-crafter-modern.md`).
 - Stack: Minecraft 1.7.10, Forge 10.13.4.1614, GTNH 2.9.x, MCP stable_12, Jabel
   (Java 17 syntax, Java 8 runtime). Exact GT5U and NEI pins are in each
   `dependencies.gradle`.

@@ -19,26 +19,26 @@ Added 2026-12-11.
   EMI 1.1.24, AE2 19.2.17 plus ae2wtlib, Create, and GTCEu 8.0.0. GTCEu ships as
   jar-in-jar inside `cosmiccore-1.21.1-0.22.5.jar`, so no `gtceu` jar sits in `mods/`.
   It also has no JEI (checked 2026-12-11).
+- Engine: `~/Projects/omnicrafter-modern` (`930d5d9` scaffold, `9b22253` engine). It
+  has the NeoForge 21.1.233 MDK with EMI 1.1.24 and the `chain/` planner (91 tests
+  passing). `emi/` turns EMI's crafting-table recipes into grids and reads the
+  inventory; `run/CraftRunner` fills each batch through EMI and shift-clicks the
+  result. Machine categories aren't grid steps yet. The test key **O** plans and
+  crafts the hovered item. It worked in Cosmic Frontiers on 2026-12-11: wood recipes
+  crafted, and items with no way to make them listed what was missing.
+  `tools/run-client.sh` runs the dev client on NixOS.
 - Omni Utilities already finds the mod under either name
   (`compat/OmniCrafterCompat.java` in `~/Projects/ezminer-balanced`).
 
 ## Steps left
 
-1. **Engine, no UI** (new repo `~/Projects/omnicrafter-modern`):
-   1. Scaffold on ModDevGradle with Java 21 and the MIT licence; client only.
-   2. Copy `chain/` and its tests.
-   3. Write an EMI recipe source to replace `RecipeIndex`, `NeiItems` and `NeiStock`.
-      Vanilla crafting is a grid step; any other category, such as GT or Create, is a
-      machine step.
-   4. Write a runner to replace `GridRunner`.
-   5. Prove the engine with a debug keybind in the dev client, then in Cosmic Frontiers.
-2. **UI redesign through picks pages before any UI code.** Rounds:
+1. **UI redesign through picks pages before any UI code.** Rounds:
    1. Layout beside EMI, and living with the inventory so nothing needs closing.
    2. Getting started, so a new player needs no explanation.
    3. Fold the six tree views into fewer.
    4. Tabs, plans and the HUD.
    5. Theme presets. The clean dark look is the default; no pixel-MC style.
-3. **Later:**
+2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
    - The 1.20.1 Forge build for GregTech Odyssey.
