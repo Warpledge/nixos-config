@@ -34,6 +34,10 @@ Added 2026-12-11.
   fill, Shift skips it), flights that fill their rows, the progress strip, "✓ Made",
   the red failed row with Retry, grid outlines and sounds (a `sounds` setting). Checked
   in the dev client; the jar is in Cosmic Frontiers' `mods/`.
+- UI slice 3, the tree in the drawer (`ca2df46`, 2026-12-11): rounds 7 and 8's picks.
+  The slot tree top down with stepped zoom, drag pan and recentre, the part card on
+  click, Tree and Overview icon buttons, and the height tab under the drawer. Checked
+  by warpledge in Cosmic Frontiers.
 - Omni Utilities already finds the mod under either name
   (`compat/OmniCrafterCompat.java` in `~/Projects/ezminer-balanced`).
 
