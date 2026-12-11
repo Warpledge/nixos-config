@@ -152,7 +152,7 @@ page (https://claude.ai/artifact/AeAYnZdsgvHnaQPaMvgU1G): `lay1: ghost=pipe corn
 blocked=red confirm=again cancel=both hud=items menu=pipes ends=on wave=on count=off`, with
 "join what the ends touch" as a menu toggle (on) since always joining can be wrong.
 
-**16-pre81 (built 2026-12-11, untested in game):** mod repo `a36c013`, notes in the mod's
+**16-pre81 (built and tested OK 2026-12-11):** mod repo `a36c013`, notes in the mod's
 `docs/pipe-lay.md`. Pipes › Lay: right-click A, corners, the same point again lays. Cells
 holding anything else are skipped; GT pipes join only the run (and the ends' neighbours with
 the toggle on); one undo entry. New packet, so the laptop server needs this jar. Installed as
