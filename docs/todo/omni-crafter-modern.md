@@ -30,6 +30,10 @@ Added 2026-12-11.
   and the inventory, with search, EMI-click and O targeting, the outline tree, Craft,
   Stop (Esc) and pause on a slot click, and the rail. Checked in the dev client only,
   not yet in Cosmic Frontiers.
+- UI slice 2, crafting feedback (2026-12-11): round 6's picks. Paced runs (a beat per
+  fill, Shift skips it), flights that fill their rows, the progress strip, "✓ Made",
+  the red failed row with Retry, grid outlines and sounds (a `sounds` setting). Checked
+  in the dev client; the jar is in Cosmic Frontiers' `mods/`.
 - Omni Utilities already finds the mod under either name
   (`compat/OmniCrafterCompat.java` in `~/Projects/ezminer-balanced`).
 
