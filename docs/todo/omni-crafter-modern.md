@@ -32,12 +32,35 @@ Added 2026-12-11.
 
 ## Steps left
 
-1. **UI redesign through picks pages before any UI code.** Rounds:
-   1. Layout beside EMI, and living with the inventory so nothing needs closing.
-   2. Getting started, so a new player needs no explanation.
-   3. Fold the six tree views into fewer.
-   4. Tabs, plans and the HUD.
-   5. Theme presets. The clean dark look is the default; no pixel-MC style.
+1. **UI redesign through picks pages before any UI code.** Each page's source is in
+   the repo's `design/`.
+   - **Round 1, layout and flow (done 2026-12-11):** "Omni Crafter Layout Picks"
+     artifact. Picked `Q1B Q2A Q3B | extras: keys, pause, slotbar, hotkey`:
+     - The panel is a drawer attached to the crafting window's left edge, and it
+       moves with the window.
+     - When closed, it folds to a 30 px rail showing the target and run progress.
+     - A search field and clicks in EMI's list set the target; the O hover key stays.
+     - Key hints run along the bottom, clicking the inventory pauses a run, and a
+       progress line sits on the result slot.
+   - **Round 2, trees, browsing and plans (done 2026-12-11):** "Omni Crafter Tree
+     Picks" artifact. Picked `Q1A Q2A Q3A Q4A Q5A | extras: branch, tools, lanes,
+     mini, hud`:
+     - The drawer shows the chain as a foldable outline tree with a status chip per
+       row: have, N× craft, ⚙ machine, or short.
+     - ⤢ widens the drawer across the screen, the crafting window slides to the
+       right edge, and EMI's list hides until it folds (⤡ or Esc). The tree opens
+       in the Tree view. Flow and Outline are the other two tabs; the 1.7.10 Cards,
+       Stages and Lanes views are dropped.
+     - EMI's Favorites and Craftables sidebars get a corner count of how many could
+       be made through the whole chain, and a click targets the item. There's no
+       Browse tab of our own.
+     - Plans get their own planner screen, opened from the drawer's Plans button or
+       a key anywhere. The drawer shows the active plan's next craft.
+     - Extras: hovering lights the branch, a tools strip sits above the tree, Flow
+       can group by maker into bands (the old Lanes), big trees get a minimap, and a
+       plan HUD shows while playing.
+   - Round 3, getting started, so a new player needs no explanation.
+   - Round 4, theme presets. The clean dark look is the default; no pixel-MC style.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
