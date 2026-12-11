@@ -116,6 +116,24 @@ Added 2026-12-11.
      - The first-run notes (status colours, EMI's R key) share one dismissable line.
      - Later, as a setting: the row style as D3 (the default), D (a flat status tint)
        or D2 (a tint fading left to right, without the edge stripe).
+   - **Round 6, crafting feedback (done 2026-12-11):** "Omni Crafter Feedback Picks"
+     artifact, after a two-Bookshelf run took about 0.6 s and showed nothing. Picked
+     `Q1C Q2D Q3B Q4A Q5A | extras: grid, sound`:
+     - Each step waits a beat (about 0.9 s) for its effect; a batch is still one fill.
+       Holding Shift runs at full speed, and the motion setting (calm, off) drops the beat.
+     - Each craft: up to three copies of the item arc from the result slot to its row
+       (the header for the target), and as the first lands the row's green fill sweeps
+       across while its count ticks down; the row pops when the last is in. D is
+       warpledge's mix of A (icons fly) and B (the row fills).
+     - While running, the tag line is a strip filling left to right with the current
+       item, amount and step ("Paper ×18 · 2/4") and Stop (Esc); the active row glows.
+     - At the end the target's icon pops and the tag line reads "✓ Made 2 Bookshelf"
+       for three seconds, then what you have. No summary card.
+     - On a stop the failed row shakes and turns red, and the tag line gives the reason
+       in red with Retry, which carries on from that step. No toast.
+     - Extras: the grid's slots outline while EMI fills them, and sounds (a tick per
+       craft rising in pitch, a chime at the end, a low note on a stop) at Minecraft's
+       UI volume with their own off switch. Finished branches don't fold.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
