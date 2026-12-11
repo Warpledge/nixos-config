@@ -24,12 +24,18 @@ jar was checked for `required-after`); GT:NH Processing+ only loads after GTNL w
 | 123Technology 2.2.1.4 | Mostly larger copies of Twist and GT++ machines plus meme content; its README lists Twist as a requirement and credits it as a reference |
 | GTNH Modernization Upgrade 0.4.3 | Alpha; its structure terminal overlaps GT-Miao-Blueprint |
 | EZStorage 1.8.4 and EZStorage Craft Fix | Not needed with AE2 storage at LV |
+| ThinkTech 0.3.6, WTCT 1.0.63-rc1, Wildcard Pattern 1.1.1, Effortless Building Gadgets 0.10.1 | Side B content, unused; disabled before the cut |
+| Patchee 1.7.3 | Its cross-mod fixes (VeinMiner kept server-side, ServerUtilities chunk cap by best rank, Super Tank and Super Chest carry effects off, JABBA bee housings, Mattock speed, F7 overlay, Twilight Forest block speeds) go with it |
+| Better Search 1.6.4, DEConfig Integration, MineMenu, Shoulder Surfing Reloaded, Smooth Swapping, Vintage Resourcify 1.0.6 with AngelLib, World Preview NH, FPS Reducer, Euphoria Patcher | Client add-ons, unused; Euphoria only served the NeonTech shader fallback |
 
 123Technology's quest line had been added by hand to
 `config/betterquesting/DefaultQuests/` (its `Quests/` and `QuestLines/` folders and a line
 in `QuestLinesOrder.txt`); those moved to the same backup folder. A world created before
 that keeps the chapter until `/bq_admin default load`. GTNL's quests came from the mod at
 runtime and went with it.
+
+The side B mods above stay on the 2.9.2 debug server and legion, which still run the
+old world. MouseSideButtonFix stays.
 
 GTNLLib stays: World Tooltips, NEI Guess, MyCTMLib, AE2Things and DiskTerminal come
 from the same authors. Its own `config/GTNotLeisure/gtnllib.cfg` was kept.
