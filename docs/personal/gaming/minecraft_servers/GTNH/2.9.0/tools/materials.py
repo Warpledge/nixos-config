@@ -44,6 +44,11 @@ EMISSIVE = re.compile(
     r"|^catwalks/.*(?<!no_)lights$"
     r"|^minecraft/(.*_lit(_|$)|redstone_torch_on|redstone_lamp_on|glowstone|shroomlight"
     r"|sea_lantern|pumpkin_face_on|furnace_front_on|beacon|end_rod|magma)")
+# Firebox casings: their dark grate bars (luma <= EMBER_LUMA) are repainted ember orange
+# and made to glow; labPBR emission takes the albedo's colour, which was near black.
+FIREBOX = re.compile(r"^(gregtech|miscutils)/.*machine_casing_firebox_[a-z]+(_ctm)?$")
+EMBER_LUMA = 25
+EMBER = ((150, 38, 6), (255, 138, 28))  # (dark, bright) ends of the bar ramp
 # The unlit twin of a lit texture: (pattern, replacement) tried in order. Any texture
 # with a twin glows where it differs from it, so on/off pairs need no name list.
 UNLIT = ((re.compile(r"_ON(?=_?\d*$)"), "_OFF"), (re.compile(r"On(?=_?\d*$)"), "Off"),
@@ -840,7 +845,7 @@ def build(mc, picks, dry_run, sample_dir):
             ground[GRASS_OVERLAY[:-4] + "_s.png"] = png(s)
             ground[GRASS_OVERLAY[:-4] + "_n.png"] = png(n)
 
-    emissive = emissives(src, entries, fams, counts)
+    emissive = emissives(src, entries, fams, counts, sheets)
     print("counts", dict(sorted(counts.items())))
     gaps(mc, src, entries, dry_run)
     if sample_dir:
@@ -904,8 +909,51 @@ def emission_map(src, path, rgba, base_s):
     return s
 
 
-def emissives(src, entries, fams, counts):
-    """{_s path: png} for lit textures without emission in any map they now have."""
+def ember_maps(rgba, base_s, sheet):
+    """(albedo, _s) with rgba's dark bars repainted ember and glowing, or None.
+
+    A compact sheet's _s is in MyCTMLib's padded 2x2 layout (see sheet_maps), so its
+    glow is padded the same way; the albedo stays raw.
+    """
+    w = rgba.shape[1]
+    if rgba.shape[0] != w:
+        return None
+    lum = luma(rgba)
+    bars = (rgba[..., 3] > 0) & (lum <= EMBER_LUMA)
+    edge = np.pad(bars, 1)  # a bar pixel has two bar neighbours; frame specks don't
+    near = (edge[:-2, 1:-1].astype(int) + edge[2:, 1:-1] + edge[1:-1, :-2]
+            + edge[1:-1, 2:])
+    bars &= near >= 2
+    if not bars.any():
+        return None
+    t = np.clip(lum / EMBER_LUMA, 0, 1)[..., None]
+    ramp = np.array(EMBER[0], np.float32) + t * (np.array(EMBER[1], np.float32)
+                                                 - np.array(EMBER[0], np.float32))
+    albedo = rgba.copy()
+    albedo[..., :3] = np.where(bars[..., None], ramp, rgba[..., :3]).round()
+    alpha = np.where(bars, 150 + 90 * t[..., 0], 255).astype(np.uint8)
+    if sheet:
+        unit = w // 2
+        cell = unit + PADDING * 2
+        padded = np.zeros((cell * 2, cell * 2), np.uint8)
+        for u in range(4):
+            cy, cx = divmod(u, 2)
+            tile = alpha[cy * unit:(cy + 1) * unit, cx * unit:(cx + 1) * unit]
+            padded[cy * cell:(cy + 1) * cell, cx * cell:(cx + 1) * cell] = np.pad(
+                tile, PADDING, mode="edge")
+        alpha = padded
+    if alpha.shape != base_s.shape[:2]:
+        if sheet:
+            return None
+        alpha = np.asarray(Image.fromarray(alpha, "L").resize(
+            base_s.shape[1::-1], Image.NEAREST))
+    s = base_s.copy()
+    s[..., 3] = alpha
+    return albedo, s
+
+
+def emissives(src, entries, fams, counts, sheets):
+    """{path: png} for lit textures without emission in any map they now have."""
     out = {}
     flat = fams["default"]
     for path in sorted(src.index):
@@ -913,7 +961,8 @@ def emissives(src, entries, fams, counts):
         if not m or m.group(2).endswith(MAP_SUFFIX):
             continue
         key = ("%s/%s" % m.groups()).lower()
-        if not (EMISSIVE.search(key) or unlit_twin(src, path)):
+        ember = FIREBOX.search(key)
+        if not (ember or EMISSIVE.search(key) or unlit_twin(src, path)):
             continue
         rgba = decode(src.get(path))
         if rgba is None or rgba.shape[1] < 4 or rgba.shape[0] % rgba.shape[1]:
@@ -921,6 +970,15 @@ def emissives(src, entries, fams, counts):
         sp = path[:-4] + "_s.png"
         raw = entries.get(sp) or (src.get(sp) if src.from_pack(sp) else None)
         base = decode(raw) if raw else None
+        if ember:
+            if base is None:
+                continue
+            made = ember_maps(rgba, base, path in sheets)
+            if made is None:
+                continue
+            counts["emissive"] += 1
+            out[path], out[sp] = png(made[0]), png(made[1])
+            continue
         if base is None:  # e.g. GT _GLOW layers, which get no _s of their own
             base = np.empty(rgba.shape, np.uint8)
             base[...] = (flat["smooth"][1], flat["f0"], 0, 255)
