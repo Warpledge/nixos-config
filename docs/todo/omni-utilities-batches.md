@@ -124,6 +124,16 @@ widget and editor share one condensed Saved list ("Omni Saved List Picks": 340 p
 rows then scrolling, colour chip, right-click menu, double-click to edit). Installed as
 `mods/omniutilities-16-pre38.jar`; not yet tested in game.
 
+## Quick-todo 5: pickups fill the main inventory first
+
+Added 2026-12-11. A settings toggle, off by default, that sends picked-up items into the
+main inventory before empty hotbar slots, so the hotbar keeps its layout. warpledge wants it
+in Omni Utilities instead of installing
+[PickupIntoInventory](https://github.com/mikkerlo/PickupIntoInventory) (a 1.7.10
+Forge/Mixin mod built for GTNH with a per-player toggle). Read that mod's mixin target before
+writing one. It decides on the server, so the toggle has to reach the server. Install new
+builds into the Omni instance (`GT_New_Horizons_2.9.2_Omni`), not 2.9.2.
+
 ## Quick-todo 4: Craft Chain plans follow saved multiblocks
 
 **Status (2026-12-04):** built, not yet tested in game. Omni Utilities 16-pre39
