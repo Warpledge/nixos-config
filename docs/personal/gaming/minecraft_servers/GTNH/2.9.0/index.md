@@ -1,7 +1,12 @@
 # GTNH 2.9.0
 
-Client instance: `GT_New_Horizons_2.9.2_Java_17-26` (Prism Launcher), on the 2.9.2 pack
-since 2026-11-27; the 2.9.0 one is kept as `GT_New_Horizons_2.9.0_Java_17-26_old`.
+**The default client is now `GT_New_Horizons_2.9.2_Omni`** (since 2026-12-11, see
+[../2.9.2-omni/](../2.9.2-omni/index.md)). These notes still describe its base: everything
+here applies to Omni except what that folder lists as changed.
+
+Deprecated client instance: `GT_New_Horizons_2.9.2_Java_17-26` (Prism Launcher), on the
+2.9.2 pack since 2026-11-27 and kept for its world; the 2.9.0 one is kept as
+`GT_New_Horizons_2.9.0_Java_17-26_old`.
 Path: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Java_17-26/.minecraft/`
 
 2.9.0 released 2026-10-31. This set covers a new world, not a migration from 2.8.4:

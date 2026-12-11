@@ -17,8 +17,9 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
 - The pack's notes: `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/` (`mods.md`,
   `config-tweaks.md`, `java-and-launch.md`, `shaders.md`, `mod-sources.json` for
   hand-added mods, which the `gtnh-mod-updates` skill checks).
-- Client instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Java_17-26/`,
-  log at `.minecraft/logs/fml-client-latest.log`.
+- Client instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Omni/`
+  (the default since 2026-12-11; the 2.9.2 one is deprecated), log at
+  `.minecraft/logs/fml-client-latest.log`.
 
 ## Scope
 

@@ -19,6 +19,8 @@ import urllib.request
 
 UA = "gtnh-mod-updates (github.com/Warpledge/nixos-config)"
 INSTANCES = "~/.local/share/PrismLauncher/instances/GT_New_Horizons_*"
+# The instance played now; the others are deprecated copies kept for rollback.
+DEFAULT_INSTANCE = "~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Omni"
 OMNI_SERVERS = "~/.config/omni-server/servers/gtnh-*.json"
 SERVERS = "~/Documents/Minecraft_Servers/GT_New_Horizons_*_Server_Modified"
 MANIFESTS = "repos/GTNewHorizons/DreamAssemblerXXL/contents/releases/manifests"
@@ -44,6 +46,9 @@ def gh(path):
 def find_instance(given):
     if given:
         return given
+    default = os.path.expanduser(DEFAULT_INSTANCE)
+    if os.path.isdir(default):
+        return default
     found = sorted(glob.glob(os.path.expanduser(INSTANCES)), key=os.path.getmtime)
     if not found:
         sys.exit("No GT_New_Horizons_* instance in PrismLauncher.")
@@ -280,7 +285,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--role", choices=["client", "server"],
                     help="what to check (default: this machine's role in mod-sources.json)")
-    ap.add_argument("--instance", help="Prism instance folder (default: newest GTNH one)")
+    ap.add_argument("--instance", help="Prism instance folder (default: the Omni one, else the newest GTNH one)")
     ap.add_argument("--server", help="server folder (default: found on this machine)")
     ap.add_argument("--sources", help="mod-sources.json (default: newest pack's in docs/)")
     ap.add_argument("--out", help="report path (default: $XDG_RUNTIME_DIR)")

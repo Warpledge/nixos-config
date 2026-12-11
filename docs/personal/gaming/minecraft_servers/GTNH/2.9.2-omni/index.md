@@ -1,8 +1,10 @@
 # GTNH 2.9.2 Omni
 
-A solo-play copy of the modified 2.9.2 pack, made on 2026-12-11 for a fresh world. It
-cuts the content mods that skip progression and moves AE2 down to LV and MV. Everything
-not listed here matches the 2.9.2 instance, whose notes stay in [../2.9.0/](../2.9.0/index.md).
+The default GTNH client since 2026-12-11: a solo-play copy of the modified 2.9.2 pack for
+a fresh world. It cuts the content mods that skip progression and moves AE2 down to LV
+and MV. Everything not listed here matches the now deprecated 2.9.2 instance, whose notes
+stay in [../2.9.0/](../2.9.0/index.md). New client mods, mod builds and config changes go
+here, and their notes go in the 2.9.0 files or here when only Omni has them.
 
 - Instance: `GT_New_Horizons_2.9.2_Omni` (Prism name "GTNH 2.9.2 Omni"), client only
 - Path: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Omni/.minecraft/`
