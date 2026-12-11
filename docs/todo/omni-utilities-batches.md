@@ -126,7 +126,7 @@ rows then scrolling, colour chip, right-click menu, double-click to edit). Insta
 
 ## Quick-todo 6: pickups fill the main inventory first
 
-**16-pre80 (built 2026-12-11, untested in game):** mod repo `b2017e7`. A mixin on the same
+**16-pre80 (built and tested OK 2026-12-11):** mod repo `b2017e7`. A mixin on the same
 targets as PickupIntoInventory; Settings › Belt › Pickups, "Keep the Hotbar Clean" (off).
 Hotbar stacks still top up; new items go to main slots, the hotbar only when main is full.
 New packet, so the laptop server needs this jar. Installed as
