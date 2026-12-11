@@ -48,7 +48,8 @@ EMISSIVE = re.compile(
 # and made to glow; labPBR emission takes the albedo's colour, which was near black.
 FIREBOX = re.compile(r"^(gregtech|miscutils)/.*machine_casing_firebox_[a-z]+(_ctm)?$")
 EMBER_LUMA = 25
-EMBER = ((150, 38, 6), (255, 138, 28))  # (dark, bright) ends of the bar ramp
+EMBER = ((95, 18, 4), (175, 52, 10))  # (dark, bright) ends of the bar ramp
+EMBER_GLOW = (30, 70)  # emission alpha at the dark and bright ends: dim, like cold coals
 # The unlit twin of a lit texture: (pattern, replacement) tried in order. Any texture
 # with a twin glows where it differs from it, so on/off pairs need no name list.
 UNLIT = ((re.compile(r"_ON(?=_?\d*$)"), "_OFF"), (re.compile(r"On(?=_?\d*$)"), "Off"),
@@ -931,7 +932,8 @@ def ember_maps(rgba, base_s, sheet):
                                                  - np.array(EMBER[0], np.float32))
     albedo = rgba.copy()
     albedo[..., :3] = np.where(bars[..., None], ramp, rgba[..., :3]).round()
-    alpha = np.where(bars, 150 + 90 * t[..., 0], 255).astype(np.uint8)
+    glow = EMBER_GLOW[0] + (EMBER_GLOW[1] - EMBER_GLOW[0]) * t[..., 0]
+    alpha = np.where(bars, glow, 255).astype(np.uint8)
     if sheet:
         unit = w // 2
         cell = unit + PADDING * 2

@@ -365,9 +365,11 @@ Faithful x32 base instead, so:
     Firebox casings (2026-12-11, `FIREBOX`, `ember_maps`): the pack also carries an
     albedo for the five side textures and their CTM sheets (bronze, steel, titanium,
     tungstensteel, Staballoy), with the dark grate bars (luma 25 or less, two bar
-    neighbours) repainted ember orange (`EMBER`) and emitting at alpha 150-240. It
-    has to recolour because labPBR emission takes the albedo's colour and the bars
-    were near black. The grate is always lit, not only while the boiler runs.
+    neighbours) repainted dark ember red (`EMBER`) and emitting dimly at alpha 30-70
+    (`EMBER_GLOW`). It has to recolour because labPBR emission takes the albedo's
+    colour and the bars were near black. The casing is a static block (only the
+    boiler controller's front switches on and off), so the glow can't follow the
+    boiler; it stays dim so a cold boiler doesn't look running.
   - CTM pairs (`ctm_pairs`, 2026-12-10): a connected face draws its outer corners from
     the base texture and the rest from the sheet (MyCTMLib's `_ctm` or Chisel's
     `-ctm`), so a base and sheet with different maps showed as matte or unlit corners.
