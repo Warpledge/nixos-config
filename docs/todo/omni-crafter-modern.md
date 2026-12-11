@@ -23,10 +23,13 @@ Added 2026-12-11.
   has the NeoForge 21.1.233 MDK with EMI 1.1.24 and the `chain/` planner (91 tests
   passing). `emi/` turns EMI's crafting-table recipes into grids and reads the
   inventory; `run/CraftRunner` fills each batch through EMI and shift-clicks the
-  result. Machine categories aren't grid steps yet. The test key **O** plans and
-  crafts the hovered item. It worked in Cosmic Frontiers on 2026-12-11: wood recipes
-  crafted, and items with no way to make them listed what was missing.
-  `tools/run-client.sh` runs the dev client on NixOS.
+  result. Machine categories aren't grid steps yet. It worked in Cosmic Frontiers on
+  2026-12-11: wood recipes crafted, and items with no way to make them listed what was
+  missing. `tools/run-client.sh` runs the dev client on NixOS.
+- UI slice 1, the drawer (2026-12-11): rounds 1, 3 and 5's drawer on crafting tables
+  and the inventory, with search, EMI-click and O targeting, the outline tree, Craft,
+  Stop (Esc) and pause on a slot click, and the rail. Checked in the dev client only,
+  not yet in Cosmic Frontiers.
 - Omni Utilities already finds the mod under either name
   (`compat/OmniCrafterCompat.java` in `~/Projects/ezminer-balanced`).
 
@@ -95,6 +98,24 @@ Added 2026-12-11.
      - Extras: a colour-blind status set (blue for have, orange for short, symbols
        kept), motion as a player setting (full, calm, off), the mod's own UI scale
        apart from Minecraft's GUI scale, and a modpack-set starting preset.
+   - **Round 5, the compact drawer (done 2026-12-11):** "Omni Crafter Compact Picks"
+     artifact, after the first drawer build felt cramped at the window's height.
+     Picked `Q1B Q2A Q3F Q4A Q5A | extras: oneline`:
+     - The text is Inter (not Plex), cut static from the variable font by the mod's
+       `tools/make-fonts.py` and drawn 1:1 at the screen's pixel size.
+     - The drawer matches the crafting window's height; the whole bottom bar (a thin
+       grip, key hints in its tooltip) toggles full height, where all four corners
+       round. The full-tree button goes in that bar's left corner later.
+     - The target's icon, name and amount are the header, beside a search button
+       whose bar grows over the header while searching.
+     - What the target takes is one line of tinted tags (ready or short, machine
+       steps; no craft count) with a small Craft button.
+     - Tree rows are 20-unit pills starting at their indent, filled with the status
+       colour as far as stock covers them; numbers only where they add one (have/need
+       when short, N× past one craft). Clicking a row with children folds it.
+     - The first-run notes (status colours, EMI's R key) share one dismissable line.
+     - Later, as a setting: the row style as D3 (the default), D (a flat status tint)
+       or D2 (a tint fading left to right, without the edge stripe).
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
