@@ -131,8 +131,7 @@ targets as PickupIntoInventory; Settings › Belt › Pickups, "Keep the Hotbar 
 Hotbar stacks still top up; new items go to main slots, the hotbar only when main is full.
 New packet, so the laptop server needs this jar. Installed as
 `mods/omniutilities-16-pre80.jar` in the Omni instance (16-pre79 in
-`mods.bak-2026-12-11-omniutilities-16-pre79/`). The Find builds planned as 16-pre80 to 82
-move up one.
+`mods.bak-2026-12-11-omniutilities-16-pre79/`).
 
 Added 2026-12-11. A settings toggle, off by default, that sends picked-up items into the
 main inventory before empty hotbar slots, so the hotbar keeps its layout. warpledge wants it
@@ -149,7 +148,16 @@ installed jar with javap: `MMState.getCablePath`, `getGTCables`, `getAECables`).
 pipes, cables and wires plus AE2 cables (EnderIO later if wanted); A, then corners snapped to
 an axis from the last point, as MM does. Plan in
 `~/.claude/plans/tender-cooking-valley.md`. Look and controls on the "Omni Pipe Drag Picks"
-page (https://claude.ai/artifact/AeAYnZdsgvHnaQPaMvgU1G); building waits on those picks.
+page (https://claude.ai/artifact/AeAYnZdsgvHnaQPaMvgU1G): `lay1: ghost=pipe corner=pin
+blocked=red confirm=again cancel=both hud=items menu=pipes ends=on wave=on count=off`, with
+"join what the ends touch" as a menu toggle (on) since always joining can be wrong.
+
+**16-pre81 (built 2026-12-11, untested in game):** mod repo `a36c013`, notes in the mod's
+`docs/pipe-lay.md`. Pipes › Lay: right-click A, corners, the same point again lays. Cells
+holding anything else are skipped; GT pipes join only the run (and the ends' neighbours with
+the toggle on); one undo entry. New packet, so the laptop server needs this jar. Installed as
+`mods/omniutilities-16-pre81.jar` (16-pre80 in `mods.bak-2026-12-11-omniutilities-16-pre80/`).
+The Find builds move up two (16-pre82 on).
 
 ## Quick-todo 4: Craft Chain plans follow saved multiblocks
 
