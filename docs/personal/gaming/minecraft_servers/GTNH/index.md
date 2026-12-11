@@ -4,6 +4,7 @@ Notes for GregTech: New Horizons, kept per major pack version.
 
 | Version | Status | Instance |
 | --- | --- | --- |
+| [2.9.2 Omni](./2.9.2-omni/index.md) | Solo copy of 2.9.2 since 2026-12-11: GTNL and others cut, AE2 at LV/MV | `GT_New_Horizons_2.9.2_Omni` |
 | [2.9.2](./2.9.0/index.md) | Current, on the server since 2026-11-27 | `GT_New_Horizons_2.9.2_Java_17-26` |
 | [2.9.0](./2.9.0/index.md) | Old, kept for rollback | `GT_New_Horizons_2.9.0_Java_17-26_old` |
 
