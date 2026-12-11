@@ -165,6 +165,28 @@ Added 2026-12-11.
        Nothing moves the crafting window or hides EMI.
      - The tree runs top down, target on top.
      - Zoom steps ×1 to ×3 with drag to pan, opening at the biggest step that fits.
+   - **Round 9, cards around the drawer (done 2026-12-11):** "Omni Crafter Drawer
+     Cards Picks" artifact (`design/round9-drawer-cards-picks.html`), all warpledge's
+     ideas. Picked `Q1A Q2B Q3A Q4A Q5A | extras: raw, info, progress, history`:
+     - The header and tags hang above the window line as cards: the target's icon big
+       on its own card, the name beside it, search on its own card, the tags under the
+       name. On a screen too short for them they fall back into the drawer's top.
+     - No height tab: the drawer stays the window's height, and below the window line
+       hang cards for raw materials (have/need) and history (past crafts, click to
+       target again). While a run goes, a progress card (part, bar, count) takes
+       their place. "36 crafts · 8 steps" sits on the tags card.
+     - Craft is a deep green play icon (stop while running) at the end of the view
+       icons, which move to the top right of the view.
+     - The magnifier opens Browse: an AE2-terminal style icon grid of everything
+       makeable through the whole chain, the count in each corner, short ones faded
+       at the end, typing filters, the hovered name under it. EMI's sidebar counts
+       (round 2) stay. A "Craftable only" switch on EMI's list was turned down: EMI
+       has no runtime filter API (only `EmiApi.setSearchText`), so it needs a mixin.
+     - Fold becomes a side tab on the drawer's left edge (like the height tab, but
+       horizontal): collapsed, it's a rail holding the target's icon and a run's
+       progress. Under the arrows, an auto-expand toggle (hover the arrows to open, it
+       closes 300 ms after the mouse leaves everything the drawer owns) and, while
+       that's on, a lock that keeps it open. Both remembered.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
