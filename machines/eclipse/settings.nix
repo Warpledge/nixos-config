@@ -133,6 +133,10 @@
         "438130" = {launchOptions = "nix-vn-720p %command%";};
         "948740" = {launchOptions = "nix-vn-1080p %command%";};
         "1698960" = {launchOptions = "";};
+        "2694490" = {
+          launchOptions = "PROTON_FSR4_UPGRADE=1 PROTON_XESS_UPGRADE=1 PROTON_FSR4_INDICATOR=1 %command%";
+          proton = "Proton-GE Latest";
+        };
         "3469850" = {launchOptions = "nix-rpgm %command%";};
         "4256180" = {launchOptions = "nix-vn-768p %command%";};
         "4732690" = {launchOptions = "PROTON_LOG=1 ENABLE_LAYER_MESA_ANTI_LAG=1 nix-performance %command%";};
