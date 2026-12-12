@@ -15,6 +15,8 @@
       wallpaper = "carousel";
       editors.vscodium = false;
       localAi.edit = null;
+      localAi.models = [];
+      llamaSwap.enable = false;
       media.moku = true;
       media.boorusama = true;
       defaultApps.fileManager = "duxFiles";
@@ -260,25 +262,6 @@
   maintenance.keepGenerations = 10;
   maintenance.optimise = "daily";
   maintenance.updateReminderDays = 30;
-  localModels.models = {
-    gemma-4-26b-a4b = {
-      batch = 2048;
-      cache = "q8_0";
-      context = 262144;
-      cpuMoe = 10;
-      gpuLayers = "all";
-      loadMode = "none";
-    };
-    "ornith-1.5-35b-a3b" = {
-      batch = 2048;
-      cache = "q8_0";
-      cacheRam = 4096;
-      context = 262144;
-      cpuMoe = 22;
-      gpuLayers = "all";
-      loadMode = "none";
-    };
-  };
   localModels.backend = "vulkan";
   faceAuth.enable = false;
   faceAuth.darkThreshold = 90;

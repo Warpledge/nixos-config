@@ -6,8 +6,8 @@ container. The recipe wraps ExLlamaV3 with its RDNA4 patch and DFlash2
 drafting, and TabbyAPI serves it on `http://127.0.0.1:8096/v1`.
 
 The model is an EXL3 quant (`3.65bpw_h5_ng8`), a different format from the GGUF
-file in LM Studio. llama.cpp cannot load it, and this server cannot load the
-GGUF; the 30 GB GGUF file is no longer listed in Omni Settings.
+files in LM Studio. llama.cpp cannot load it, and this server cannot load a
+GGUF; the 30 GB Qwen4 GGUF has been removed.
 
 ## Files and the model
 
@@ -60,7 +60,7 @@ own chat page is at `http://127.0.0.1:8096/ui/`.
 The Tuning page builds llama.cpp flags, reads GGUF metadata and measures
 llama-server. This server is ExLlamaV3, so the page cannot test or tune it. Its
 settings are the wrapper's environment variables and the pinned container
-config.
+config. llama-swap is off on eclipse, so the page is not shown there.
 
 ## Measured on eclipse
 
