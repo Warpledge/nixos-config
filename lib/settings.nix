@@ -229,7 +229,7 @@
     };
   localModelProblems = value:
     if !(lib.isAttrs value && lib.all lib.isAttrs (lib.attrValues value))
-    then ["`localModels.models` should be a set of sets, e.g. {\"gpt-oss-20b\" = {context = 65536;};}"]
+    then ["`localModels.models` should be a set of sets, e.g. {\"my-model\" = {context = 65536;};}"]
     else
       lib.concatLists (lib.mapAttrsToList (id: m: let
         at = "`localModels.models.${id}`";
