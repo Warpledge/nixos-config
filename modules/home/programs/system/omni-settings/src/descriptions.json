@@ -211,6 +211,7 @@
   "claude.skills.androidDebloatRedo": {"title": "android-debloat-redo", "summary": "Re-debloats the tablet", "text": "Re-debloats the Lenovo tablet after an update."},
   "claude.skills.apparmorCheck": {"title": "apparmor-check", "summary": "Tests AppArmor profiles", "text": "Compile-tests the AppArmor profiles."},
   "claude.skills.commit": {"title": "commit", "summary": "Commits after a secret scan", "text": "Commits changes after a secret scan."},
+  "claude.skills.designPicks": {"title": "design-picks", "summary": "Builds a live design picks page", "text": "Turns a visual or design choice into an interactive page with live previews, then records the picks."},
   "claude.skills.disablePackage": {"title": "disable-package", "summary": "Turns off a broken package", "text": "Turns off a package an update broke."},
   "claude.skills.flakeUpdate": {"title": "flake-update", "summary": "Updates flake inputs", "text": "Updates flake inputs and fixes the build."},
   "claude.skills.freetubeSync": {"title": "freetube-sync", "summary": "Saves FreeTube's blocklist", "text": "Saves FreeTube's blocked channels to the repo."},

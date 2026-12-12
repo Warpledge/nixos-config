@@ -320,6 +320,7 @@
   claude.skills.androidDebloatRedo = "on";
   claude.skills.apparmorCheck = "on";
   claude.skills.commit = "on";
+  claude.skills.designPicks = "on";
   claude.skills.disablePackage = "on";
   claude.skills.flakeUpdate = "on";
   claude.skills.freetubeSync = "on";
@@ -337,6 +338,7 @@
   claude.skillModels.androidDebloatRedo = null;
   claude.skillModels.apparmorCheck = null;
   claude.skillModels.commit = null;
+  claude.skillModels.designPicks = null;
   claude.skillModels.disablePackage = null;
   claude.skillModels.flakeUpdate = null;
   claude.skillModels.freetubeSync = null;

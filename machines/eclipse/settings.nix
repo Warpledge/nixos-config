@@ -152,6 +152,7 @@
       claude.mods.blastRadius = false;
       claude.statusLine = false;
       claude.mods.fileTree = false;
+      localAi.default = null;
     };
   };
 
@@ -266,4 +267,5 @@
   faceAuth.enable = false;
   faceAuth.darkThreshold = 90;
   drives.mounts = [];
+  localModels.models = {};
 }

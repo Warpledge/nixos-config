@@ -209,8 +209,8 @@ PAGES = {
     "Skills": ("cloudai", "view-list-symbolic",
                "What Claude sees of each skill and subagent, and the model it runs on.",
                [("Repo Skills", "", [f"claude.skills.{n}" for n in (
-                   "addApp", "androidDebloatRedo", "apparmorCheck", "commit", "disablePackage",
-                   "flakeUpdate", "freetubeSync", "gameTroubleshooting", "gtnhModUpdates",
+                   "addApp", "androidDebloatRedo", "apparmorCheck", "commit", "designPicks",
+                   "disablePackage", "flakeUpdate", "freetubeSync", "gameTroubleshooting", "gtnhModUpdates",
                    "handoff", "mokuBump", "onboard", "prReview", "rpgmSetup", "todo", "upstream",
                    "vnSetup")]),
                 ("Subagents", "", [f"claude.agents.{n}" for n in (
