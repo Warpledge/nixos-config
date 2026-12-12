@@ -1419,8 +1419,9 @@ eclipse's debug server and legion. It is side B, so every side needs the same ja
 
 ## NEI Guess, added on 2026-11-17
 
-`neiguess-1.0.jar` (1.0, 2026-11-10) is on the client only. It is side C; the server needs
-nothing. The jar's sha256 matches the digest GitHub lists.
+`neiguess-1.3.0.jar` (1.3.0, 2026-12-12) is on the client only. It is side C; the server
+needs nothing. 1.2 changed the mixin priority to fix 1.1's `GuiSelectWorld` crash, and
+1.3.0 swaps the pinyin search backend. The jar's sha256 matches the digest GitHub lists.
 
 - A suggestion panel for the NEI search box, in the style of a browser address bar:
   favorites, recent searches merged with NEI's own history, items needed by recently
@@ -1433,10 +1434,10 @@ nothing. The jar's sha256 matches the digest GitHub lists.
   pinyin search through NotEnoughCharacters, and typo correction such as 钻石搞 to 钻石镐.
   The UI is English or Chinese, but the pack has no NotEnoughCharacters, so pinyin search
   does nothing, and the conversions only matter when searching Chinese names.
-- Built against NEI 2.8.155, GTNHLib 0.11.52, GTNHExtLib 1.0.5 and BetterQuesting
-  3.8.92-GTNH; the pack has NEI 2.8.171, GTNHLib 0.11.54, GTNHExtLib 1.0.5 and the same
-  BetterQuesting. The release is from after 2.9.0. Kept on 2026-11-17; it shares the NEI
-  search box with Better Search.
+- 1.0 was built against NEI 2.8.155, GTNHLib 0.11.52, GTNHExtLib 1.0.5 and BetterQuesting
+  3.8.92-GTNH; the instance runs NEI 2.8.171, GTNHLib 0.12.14, GTNHExtLib 1.0.5 and the
+  same BetterQuesting. The release is from after 2.9.0. It shares the NEI search box with
+  Better Search.
 - Config: `config/neiguess/neiguess.cfg`, and history and favorites in
   `config/neiguess/history.json`. Extra word lists go in `config/neiguess/lexicon/`.
 
@@ -1882,6 +1883,10 @@ the test. Translation diff: Programmable Hatches has none; Reflex has 9 new Chin
 overlay strings, and the agent has never covered its 15 older ones. Old jars are in
 `backups/replaced-mods/2026-12-12/` on the client and the debug server. Legion still needs
 Programmable Hatches; back up the world before the server loads it.
+
+**2026-12-12: NEI Guess 1.2.4 → 1.3.0, client only.** The release swaps the pinyin search
+backend and has no other notes; it names no pack version, so a launch is the test. The old
+jar is in `backups/replaced-mods/2026-12-12/`.
 
 ## Left out until their author ships a 2.9 build
 
