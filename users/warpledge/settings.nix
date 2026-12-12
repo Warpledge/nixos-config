@@ -255,7 +255,7 @@
   llamaSwap = {enable = true;};
   openWebui = {enable = true;};
   localAi = {
-    models = ["ornith-1.5-35b-a3b" "qwen3.6-35b-a3b-q4" "gpt-oss-20b" "gemma-4-26b-a4b"];
+    models = [];
     edit = "sweep-next-edit-1.5b";
   };
 
