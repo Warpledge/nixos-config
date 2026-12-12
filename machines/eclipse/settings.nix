@@ -14,7 +14,6 @@
       fileBrowsers.dolphin = false;
       wallpaper = "carousel";
       editors.vscodium = false;
-      localAi.models = ["gemma-4-26b-a4b" "ornith-1.5-35b-a3b" "qwen3.6-35b-a3b-q4" "flint" "gemma-4-12b-it-qat" "ornith-1.5-35b-a3b-apex-mtp-i-mini" "qwen3.8-27b" "qwen3.8-27b-q2" "qwen3.8-27b-q3"];
       localAi.edit = null;
       media.moku = true;
       media.boorusama = true;
@@ -144,7 +143,6 @@
       claude.mods.usageBand = true;
       claude.mods.rebuildPrompt = true;
       keybinds = {};
-      localAi.default = "ornith-1.5-35b-a3b-apex-mtp-i-mini";
       backups.folder = "~/SyncBackups";
       backups.skip = [];
       claude.skills.gtnhModUpdates = "on";
@@ -263,31 +261,6 @@
   maintenance.optimise = "daily";
   maintenance.updateReminderDays = 30;
   localModels.models = {
-    flint = {
-      batch = 1024;
-      cache = "q8_0";
-      context = 262144;
-      cpuMoe = 33;
-      dir = "unsloth/flint-GGUF";
-      gpuLayers = "all";
-      match = "flint-UD-Q4_K_XL.gguf";
-      name = "flint";
-    };
-    gemma-4-12b-it-qat = {
-      batch = 2048;
-      cache = "q8_0";
-      context = 262144;
-      dir = "unsloth/gemma-4-12B-it-qat-GGUF";
-      fast = {
-        chat_template_kwargs = {enable_thinking = false;};
-        temperature = 1;
-        top_k = 64;
-        top_p = 0.95;
-      };
-      gpuLayers = "all";
-      match = "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf";
-      name = "gemma 4 12B it qat";
-    };
     gemma-4-26b-a4b = {
       batch = 2048;
       cache = "q8_0";
@@ -304,62 +277,6 @@
       cpuMoe = 22;
       gpuLayers = "all";
       loadMode = "none";
-    };
-    "ornith-1.5-35b-a3b-apex-mtp-i-mini" = {
-      batch = 4096;
-      cache = "f16";
-      cacheRam = 16384;
-      context = 131072;
-      cpuMoe = 10;
-      dir = "mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF";
-      gpuLayers = "all";
-      match = "Ornith-1.5-35B-A3B-APEX-MTP-I-Mini.gguf";
-      mmproj = "mmproj.gguf";
-      name = "Ornith 1.5 35B A3B APEX MTP I Mini";
-    };
-    "qwen3.8-27b" = {
-      batch = 2048;
-      cache = "q4_0";
-      cacheRam = 16384;
-      context = 131072;
-      dir = "unsloth/Qwen3.8-27B-GGUF";
-      gpuLayers = 49;
-      match = "Qwen3.8-27B-UD-Q4_K_M.gguf";
-      name = "Qwen3.8 27B";
-    };
-    "qwen3.8-27b-q2" = {
-      cache = "q4_0";
-      cacheRam = 16384;
-      context = 131072;
-      dir = "unsloth/Qwen3.8-27B-GGUF";
-      gpuLayers = "all";
-      match = "Qwen3.8-27B-UD-Q2_K_XL.gguf";
-      mmproj = "mmproj-F16.gguf";
-      mtp = "mtp-Qwen3.8-27B-Q4_0.gguf";
-      name = "Qwen3.8 27B Q2";
-    };
-    "qwen3.8-27b-q3" = {
-      cache = "q4_0";
-      cacheRam = 16384;
-      context = 32768;
-      dir = "unsloth/Qwen3.8-27B-GGUF";
-      gpuLayers = "all";
-      match = "Qwen3.8-27B-UD-Q3_K_XL.gguf";
-      mtp = "mtp-Qwen3.8-27B-Q4_0.gguf";
-      name = "Qwen3.8 27B Q3";
-    };
-    qwen4-35b-a3b = {
-      dir = "unsloth/Qwen4-35B-A3B-GGUF";
-      match = "Qwen4-35B-A3B-UD-Q3_K_XL-*-of-*.gguf";
-      name = "Qwen4 35B A3B";
-      mmproj = "mmproj-F32.gguf";
-      mtp = "mtp-Qwen4-35B-A3B-Q4_K.gguf";
-      context = 262144;
-      cache = "q8_0";
-      batch = 4096;
-      cacheRam = 16384;
-      gpuLayers = "all";
-      cpuMoe = 40;
     };
   };
   localModels.backend = "vulkan";

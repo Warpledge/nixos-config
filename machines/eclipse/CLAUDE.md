@@ -14,6 +14,8 @@ clock (about 20% slower in Superposition), so don't add it back.
 
 - `default.nix` — the governor, suspend off, DDC/CI brightness (`i2c`), and the
   desktop-only home-manager modules in `games/` (xsystem4, Tobira)
+- `ai/qwen4.nix` — Qwen4 35B A3B through EXL3/TabbyAPI (`qwen4 start`) and its
+  opencode provider; Omni Settings' Tuning page does not manage it
 - `hardware/gpu.nix` — LACT, overdrive and the DMS GPU widget
 - `hardware/storage.nix` — unlocks the LUKS game drives after boot from key files on the
   encrypted root (crypttab)

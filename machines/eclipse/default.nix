@@ -48,9 +48,9 @@
     ++ lib.optional (builtins.pathExists ./hardware/boot.nix) ./hardware/boot.nix
     ++ (lib.optional (machine.windowManager == "niri") ./wm/niri.nix);
 
-  #--- Desktop-only home-manager modules: xsystem4 always, Tobira (its game sits
-  #--- on /mnt/games) with EasyRPG
+  #--- Desktop-only home-manager modules: xsystem4 and Qwen4 always, Tobira
+  #--- (its game sits on /mnt/games) with EasyRPG
   home-manager.users.${machine.mainUser}.imports =
-    [./games/xsystem4]
+    [./games/xsystem4 ./ai/qwen4.nix]
     ++ lib.optional machine.users.${machine.mainUser}.gaming.easyrpg ./games/tobira-no-densetsu.nix;
 }
