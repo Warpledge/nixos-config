@@ -1719,8 +1719,10 @@ Item {
                                       scheduler: schedulerPage,
                                       nettools: networkToolsPage, apparmor: appArmorPage,
                                       faceauth: faceAuthPage,
-                                      localmodels: localModelsPage })
+                                      localmodels: localModelsPage,
+                                      qwen4: qwen4Page })
     Component { id: localModelsPage; LocalModelsPage { view: omni } }
+    Component { id: qwen4Page; Qwen4Page { view: omni } }
     Component { id: networkToolsPage; NetworkToolsPage { view: omni } }
     Component { id: appArmorPage; AppArmorPage { view: omni } }
     Component { id: faceAuthPage; FaceAuthPage { view: omni } }
