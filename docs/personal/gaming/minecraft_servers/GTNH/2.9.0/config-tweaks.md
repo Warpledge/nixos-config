@@ -303,8 +303,8 @@ update, check which file its `getSuggestedConfigurationFile` resolves to.
 | GTMB | `gtmb-stargate-rules.cfg` | `enabled=true`: blueprint demolition cannot mine ores, cut/paste cannot move or overwrite ores, and decoration vouchers are off. |
 | GTSWN | `gtswn/gtswn_network.cfg` | `UplinkLossEU=0.1`, so wireless power uploads lose 10 percent against the 15 percent downlink. |
 | GTSWN | `gtswn/gtswn.cfg` | `deviceTeleportXPCost=0`, so device info terminal teleports are free like the Waystones. |
-| GTSR | `gtsr/gtsr.cfg` | `singularityDestroyBlocks=true` is back at the default. It was off while singularities were common; at 168x168 chunks they are rare enough to leave their block eating alone. Client only so far, like the frequency below. |
-| GTSR | `gtsr/gtsr.cfg` | `singularitySpawnFrequency=168` [48], so a Spacetime Singularity Altar averages one per 168x168 chunks instead of 48x48, about 3.5 times rarer. New chunks only; `shatteredSingularityMultiplier` still makes the Shattered dimension 8 times denser than that. Client only so far: the laptop's server copy needs the same value before a world is generated. |
+| GTSR | `gtsr/gtsr.cfg` | `singularityDestroyBlocks=true` is back at the default, on the client and the server. It was off while singularities were common; at the client's 168x168 chunks they are rare enough to leave their block eating alone, and the server is back at 48 (below), so they are commoner there. |
+| GTSR | `gtsr/gtsr.cfg` | `singularitySpawnFrequency` is back at the default 48 on the server since 2026-12-12 (backup `gtsr.cfg.bak-2026-12-12`); it had been 168 [48], which made a Spacetime Singularity Altar average one per 168x168 chunks, about 3.5 times rarer. New chunks only; `shatteredSingularityMultiplier` still makes the Shattered dimension 8 times denser than that. The client still has 168. |
 
 Left alone on purpose: Twist's Blood Hatch infinite drain, Waystones' free
 teleports, and 123Technology's Alien Fishery (a late-game goal).
