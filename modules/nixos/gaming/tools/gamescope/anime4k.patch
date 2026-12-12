@@ -1,8 +1,8 @@
 diff --git a/src/Backends/DRMBackend.cpp b/src/Backends/DRMBackend.cpp
-index 9aaab7b..b0287ac 100644
+index 63dc86f..fc1c6ba 100644
 --- a/src/Backends/DRMBackend.cpp
 +++ b/src/Backends/DRMBackend.cpp
-@@ -3927,6 +3927,7 @@ namespace gamescope
+@@ -3947,6 +3947,7 @@ namespace gamescope
  			bNeedsFullComposite |= pFrameInfo->useFSRLayer0;
  			bNeedsFullComposite |= pFrameInfo->useNISLayer0;
  			bNeedsFullComposite |= pFrameInfo->useSGSRLayer0;
@@ -11,10 +11,10 @@ index 9aaab7b..b0287ac 100644
  			bNeedsFullComposite |= bNeedsCompositeFromFilter;
  			bNeedsFullComposite |= !cv_drm_cursor_plane && bDrewCursor;
 diff --git a/src/Backends/OpenVRBackend.cpp b/src/Backends/OpenVRBackend.cpp
-index 9172bf5..cd120cc 100644
+index 1f69913..77ab11e 100644
 --- a/src/Backends/OpenVRBackend.cpp
 +++ b/src/Backends/OpenVRBackend.cpp
-@@ -1852,6 +1852,7 @@ namespace gamescope
+@@ -1873,6 +1873,7 @@ namespace gamescope
          bNeedsFullComposite |= pFrameInfo->useFSRLayer0;
          bNeedsFullComposite |= pFrameInfo->useNISLayer0;
          bNeedsFullComposite |= pFrameInfo->useSGSRLayer0;
@@ -23,37 +23,42 @@ index 9172bf5..cd120cc 100644
          bNeedsFullComposite |= bNeedsCompositeFromFilter;
          bNeedsFullComposite |= g_bColorSliderInUse;
 diff --git a/src/Backends/SDLBackend.cpp b/src/Backends/SDLBackend.cpp
-index 58af150..32bbfca 100644
+index 468d41b..7882491 100644
 --- a/src/Backends/SDLBackend.cpp
 +++ b/src/Backends/SDLBackend.cpp
-@@ -748,3 +748,3 @@ namespace gamescope
+@@ -750,7 +750,7 @@ namespace gamescope
+ 					if ( event.key.keysym.mod & KMOD_LGUI )
+ 					{
  						uint32_t key = SDLScancodeToLinuxKey( event.key.keysym.scancode );
--						const uint32_t shortcutKeys[] = {KEY_F, KEY_N, KEY_B, KEY_U, KEY_Y, KEY_I, KEY_O, KEY_S, KEY_G};
-+						const uint32_t shortcutKeys[] = {KEY_F, KEY_N, KEY_B, KEY_U, KEY_Y, KEY_BACKSLASH, KEY_LEFTBRACE, KEY_RIGHTBRACE, KEY_S, KEY_G};
+-						const uint32_t shortcutKeys[] = {KEY_F, KEY_N, KEY_B, KEY_U, KEY_Y, KEY_T, KEY_I, KEY_O, KEY_S, KEY_G};
++						const uint32_t shortcutKeys[] = {KEY_F, KEY_N, KEY_B, KEY_U, KEY_Y, KEY_T, KEY_BACKSLASH, KEY_LEFTBRACE, KEY_RIGHTBRACE, KEY_S, KEY_G};
  						const bool isShortcutKey = std::find(std::begin(shortcutKeys), std::end(shortcutKeys), key) != std::end(shortcutKeys);
-@@ -783,8 +783,11 @@ namespace gamescope
- 									GamescopeUpscaleFilter::LINEAR : GamescopeUpscaleFilter::NIS;
+ 						if ( isShortcutKey )
+ 						{
+@@ -790,12 +790,15 @@ namespace gamescope
+ 								g_wantedUpscaleFilter = (g_wantedUpscaleFilter == GamescopeUpscaleFilter::SGSR) ? 
+ 									GamescopeUpscaleFilter::LINEAR : GamescopeUpscaleFilter::SGSR;
  								break;
 -							case KEY_I:
 -								g_upscaleFilterSharpness = std::min(20, g_upscaleFilterSharpness + 1);
--								break;
--							case KEY_O:
--								g_upscaleFilterSharpness = std::max(0, g_upscaleFilterSharpness - 1);
--								break;
 +							case KEY_BACKSLASH:
 +								CycleArtUpscaleFilter();
-+								break;
+ 								break;
+-							case KEY_O:
 +							case KEY_LEFTBRACE:
-+								g_upscaleFilterSharpness = std::max(0, g_upscaleFilterSharpness - 1);
-+								break;
+ 								g_upscaleFilterSharpness = std::max(0, g_upscaleFilterSharpness - 1);
+ 								break;
 +							case KEY_RIGHTBRACE:
 +								g_upscaleFilterSharpness = std::min(20, g_upscaleFilterSharpness + 1);
 +								break;
+ 							case KEY_S:
+ 								gamescope::CScreenshotManager::Get().TakeScreenshot( true );
+ 								break;
 diff --git a/src/Backends/WaylandBackend.cpp b/src/Backends/WaylandBackend.cpp
-index d53c2c4..601278e 100644
+index 9191521..baa8b3a 100644
 --- a/src/Backends/WaylandBackend.cpp
 +++ b/src/Backends/WaylandBackend.cpp
-@@ -1077,6 +1077,7 @@ namespace gamescope
+@@ -1108,6 +1108,7 @@ namespace gamescope
              bNeedsFullComposite |= pFrameInfo->useFSRLayer0;
              bNeedsFullComposite |= pFrameInfo->useNISLayer0;
              bNeedsFullComposite |= pFrameInfo->useSGSRLayer0;
@@ -61,10 +66,10 @@ index d53c2c4..601278e 100644
              bNeedsFullComposite |= pFrameInfo->blurLayer0;
              bNeedsFullComposite |= bNeedsCompositeFromFilter;
              bNeedsFullComposite |= g_bColorSliderInUse;
-@@ -2990,7 +2991,8 @@ namespace gamescope
-             case KEY_B:
+@@ -3016,8 +3017,9 @@ namespace gamescope
              case KEY_U:
              case KEY_Y:
+             case KEY_T:
 -            case KEY_I:
 -            case KEY_O:
 +            case KEY_BACKSLASH:
@@ -72,30 +77,34 @@ index d53c2c4..601278e 100644
 +            case KEY_RIGHTBRACE:
              case KEY_S:
                  return true;
-@@ -3056,7 +3057,11 @@ namespace gamescope
+             default:
+@@ -3084,14 +3086,18 @@ namespace gamescope
+                     GamescopeUpscaleFilter::LINEAR : GamescopeUpscaleFilter::SGSR;
+                 break;
+ 
 -            case KEY_I:
 -                g_upscaleFilterSharpness = std::min( 20, g_upscaleFilterSharpness + 1 );
--                break;
--
--            case KEY_O:
--                g_upscaleFilterSharpness = std::max( 0, g_upscaleFilterSharpness - 1 );
--                break;
 +            case KEY_BACKSLASH:
 +                CycleArtUpscaleFilter();
-+                break;
-+
+                 break;
+ 
+-            case KEY_O:
 +            case KEY_LEFTBRACE:
-+                g_upscaleFilterSharpness = std::max( 0, g_upscaleFilterSharpness - 1 );
-+                break;
-+
+                 g_upscaleFilterSharpness = std::max( 0, g_upscaleFilterSharpness - 1 );
+                 break;
+ 
 +            case KEY_RIGHTBRACE:
 +                g_upscaleFilterSharpness = std::min( 20, g_upscaleFilterSharpness + 1 );
 +                break;
++
+             case KEY_S:
+                 gamescope::CScreenshotManager::Get().TakeScreenshot( true );
+                 break;
 diff --git a/src/commit.cpp b/src/commit.cpp
-index c9d0001..a516a5c 100644
+index 456bae7..5c0cd8e 100644
 --- a/src/commit.cpp
 +++ b/src/commit.cpp
-@@ -148,7 +148,8 @@ bool commit_t::ShouldPreemptivelyUpscale( GamescopeUpscaleFilter eFilter, Gamesc
+@@ -158,7 +158,8 @@ bool commit_t::ShouldPreemptivelyUpscale( GamescopeUpscaleFilter eFilter, Gamesc
      calc_scale_factor( eScaler, flScaleX, flScaleY, vulkanTex->width(), vulkanTex->height() );
  
      // The pre-emptive paint forces the global scale to one, so judge magnification without it and on both axes like the paint path.
@@ -106,7 +115,7 @@ index c9d0001..a516a5c 100644
          float flUpscaleX = 1.0f;
          float flUpscaleY = 1.0f;
 diff --git a/src/main.cpp b/src/main.cpp
-index 6a0fdb1..489cf79 100644
+index 0db40f2..44180d2 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
 @@ -176,10 +176,11 @@ const char usage[] =
@@ -122,17 +131,19 @@ index 6a0fdb1..489cf79 100644
  	"  --sharpness, --fsr-sharpness   upscaler sharpness from 0 (max) to 20 (min)\n"
  	"  --expose-wayland               support wayland clients using xdg-shell\n"
  	"  -s, --mouse-sensitivity        multiply mouse movement by given decimal number\n"
-@@ -286,6 +287,7 @@ const char usage[] =
- 	"  Super + N                      toggle nearest neighbour filtering\n"
+@@ -288,8 +289,9 @@ const char usage[] =
  	"  Super + U                      toggle FSR upscaling\n"
  	"  Super + Y                      toggle NIS upscaling\n"
+ 	"  Super + T                      toggle SGSR upscaling\n"
 -	"  Super + I                      increase FSR sharpness by 1\n"
 -	"  Super + O                      decrease FSR sharpness by 1\n"
 +	"  Super + \\                      cycle Anime4K and linear\n"
 +	"  Super + [                      decrease FSR sharpness by 1\n"
 +	"  Super + ]                      increase FSR sharpness by 1\n"
  	"  Super + S                      take a screenshot\n"
-@@ -313,6 +315,59 @@ bool g_bGrabbed = false;
+ 	"  Super + G                      toggle keyboard grab\n"
+ 	"";
+@@ -315,6 +317,59 @@ bool g_bGrabbed = false;
  float g_mouseSensitivity = 1.0;
  
  GamescopeUpscaleFilter g_wantedUpscaleFilter = GamescopeUpscaleFilter::LINEAR;
@@ -193,7 +204,7 @@ index 6a0fdb1..489cf79 100644
  int g_upscaleFilterSharpness = 2;
  
 diff --git a/src/main.hpp b/src/main.hpp
-index b2a169f..edac77c 100644
+index b2a169f..c29ff3c 100644
 --- a/src/main.hpp
 +++ b/src/main.hpp
 @@ -45,6 +45,7 @@ enum class GamescopeUpscaleFilter : uint32_t
@@ -230,11 +241,11 @@ index b2a169f..edac77c 100644
      for ( const auto &[svFilterName, eFilter] : k_Filters )
      {
 diff --git a/src/meson.build b/src/meson.build
-index ae3ac16..389e140 100644
+index a039125..bc0ef20 100644
 --- a/src/meson.build
 +++ b/src/meson.build
-@@ -71,6 +71,16 @@ shader_src = [
-   'shaders/cs_nis_fp16.comp',
+@@ -74,6 +74,16 @@ shader_src = [
+   'shaders/cs_nis_hdr_linear_fp16.comp',
    'shaders/cs_rgb_to_nv12.comp',
    'shaders/cs_sgsr.comp',
 +  'shaders/cs_upscale_resample.comp',
@@ -251,11 +262,11 @@ index ae3ac16..389e140 100644
  
  spirv_shaders = glsl_generator.process(shader_src)
 diff --git a/src/rendervulkan.cpp b/src/rendervulkan.cpp
-index 54e4efc..fbced0f 100644
+index d411417..97a40c4 100644
 --- a/src/rendervulkan.cpp
 +++ b/src/rendervulkan.cpp
-@@ -50,6 +50,16 @@
- #include "cs_nis_fp16.h"
+@@ -52,6 +52,16 @@
+ #include "cs_nis_hdr_linear_fp16.h"
  #include "cs_rgb_to_nv12.h"
  #include "cs_sgsr.h"
 +#include "cs_upscale_resample.h"
@@ -271,7 +282,7 @@ index 54e4efc..fbced0f 100644
  
  #define A_CPU
  #include "shaders/ffx_a.h"
-@@ -985,6 +995,16 @@ bool CVulkanDevice::createShaders()
+@@ -991,6 +1001,16 @@ bool CVulkanDevice::createShaders()
  	}
  	SHADER(RGB_TO_NV12, cs_rgb_to_nv12);
  	SHADER(SGSR, cs_sgsr);
@@ -288,8 +299,8 @@ index 54e4efc..fbced0f 100644
  #undef SHADER
  
  	for (uint32_t i = 0; i < shaderInfos.size(); i++)
-@@ -1216,6 +1236,16 @@ void CVulkanDevice::compileAllPipelines(std::stop_token st)
- 	SHADER(NIS, 1, 1, 1);
+@@ -1223,6 +1243,16 @@ void CVulkanDevice::compileAllPipelines(std::stop_token st)
+ 	SHADER(NIS_HDR_LINEAR, 1, 1, 1);
  	SHADER(RGB_TO_NV12, 1, 1, 1);
  	SHADER(SGSR, 1, 1, 1);
 +	SHADER(UPSCALE_RESAMPLE, 1, 1, 1);
@@ -305,7 +316,7 @@ index 54e4efc..fbced0f 100644
  #undef SHADER
  
  	for (auto& info : pipelineInfos) {
-@@ -3583,6 +3613,32 @@ static void update_tmp_images( uint32_t width, uint32_t height )
+@@ -3685,6 +3715,32 @@ static void update_tmp_images( uint32_t width, uint32_t height, uint32_t uFormat
  	}
  }
  
@@ -338,7 +349,7 @@ index 54e4efc..fbced0f 100644
  
  static bool init_nis_data()
  {
-@@ -3958,6 +4014,19 @@ struct SgsrPushData_t
+@@ -4075,6 +4131,19 @@ struct SgsrPushData_t
  	}
  };
  
@@ -358,7 +369,7 @@ index 54e4efc..fbced0f 100644
  struct RcasPushData_t
  {
  	uvec2_t u_layer0Offset;
-@@ -4180,6 +4249,7 @@ namespace
+@@ -4298,6 +4367,7 @@ namespace
  			case GamescopeUpscaleFilter::NIS:     return "nis";
  			case GamescopeUpscaleFilter::PIXEL:   return "pixel";
  			case GamescopeUpscaleFilter::SGSR:    return "sgsr";
@@ -366,7 +377,7 @@ index 54e4efc..fbced0f 100644
  			default:                              return "view";
  		}
  	}
-@@ -4403,6 +4473,79 @@ std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamesco
+@@ -4534,6 +4604,79 @@ std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamesco
  
  		cmdBuffer->dispatch(div_roundup(currentOutputWidth, pixelsPerGroup), div_roundup(currentOutputHeight, pixelsPerGroup));
  	}
@@ -446,7 +457,7 @@ index 54e4efc..fbced0f 100644
  	else if ( frameInfo->useNISLayer0 )
  	{
  		uint32_t inputX = frameInfo->layers.get( 0 ).tex->width();
-@@ -4554,6 +4697,8 @@ std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamesco
+@@ -4693,6 +4836,8 @@ std::optional<uint64_t> vulkan_composite( struct FrameInfo_t *frameInfo, gamesco
  		// Label the pass that ran, including HDR fallback and cached frames.
  		if ( frameInfo->useSGSRLayer0 )
  			eFilter = GamescopeUpscaleFilter::SGSR;
@@ -456,10 +467,10 @@ index 54e4efc..fbced0f 100644
  			eFilter = GamescopeUpscaleFilter::FSR;
  		else if ( frameInfo->useNISLayer0 )
 diff --git a/src/rendervulkan.hpp b/src/rendervulkan.hpp
-index fa519db..17f246a 100644
+index 13df0dc..25c1cd0 100644
 --- a/src/rendervulkan.hpp
 +++ b/src/rendervulkan.hpp
-@@ -286,6 +286,7 @@ struct FrameInfo_t
+@@ -290,6 +290,7 @@ struct FrameInfo_t
  	bool useFSRLayer0;
  	bool useNISLayer0;
  	bool useSGSRLayer0;
@@ -467,8 +478,8 @@ index fa519db..17f246a 100644
  	// Upscale settings for this frame.
  	GamescopeUpscaleFilter eUpscaleFilter = GamescopeUpscaleFilter::LINEAR;
  	GamescopeUpscaleScaler eUpscaleScaler = GamescopeUpscaleScaler::AUTO;
-@@ -618,6 +619,16 @@ enum ShaderType {
- 	SHADER_TYPE_NIS,
+@@ -630,6 +631,16 @@ enum ShaderType {
+ 	SHADER_TYPE_NIS_HDR_LINEAR,
  	SHADER_TYPE_RGB_TO_NV12,
  	SHADER_TYPE_SGSR,
 +	SHADER_TYPE_UPSCALE_RESAMPLE,
@@ -1411,10 +1422,10 @@ index 0000000..a649f6e
 +    imageStore(dst, ivec2(pos), vec4(textureLod(s_samplers[0], uv, 0.0).rgb, 1));
 +}
 diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
-index 2ff296b..8631662 100644
+index 95566a2..8eba707 100644
 --- a/src/steamcompmgr.cpp
 +++ b/src/steamcompmgr.cpp
-@@ -3236,6 +3236,7 @@ paint_all( global_focus_t *pFocus, bool async )
+@@ -3396,6 +3396,7 @@ paint_all( global_focus_t *pFocus, bool async, bool bRepeatFrame )
  					frameInfo.useFSRLayer0 = eLayer0Filter == GamescopeUpscaleFilter::FSR && needsScaling;
  					frameInfo.useNISLayer0 = eLayer0Filter == GamescopeUpscaleFilter::NIS && needsScaling;
  					frameInfo.useSGSRLayer0 = eLayer0Filter == GamescopeUpscaleFilter::SGSR && needsScaling;
@@ -1422,7 +1433,7 @@ index 2ff296b..8631662 100644
  				}
  				if ( pFocus == GetCurrentMouseFocus() )
  					update_touch_scaling( &frameInfo );
-@@ -3409,6 +3410,7 @@ paint_all( global_focus_t *pFocus, bool async )
+@@ -3556,6 +3557,7 @@ paint_all( global_focus_t *pFocus, bool async, bool bRepeatFrame )
  		frameInfo.useFSRLayer0 = false;
  		frameInfo.useNISLayer0 = false;
  		frameInfo.useSGSRLayer0 = false;
@@ -1430,7 +1441,7 @@ index 2ff296b..8631662 100644
  	}
  
  	pFocus->eActiveUpscaler = GamescopeUpscaleFilter::LINEAR;
-@@ -3418,6 +3420,8 @@ paint_all( global_focus_t *pFocus, bool async )
+@@ -3565,6 +3567,8 @@ paint_all( global_focus_t *pFocus, bool async, bool bRepeatFrame )
  		pFocus->eActiveUpscaler = GamescopeUpscaleFilter::NIS;
  	else if ( frameInfo.useSGSRLayer0 )
  		pFocus->eActiveUpscaler = GamescopeUpscaleFilter::SGSR;
@@ -1439,7 +1450,7 @@ index 2ff296b..8631662 100644
  	// A full blur draws layer 0 from the blurred image, so its filter never runs.
  	else if ( frameInfo.layers.count() && !frameInfo.layers.get( 0 ).isScreenSize() && frameInfo.blurLayer0 != BLUR_MODE_ALWAYS )
  	{
-@@ -7337,7 +7341,7 @@ handle_property_notify(xwayland_ctx_t *ctx, XPropertyEvent *ev)
+@@ -7680,7 +7684,7 @@ handle_property_notify(xwayland_ctx_t *ctx, XPropertyEvent *ev)
  	{
  		uint32_t uScalingFilter = get_prop( ctx, ctx->root, ctx->atoms.gamescopeNewScalingFilter, 0 );
  
@@ -1448,7 +1459,7 @@ index 2ff296b..8631662 100644
  			xwm_log.errorf( "Unknown scaling filter %u, keeping %u", uScalingFilter, uint32_t( g_wantedUpscaleFilter ) );
  		else if ( g_wantedUpscaleFilter != GamescopeUpscaleFilter( uScalingFilter ) )
  		{
-@@ -8449,6 +8453,7 @@ void update_wayland_res(CommitDoneList_t *doneCommits, steamcompmgr_win_t *w, Re
+@@ -8953,6 +8957,7 @@ void update_wayland_res(const std::shared_ptr<CommitDoneList_t> &doneCommits, st
  		upscaledFrameInfo.useFSRLayer0 = eLayer0Filter == GamescopeUpscaleFilter::FSR;
  		upscaledFrameInfo.useNISLayer0 = eLayer0Filter == GamescopeUpscaleFilter::NIS;
  		upscaledFrameInfo.useSGSRLayer0 = eLayer0Filter == GamescopeUpscaleFilter::SGSR;
