@@ -70,7 +70,7 @@ ColumnLayout {
     }
 
     ListRow {
-        icon: "developer_board"
+        icon: "dns"
         title: "Server"
         info: "Qwen4 35B A3B through the exl3-rdna4 container. The qwen4 command is the source of truth."
         value: page.busy !== "" ? (page.busy === "stop" ? "Stopping" : "Starting")
@@ -87,14 +87,14 @@ ColumnLayout {
         subtitle: "3.65 bpw · DFlash2"
     }
     ListRow {
-        icon: "text-format"
+        icon: "notes"
         title: "Context"
         info: "The server's context window. The 1M preset needs the desktop logged out."
         value: page.st ? page.st.context : "…"
         subtitle: page.st ? "SPLIT " + page.st.split + " · " + page.st.batch + " slots" : ""
     }
     ListRow {
-        icon: "videocard"
+        icon: "developer_board"
         title: "VRAM"
         info: "The card's total use, including the desktop. The server alone holds about 12 GiB at 256k."
         value: page.st ? page.fmt(page.st.vram_used) + " / " + page.fmt(page.st.vram_total) : "…"
