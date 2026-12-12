@@ -76,6 +76,21 @@ Twilight Forest small ores (sapphire for blue, green sapphire for cyan, yellow g
 yellow), diamond for the white and diamond lenses (Overworld and Twilight Forest, or a
 glass lens for white), and gold, redstone and iron in the Overworld.
 
+## Server
+
+The desktop test copy at
+`~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.2_Server_Modified` was matched to this
+pack on 2026-12-12: the 12 side-B mods cut here moved to `mods.removed-2026-12-12/`, Omni
+Utilities went to 16-pre81, and the client's `config/`, `scripts/` and ServerUtilities
+files were copied over. `InGameInfoXML` and `JourneyMapServer` stay, and Distant Horizons
+keeps its own server-side config. The server has no world folder yet, so the first start
+generates a fresh one. The old `omniminer/omniminer_server.cfg` is left for 16-pre81 to
+migrate.
+
+The folder was copied to the laptop for testing on 2026-12-12. Keep its old 2.9.2 folder,
+which holds the old world, renamed rather than replaced; the `gtnh` launcher and Omni
+Server entry both point at this path.
+
 ## Sources
 
 - GTNH's AE2 recipes: [ScriptAppliedEnergistics2.java at 2.9.106](https://github.com/GTNewHorizons/NewHorizonsCoreMod/blob/2.9.106/src/main/java/com/dreammaster/scripts/ScriptAppliedEnergistics2.java),
