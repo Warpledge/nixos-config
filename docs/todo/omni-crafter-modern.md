@@ -62,6 +62,12 @@ Added 2026-12-11.
   shows a check on the icon instead of a state line; Craft is a progress pill in the
   view pane's corner; Browse counts draw over the icons.
   Picks page `design/round12-amount-picks.html`.
+- Browse round 13 (2026-12-13): picks `Q1A Q2A Q3A`. Browse turns the drawer top
+  into a search field with an icon-size glyph, GTNH's ten category buttons and a
+  sort arrow (NEI order, amount, name, mod); the mod order puts sticky headers over
+  each mod's section. Search takes `@mod`, `$tag`, `#tooltip` and `-term`. SHORT
+  ITEMS and its scan are gone; the craftable count sits on the bottom line.
+  Picks page `design/round13-browse-picks.html`.
 
 ## Steps left
 
