@@ -139,6 +139,11 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 0.1.6-1.20.1
 - **Why:** Lets maids forge on the TFC anvil; beta addon.
 
+### MaidUseHandCrank
+- **Source:** Modrinth
+- **Version:** 1.6.1-forge_47.4.10-1.20.1
+- **Why:** Lets maids operate Create hand cranks; SU output scales with favour.
+
 ---
 
 ## Removed Mods
