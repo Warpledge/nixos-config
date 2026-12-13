@@ -180,7 +180,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 
 ### Chunky
 - **Version:** 1.3.146
-- **Why:** Distant Horizons 3.3.3 crashed on world generation with `ChunkyProvider.get`; the TFG optional mods page also says DH cannot build LODs while Chunky is installed. Jar moved to `/tmp/opencode/tfg-removed/`.
+- **Why:** Distant Horizons 3.3.3 crashed on world generation with `ChunkyProvider.get`; the TFG optional mods page also says DH cannot build LODs while Chunky is installed. Re-added by the 0.13.19 instance and removed again on 2026-12-13 for DH 3.4.1. Jar moved to `/tmp/opencode/tfg-removed/`.
 
 ### Waystones
 - **Version:** 14.1.20

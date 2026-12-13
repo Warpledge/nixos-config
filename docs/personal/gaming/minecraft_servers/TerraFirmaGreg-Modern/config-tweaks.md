@@ -82,7 +82,7 @@ Not re-applied to the 0.13.17 instance: DH moved from 3.0.2-b to 3.3.3 and the m
 - **Note:** v3 config had `"0.0"` (v3's auto). v4 changed auto to `"-1.0"` — kept at `-1.0` (v4 auto).
 
 ### Chunky
-- **Note:** `Chunky-1.3.146.jar` is present again in the 0.13.19 instance. DH cannot build LODs while Chunky is installed; remove it when using DH.
+- **Note:** `Chunky-1.3.146.jar` was present again in the 0.13.19 instance and removed on 2026-12-13. DH cannot build LODs while Chunky is installed; the jar is at `/tmp/opencode/tfg-removed/`.
 
 ---
 
