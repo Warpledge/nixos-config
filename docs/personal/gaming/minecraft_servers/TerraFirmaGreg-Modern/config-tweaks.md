@@ -2,7 +2,7 @@
 
 Config file changes made to the base pack. Organized by file.
 
-Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. The Distant Horizons tweaks were not re-applied; see that section.
+Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On the 0.13.19 instance the lithium, Create Connected, Sodium Extras and GTCEu values are in place; the Zipline and Reconnectible Chains files appear only after the first launch with those mods.
 
 ---
 
@@ -20,6 +20,7 @@ Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. The 
 - **Changed:** `consumeDurability: false` (explicit — was already the hardcoded default)
 - **Why:** Prevent zipline items from degrading with use.
 - **Note:** `snapRadius` (auto-attach) = 2.0 blocks, `clickReach` (right-click attach) = 3.0 blocks.
+- **State:** The 0.13.19 instance has no `config/zipline.json` until Zipline 1.3.0 runs once. Recreate these values after the first launch; 1.3.0 still uses the same keys.
 
 ---
 
@@ -29,6 +30,7 @@ Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. The 
 - **Changed:** `maxChainRange = 32` → `128`
 - **Why:** Default 32 blocks too short for zipline setups over long distances.
 - **Re-applied:** 2026-11-03 on the 0.13.17 instance; the 0.13.7 pack update had reset it to 32. Reconnectible Chains 2.2.5 still reads `maxChainRange` (limit 512) and adds `showRangeWarningHud`, which keeps its default.
+- **State:** The 0.13.19 instance has no `config/connectiblechains.toml` until the mod runs once. Re-apply 128 after the first launch.
 
 ---
 
@@ -64,12 +66,14 @@ Not re-applied to the 0.13.17 instance: DH moved from 3.0.2-b to 3.3.3 and the m
 
 DH 3.4.1 was suspected of the 2026-12-13 `NullPointerException: Biome: 215` crash, but DH 3.2.0-b crashed the same way. The cause was Streams Reflowing, which was removed; DH 3.4.1 was restored with its config from `config/DistantHorizons.toml.bak-2026-12-13-dh341`. The 3.2 config is kept as `config/DistantHorizons.toml.bak-2026-12-13-dh320`.
 
+The restored 3.4.1 config is the pack default: `chunkGeneratorMode = "FEATURES"` (the key was `distantGeneratorMode` before 3.4), `noiseIntensity = "0.05"`, `ignoredRenderCaveBlockCsv = ""` and `enableAdaptiveTransferSpeed = false`. The values below are the old settings, kept for reference; they are not currently set.
+
 ### Noise intensity
 - **Changed:** `noiseIntensity = "0.05"` → `"5.0"`
 - **Why:** Default reset by DH update; restored prior value for better LOD texture detail.
 
-### Distant generator mode
-- **Changed:** `distantGeneratorMode = "FEATURES"` → `"INTERNAL_SERVER"`
+### Chunk generator mode (was `distantGeneratorMode` before 3.4)
+- **Changed:** `chunkGeneratorMode = "FEATURES"` → `"INTERNAL_SERVER"`
 - **Why:** Most compatible mode — generates structures correctly via the local server.
 
 ### Ignored cave blocks

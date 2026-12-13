@@ -13,32 +13,16 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Why:** Reason for adding
 -->
 
-### No Chat Reports (base pack override)
-- **Version:** 1.20.1-v2.2.2 (downgraded from 2.2.3)
-- **Why:** 2.2.3 crashed at the pause screen with `NCRCore.getProvider()` null; 2.2.2 is what the 0.12.5/0.13.7 instance ran.
-
-### Tom's Performant Storage
-- **Version:** 0.1.0+1.20.1
-- **Why:** Performance-oriented storage solution
-
-### Tom's Simple Storage Mod
-- **Version:** 1.7.1
-- **Why:** Simple networked storage system
-
 ### BetterBlockZ
 - **Version:** 0.2.10-1.20.1-forge
 - **Why:** Block improvements/additions
-
-### Observable
-- **Version:** 4.4.2
-- **Why:** Performance profiling — identifies lag sources in-game
 
 ### Reconnectible Chains
 - **Version:** 2.2.5
 - **Why:** Allows chain blocks to connect and hang decoratively
 
 ### Zipline
-- **Version:** 1.2.0
+- **Version:** 1.3.0
 - **Why:** Traversal — ride chains/ropes as ziplines
 
 ### Distant Horizons
@@ -50,7 +34,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Why:** Improved ladder/climbing mechanics
 
 ### Shoulder Surfing Reloaded
-- **Version:** 1.20.1-5.3.0
+- **Version:** 1.20.1-5.4.0
 - **Why:** Improved third-person camera
 
 ### Third Person Shooting: Zero
@@ -66,20 +50,20 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Why:** Steam whistle instruments
 
 ### Create Railways Navigator
-- **Version:** 1.20.1-beta-0.9.1-C6
+- **Version:** 0.10.1-beta+mc1.20.1-C6
 - **Why:** Train scheduling and passenger information
 
 ### Dragonlib
-- **Version:** 1.20.1-beta-3.0.26
-- **Why:** Dependency for Create Railways Navigator; 3.0.29 stops the game loading
+- **Version:** 3.1.0-beta.2+mc1.20.1
+- **Why:** Dependency for Create Railways Navigator. 3.0.29 stopped the game loading; 3.1.0-beta.2 works.
 
 ### Entity Texture Features
-- **Version:** 7.2.6
-- **Why:** Dependency for TFC Livestock Skins
+- **Version:** 7.2.9
+- **Why:** Entity texture support for resource packs. TFC Livestock Skins, the TFG optional mod that needs it, is not installed.
 
 ### Entity Model Features
-- **Version:** 3.3.12
-- **Why:** Dependency for TFC Livestock Skins
+- **Version:** 3.3.16
+- **Why:** Entity model support for resource packs; pairs with ETF.
 
 ### MidnightLib
 - **Version:** 1.9.2
@@ -93,10 +77,6 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 2.6.5-forge+mc1.20.1
 - **Why:** Custom player model support
 - **Note:** Needs `~/.ysm` read and mmap in the Prism AppArmor profile.
-
-### BlueMap
-- **Version:** 5.12-mc1.20-6
-- **Why:** 3D web-based map renderer for the server
 
 ### Cartography
 - **Source:** Modrinth
@@ -117,16 +97,8 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 2.1.1
 - **Why:** Ambient chime sounds
 
-### TFC Caelum
-- **Version:** 1.2
-- **Why:** TFC compatibility addon for Caelum
-
-### Caelum
-- **Version:** 1.20.1-2.0.0.0
-- **Why:** Sky/celestial mechanics mod
-
 ### Resourcify
-- **Version:** 1.8.7
+- **Version:** 1.8.8
 - **Why:** In-game resource pack manager
 
 ### DarkModeEverywhere
@@ -193,6 +165,33 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Mod Name
 - **Why:** Reason for removal
 -->
+
+### No Chat Reports
+- **Why:** The 0.13.19 pack does not ship it, so the 2.2.2 downgrade no longer applies.
+
+### Tom's Performant Storage
+- **Version:** 0.1.0+1.20.1
+- **Why:** Not re-added in 0.13.19. Its inventory scans cost TPS when crafting stacks, as the GTNH build did; Sophisticated Storage covers the role.
+
+### Tom's Simple Storage Mod
+- **Version:** 1.7.1
+- **Why:** Not re-added in 0.13.19; Sophisticated Storage covers networked storage.
+
+### Observable
+- **Version:** 4.4.2
+- **Why:** Not re-added in 0.13.19.
+
+### Caelum
+- **Version:** 1.20.1-2.0.0.0
+- **Why:** Not re-added in 0.13.19; TFG no longer lists it in the optional mods.
+
+### TFC Caelum
+- **Version:** 1.2
+- **Why:** Caelum compatibility addon; gone with Caelum.
+
+### BlueMap
+- **Version:** 5.12-mc1.20-6
+- **Why:** Removed by hand on 2026-12-13. The client does not need a web map; `bluemap/` and `config/bluemap/` remain.
 
 ### Streams Reflowing
 - **Version:** 2.17.5
