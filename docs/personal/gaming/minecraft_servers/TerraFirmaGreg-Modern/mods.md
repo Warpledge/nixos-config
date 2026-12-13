@@ -126,7 +126,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Source:** Modrinth
 - **Version:** 1.5.3-forge+mc1.20.1
 - **Why:** Solo companion and maid task system; cosmetic and homestead help, not part of TFG progression
-- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only.
+- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only. Touhou Little Maid Sophisticated is not added because it depends on Sophisticated Backpacks, which 0.13.20 is replacing with GregPacks.
 
 ### TFCMaid
 - **Source:** Modrinth
@@ -143,6 +143,31 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Source:** Modrinth
 - **Version:** 1.6.1-forge_47.4.10-1.20.1
 - **Why:** Lets maids operate Create hand cranks; SU output scales with favour.
+
+### Maid Useful Task
+- **Source:** CurseForge / GTO instance
+- **Version:** 1.4.2
+- **Why:** Adds logging, structure locating and PlayerRevive revival to maids.
+
+### Maid Storage Manager
+- **Source:** CurseForge / GTO instance
+- **Version:** 1.15.6
+- **Why:** Lets maids sort, store and retrieve items; keep networks small to avoid TPS cost.
+
+### Maid Storage Manager Extension
+- **Source:** CurseForge / GTO instance
+- **Version:** 1.4.5
+- **Why:** Adds patrols and Create compatibility to Maid Storage Manager.
+
+### Touhou Little Maid: Manager
+- **Source:** CurseForge / GTO instance
+- **Version:** 1.0.3-beta2-forge1.20.1
+- **Why:** Maid management UI.
+
+### Maid Always Follow
+- **Source:** CurseForge / GTO instance
+- **Version:** 1.0.2
+- **Why:** Keeps the maid close to the player.
 
 ---
 
