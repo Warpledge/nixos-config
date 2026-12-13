@@ -52,6 +52,9 @@ Added 2026-12-11.
   `1.20.1-forge`, commit `6043bfb`. `./gradlew build` passes and 101 tests pass;
   `omnicrafter-1.20.1-0.1.0.jar` is in TerraFirmaGreg's `mods/`. In-game untested: the
   drawer, mixins, keybind and EMI integration all need a session.
+- Browse round 11 (2026-12-13): picks `Q1A Q2A Q3C | extras: none`. AE dark wells
+  replace the green borders, a 16–32 px stepper sits in the header, counts show only
+  above 1, and the panel shadow is centred. Picks page `design/round11-browse-picks.html`.
 
 ## Steps left
 
