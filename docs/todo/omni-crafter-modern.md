@@ -58,8 +58,8 @@ Added 2026-12-11.
 - Amount round 12 (2026-12-13): picks `Q1A Q2A Q3C Q4C`, with the max number in
   MAX's tooltip. The header runs name and Browse, the amount, then the state line;
   the Shift 16 and Ctrl 64 hints sit in the − and + tooltips; MAX sets the chain's
-  limit; Craft is a progress pill in the view pane's corner; Browse counts draw over
-  the icons.
+  limit; clicking the number types an amount (Enter sets it, Esc cancels); Craft is a
+  progress pill in the view pane's corner; Browse counts draw over the icons.
   Picks page `design/round12-amount-picks.html`.
 
 ## Steps left
