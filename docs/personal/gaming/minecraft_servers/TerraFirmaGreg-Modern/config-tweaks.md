@@ -62,7 +62,7 @@ Server-side only; not applied to the client instance.
 
 Not re-applied to the 0.13.17 instance: DH moved from 3.0.2-b to 3.3.3 and the mod changed substantially. The keys still exist, but the values below are from the older version. The 0.13.17 pack config already has `distantGeneratorMode = "INTERNAL_SERVER"` and `enableAdaptiveTransferSpeed = true`; `noiseIntensity` and the cave-block list were left at the pack defaults pending testing. Chunky was removed on 2026-11-03: DH 3.3.3 crashed during worldgen with `ChunkyProvider.get`.
 
-DH 3.4.1 crashed TFC chunk generation on 2026-12-13 with `NullPointerException: Biome: 215` in `TFCBiomes.getExtensionOrThrow`. Downgraded to 3.2.0-b, the version TFG's optional mods page recommends; the 3.4.1 config is backed up as `config/DistantHorizons.toml.bak-2026-12-13-dh341`.
+DH 3.4.1 was suspected of the 2026-12-13 `NullPointerException: Biome: 215` crash, but DH 3.2.0-b crashed the same way. The cause was Streams Reflowing, which was removed; DH 3.4.1 was restored with its config from `config/DistantHorizons.toml.bak-2026-12-13-dh341`. The 3.2 config is kept as `config/DistantHorizons.toml.bak-2026-12-13-dh320`.
 
 ### Noise intensity
 - **Changed:** `noiseIntensity = "0.05"` → `"5.0"`
