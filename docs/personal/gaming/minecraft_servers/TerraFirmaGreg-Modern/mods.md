@@ -109,7 +109,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Source:** Modrinth
 - **Version:** 1.5.3-forge+mc1.20.1
 - **Why:** Solo companion and maid task system; cosmetic and homestead help, not part of TFG progression
-- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only. Touhou Little Maid Sophisticated is not added because it depends on Sophisticated Backpacks, which 0.13.20 is replacing with GregPacks.
+- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only. Touhou Little Maid Sophisticated is not added because it depends on Sophisticated Backpacks, which 0.13.20 is replacing with GregPacks. Maids are obtained early through a KubeJS spawn-egg recipe (wool cloth and copper), because the altar needs TFC diamond and opal; fairy spawns are off and taming uses `tfc:cake`. TFCMaid already rewrites TLM's altar recipes with TFC items.
 
 ### TFCMaid
 - **Source:** Modrinth
@@ -166,7 +166,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Omni Crafter
 - **Source:** own port, `~/Projects/omnicrafter-1201`, branch `1.20.1-forge` (2026-12-13)
 - **Version:** 1.20.1-0.1.0
-- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested.
+- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested. Second build centres text from Inter's real metrics, defaults Browse to craftable-only with a `SHORT ITEMS` toggle, and adds `/omnicrafter dump` for plan diagnostics.
 
 ---
 

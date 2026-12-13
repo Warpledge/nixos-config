@@ -132,3 +132,24 @@ Server-side only; not applied to the client instance.
 
 ### Minimap integration off
 - **Note:** `compat.minimap.toggle` leaves FTB Chunks, JourneyMap and Xaero all `false`, and `surfaceRockProspectRange` is `1` (default 24). GTCEu's Visual Prospecting only knows GT ore veins, and TFG generates TFC cluster veins, so enabling it would mark nothing. `worldgen.oreVeins.oreIndicators` is also `false`. Cartography covers the TFC side.
+
+---
+
+## `config/touhou_little_maid-common.toml`
+
+### Fairy spawns disabled
+- **Changed:** `MaidFairySpawnProbability = 70` to `0`
+- **Why:** 70 is close to a zombie's 100, so fairy maids swarmed every night. With them gone, altar power can only come from looted Power Points.
+
+### Taming item
+- **Changed:** `MaidTamedItem` and `MaidTemptationItem` from `minecraft:cake` to `tfc:cake`
+- **Why:** TFC replaces vanilla cake; `tfc:cake` is the craftable one.
+
+---
+
+## `kubejs/server_scripts/touhou_little_maid/recipes.js` (created)
+
+### Early maid spawn egg
+- **Recipe:** 8 `tfc:wool_cloth` around 1 `#forge:ingots/copper`.
+- **Why:** The altar needs TFC diamond, opal, fairy power and a red-wool multiblock, too late for a maid that helps with early forging. Wool cloth and copper are copper-age.
+- **Note:** The script lives in the instance, not the repo; KubeJS reloads it on a world restart. TFCMaid already rewrites TLM's altar recipes with TFC items.
