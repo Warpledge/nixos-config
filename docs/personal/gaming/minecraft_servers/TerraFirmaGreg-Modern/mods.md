@@ -166,7 +166,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Omni Crafter
 - **Source:** own port, `~/Projects/omnicrafter-1201`, branch `1.20.1-forge` (2026-12-13)
 - **Version:** 1.20.1-0.1.0
-- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested. Second build centres text from Inter's real metrics, defaults Browse to craftable-only with a `SHORT ITEMS` toggle, and adds `/omnicrafter dump` for plan diagnostics.
+- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested. Second build centres text from Inter's real metrics, defaults Browse to craftable-only with a `SHORT ITEMS` toggle, and adds `/omnicrafter dump` for plan diagnostics. Works on the Crafting Station (the pack's crafting table) and in the inventory; with the recipe book open it folds to its side tab on the book's left edge.
 
 ---
 
