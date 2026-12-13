@@ -1437,9 +1437,9 @@ The jar's sha256 matches the digest GitHub lists.
   The UI is English or Chinese, but the pack has no NotEnoughCharacters, so pinyin search
   does nothing, and the conversions only matter when searching Chinese names.
 - 1.3.3 builds against NEI 2.8.175 and GTNHLib 0.11.58, the 2.9.1 pair, and
-  BetterQuesting 3.8.94-GTNH; the instance runs NEI 2.8.176 and GTNHLib 0.12.14, so a
-  launch is the test. The release names no pack version. It shares the NEI search box with
-  Better Search.
+  BetterQuesting 3.8.94-GTNH; the instance runs NEI 2.8.176 and GTNHLib 0.12.14. It loads
+  into a world on 2.9.2 and the search box works, tested on 2026-12-13. The release names
+  no pack version. It shares the NEI search box with Better Search.
 - Config: `config/neiguess/neiguess.cfg`, and history and favorites in
   `config/neiguess/history.json`. Extra word lists go in `config/neiguess/lexicon/`.
 
@@ -1892,8 +1892,8 @@ jar is in `backups/replaced-mods/2026-12-12/`.
 
 **2026-12-13: NEI Guess 1.3.0 → 1.3.3, client only.** Adds regex pinyin search, a
 screenshot and Modrinth side metadata, and fixes the release workflow so missing artifacts
-can be recovered. It names no pack version; a launch is the test. The old jar is in
-`backups/replaced-mods/2026-12-13/`.
+can be recovered. It names no pack version and passed in-game testing on the same day. The
+old jar is in `backups/replaced-mods/2026-12-13/`.
 
 ## Left out until their author ships a 2.9 build
 
