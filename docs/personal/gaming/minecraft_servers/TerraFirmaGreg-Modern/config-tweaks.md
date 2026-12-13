@@ -62,6 +62,8 @@ Server-side only; not applied to the client instance.
 
 Not re-applied to the 0.13.17 instance: DH moved from 3.0.2-b to 3.3.3 and the mod changed substantially. The keys still exist, but the values below are from the older version. The 0.13.17 pack config already has `distantGeneratorMode = "INTERNAL_SERVER"` and `enableAdaptiveTransferSpeed = true`; `noiseIntensity` and the cave-block list were left at the pack defaults pending testing. Chunky was removed on 2026-11-03: DH 3.3.3 crashed during worldgen with `ChunkyProvider.get`.
 
+DH 3.4.1 crashed TFC chunk generation on 2026-12-13 with `NullPointerException: Biome: 215` in `TFCBiomes.getExtensionOrThrow`. Downgraded to 3.2.0-b, the version TFG's optional mods page recommends; the 3.4.1 config is backed up as `config/DistantHorizons.toml.bak-2026-12-13-dh341`.
+
 ### Noise intensity
 - **Changed:** `noiseIntensity = "0.05"` → `"5.0"`
 - **Why:** Default reset by DH update; restored prior value for better LOD texture detail.

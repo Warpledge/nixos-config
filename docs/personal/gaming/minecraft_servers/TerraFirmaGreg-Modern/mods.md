@@ -47,8 +47,8 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Why:** Traversal — ride chains/ropes as ziplines
 
 ### Distant Horizons
-- **Version:** 3.3.3
-- **Why:** LOD rendering for extended view distances without performance cost
+- **Version:** 3.2.0-b (downgraded from 3.4.1 on 2026-12-13)
+- **Why:** LOD rendering for extended view distances without performance cost. DH 3.4.1 crashed TFC chunk generation with `Biome: 215`; 3.2 is the version TFG's optional mods page recommends.
 
 ### Better Climbing
 - **Version:** 3
