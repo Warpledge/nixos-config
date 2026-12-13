@@ -196,8 +196,11 @@ full workflow. The short version:
 4. Save it in the project's `design/round<N>-<topic>-picks.html` when the project has
    a `design/` folder; otherwise `/tmp/opencode/picks/<project>-round<N>.html` and do
    not commit it unless asked.
-5. Load the `browser` skill and open it with `browser.tabs.open({path})`. If the
-   browser tool is unavailable, print the absolute path and ask the user to open it.
+5. Load the `browser` skill. It only opens files inside the opencode workspace.
+   Open a workspace `design/` page with `browser.tabs.open({path})`; for `/tmp` or
+   an outside-project page, serve its folder on localhost
+   (`python3 -m http.server <port> --bind 127.0.0.1 --directory <folder>`) and open
+   the URL. Stop the server after. If the browser is unavailable, print the path.
 6. After the user pastes the picks, record the one line in the project's design note
    or the current todo, implement exactly those options, run or screenshot the result,
    and compare it with the page.
@@ -684,6 +687,8 @@ sessions.
 - Omni Crafter/Omni Utilities: `./gradlew clean` deletes the decompiled sources.
 - Picks pages: copy `design-picks/TEMPLATE.html`; do not start from a blank page.
 - claude.ai artifact links may not open here; use the local `design/` picks pages.
+- Picks pages stay out of the repo; serve `/tmp` pages over localhost.
+- Embedded browser blocks clipboard writes; use the textarea execCommand fallback.
 
 ## Keeping this file current
 

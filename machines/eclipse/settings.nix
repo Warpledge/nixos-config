@@ -153,6 +153,8 @@
       claude.statusLine = false;
       claude.mods.fileTree = false;
       localAi.default = null;
+      claude.skills.designPicks = "on";
+      claude.skillModels.designPicks = null;
     };
   };
 

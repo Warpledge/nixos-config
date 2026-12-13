@@ -292,23 +292,43 @@
     sync();
     render();
     out();
+    $("#copy").textContent = "Copy picks";
   });
 
   $("#copy").addEventListener("click", function () {
+    const button = this;
     const text = $("#out").textContent;
-    const done = () => { this.textContent = "Copied"; setTimeout(() => { this.textContent = "Copy picks"; }, 1500); };
-    const fallback = () => {
+    const done = () => { button.textContent = "Copied"; setTimeout(() => { button.textContent = "Copy picks"; }, 1500); };
+    const manual = () => {
       const r = document.createRange();
       r.selectNodeContents($("#out"));
       const s = getSelection();
       s.removeAllRanges();
       s.addRange(r);
-      this.textContent = "Selected, copy it";
+      button.textContent = "Selected, press Ctrl+C";
     };
-    try {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } catch (e) {
-      fallback();
+    // A hidden textarea plus execCommand works in embedded browsers where the
+    // async Clipboard API is denied. The click is the user gesture it needs.
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "0";
+    area.style.left = "0";
+    area.style.width = "1px";
+    area.style.height = "1px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+    document.body.removeChild(area);
+    if (copied) { done(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, manual);
+    } else {
+      manual();
     }
   });
 

@@ -46,12 +46,19 @@ them as data URIs or simple labelled blocks in the subject's palette.
 ## Save and open
 
 - Project has `design/`: `design/round<N>-<topic>-picks.html`, the next free
-  round number.
-- No `design/`: `/tmp/opencode/picks/<project>-round<N>.html`. Do not commit that
-  file unless the user asks.
-- Load the `browser` skill, then open it with `browser.tabs.open({path})`. If the
-  browser tool is unavailable, print the absolute path and ask the user to open
-  it.
+  round number. Projects outside this repo keep their own `design/` folder.
+- No `design/`: `/tmp/opencode/picks/<project>-round<N>.html`. Do not put the
+  page inside the repo to preview it, and do not commit it unless the user asks.
+- The in-app browser only opens files inside the opencode workspace. A project's
+  `design/` folder outside it, or `/tmp/opencode/picks`, is not a workspace file.
+  A `design/` page inside the workspace opens directly with
+  `browser.tabs.open({path})`. For `/tmp` or an outside project, serve the folder
+  on localhost and open the URL:
+  `python3 -m http.server <port> --bind 127.0.0.1 --directory <folder>`, then
+  `browser.tabs.open({url: "http://127.0.0.1:<port>/<file>"})`.
+- Load the `browser` skill before the first browser call. Stop the local server
+  once the picks are in. If the browser tool is unavailable, print the absolute
+  path and ask the user to open it.
 - Keep the page open while the user picks. When they paste the line, read it
   back before implementing.
 
