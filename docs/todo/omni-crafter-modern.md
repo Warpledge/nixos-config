@@ -68,6 +68,12 @@ Added 2026-12-11.
   each mod's section. Search takes `@mod`, `$tag`, `#tooltip` and `-term`. SHORT
   ITEMS and its scan are gone; the craftable count sits on the bottom line.
   Picks page `design/round13-browse-picks.html`.
+- Browse round 14 (2026-12-13): picks `Q1B Q2A Q3A`. Browse owns the whole panel
+  (no target/amount cards, no raw materials or history). Search and categories are
+  pill cards, each with its control at the right; sections get a colour per mod,
+  a chevron, collapse on click and pin in their own strip above the grid; the sort
+  pill is labelled NEI / AMT / NAME / MOD. Picks page
+  `design/round14-browse-fill-picks.html`.
 
 ## Steps left
 
