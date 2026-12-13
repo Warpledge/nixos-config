@@ -82,7 +82,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Source:** Modrinth
 - **Version:** 0.5.3-beta
 - **Why:** TFC map with rock, temperature and rainfall layers, plus ore discovery tracking. Clicking or breaking a surface nugget marks its cluster, which is how TFG's TFC vein indicators appear. It does not reveal buried veins.
-- **Note:** Needs Blaze Map. Tracks only `tfc:ore/small_*` blocks; `tfc:deposit/*` surface rocks and exposed vein ore blocks are not registered, and discoveries show only on the Geology map type (the world map defaults to Aerial View). FancyMenu stops its layer buttons showing as selected, which is cosmetic. Last built 2025-02; it initializes cleanly against tfc 3.2.28.
+- **Note:** Needs Blaze Map. Tracks only `tfc:ore/small_*` blocks; `tfc:deposit/*` surface rocks and exposed vein ore blocks are not registered, and discoveries show only on the Geology map type (the world map defaults to Aerial View). Verified marking small ores on 2026-12-13. FancyMenu stops its layer buttons showing as selected, which is cosmetic. Last built 2025-02; it initializes cleanly against tfc 3.2.28.
 
 ### Blaze Map
 - **Source:** Modrinth

@@ -2,7 +2,7 @@
 
 Config file changes made to the base pack. Organized by file.
 
-Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On the 0.13.19 instance the lithium, Create Connected, Sodium Extras and GTCEu values are in place; the Zipline and Reconnectible Chains files appear only after the first launch with those mods.
+Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On the 0.13.19 instance the lithium, Create Connected, Sodium Extras, GTCEu, Zipline and Reconnectible Chains values are in place.
 
 ---
 
@@ -14,13 +14,13 @@ Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On t
 - **Why:** Reason
 -->
 
-## `config/zipline.json` *(created — did not exist on server)*
+## `config/zipline.json`
 
 ### Durability disabled
-- **Changed:** `consumeDurability: false` (explicit — was already the hardcoded default)
+- **Changed:** `consumeDurability: true` → `false`
 - **Why:** Prevent zipline items from degrading with use.
-- **Note:** `snapRadius` (auto-attach) = 2.0 blocks, `clickReach` (right-click attach) = 3.0 blocks.
-- **State:** The 0.13.19 instance has no `config/zipline.json` until Zipline 1.3.0 runs once. Recreate these values after the first launch; 1.3.0 still uses the same keys.
+- **Note:** `snapRadius` (auto-attach) = 2.0 blocks, `clickReach` (right-click attach) = 3.0 blocks; both match the defaults.
+- **State:** Zipline 1.3.0 generates the file with `consumeDurability = true` (the old build defaulted to false); set to false on 2026-12-13. Backup at `config/zipline.json.bak-2026-12-13`.
 
 ---
 
@@ -30,7 +30,7 @@ Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On t
 - **Changed:** `maxChainRange = 32` → `128`
 - **Why:** Default 32 blocks too short for zipline setups over long distances.
 - **Re-applied:** 2026-11-03 on the 0.13.17 instance; the 0.13.7 pack update had reset it to 32. Reconnectible Chains 2.2.5 still reads `maxChainRange` (limit 512) and adds `showRangeWarningHud`, which keeps its default.
-- **State:** The 0.13.19 instance has no `config/connectiblechains.toml` until the mod runs once. Re-apply 128 after the first launch.
+- **State:** Reconnectible Chains 2.2.5 generated the 0.13.19 file with 32 on 2026-12-13; set to 128. Backup at `config/connectiblechains.toml.bak-2026-12-13`.
 
 ---
 
