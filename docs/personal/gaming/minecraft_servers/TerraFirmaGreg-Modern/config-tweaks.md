@@ -108,23 +108,23 @@ Server-side only; not applied to the client instance.
 ## `config/lithium.properties` (Radium)
 
 ### POI mixin disabled
-- **Note:** `mixin.ai.poi=false` was already present. This is the Radium/Canary fix for the Valkyrien Skies `MixinPOIManager` crash.
+- **Note:** `mixin.ai.poi=false` was already present in the pack config and is left alone. It was the Radium/Canary fix for the Valkyrien Skies `MixinPOIManager` crash; the VS stack is no longer installed.
 
 ---
 
 ## `config/create_connected-common.toml`
 
 ### Redstone link wildcard
-- **Changed:** `redstone_link_wildcard = true` to `false`
-- **Why:** Required for redstone links and flap bearings to work on Valkyrien Skies ships.
+- **Changed:** `redstone_link_wildcard = true` to `false` for Valkyrien Skies ships.
+- **Reverted:** 2026-12-13, back to `true`. The VS stack is gone, so the pack default returns.
 
 ---
 
 ## `config/sodiumextras-client.toml`
 
 ### Block entity distance culling
-- **Changed:** `[embeddiumextras.performance.distanceCulling.tileEntities] enable = true` to `false`
-- **Why:** Valkyrien Skies has no compatibility with max block entity distance culling; ships render incorrectly with it enabled.
+- **Changed:** `[embeddiumextras.performance.distanceCulling.tileEntities] enable = false` for Valkyrien Skies ships.
+- **Reverted:** 2026-12-13, back to `true`. The VS stack is gone, so the pack default returns.
 
 ---
 

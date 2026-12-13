@@ -193,6 +193,10 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 5.12-mc1.20-6
 - **Why:** Removed by hand on 2026-12-13. The client does not need a web map; `bluemap/` and `config/bluemap/` remain.
 
+### Valkyrien Skies stack (VS2, Clockwork, Kelvin)
+- **Versions:** 2.4.11, 0.5.7.2, 0.5.2
+- **Why:** Physics ship sandbox with no TFC progression role. It was not the Biome 215 crash cause, but it stays out as low value and high risk. Jars are in `/tmp/opencode/tfg-removed/`; its config changes were reverted on 2026-12-13.
+
 ### Streams Reflowing
 - **Version:** 2.17.5
 - **Why:** Crashed TFC chunk generation on 2026-12-13 with `NullPointerException: Biome: 215` in `TFCBiomes.getExtensionOrThrow`. DH 3.2 crashed the same way with Streams present, so Streams was the cause. Jar moved to `/tmp/opencode/tfg-removed/`.
