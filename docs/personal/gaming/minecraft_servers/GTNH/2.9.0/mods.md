@@ -29,7 +29,6 @@ Do not add these: the pack carries its own copy.
 | EZStorage | 1.8.4 | B | parked on 2026-12-06 with 1.8.4 installed, because 1.8.5 shipped without a changelog; builds against GTNHLib 0.11.52, NEI 2.8.158 |
 | Programmable Hatches | 0.2.1p14-beta | B | p14 (2026-12-12) fixes the cover-setting StackOverflowError disconnect, saves P2P cover settings with the machine and lists furnace and microwave smelting recipes in the pattern generator; p13 (2026-12-05) adds a Russian translation and fixes the chance pattern toolkit icon; p12 (2026-12-02) rebuilds for 2.9.2 and adds GT-Never-Reset 2-in-1 terminal support, and p9 fixes a Crafting Dumper stall on item-and-essentia patterns. v0.3.0p1-beta is the 2.10 daily line: it needs AE2-NH and says it does not work on 2.9.x |
 | NH-Utilities | 1.7.0 | B | commit "Fit 29x" |
-| YesSteveModel Unofficial | 3.1 | B | [czqwq fork](https://github.com/czqwq/YesSteveModel-Unofficial); 3.1 (2026-11-20) fixes the settings menu; 3.0's `dependencies.gradle` sets `gtnhVersion = "2.9.0"`, and its one commit says "Fix Amim system"; 2.9 added the preview setting's entrance and fixed the math parser, 2.6 fixed the animation loop and 2.7 restored the animation storage system, 2.5 disabled the lighting map |
 | MineMenu | 1.2.0.B44 | C | latest on Modrinth, 2025-12-07 |
 | FPS Reducer | 1.10.3 | C | latest, 2023-09-06 |
 
@@ -1044,8 +1043,9 @@ pickup notices. Its jar and config are in `backups/removed-mods/2026-11-17/`.
 Vintage Resourcify lists `forgelin-legacy` as required. It has the same `forgelin` mod id
 as the pack's `forgelin-2.0.3-GTNH.jar`, so it was left out and runs on the pack's copy.
 
-Right Proper GUI Scale 2.1.1 is also on the client. It keeps the scale as a decimal in
-`options.txt` (`guiScale:3.5`, between vanilla's 3 and 4) and applies a change when the
+Right Proper GUI Scale 2.1.1 was also on the client at the time and did not come into the
+Omni instance; its source entry was dropped on 2026-12-13. It keeps the scale as a decimal
+in `options.txt` (`guiScale:3.5`, between vanilla's 3 and 4) and applies a change when the
 settings screen closes, so it can look like nothing happened. `/guiscale` sets it in game.
 
 Neo ECO AE Extension 7.3.13 is on the client (2026-11-17), on trial since
@@ -1419,9 +1419,11 @@ eclipse's debug server and legion. It is side B, so every side needs the same ja
 
 ## NEI Guess, added on 2026-11-17
 
-`neiguess-1.3.0.jar` (1.3.0, 2026-12-12) is on the client only. It is side C; the server
-needs nothing. 1.2 changed the mixin priority to fix 1.1's `GuiSelectWorld` crash, and
-1.3.0 swaps the pinyin search backend. The jar's sha256 matches the digest GitHub lists.
+`neiguess-1.3.3.jar` (1.3.3, 2026-12-13) is on the client only. It is side C; the server
+needs nothing. 1.2 changed the mixin priority to fix 1.1's `GuiSelectWorld` crash, 1.3.0
+swapped the pinyin search backend, and 1.3.3 adds regex pinyin search, a screenshot and
+Modrinth side metadata and fixes the release workflow that recovers missing artifacts.
+The jar's sha256 matches the digest GitHub lists.
 
 - A suggestion panel for the NEI search box, in the style of a browser address bar:
   favorites, recent searches merged with NEI's own history, items needed by recently
@@ -1434,9 +1436,9 @@ needs nothing. 1.2 changed the mixin priority to fix 1.1's `GuiSelectWorld` cras
   pinyin search through NotEnoughCharacters, and typo correction such as 钻石搞 to 钻石镐.
   The UI is English or Chinese, but the pack has no NotEnoughCharacters, so pinyin search
   does nothing, and the conversions only matter when searching Chinese names.
-- 1.0 was built against NEI 2.8.155, GTNHLib 0.11.52, GTNHExtLib 1.0.5 and BetterQuesting
-  3.8.92-GTNH; the instance runs NEI 2.8.171, GTNHLib 0.12.14, GTNHExtLib 1.0.5 and the
-  same BetterQuesting. The release is from after 2.9.0. It shares the NEI search box with
+- 1.3.3 builds against NEI 2.8.175 and GTNHLib 0.11.58, the 2.9.1 pair, and
+  BetterQuesting 3.8.94-GTNH; the instance runs NEI 2.8.176 and GTNHLib 0.12.14, so a
+  launch is the test. The release names no pack version. It shares the NEI search box with
   Better Search.
 - Config: `config/neiguess/neiguess.cfg`, and history and favorites in
   `config/neiguess/history.json`. Extra word lists go in `config/neiguess/lexicon/`.
@@ -1887,6 +1889,11 @@ Programmable Hatches; back up the world before the server loads it.
 **2026-12-12: NEI Guess 1.2.4 → 1.3.0, client only.** The release swaps the pinyin search
 backend and has no other notes; it names no pack version, so a launch is the test. The old
 jar is in `backups/replaced-mods/2026-12-12/`.
+
+**2026-12-13: NEI Guess 1.3.0 → 1.3.3, client only.** Adds regex pinyin search, a
+screenshot and Modrinth side metadata, and fixes the release workflow so missing artifacts
+can be recovered. It names no pack version; a launch is the test. The old jar is in
+`backups/replaced-mods/2026-12-13/`.
 
 ## Left out until their author ships a 2.9 build
 
