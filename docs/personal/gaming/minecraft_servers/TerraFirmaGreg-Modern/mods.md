@@ -122,6 +122,23 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 1.20.1-1.2.5
 - **Why:** Dark mode UI theming for menus and interfaces
 
+### Touhou Little Maid
+- **Source:** Modrinth
+- **Version:** 1.5.3-forge+mc1.20.1
+- **Why:** Solo companion and maid task system; cosmetic and homestead help, not part of TFG progression
+- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only.
+
+### TFCMaid
+- **Source:** Modrinth
+- **Version:** 1.0.3-forge-1.20.1
+- **Why:** TFC compatibility layer for Touhou Little Maid; adds TFC farming, animal chores and feeding/drinking
+- **Note:** In development; some TFC tasks are still missing.
+
+### Maid Please Help Me Forge
+- **Source:** CurseForge
+- **Version:** 0.1.6-1.20.1
+- **Why:** Lets maids forge on the TFC anvil; beta addon.
+
 ---
 
 ## Removed Mods

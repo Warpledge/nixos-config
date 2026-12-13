@@ -135,7 +135,7 @@
         "948740" = {launchOptions = "nix-vn-1080p %command%";};
         "1698960" = {launchOptions = "";};
         "2694490" = {
-          launchOptions = "PROTON_FSR4_UPGRADE=1 PROTON_XESS_UPGRADE=1 PROTON_FSR4_INDICATOR=1 %command%";
+          launchOptions = "PROTON_FSR4_UPGRADE=1 PROTON_XESS_UPGRADE=1 %command%";
           proton = "Proton-GE Latest";
         };
         "3469850" = {launchOptions = "nix-rpgm %command%";};
@@ -155,6 +155,7 @@
       localAi.default = null;
       claude.skills.designPicks = "on";
       claude.skillModels.designPicks = null;
+      gaming.pathOfBuilding = true;
     };
   };
 
