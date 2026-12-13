@@ -2,7 +2,7 @@
 
 Config file changes made to the base pack. Organized by file.
 
-Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On the 0.13.19 instance the lithium, Create Connected, Sodium Extras, GTCEu, Zipline and Reconnectible Chains values are in place.
+Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On the 0.13.19 and 0.13.20 instances the lithium, Create Connected, Sodium Extras, GTCEu, Zipline and Reconnectible Chains values are in place.
 
 ---
 
