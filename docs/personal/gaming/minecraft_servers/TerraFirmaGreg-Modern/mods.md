@@ -17,6 +17,11 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 1.20.1-v2.2.2 (downgraded from 2.2.3)
 - **Why:** 2.2.3 crashed at the pause screen with `NCRCore.getProvider()` null; 2.2.2 is what the 0.12.5/0.13.7 instance ran.
 
+### Omni Utilities
+- **Source:** Local build (`~/Projects/omniutilities-modern`)
+- **Version:** 1.20.1-0.1.0
+- **Why:** Port of the GTNH trash slot for TFG. It shares the Omni Utilities name but only adds the trash slot; preferred over the CurseForge Trash Slot, which is not installed.
+
 ### Tom's Performant Storage
 - **Version:** 0.1.0+1.20.1
 - **Why:** Performance-oriented storage solution
@@ -168,6 +173,11 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Source:** CurseForge / GTO instance
 - **Version:** 1.0.2
 - **Why:** Keeps the maid close to the player.
+
+### Omni Utilities (trash only)
+- **Source:** own build, `~/Projects/omniutilities-modern` (port of the GTNH mod's trash, 2026-12-13)
+- **Version:** 1.20.1-0.1.0
+- **Why:** Trash slot on the inventory with auto-trash filter, timed recovery and a valuables check. Needed on the server too; the 0.12.5 server on legion doesn't have it yet. Settings in `config/omniutilities-client.toml` and the world's `serverconfig/omniutilities-server.toml`.
 
 ---
 
