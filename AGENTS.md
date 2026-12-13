@@ -37,6 +37,12 @@ fixes. Use max thinking for planning, multi-file changes, architecture, hard
 debugging, API design and visual or design decisions. Do not spend max thinking on a
 simple read or a one-line edit.
 
+**Subagent thinking.** Match a subagent's thinking level to its task, not to the
+session's. Give a new project, a multi-file change, architecture, hard debugging or a
+broad audit the max variant; a scoped fix, a single lookup or a log read gets high.
+Look the exact id up with the `opencode.models` tool and pass it as
+`provider/model#variant`; never guess it. Say which level you set when you launch it.
+
 **Context discipline.** Start a todo list for any task with more than two steps.
 After every five or so tool calls, reread the todo list and the user's request. Trim
 output at the source (`| tail -n 30`, `| grep`). Use a subagent for a long log or a
