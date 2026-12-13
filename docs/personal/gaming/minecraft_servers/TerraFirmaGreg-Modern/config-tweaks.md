@@ -14,23 +14,23 @@ Client configs were re-applied to the fresh 0.13.17 instance on 2026-11-03. On t
 - **Why:** Reason
 -->
 
-## `config/zipline.json`
+## `config/zipline.json` (removed with Zipline)
 
 ### Durability disabled
 - **Changed:** `consumeDurability: true` → `false`
 - **Why:** Prevent zipline items from degrading with use.
 - **Note:** `snapRadius` (auto-attach) = 2.0 blocks, `clickReach` (right-click attach) = 3.0 blocks; both match the defaults.
-- **State:** Zipline 1.3.0 generates the file with `consumeDurability = true` (the old build defaulted to false); set to false on 2026-12-13. Backup at `config/zipline.json.bak-2026-12-13`.
+- **State:** Zipline was removed on 2026-12-13: TFC has no iron chain and the custom chains did not satisfy it. The config moved to `/tmp/opencode/tfg-removed/config/`.
 
 ---
 
-## `config/connectiblechains.toml`
+## `config/connectiblechains.toml` (removed with Reconnectible Chains)
 
 ### Max chain range
 - **Changed:** `maxChainRange = 32` → `128`
 - **Why:** Default 32 blocks too short for zipline setups over long distances.
 - **Re-applied:** 2026-11-03 on the 0.13.17 instance; the 0.13.7 pack update had reset it to 32. Reconnectible Chains 2.2.5 still reads `maxChainRange` (limit 512) and adds `showRangeWarningHud`, which keeps its default.
-- **State:** Reconnectible Chains 2.2.5 generated the 0.13.19 file with 32 on 2026-12-13; set to 128. Backup at `config/connectiblechains.toml.bak-2026-12-13`.
+- **State:** Removed on 2026-12-13 with Zipline; the config moved to `/tmp/opencode/tfg-removed/config/`.
 
 ---
 
@@ -142,8 +142,8 @@ Server-side only; not applied to the client instance.
 - **Why:** 70 is close to a zombie's 100, so fairy maids swarmed every night. With them gone, altar power can only come from looted Power Points.
 
 ### Taming item
-- **Changed:** `MaidTamedItem` and `MaidTemptationItem` from `minecraft:cake` to `tfc:cake`
-- **Why:** TFC replaces vanilla cake; `tfc:cake` is the craftable one.
+- **Changed:** `MaidTamedItem` and `MaidTemptationItem` from `minecraft:cake` to `#tfc:foods`
+- **Why:** A TFC cake is a costly farm-and-bake job; any TFC food tames instead. The tag is read as a tag because of the `#` prefix.
 
 ---
 
@@ -151,5 +151,13 @@ Server-side only; not applied to the client instance.
 
 ### Early maid spawn egg
 - **Recipe:** 8 `tfc:wool_cloth` around 1 `#forge:ingots/copper`.
-- **Why:** The altar needs TFC diamond, opal, fairy power and a red-wool multiblock, too late for a maid that helps with early forging. Wool cloth and copper are copper-age.
+- **Why:** The altar needs Power Points and a red-wool multiblock, too late for a maid that helps with early forging. Wool cloth and copper are copper-age.
 - **Note:** The script lives in the instance, not the repo; KubeJS reloads it on a world restart. TFCMaid already rewrites TLM's altar recipes with TFC items.
+
+---
+
+## `kubejs/data/touhou_little_maid/tags/blocks/altar_torii.json` (created)
+
+### Red alabaster as torii blocks
+- **Values:** `tfc:alabaster/raw/red`, `tfc:alabaster/bricks/red`, `tfc:alabaster/polished/red`.
+- **Why:** TLM's altar structure uses oak logs and red wool only as placeholders and checks the world against tags. Pillars already accept `#minecraft:logs`, which carries every TFC log; this tag gives the torii a TFC red block. The altar still needs Power Points, which now come from chest and fishing loot.

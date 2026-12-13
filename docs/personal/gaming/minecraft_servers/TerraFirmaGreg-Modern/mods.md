@@ -17,14 +17,6 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 0.2.10-1.20.1-forge
 - **Why:** Block improvements/additions
 
-### Reconnectible Chains
-- **Version:** 2.2.5
-- **Why:** Allows chain blocks to connect and hang decoratively
-
-### Zipline
-- **Version:** 1.3.0
-- **Why:** Traversal — ride chains/ropes as ziplines
-
 ### Distant Horizons
 - **Version:** 3.4.1
 - **Why:** LOD rendering for extended view distances without performance cost. DH was suspected of the 2026-12-13 `Biome: 215` crash, but 3.2.0-b crashed the same way; the cause was Streams Reflowing. Restored 3.4.1.
@@ -101,15 +93,11 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 1.8.8
 - **Why:** In-game resource pack manager
 
-### DarkModeEverywhere
-- **Version:** 1.20.1-1.2.5
-- **Why:** Dark mode UI theming for menus and interfaces
-
 ### Touhou Little Maid
 - **Source:** Modrinth
 - **Version:** 1.5.3-forge+mc1.20.1
 - **Why:** Solo companion and maid task system; cosmetic and homestead help, not part of TFG progression
-- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only. Touhou Little Maid Sophisticated is not added because it depends on Sophisticated Backpacks, which 0.13.20 is replacing with GregPacks. Maids are obtained early through a KubeJS spawn-egg recipe (wool cloth and copper), because the altar needs TFC diamond and opal; fairy spawns are off and taming uses `tfc:cake`. TFCMaid already rewrites TLM's altar recipes with TFC items.
+- **Note:** No 1.20.1 GregTech maid addon exists; GTMaid and TLMNotHard are 1.12.2 GTNH only. Touhou Little Maid Sophisticated is not added because it depends on Sophisticated Backpacks, which 0.13.20 is replacing with GregPacks. Maids are obtained early through a KubeJS spawn-egg recipe (wool cloth and copper); fairy spawns are off and any `#tfc:foods` item tames. The altar is buildable with TFC logs and red alabaster through tags, but its recipes still need Power Points, which now come from chest and fishing loot. TFCMaid already rewrites TLM's altar recipes with TFC items.
 
 ### TFCMaid
 - **Source:** Modrinth
@@ -166,7 +154,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Omni Crafter
 - **Source:** own port, `~/Projects/omnicrafter-1201`, branch `1.20.1-forge` (2026-12-13)
 - **Version:** 1.20.1-0.1.0
-- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested. Second build centres text from Inter's real metrics, defaults Browse to craftable-only with a `SHORT ITEMS` toggle, and adds `/omnicrafter dump` for plan diagnostics. Works on the Crafting Station (the pack's crafting table) and in the inventory; with the recipe book open it folds to its side tab on the book's left edge.
+- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested. Second build centres text from Inter's real metrics, defaults Browse to craftable-only with a `SHORT ITEMS` toggle, and adds `/omnicrafter dump` for plan diagnostics. Works on the Crafting Station (the pack's crafting table) and in the inventory; with the recipe book open it folds to its side tab on the book's left edge. Third build makes Browse amount-aware and follow the open menu's slots, batches the drawer's draws for the tree view, and hides SHORT ITEMS when the inventory has no stake in them.
 
 ---
 
@@ -176,6 +164,24 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Mod Name
 - **Why:** Reason for removal
 -->
+
+### Zipline
+- **Version:** 1.3.0
+- **Why:** Needs a chain item the pack does not have; neither vanilla nor custom chains worked. Jar and config in `/tmp/opencode/tfg-removed/`.
+
+### Reconnectible Chains
+- **Version:** 2.2.5
+- **Why:** TFC has no iron chain, and its custom chains did not satisfy Zipline; removed with it. Jar and config in `/tmp/opencode/tfg-removed/`.
+
+### DarkModeEverywhere
+- **Version:** 1.20.1-1.2.5
+- **Why:** Its darkening breaks text contrast in many mod GUIs. Jar and config in `/tmp/opencode/tfg-removed/`.
+
+### Better Combat and Simply Swords
+- **Why:** Removed during playtesting to keep the combat and animation stack simple; TACZ and the rest of the pack do not need them.
+
+### Effortless Building Expanded and Placement Fix
+- **Why:** Its placement modes bypass block physics and mining restrictions, which breaks TFC progression.
 
 ### No Chat Reports
 - **Why:** The 0.13.19 pack does not ship it, so the 2.2.2 downgrade no longer applies.
