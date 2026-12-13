@@ -17,11 +17,6 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 1.20.1-v2.2.2 (downgraded from 2.2.3)
 - **Why:** 2.2.3 crashed at the pause screen with `NCRCore.getProvider()` null; 2.2.2 is what the 0.12.5/0.13.7 instance ran.
 
-### Omni Utilities
-- **Source:** Local build (`~/Projects/omniutilities-modern`)
-- **Version:** 1.20.1-0.1.0
-- **Why:** Port of the GTNH trash slot for TFG. It shares the Omni Utilities name but only adds the trash slot; preferred over the CurseForge Trash Slot, which is not installed.
-
 ### Tom's Performant Storage
 - **Version:** 0.1.0+1.20.1
 - **Why:** Performance-oriented storage solution
@@ -103,6 +98,17 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 5.12-mc1.20-6
 - **Why:** 3D web-based map renderer for the server
 
+### Cartography
+- **Source:** Modrinth
+- **Version:** 0.5.3-beta
+- **Why:** TFC map with rock, temperature and rainfall layers, plus ore discovery tracking. Clicking or breaking a surface nugget marks its cluster, which is how TFG's TFC vein indicators appear. It does not reveal buried veins.
+- **Note:** Needs Blaze Map. FancyMenu stops its layer buttons showing as selected, which is cosmetic. Last built 2025-02, so loading it against TFG's tfc 3.2.28 is the test.
+
+### Blaze Map
+- **Source:** Modrinth
+- **Version:** 0.7.5-beta
+- **Why:** Map backend Cartography needs. Turn its own minimap off with `/blazemap minimap off` to keep Xaero's.
+
 ### Create: Extra Gauges
 - **Version:** 2.0.7
 - **Why:** Additional gauges and displays for Create machinery
@@ -177,7 +183,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Omni Utilities (trash only)
 - **Source:** own build, `~/Projects/omniutilities-modern` (port of the GTNH mod's trash, 2026-12-13)
 - **Version:** 1.20.1-0.1.0
-- **Why:** Trash slot on the inventory with auto-trash filter, timed recovery and a valuables check. Needed on the server too; the 0.12.5 server on legion doesn't have it yet. Settings in `config/omniutilities-client.toml` and the world's `serverconfig/omniutilities-server.toml`.
+- **Why:** Trash slot on the inventory with auto-trash filter, timed recovery and a valuables check; preferred over the CurseForge Trash Slot, which is not installed. Tested in singleplayer 2026-12-13. Needed on the server too; the 0.12.5 server on legion doesn't have it yet. Settings in `config/omniutilities-client.toml` and the world's `serverconfig/omniutilities-server.toml`.
 
 ---
 

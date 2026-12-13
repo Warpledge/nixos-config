@@ -121,3 +121,10 @@ Server-side only; not applied to the client instance.
 ### Block entity distance culling
 - **Changed:** `[embeddiumextras.performance.distanceCulling.tileEntities] enable = true` to `false`
 - **Why:** Valkyrien Skies has no compatibility with max block entity distance culling; ships render incorrectly with it enabled.
+
+---
+
+## `config/gtceu.yaml`
+
+### Minimap integration off
+- **Note:** `compat.minimap.toggle` leaves FTB Chunks, JourneyMap and Xaero all `false`, and `surfaceRockProspectRange` is `1` (default 24). GTCEu's Visual Prospecting only knows GT ore veins, and TFG generates TFC cluster veins, so enabling it would mark nothing. `worldgen.oreVeins.oreIndicators` is also `false`. Cartography covers the TFC side.
