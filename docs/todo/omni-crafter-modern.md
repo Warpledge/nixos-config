@@ -2,8 +2,8 @@
 
 **Goal:** a modern version of Omni Crafter (the 1.7.10 GTNH crafting overlay, called
 Craft Chain until 2026-12-11), so its chain planning and crafting from inventory work in
-GregTech packs on current Minecraft. NeoForge 1.21.1 comes first; a 1.20.1 Forge build
-for GregTech Odyssey comes later from the same codebase. The port is also a UX overhaul:
+GregTech packs on current Minecraft. NeoForge 1.21.1 came first; the 1.20.1 Forge port
+now runs in TerraFirmaGreg and serves GregTech Odyssey too. The port is also a UX overhaul:
 the 1.7.10 version works, but it fights the inventory, it has to be closed to reach
 things, and a new player needs it explained.
 
@@ -48,6 +48,10 @@ Added 2026-12-11.
   "Made 1 Air" on first open. Checked by warpledge in Cosmic Frontiers.
 - Omni Utilities already finds the mod under either name
   (`compat/OmniCrafterCompat.java` in `~/Projects/ezminer-balanced`).
+- 1.20.1 Forge port (2026-12-13): worktree `~/Projects/omnicrafter-1201`, branch
+  `1.20.1-forge`, commit `6043bfb`. `./gradlew build` passes and 101 tests pass;
+  `omnicrafter-1.20.1-0.1.0.jar` is in TerraFirmaGreg's `mods/`. In-game untested: the
+  drawer, mixins, keybind and EMI integration all need a session.
 
 ## Steps left
 
@@ -214,7 +218,6 @@ Added 2026-12-11.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
-   - The 1.20.1 Forge build for GregTech Odyssey.
    - A modern Omni Utilities port. Its source in `~/Projects/ezminer-balanced` was about
      96k lines on 2026-12-11, with 30 files tied to GregTech. The user wants it
      eventually because they like how it works better than the alternatives.

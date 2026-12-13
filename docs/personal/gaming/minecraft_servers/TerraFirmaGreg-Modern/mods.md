@@ -157,6 +157,17 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 - **Version:** 1.20.1-0.1.0
 - **Why:** Trash slot on the inventory with auto-trash filter, timed recovery and a valuables check; preferred over the CurseForge Trash Slot, which is not installed. Tested in singleplayer 2026-12-13. Needed on the server too; the 0.12.5 server on legion doesn't have it yet. Settings in `config/omniutilities-client.toml` and the world's `serverconfig/omniutilities-server.toml`.
 
+### Prospecting Map
+- **Source:** own build, `~/Projects/tfc-prospect-map` (2026-12-13)
+- **Version:** 1.20.1-0.1.0
+- **Why:** Records TFC propick and TFG ore prospector results on a Blaze Map **Prospecting** map type, one marker per ore per 32-block cell, labelled like `Hematite ×431`. Needs Blaze Map; markers show only on that map type.
+- **Note:** TFG's tiered prospectors (copper to red steel) run server-side and fire no event, so the mod rescans the same box client-side using TFG's own bounds and tags.
+
+### Omni Crafter
+- **Source:** own port, `~/Projects/omnicrafter-1201`, branch `1.20.1-forge` (2026-12-13)
+- **Version:** 1.20.1-0.1.0
+- **Why:** Crafting-chain planner and drawer; plans vanilla crafting-table recipes from EMI and crafts the chain from the inventory. Ported from the NeoForge 1.21.1 mod; 101 tests pass, in-game untested.
+
 ---
 
 ## Removed Mods
