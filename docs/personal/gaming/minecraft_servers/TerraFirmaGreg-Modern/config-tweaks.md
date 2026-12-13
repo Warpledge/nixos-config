@@ -81,6 +81,9 @@ Not re-applied to the 0.13.17 instance: DH moved from 3.0.2-b to 3.3.3 and the m
 ### Overdraw prevention
 - **Note:** v3 config had `"0.0"` (v3's auto). v4 changed auto to `"-1.0"` — kept at `-1.0` (v4 auto).
 
+### Chunky
+- **Note:** `Chunky-1.3.146.jar` is present again in the 0.13.19 instance. DH cannot build LODs while Chunky is installed; remove it when using DH.
+
 ---
 
 ## `defaultconfigs/ftbessentials-server.snbt`
@@ -93,3 +96,26 @@ Server-side only; not applied to the client instance.
 - **Cooldown:** 10 seconds on all commands
 - **Max homes:** 3
 - **Note:** This is the persistent config — the server copies it to `Aevum/serverconfig/ftbessentials.snbt` on world load. Edit here, not in `serverconfig/`.
+
+---
+
+## `config/lithium.properties` (Radium)
+
+### POI mixin disabled
+- **Note:** `mixin.ai.poi=false` was already present. This is the Radium/Canary fix for the Valkyrien Skies `MixinPOIManager` crash.
+
+---
+
+## `config/create_connected-common.toml`
+
+### Redstone link wildcard
+- **Changed:** `redstone_link_wildcard = true` to `false`
+- **Why:** Required for redstone links and flap bearings to work on Valkyrien Skies ships.
+
+---
+
+## `config/sodiumextras-client.toml`
+
+### Block entity distance culling
+- **Changed:** `[embeddiumextras.performance.distanceCulling.tileEntities] enable = true` to `false`
+- **Why:** Valkyrien Skies has no compatibility with max block entity distance culling; ships render incorrectly with it enabled.
