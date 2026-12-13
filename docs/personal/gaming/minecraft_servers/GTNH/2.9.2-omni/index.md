@@ -1,8 +1,8 @@
 # GTNH 2.9.2 Omni
 
 The default GTNH client since 2026-12-11: a solo-play copy of the modified 2.9.2 pack for
-a fresh world. It cuts the content mods that skip progression and moves AE2 down to LV
-and MV. Everything not listed here matches the now deprecated 2.9.2 instance, whose notes
+a fresh world. It cuts the content mods that skip progression and moves AE2 storage down to LV
+and MV and autocrafting to HV. Everything not listed here matches the now deprecated 2.9.2 instance, whose notes
 stay in [../2.9.0/](../2.9.0/index.md). New client mods, mod builds and config changes go
 here, and their notes go in the 2.9.0 files or here when only Omni has them.
 
@@ -40,16 +40,18 @@ old world. MouseSideButtonFix stays.
 GTNLLib stays: World Tooltips, NEI Guess, MyCTMLib, AE2Things and DiskTerminal come
 from the same authors. Its own `config/GTNotLeisure/gtnllib.cfg` was kept.
 
-## AE2 at LV and MV
+## AE2: storage at LV and MV, autocrafting at HV
 
-Two CraftTweaker scripts, tracked in [scripts/](./scripts/) and copied into the
+Pure storage replaces Simple Storage, removed for its TPS cost on the server, so it
+arrives at late LV; autocrafting waits for late HV (since 2026-12-13, MV before).
+Three CraftTweaker scripts, tracked in [scripts/](./scripts/) and copied into the
 instance's `scripts/` after an edit. Restart the game to test a change: `/mt reload`
 re-adds GT machine recipes on top of the old ones.
 
 - `omni_ae2_early.zs`: the crafting-table recipes and the GT machine recipes for the parts
 - `omni_ae2_twins.zs`: GT makes an assembler copy (programmed circuit 2) of most
   tool-free crafting recipes at load, which keeps the titanium version. This removes those
-  copies and adds LV/MV ones (72 mB molten tin each, since GT rejects an empty fluid
+  copies and adds LV/HV ones (72 mB molten tin each, since GT rejects an empty fluid
   slot). It's a separate file because one bad line stops the rest of a script.
 - `omni_ae2_cells.zs`: the 4k cell at LV and the 16k at MV, including their components
   (no cleanroom, programmed circuit 2) and the 16k's Item Processor Tier II chain. 64k and
@@ -63,10 +65,12 @@ assembly were already LV.
 | Tier | Recipes changed |
 | --- | --- |
 | LV | Inscriber presses (laser engraver), printed silicon from plain silicon, engraved gold chip with a diamond lens, Item Circuit and Item Processor Tier I (inside the 1k component), ME glass cable, controller, energy cell, ME chest, drive, charger, inscriber, cell workbench, IO port, 1k and 4k cells and components, ME terminal |
-| MV | Crafting unit, molecular assembler, ME interface block, co-processor 1x, 1k crafting storage, 16k cell and component, Item Processor Tier II |
+| MV | 16k cell and component, Item Processor Tier II |
+| HV | Crafting unit (stainless plates, HV circuits), molecular assembler (HV assembler), ME interface block (HV casing) |
 
 Unchanged: 64k and larger cells, the storage housing (so housing plus component stays a
-stainless route), the 4k and larger co-processors and crafting storage, spatial, quantum and
+stainless route), the co-processors and crafting storage (the 1x and the 1k to 16k
+storage are stock HV assembler recipes), spatial, quantum and
 condenser blocks, the growth accelerator, and GT's own ME hatches and buses (patterns run
 through interfaces into normal input buses). The AE2 quests still sit in the EV chapter.
 

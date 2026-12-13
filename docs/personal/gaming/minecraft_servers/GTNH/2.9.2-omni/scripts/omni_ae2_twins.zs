@@ -1,5 +1,5 @@
 // ============================================================
-// Omni pack: AE2 assembler twins at LV and MV
+// Omni pack: AE2 assembler twins at LV and HV
 // ============================================================
 // Companion to omni_ae2_early.zs, kept apart so a mistake here
 // can't stop the main script.
@@ -10,7 +10,7 @@
 // ------------------------------------------------------------
 // GT adds an assembler copy (circuit 2) of most tool-free shaped
 // recipes at load, which keeps the old materials. Remove those and
-// add LV/MV copies of the shaped recipes in omni_ae2_early.zs. An
+// add LV/HV copies of the shaped recipes in omni_ae2_early.zs. An
 // ore-dict input expands into one recipe per matching item. GT's
 // builder rejects a null fluid, so each copy takes 72 mB of tin.
 // No copy matched for the molecular assembler, charger or
@@ -63,16 +63,16 @@ mods.gregtech.Assembler.addRecipe(<appliedenergistics2:tile.BlockInscriber>,
     [<ore:plateSteel> * 4, <ore:gemFluix> * 2, <IC2:itemRecipePart> * 2,
      <gregtech:gt.blockmachines:601>, nc2 * 0], tin, 50, 30);
 
-// MV crafting
+// HV crafting
 mods.gregtech.Assembler.addRecipe(<appliedenergistics2:tile.BlockCraftingUnit>,
-    [<ore:plateAluminium> * 4, <appliedenergistics2:item.ItemMultiMaterial:22>, <ore:circuitBasic> * 2,
-     <appliedenergistics2:item.ItemMultiMaterial:24>, <appliedenergistics2:item.ItemMultiMaterial:23>,
-     nc2 * 0], tin, 50, 120);
+    [<ore:plateStainlessSteel> * 4, <appliedenergistics2:item.ItemMultiMaterial:22>,
+     <ore:circuitAdvanced> * 2, <appliedenergistics2:item.ItemMultiMaterial:24>,
+     <appliedenergistics2:item.ItemMultiMaterial:23>, nc2 * 0], tin, 50, 480);
 mods.gregtech.Assembler.addRecipe(<appliedenergistics2:tile.BlockMolecularAssembler>,
-    [<ore:plateAluminium> * 4, <minecraft:glass> * 2, <appliedenergistics2:item.ItemMultiMaterial:44>,
-     <gregtech:gt.blockmachines:212>, <appliedenergistics2:item.ItemMultiMaterial:43>, nc2 * 0],
-    tin, 50, 120);
+    [<ore:plateStainlessSteel> * 4, <minecraft:glass> * 2,
+     <appliedenergistics2:item.ItemMultiMaterial:44>, <gregtech:gt.blockmachines:213>,
+     <appliedenergistics2:item.ItemMultiMaterial:43>, nc2 * 0], tin, 50, 480);
 mods.gregtech.Assembler.addRecipe(<appliedenergistics2:tile.BlockInterface>,
-    [<ore:plateAluminium> * 4, cable * 2, <appliedenergistics2:item.ItemMultiMaterial:44>,
-     <gregtech:gt.blockcasings:2>, <appliedenergistics2:item.ItemMultiMaterial:43>, nc2 * 0],
-    tin, 50, 120);
+    [<ore:plateStainlessSteel> * 4, cable * 2, <appliedenergistics2:item.ItemMultiMaterial:44>,
+     <gregtech:gt.blockcasings:3>, <appliedenergistics2:item.ItemMultiMaterial:43>, nc2 * 0],
+    tin, 50, 480);

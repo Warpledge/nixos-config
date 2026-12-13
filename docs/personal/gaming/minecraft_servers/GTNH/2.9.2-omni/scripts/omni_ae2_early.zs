@@ -1,9 +1,9 @@
 // ============================================================
-// Omni pack: AE2 storage at LV, autocrafting at MV
+// Omni pack: AE2 storage at LV, autocrafting at HV
 // ============================================================
 // GTNH 2.9.2 gates AE2 at EV (titanium plus EV hulls, and the
 // inscriber presses from an EV laser engraver). This moves the
-// storage network to LV and the crafting blocks to MV. Recipes
+// storage network to LV and the crafting blocks to HV. Recipes
 // are mirrored from the coremod's ScriptAppliedEnergistics2 and
 // GT5U's recipe loaders (GT 5.09.54.277), materials swapped.
 // Tracked in the nixos-config repo:
@@ -13,7 +13,7 @@
 // ============================================================
 
 // ------------------------------------------------------------
-// Machine-recipe removals (run before the LV/MV re-adds)
+// Machine-recipe removals (run before the LV/HV re-adds)
 // ------------------------------------------------------------
 
 // Inscriber presses: calculation, engineering, logic, silicon (EV)
@@ -33,16 +33,11 @@ mods.gregtech.RecipeRemover.remove("gt.recipe.press",
 mods.gregtech.RecipeRemover.remove("gt.recipe.assembler",
     [<appliedenergistics2:item.ItemMultiMaterial:22>, <dreamcraft:GoldCoreChip>], []);
 
-// ME glass cable (MV), co-processor 1x (HV), 1k crafting storage (EV)
+// ME glass cable (MV). The co-processor 1x and crafting storage
+// keep their stock HV assembler recipes.
 mods.gregtech.RecipeRemover.remove("gt.recipe.assembler",
     [<appliedenergistics2:item.ItemMultiPart:140> * 3,
      <appliedenergistics2:item.ItemMultiMaterial:8> * 2], []);
-mods.gregtech.RecipeRemover.remove("gt.recipe.assembler",
-    [<appliedenergistics2:tile.BlockCraftingUnit>,
-     <appliedenergistics2:item.ItemMultiMaterial:24> * 2], []);
-mods.gregtech.RecipeRemover.remove("gt.recipe.assembler",
-    [<appliedenergistics2:item.ItemMultiMaterial:35>,
-     <appliedenergistics2:tile.BlockCraftingUnit>], []);
 
 // ------------------------------------------------------------
 // LV: processors and the parts inside storage
@@ -150,34 +145,29 @@ recipes.addShapedMirrored(<appliedenergistics2:item.ItemMultiPart:380>, [
     [<ore:stickNetherQuartz>, <ore:craftingToolScrewdriver>, <ore:stickNetherQuartz>]]);
 
 // ------------------------------------------------------------
-// MV: autocrafting (titanium to aluminium, EV parts to MV)
+// HV: autocrafting (titanium to stainless steel, EV parts to HV)
 // ------------------------------------------------------------
+// Stock uses LV circuits in the crafting unit; HV ones here so
+// autocrafting needs HV circuits as well as an HV assembler.
 
 recipes.removeShaped(<appliedenergistics2:tile.BlockCraftingUnit>);
 recipes.addShaped(<appliedenergistics2:tile.BlockCraftingUnit>, [
-    [<ore:plateAluminium>, <appliedenergistics2:item.ItemMultiMaterial:22>, <ore:plateAluminium>],
-    [<ore:circuitBasic>, <appliedenergistics2:item.ItemMultiMaterial:24>, <ore:circuitBasic>],
-    [<ore:plateAluminium>, <appliedenergistics2:item.ItemMultiMaterial:23>, <ore:plateAluminium>]]);
+    [<ore:plateStainlessSteel>, <appliedenergistics2:item.ItemMultiMaterial:22>, <ore:plateStainlessSteel>],
+    [<ore:circuitAdvanced>, <appliedenergistics2:item.ItemMultiMaterial:24>, <ore:circuitAdvanced>],
+    [<ore:plateStainlessSteel>, <appliedenergistics2:item.ItemMultiMaterial:23>, <ore:plateStainlessSteel>]]);
 
+// HV assembler (gt.blockmachines:213) instead of the EV one
 recipes.removeShaped(<appliedenergistics2:tile.BlockMolecularAssembler>);
 recipes.addShaped(<appliedenergistics2:tile.BlockMolecularAssembler>, [
-    [<ore:plateAluminium>, <ore:blockGlass>, <ore:plateAluminium>],
-    [<appliedenergistics2:item.ItemMultiMaterial:44>, <gregtech:gt.blockmachines:212>,
+    [<ore:plateStainlessSteel>, <ore:blockGlass>, <ore:plateStainlessSteel>],
+    [<appliedenergistics2:item.ItemMultiMaterial:44>, <gregtech:gt.blockmachines:213>,
      <appliedenergistics2:item.ItemMultiMaterial:43>],
-    [<ore:plateAluminium>, <ore:blockGlass>, <ore:plateAluminium>]]);
+    [<ore:plateStainlessSteel>, <ore:blockGlass>, <ore:plateStainlessSteel>]]);
 
-// Shaped only: the part-to-block shapeless conversion stays
+// Shaped only: the part-to-block shapeless conversion stays. HV casing (blockcasings:3).
 recipes.removeShaped(<appliedenergistics2:tile.BlockInterface>);
 recipes.addShaped(<appliedenergistics2:tile.BlockInterface>, [
-    [<ore:plateAluminium>, <appliedenergistics2:item.ItemMultiPart:16>, <ore:plateAluminium>],
-    [<appliedenergistics2:item.ItemMultiMaterial:44>, <gregtech:gt.blockcasings:2>,
+    [<ore:plateStainlessSteel>, <appliedenergistics2:item.ItemMultiPart:16>, <ore:plateStainlessSteel>],
+    [<appliedenergistics2:item.ItemMultiMaterial:44>, <gregtech:gt.blockcasings:3>,
      <appliedenergistics2:item.ItemMultiMaterial:43>],
-    [<ore:plateAluminium>, <appliedenergistics2:item.ItemMultiPart:16>, <ore:plateAluminium>]]);
-
-// Co-processor 1x and 1k crafting storage in an MV assembler
-mods.gregtech.Assembler.addRecipe(<appliedenergistics2:tile.BlockCraftingUnit:1>,
-    <appliedenergistics2:tile.BlockCraftingUnit>,
-    <appliedenergistics2:item.ItemMultiMaterial:24> * 2, 100, 120);
-mods.gregtech.Assembler.addRecipe(<appliedenergistics2:tile.BlockCraftingStorage>,
-    <appliedenergistics2:item.ItemMultiMaterial:35>,
-    <appliedenergistics2:tile.BlockCraftingUnit>, 400, 120);
+    [<ore:plateStainlessSteel>, <appliedenergistics2:item.ItemMultiPart:16>, <ore:plateStainlessSteel>]]);
