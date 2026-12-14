@@ -78,7 +78,7 @@ The pack's other server.properties values are kept. The client joins on the lapt
 Added from the client so both sides match: Touhou Little Maid and its eight addons,
 Omni Utilities, BetterBlockZ, Better Climbing, Via Romana with MidnightLib and Data
 Anchor, Create: Extra Gauges, Create: Sound of Steam (the `pipeorgans` jar), Chimes,
-and Create: Railways Navigator with Dragonlib.
+and Create: Railways Navigator with Dragonlib, and Yes Steve Model (optional on the server, included for model sync).
 
 Removed from the stock pack: Chunky and Wakes. The client runs neither: Chunky blocks
 Distant Horizons LODs, and Wakes turns YSM/TLM models black on some GPUs; Wakes also
