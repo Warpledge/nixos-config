@@ -2,7 +2,8 @@
 
 ## Setup
 
-- **Server path:** `~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.12.5/`
+- **Server path:** `~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.13.21/`
+- **Pack:** TFG 0.13.21 server pack, edited 2026-12-14 (`~/Downloads/TerraFirmaGreg-Modern-0.13.21-serverpack-lan.zip`)
 - **Port:** 25566
 - **Loader:** Forge 1.20.1-47.4.13
 - **Java:** JDK 21
@@ -22,10 +23,11 @@ Runs in a persistent tmux session named `terrafirmagreg-modern`. Auto-restarts o
 ## One-Time Setup (first launch)
 
 ```bash
-cd ~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.12.5
-java -jar minecraft_server.jar nogui   # installs Forge, then exit
-echo "eula=true" > eula.txt
+cd ~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.13.21
+java -jar minecraft_server.jar nogui   # installs Forge, then exits
 ```
+
+`eula.txt` is already set to `true` in the pack. Copy the client's `saves/World3` to `world/` before the first boot, or let a new one generate.
 
 ## JVM Args
 
@@ -62,11 +64,25 @@ Aikar's G1GC flags tuned for modded Forge servers (12 GB heap).
 
 ```properties
 online-mode=false
+enforce-secure-profile=false
 difficulty=normal
 max-players=10
 server-port=25566
+level-type=tfc\:overworld
 ```
+
+The pack's other server.properties values are kept. The client joins on the laptop's LAN address, port 25566.
 
 ## Server-Side Mods
 
-<!-- List any mods added/removed server-side only -->
+Added from the client so both sides match: Touhou Little Maid and its eight addons,
+Omni Utilities, BetterBlockZ, Better Climbing, Via Romana with MidnightLib and Data
+Anchor, and Create: Extra Gauges.
+
+Removed from the stock pack: Chunky (the client does not run it because of Distant
+Horizons; it can go back on the server only for pre-generation).
+
+Carried over from the client: `config/touhou_little_maid-common.toml` (fairy spawns 0,
+`#tfc:foods` taming), `kubejs/server_scripts/touhou_little_maid/recipes.js` (early maid
+spawn egg) and `kubejs/data/touhou_little_maid/tags/blocks/altar_torii.json` (red
+alabaster altar pillars).

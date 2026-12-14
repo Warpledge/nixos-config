@@ -12,16 +12,16 @@
 #-   tfg stop   — Send /stop to the running server
 #-   tfg status — Show whether the server session is running
 #-
-#- Server path: ~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.12.5
+#- Server path: ~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.13.21
 #- Session name: terrafirmagreg-modern
 #- Forge: 1.20.1-47.4.13
 #-
 #- One-time setup (run before first launch):
-#-   cd ~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.12.5
+#-   cd ~/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.13.21
 #-   java -jar minecraft_server.jar nogui   # installs Forge, then exit
 #-   echo "eula=true" > eula.txt
 {pkgs, ...}: let
-  serverDir = "$HOME/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.12.5";
+  serverDir = "$HOME/Documents/Minecraft_Servers/TerraFirmaGreg-Modern-0.13.21";
   sessionName = "terrafirmagreg-modern";
 
   startScript =

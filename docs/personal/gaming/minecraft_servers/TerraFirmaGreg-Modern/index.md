@@ -1,6 +1,6 @@
 # TerraFirmaGreg-Modern Notes
 
-Version: `0.13.21` client (Prism, 2026-12-14); server `0.12.5`
+Version: `0.13.21` client (Prism, 2026-12-14); server pack `0.13.21`, aligned to the client and placed in `~/Downloads/TerraFirmaGreg-Modern-0.13.21-serverpack-lan.zip`
 
 The 0.13.21 pack update replaced 11 jars (TFG Core 0.9.38, AE2 15.5.10, GregPacks 0.2.3, Sophisticated Backpacks 3.26.27 and six smaller ones). Custom jars and the removed-mod list survived; the pack rewrote 71 config files. TLM, KubeJS, lithium, create_connected and gtceu tweaks are intact; `config/DistantHorizons.toml` was replaced with an older version-4 file and restored from `config.bak-2026-12-14`.
 Instance: `TerraFirmaGreg-Modern` (Prism Launcher)

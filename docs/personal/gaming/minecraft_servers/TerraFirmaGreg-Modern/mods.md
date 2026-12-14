@@ -143,7 +143,7 @@ Manually added, removed or overridden mods only. Base pack mods are not listed h
 ### Omni Utilities (trash only)
 - **Source:** own build, `~/Projects/omniutilities-modern` (port of the GTNH mod's trash, 2026-12-13)
 - **Version:** 1.20.1-0.1.0
-- **Why:** Trash slot on the inventory with auto-trash filter, timed recovery and a valuables check; preferred over the CurseForge Trash Slot, which is not installed. Tested in singleplayer 2026-12-13. Needed on the server too; the 0.12.5 server on legion doesn't have it yet. Settings in `config/omniutilities-client.toml` and the world's `serverconfig/omniutilities-server.toml`.
+- **Why:** Trash slot on the inventory with auto-trash filter, timed recovery and a valuables check; preferred over the CurseForge Trash Slot, which is not installed. Tested in singleplayer 2026-12-13. Needed on the server too; the 0.13.21 server pack from 2026-12-14 includes it. Settings in `config/omniutilities-client.toml` and the world's `serverconfig/omniutilities-server.toml`.
 
 ### Prospecting Map
 - **Source:** own build, `~/Projects/tfc-prospect-map` (2026-12-13)
