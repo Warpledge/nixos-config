@@ -77,10 +77,12 @@ The pack's other server.properties values are kept. The client joins on the lapt
 
 Added from the client so both sides match: Touhou Little Maid and its eight addons,
 Omni Utilities, BetterBlockZ, Better Climbing, Via Romana with MidnightLib and Data
-Anchor, and Create: Extra Gauges.
+Anchor, Create: Extra Gauges, Create: Sound of Steam (the `pipeorgans` jar), Chimes,
+and Create: Railways Navigator with Dragonlib.
 
-Removed from the stock pack: Chunky (the client does not run it because of Distant
-Horizons; it can go back on the server only for pre-generation).
+Removed from the stock pack: Chunky and Wakes. The client runs neither: Chunky blocks
+Distant Horizons LODs, and Wakes turns YSM/TLM models black on some GPUs; Wakes also
+made the client's join fail (`wakes:main` channel required by the server).
 
 Carried over from the client: `config/touhou_little_maid-common.toml` (fairy spawns 0,
 `#tfc:foods` taming), `kubejs/server_scripts/touhou_little_maid/recipes.js` (early maid
