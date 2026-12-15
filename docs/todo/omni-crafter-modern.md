@@ -97,6 +97,9 @@ Added 2026-12-11.
   accept recipe result NBT as a subset of the selected stack's NBT, so saved GT
   tools carrying `Damage:0` and derived `GT.Tool` stats (Harvest Level, Tool Speed,
   Default Enchantments) plan from recipe outputs holding only `MaxDamage`.
+- Controls (2026-12-15): change the default "Plan the hovered item" keybind from O
+  to C; drop Tab view switching and never consume Tab in the drawer, so Tab closes
+  the screen when it is the inventory key. View icons still switch Tree/Overview.
 
 ## Steps left
 
