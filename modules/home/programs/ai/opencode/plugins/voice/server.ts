@@ -111,29 +111,39 @@ function keyPoints(text: string) {
   return out.join(" ");
 }
 
-type SpeechEvent = {type: string; data?: any};
+type SpeechEvent = {id?: string; type: string; data?: any};
 type SessionInfo = {parentID?: unknown; data?: {parentID?: unknown}};
 
 export default Plugin.define({
   id: "voice",
   async setup(ctx) {
-    let settings: Settings = validSettings(await ctx.storage.get("settings"), {
+    const defaults = {
       ...(DEFAULTS as Settings),
       mode: MODES.includes(DEFAULTS.mode as Mode) ? (DEFAULTS.mode as Mode) : "stream",
       voice: VOICES.includes(DEFAULTS.voice) ? DEFAULTS.voice : "amy",
-    });
+    };
+    let settings: Settings = validSettings(await ctx.storage.get("settings"), defaults);
+    // One-time reset for saved settings that enabled tool status chatter.
+    if (!(await ctx.storage.get("statusQuiet"))) {
+      settings = {...settings, status: false};
+      await ctx.storage.set("settings", settings);
+      await ctx.storage.set("statusQuiet", true);
+    }
     let registration: Awaited<ReturnType<typeof ctx.rpc.register>> | undefined;
     let alive = true;
     let generation = 0;
     let speaking = false;
     let current = "";
+    let currentKind: QueueItem["kind"] | "" = "";
     let last = "";
     let active: ChildProcess | undefined;
     let activeTemp = "";
     let lastStatusAt = 0;
+    let lastQueued = {text: "", at: 0};
     const queue: QueueItem[] = [];
     const sessions = new Map<string, StreamState>();
-    const toolNames = new Map<string, string>();
+    const seenEvents = new Set<string>();
+    const seenOrder: string[] = [];
     const childCache = new Map<string, boolean>();
 
     const state = () => ({
@@ -167,6 +177,7 @@ export default Plugin.define({
       active = undefined;
       speaking = false;
       current = "";
+      currentKind = "";
       void emit();
     };
 
@@ -254,6 +265,7 @@ export default Plugin.define({
       const token = generation;
       speaking = true;
       current = item.text;
+      currentKind = item.kind;
       if (item.kind !== "status") last = item.text;
       void emit();
       try {
@@ -262,6 +274,7 @@ export default Plugin.define({
         if (token === generation && alive) {
           speaking = false;
           current = "";
+          currentKind = "";
           void emit();
         }
         void drain();
@@ -272,6 +285,9 @@ export default Plugin.define({
       if (!alive || (!force && settings.muted)) return false;
       const text = spoken(raw);
       if (!text) return false;
+      const now = Date.now();
+      if (!force && text === lastQueued.text && now - lastQueued.at < 4000) return false;
+      lastQueued = {text, at: now};
       if (force) settings = {...settings, muted: false};
       if (queue.length >= MAX_QUEUE) queue.shift();
       queue.push({text: text.slice(0, MAX_SPEAK), kind});
@@ -283,6 +299,7 @@ export default Plugin.define({
 
     const statusLine = (raw: string) => {
       if (!settings.status || settings.mode === "on-demand" || settings.muted) return;
+      if ((speaking && currentKind === "status") || queue.some((item) => item.kind === "status")) return;
       const now = Date.now();
       if (now - lastStatusAt < STATUS_GAP_MS) return;
       lastStatusAt = now;
@@ -457,6 +474,16 @@ export default Plugin.define({
     };
 
     const handleEvent = async (event: SpeechEvent) => {
+      const id = typeof event?.id === "string" ? event.id : "";
+      if (id) {
+        if (seenEvents.has(id)) return;
+        seenEvents.add(id);
+        seenOrder.push(id);
+        if (seenOrder.length > 400) {
+          const old = seenOrder.shift();
+          if (old) seenEvents.delete(old);
+        }
+      }
       const data = (event?.data ?? {}) as any;
       const sessionID = typeof data.sessionID === "string" ? data.sessionID : "";
       if (!sessionID) return;
@@ -489,34 +516,6 @@ export default Plugin.define({
         if (settings.mode === "stream" && !settings.muted) {
           for (const sentence of pullSentences(state, true)) enqueue(sentence, "reply");
         }
-        return;
-      }
-
-      if (event.type === "session.tool.input.started" && typeof data.id === "string" && typeof data.name === "string") {
-        toolNames.set(`${sessionID}:${data.id}`, data.name);
-        if (toolNames.size > 200) {
-          const first = toolNames.keys().next().value;
-          if (typeof first === "string") toolNames.delete(first);
-        }
-        return;
-      }
-
-      if (event.type === "session.tool.called") {
-        const name = typeof data.id === "string" ? toolNames.get(`${sessionID}:${data.id}`) : undefined;
-        if (!name) return;
-        const quiet = new Set(["read", "glob", "grep", "list", "todowrite", "todoread", "todo"]);
-        if (quiet.has(name)) return;
-        const phrases: Record<string, string> = {
-          shell: "Running a command.",
-          webfetch: "Fetching a page.",
-          websearch: "Searching the web.",
-          subagent: "Asking a subagent.",
-          skill: "Loading a skill.",
-          edit: "Editing files.",
-          write: "Writing a file.",
-          patch: "Editing files.",
-        };
-        statusLine(phrases[name] ?? `Using ${name}.`);
         return;
       }
 
@@ -642,8 +641,6 @@ export default Plugin.define({
             "session.text.started",
             "session.text.delta",
             "session.text.ended",
-            "session.tool.input.started",
-            "session.tool.called",
             "session.tool.failed",
             "session.execution.started",
             "session.execution.succeeded",

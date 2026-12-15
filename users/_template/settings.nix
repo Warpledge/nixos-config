@@ -270,7 +270,7 @@
   opencode.voice.voice = "amy"; # amy, lessac or ryan
   opencode.voice.speed = "1.0"; # 0.8, 1.0, 1.2 or 1.5
   opencode.voice.volume = "1.0"; # 0.5, 0.75 or 1.0
-  opencode.voice.status = true; # Speak short tool and status updates
+  opencode.voice.status = false; # Speak short finish and failure status lines
   #--- OpenCode Skills
   # on or off; shared skills for both agents, plus skills tuned for opencode and DeepSeek
   opencode.skills.addApp = "on";

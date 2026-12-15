@@ -50,11 +50,12 @@ session cost and speed, and the Voice card. `opencode.plugins.sessionRail` adds 
 `settings.plugins`.
 
 `plugins/voice/` is the local voice plugin (server, TUI and desktop parts). Its server part
-subscribes to text, tool and execution events, strips Markdown and code, speaks sentences
-through pinned Piper voices and `pw-play`, and exposes the `speak` tool and `/voice` command.
-`opencode.voice.*` in the user's settings sets the defaults for mode (`stream`, `after-turn`,
-`key-points` or `on-demand`), voice (`amy`, `lessac`, `ryan`), speed, volume and status
-lines. The desktop Settings page and `/voice` change them live; the Cockpit Voice card has
+subscribes to text, tool failure and execution events, strips Markdown and code, speaks
+sentences through pinned Piper voices and `pw-play`, and exposes the `speak` tool and `/voice`
+command. `opencode.voice.*` in the user's settings sets the defaults for mode (`stream`,
+`after-turn`, `key-points` or `on-demand`), voice (`amy`, `lessac`, `ryan`), speed, volume and
+status lines (off by default; finish and failure messages only). The desktop Settings page
+and `/voice` change them live; the Cockpit Voice card has
 mute, replay, stop and a Settings link, and the composer pill has mute, replay and a
 Settings row. `opencode.plugins.voice` adds the plugin and fills its path and default
 placeholders.

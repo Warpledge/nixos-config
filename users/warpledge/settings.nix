@@ -256,7 +256,7 @@
       voice = "amy";
       speed = "1.0";
       volume = "1.0";
-      status = true;
+      status = false;
     };
   };
   opencodeDesktop = {enable = true;};

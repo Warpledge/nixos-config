@@ -157,7 +157,12 @@ const CSS = `
 .sr-add {color:var(--color-v2-state-fg-success);font-weight:600;}
 .sr-del {color:var(--color-v2-state-fg-danger);font-weight:600;}
 .sr-list {display:flex;flex-direction:column;gap:3px;}
-.sr-check {display:flex;align-items:center;gap:6px;font-size:11px;}
+.sr-check {display:grid;grid-template-columns:7px minmax(0,1fr);align-items:center;gap:6px;font-size:11px;}
+.sr-check-3 {grid-template-columns:7px minmax(0,1fr) auto;}
+.sr-check-ctx {grid-template-columns:7px minmax(0,1fr) 46px 38px;}
+.sr-check-conn {grid-template-columns:7px minmax(0,1fr) 64px 58px;}
+.sr-check-task {grid-template-columns:7px minmax(0,1fr) 44px 48px;}
+.sr-check-3 > :last-child, .sr-check-ctx > :nth-child(n+3), .sr-check-conn > :nth-child(n+3), .sr-check-task > :nth-child(n+3) {text-align:right;}
 .sr-pr-title {font-weight:600;font-size:12px;}
 .sr-pr-meta {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--color-v2-text-text-muted);}
 .sr-warn {color:var(--color-v2-state-fg-warning);}
@@ -539,13 +544,15 @@ function panel(ctx, props, changes) {
     busy = false;
   };
 
-  const paintContext = (used, limit, value) => {
+  const paintContext = (used, limit, value, compactedAt) => {
+    const stale = compactedAt > 0 && (!value.updatedAt || value.updatedAt < compactedAt);
+    const split = stale ? emptyReading() : value;
     contextBar.replaceChildren();
     const usedFraction = limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 0;
     if (usedFraction <= 0) {
       contextBar.append(node("div", "sr-faint", ""));
     } else {
-      const list = groups(value);
+      const list = groups(split);
       const estimate = list.reduce((total, group) => total + group.tokens, 0);
       if (estimate <= 0) {
         const part = node("i");
@@ -566,9 +573,9 @@ function panel(ctx, props, changes) {
     }
 
     contextRows.replaceChildren();
-    const list = groups(value);
+    const list = groups(split);
     for (const group of list) {
-      const line = node("div", "sr-check");
+      const line = node("div", "sr-check sr-check-ctx");
       const swatch = node("i", "sr-dot");
       swatch.style.background = GROUP_COLOR[group.id] ?? "var(--color-v2-text-text-muted)";
       line.append(
@@ -577,12 +584,11 @@ function panel(ctx, props, changes) {
         node("span", "sr-num", formatTokens(group.tokens)),
         node("span", "sr-muted sr-num", limit > 0 ? formatPercent((group.tokens / limit) * 100) : ""),
       );
-      line.style.justifyContent = "space-between";
       contextRows.append(line);
     }
     const free = limit > 0 ? Math.max(0, limit - used) : 0;
     if (free > 0) {
-      const line = node("div", "sr-check");
+      const line = node("div", "sr-check sr-check-ctx");
       const swatch = node("i", "sr-dot");
       swatch.style.background = "var(--color-v2-background-bg-layer-02)";
       line.append(
@@ -591,12 +597,13 @@ function panel(ctx, props, changes) {
         node("span", "sr-muted sr-num", formatTokens(free)),
         node("span", "sr-muted sr-num", formatPercent((free / limit) * 100)),
       );
-      line.style.justifyContent = "space-between";
       contextRows.append(line);
     }
-    contextUpdated.textContent = value.updatedAt
-      ? `Estimated split from the last request, ${relative(value.updatedAt)}. The total is exact.`
-      : "The split appears after this session's next turn.";
+    contextUpdated.textContent = stale
+      ? "Context was compacted. The split appears after this session's next turn."
+      : value.updatedAt
+        ? `Estimated split from the last request, ${relative(value.updatedAt)}. The total is exact.`
+        : "The split appears after this session's next turn.";
   };
 
   const paintPr = () => {
@@ -664,7 +671,7 @@ function panel(ctx, props, changes) {
     if (Array.isArray(checks.items) && checks.items.length > 0) {
       const list = node("div", "sr-list");
       for (const item of checks.items.slice(0, 8)) {
-        const line = node("div", "sr-check");
+        const line = node("div", "sr-check sr-check-3");
         const swatch = dot(item.bucket === "fail" ? "bad" : item.bucket === "pending" ? "warn" : item.bucket === "pass" ? "ok" : "info");
         const name = node("span", "sr-trunc", item.name);
         if (item.link) {
@@ -673,7 +680,6 @@ function panel(ctx, props, changes) {
         }
         const stateText = node("span", "sr-muted", item.bucket === "pass" ? "pass" : item.bucket === "fail" ? "fail" : item.bucket === "pending" ? "pending" : item.bucket);
         line.append(swatch, name, stateText);
-        line.style.justifyContent = "space-between";
         list.append(line);
       }
       if (checks.items.length > 8) list.append(node("div", "sr-meta-text", `+${checks.items.length - 8} more checks`));
@@ -765,7 +771,7 @@ function panel(ctx, props, changes) {
     for (const item of list) {
       const tone =
         item.state === "connected" ? "ok" : item.state === "failed" ? "bad" : item.state === "pending" || item.state === "needs_auth" ? "warn" : "";
-      const line = node("div", "sr-check");
+      const line = node("div", "sr-check sr-check-conn");
       const swatch = dot(tone);
       line.append(
         swatch,
@@ -773,7 +779,6 @@ function panel(ctx, props, changes) {
         node("span", "sr-meta-text", item.kind),
         node("span", "sr-meta-text", STATUS[item.state] ?? item.state),
       );
-      line.style.justifyContent = "space-between";
       connectorList.append(line);
     }
     if (list.length === 0) connectorList.append(node("div", "sr-meta-text", "Nothing connected."));
@@ -832,14 +837,13 @@ function panel(ctx, props, changes) {
     const tone =
       running || task.state === "succeeded" || task.state === "exited" ? (running ? "accent" : "ok") : ["failed", "error", "timeout", "killed"].includes(task.state) ? "bad" : "";
     const label = running || ["succeeded", "exited"].includes(task.state) ? (running ? "running" : "done") : STATUS[task.state] ?? String(task.state ?? "");
-    const line = node("div", "sr-check");
+    const line = node("div", "sr-check sr-check-task");
     line.append(
       dot(tone),
       node("span", "sr-trunc", task.label),
       node("span", "sr-meta-text", label),
       node("span", "sr-meta-text sr-num", task.duration !== undefined ? formatDuration(task.duration) : ""),
     );
-    line.style.justifyContent = "space-between";
     if (task.open) {
       line.classList.add("sr-clickable");
       line.onclick = task.open;
@@ -888,7 +892,7 @@ function panel(ctx, props, changes) {
       totalCost = data?.session?.cost?.(session.id);
     } catch {}
     if (totalCost === undefined && step?.cost !== undefined) totalCost = step.cost;
-    const tokens = step?.tokens ? sumTokens(step.tokens) : info?.tokens ? sumTokens(info.tokens) : 0;
+    const tokens = info?.tokens ? sumTokens(info.tokens) : step?.tokens ? sumTokens(step.tokens) : 0;
     let tps = "";
     const assistant = [...messages].reverse().find((message) => message?.type === "assistant" && message.tokens && message.time?.completed);
     if (assistant) {
@@ -913,8 +917,12 @@ function panel(ctx, props, changes) {
       info = data?.session?.get?.(session.id);
     } catch {}
     const messages = messageList();
+    let compactedAt = 0;
+    for (const message of messages) {
+      if (message?.type === "compaction" && message.status === "completed") compactedAt = message.time?.created ?? compactedAt;
+    }
     const step = lastAssistantWithUsage(messages, info?.revert?.messageID);
-    const used = step?.tokens ? sumTokens(step.tokens) : info?.tokens ? sumTokens(info.tokens) : 0;
+    const used = step?.tokens ? sumTokens(step.tokens) : 0;
     const ref = step?.model ?? info?.model;
     let models = [];
     try {
@@ -935,7 +943,7 @@ function panel(ctx, props, changes) {
     const percent = limit > 0 ? (used / limit) * 100 : 0;
     contextPercent.textContent = limit > 0 ? formatPercent(percent) : "—";
     contextTotal.textContent = limit > 0 ? `${formatTokens(used)} / ${formatTokens(limit)}` : `${formatTokens(used)} tokens`;
-    paintContext(used, limit, reading);
+    paintContext(used, limit, reading, compactedAt);
     paintPr();
     paintVoice();
     paintConnectors(data);

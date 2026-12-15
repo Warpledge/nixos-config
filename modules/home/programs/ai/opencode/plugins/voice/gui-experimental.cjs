@@ -258,7 +258,7 @@ module.exports = Plugin.define({
         choiceGroup("Speed", "Piper's length scale.", "voice-speed", SPEEDS.map((value) => [value, `${value}×`]), "speed");
         choiceGroup("Volume", "Playback volume for PipeWire.", "voice-volume", VOLUMES.map((value) => [value, `${Math.round(Number(value) * 100)}%`]), "volume");
 
-        const behavior = section("Behavior", "Mute stops the current sentence and queues nothing new; status lines speak short task and tool updates while the agent works.");
+        const behavior = section("Behavior", "Mute stops the current sentence and queues nothing new; status lines speak short finish and failure updates only.");
         const row = node("div", "display:flex;gap:6px;flex-wrap:wrap;");
         const statusButton = button("Status lines: on");
         statusButton.onclick = async () => {
