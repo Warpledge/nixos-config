@@ -54,8 +54,10 @@ subscribes to text, tool and execution events, strips Markdown and code, speaks 
 through pinned Piper voices and `pw-play`, and exposes the `speak` tool and `/voice` command.
 `opencode.voice.*` in the user's settings sets the defaults for mode (`stream`, `after-turn`,
 `key-points` or `on-demand`), voice (`amy`, `lessac`, `ryan`), speed, volume and status
-lines; the desktop Settings page and Voice card, `/voice` and the composer pill change them
-live. `opencode.plugins.voice` adds the plugin and fills its path and default placeholders.
+lines. The desktop Settings page and `/voice` change them live; the Cockpit Voice card has
+mute, replay, stop and a Settings link, and the composer pill has mute, replay and a
+Settings row. `opencode.plugins.voice` adds the plugin and fills its path and default
+placeholders.
 
 `plugins/theme/` reads the matugen-rendered `~/.config/opencode/themes/dank-desktop.json`
 over RPC and contributes it as the Dank desktop theme plus scrollbar and selection
