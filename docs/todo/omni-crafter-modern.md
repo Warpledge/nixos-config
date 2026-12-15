@@ -74,6 +74,13 @@ Added 2026-12-11.
   a chevron, collapse on click and pin in their own strip above the grid; the sort
   pill is labelled NEI / AMT / NAME / MOD. Picks page
   `design/round14-browse-fill-picks.html`.
+- Tree round 15 (2026-12-15): picks `Q1B Q2A | extras: keys, remember, follow`. The
+  part card stays the floating card beside the slot; a corner minimap appears in the
+  tree only when the chain does not fit at the current zoom (status-coloured
+  silhouette, accent viewport, click or drag to move); arrow keys walk a focus ring
+  between slots, Enter opens the part card, F fits the tree and Tab switches
+  Tree/Overview; zoom and pan come back per target in a session; a run keeps the
+  step being crafted in view. Picks page `design/round15-tree-picks.html`.
 
 ## Steps left
 
@@ -235,8 +242,7 @@ Added 2026-12-11.
        with an Auto chip to hand back to the planner. Picks are kept per item.
      - Extras: a line saying why the recipe was chosen, and a dot on parts picked by
        hand. The "only from inventory" switch was turned down.
-   - Still pending from earlier rounds: keys (arrows, Enter, F), remembering zoom and
-     pan per target, and the planner's iron ingot/block cycle message.
+   - Still pending from earlier rounds: the planner's iron ingot/block cycle message.
 2. **Later:**
    - AE2 terminal crafting and requests.
    - GT-specific parts (`GtSaver`, multiblock counts).
