@@ -5,8 +5,8 @@
 This folder splits the daily-driver opencode/DeepSeek setup and the local-model playground
 from Claude:
 
-- `opencode/` — opencode, its plugins, agents and `skills/`; the main area. See its
-  `AGENTS.md` for opencode settings and details.
+- `opencode/` — opencode, its plugins, agents, commands, global instructions and `skills/`;
+  the main area. See its `AGENTS.md` for opencode settings and details.
 - `local/` — Pi (`pi.nix`), llama-swap (`llama-swap.nix`) and LM Studio (`lmstudio.nix`).
 - `shared/` — `mcp.nix` (MCP servers and key files behind `ai.mcp.*`, shared by Claude,
   opencode and Pi) and `skills/` (neutral skills used by both opencode and Claude).

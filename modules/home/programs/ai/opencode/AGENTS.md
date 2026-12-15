@@ -3,10 +3,11 @@
 <!-- opencode loads this file when it reads a file in this folder. -->
 
 `opencode.nix` enables opencode and owns the settings that matter most for the daily
-DeepSeek sessions: permissions, the alejandra formatter, compaction (24k kept tokens), the
-todo and background-compaction experiments, the MCP overrides (Context7 on `ai.mcp.context7`;
-GitHub always off because every tool schema loads up front and `gh` does the job), the
-repo agents in `agents/`, and the local V2 plugins under `plugins/`. `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS`
+DeepSeek sessions: permissions and secret-path policies, the alejandra formatter,
+compaction (24k kept tokens), the todo and background-compaction experiments, the MCP
+overrides (Context7 on `ai.mcp.context7`; GitHub always off because every tool schema
+loads up front and `gh` does the job), the repo agents in `agents/`, the slash commands
+in `commands/` and the local V2 plugins under `plugins/`. `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS`
 is set so it only reads skills from `~/.agents/skills` (linked by `skills.nix` from
 `../shared/skills/` and `skills/`; `opencode.skills.<camelName>` controls each one) and
 never lists Claude's copies twice. `opencode-desktop.nix` installs the desktop app.
@@ -47,4 +48,13 @@ when `opencode.plugins.sessionRail` is on. The split appears after the session's
 and is labelled as an estimate; the used total is the app's own last-step figure.
 
 `agents/` holds opencode's V2 copies of the four repo subagents; the Claude frontmatter
-versions live in `../claude/agents/`. Edit both when a shared prompt changes.
+versions live in `../claude/agents/`. Edit both when a shared prompt changes. `commands/`
+holds global slash commands for the skills and subagents (`commit`, `handoff`,
+`flake-update`, `review`, `drift`, `prose`); `global-instructions.md` is installed as
+`~/.config/opencode/AGENTS.md` and loaded before every project's `AGENTS.md`.
+`settings.policies` denies the read and edit tools on token and state paths
+(`~/.nixos-config-mcp`, `~/.ssh`, `~/.config/gh`, `~/.local/share/opencode`,
+`~/.config/opencode/service.json`); shell is not sandboxed because skills such as
+`moku-bump` read their own tokens through it. `settings.references.nixos-config` exposes
+`machine.flakePath` as a reference from other projects. The zsh completion is built from
+`opencode --completions zsh` and loaded after Carapace so it replaces Carapace's spec.

@@ -14,6 +14,24 @@
     if on
     then "1"
     else "0";
+  #--- Token files, keys and agent state the read and edit tools never touch;
+  #--- shell still reads them (moku-bump reads its token that way)
+  secretPolicies = lib.concatMap (resource:
+    map (action: {
+      action = "tool.use";
+      resource = "${action}:${resource}";
+      effect = "deny";
+    }) ["read" "edit"]) [
+    "*/.nixos-config-mcp/*"
+    "*/.ssh/*"
+    "*/.config/gh/*"
+    "*/.local/share/opencode/*"
+    "*/.config/opencode/service.json"
+  ];
+  #--- The binary's own completion rather than Carapace's generic opencode spec
+  completion = pkgs.runCommandLocal "opencode-zsh-completion" {} ''
+    HOME=$TMPDIR ${lib.getExe pkgs.opencode} --completions zsh > $out
+  '';
   #--- The plugin's parts read their switch from the file, so one turned off draws
   #--- nothing; the server part reads the sign-in either way
   plugin = pkgs.runCommandLocal "opencode-usage-bar" {} ''
@@ -39,6 +57,8 @@ in {
     programs.opencode = {
       enable = true;
       enableMcpIntegration = true;
+      #--- Global instructions in ~/.config/opencode/AGENTS.md; project files load after
+      context = ./global-instructions.md;
       #--- Leaves opencode.json and cli.json writable, so TUI changes stick; the
       #--- blocks below still apply, through home-manager*.json and OPENCODE_*
       mutableSettings = true;
@@ -126,6 +146,11 @@ in {
         }
       ];
 
+      #--- Secret paths the read and edit tools never touch; policies also override
+      #--- saved approvals and project config. Shell still sees them, which skills
+      #--- such as moku-bump rely on, and external reads already ask
+      settings.policies = secretPolicies;
+
       #--- Formats each file a write or edit touches; the built-in nixfmt would
       #--- restyle the repo, and it runs before custom entries when it's installed
       settings.formatter = {
@@ -158,6 +183,9 @@ in {
 
       #--- OpenCode's V2 agent prompts
       agents = ./agents;
+
+      #--- Slash commands in ~/.config/opencode/commands
+      commands = ./commands;
 
       #--- Usage bars in the footer, from the Console session /connect created,
       #--- the desktop app's rebuild badge, and Session Rail's side panel
@@ -193,6 +221,17 @@ in {
         command = [(lib.getExe pkgs.github-mcp-server) "stdio" "--read-only"];
         enabled = false;
       };
+
+      #--- Named outside material attachable from the composer
+      settings.references."nixos-config" = {
+        path = machine.flakePath;
+        description = "NixOS config repo: modules, settings, skills and docs";
+      };
     };
+
+    #--- Loads after Carapace's zsh init so the installed version's completions win
+    programs.zsh.initContent = lib.mkAfter ''
+      source ${completion}
+    '';
   };
 }
