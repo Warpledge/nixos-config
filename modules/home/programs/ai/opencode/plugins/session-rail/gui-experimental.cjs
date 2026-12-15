@@ -105,14 +105,49 @@ const STATUS = {
   unknown: "?",
 };
 
+const ICONS = {
+  voice:
+    '<path d="M2.5 6.2h2.3L8 3.6v8.8L4.8 9.8H2.5z"/><path d="M10.5 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.6 3.8a6 6 0 0 1 0 8.4"/>',
+  chart:
+    '<path d="M2.5 13.5h11"/><path d="M4 13V9.5M8 13V5.5M12 13V7.5"/>',
+  layers:
+    '<path d="M8 2.5 13.5 5.5 8 8.5 2.5 5.5z"/><path d="M2.5 8.5 8 11.5l5.5-3"/><path d="M2.5 11.3 8 14.3l5.5-3"/>',
+  todo:
+    '<path d="M3 4.2l1 1 2-2M3 8.2l1 1 2-2M3 12.2l1 1 2-2"/><path d="M8 4h5M8 8h5M8 12h5"/>',
+  activity:
+    '<path d="M1.8 8h2.6L6 3.8l3 8.4L10.6 8h3.6"/>',
+  diff:
+    '<path d="M3.5 2.2h5.2l3 3v8.6h-8.2z"/><path d="M8.7 2.2v3h3"/><path d="M5.6 8h4.8M8 5.6v4.8"/>',
+  bolt:
+    '<path d="M9 1.8 3.8 8.8h3.6L7 14.2l5.2-7H8.6z"/>',
+  pr:
+    '<circle cx="3.8" cy="3.6" r="1.5"/><circle cx="3.8" cy="12.4" r="1.5"/><path d="M3.8 5.1v5.8"/><circle cx="11.8" cy="12.4" r="1.5"/><path d="M11.8 10.9V6.8a3 3 0 0 0-3-3H7.2"/><path d="M8.5 2.4 7 3.8l1.5 1.4"/>',
+  link:
+    '<path d="M6.7 9.3a3.3 3.3 0 0 0 4.7 0l2-2a3.3 3.3 0 0 0-4.7-4.7l-1.1 1.1"/><path d="M9.3 6.7a3.3 3.3 0 0 0-4.7 0l-2 2a3.3 3.3 0 0 0 4.7 4.7l1.1-1.1"/>',
+  branch:
+    '<circle cx="3.8" cy="3.6" r="1.5"/><circle cx="3.8" cy="12.4" r="1.5"/><circle cx="11.8" cy="4.4" r="1.5"/><path d="M3.8 5.1v5.8"/><path d="M11.8 5.9v1.8a3 3 0 0 1-3 3H3.8"/>',
+};
+
+function iconNode(name, cls = "sr-ico") {
+  const el = node("span", cls);
+  el.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[name] ?? ""}</svg>`;
+  return el;
+}
+
 const CSS = `
 .sr-panel {display:flex;flex-direction:column;gap:8px;min-height:0;padding:2px 12px 14px;overflow-y:auto;color:var(--color-v2-text-text-base);font-size:12px;line-height:1.4;}
 .sr-hero {display:flex;flex-direction:column;gap:3px;padding:2px 2px 4px;}
 .sr-hero-title {font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;}
-.sr-hero-sub {color:var(--color-v2-text-text-muted);font-size:11px;overflow-wrap:anywhere;}
-.sr-sec {position:relative;border:1px solid var(--color-v2-border-border-muted);border-radius:9px;padding:8px 10px 9px 12px;background:color-mix(in srgb,var(--color-v2-background-bg-layer-01) 80%,transparent);overflow:hidden;}
-.sr-sec::before {content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sr-accent,var(--color-v2-icon-icon-accent));}
-.sr-sec.env {--sr-accent:var(--color-v2-icon-icon-accent);}
+.sr-hero-sub {display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--color-v2-text-text-muted);font-size:11px;}
+.sr-hero-path {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.sr-hero-branch {flex:none;display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--color-v2-text-text-base);}
+.sr-foldall {margin-left:auto;font-size:10px;padding:1px 6px;}
+.sr-ico {display:inline-flex;flex:none;width:12px;height:12px;}
+.sr-ico svg {width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.sr-sec-icon {color:var(--sr-accent,var(--color-v2-text-text-muted));}
+.sr-hero-branch .sr-ico {width:11px;height:11px;color:var(--color-v2-text-text-muted);}
+.sr-btn .sr-ico {width:11px;height:11px;}
+.sr-sec {position:relative;border:1px solid color-mix(in srgb,var(--sr-accent,var(--color-v2-border-border-muted)) 40%,var(--color-v2-border-border-muted));border-radius:9px;padding:8px 10px 9px;background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--sr-accent,transparent) 16%,transparent),transparent 58%),color-mix(in srgb,var(--color-v2-background-bg-layer-01) 80%,transparent);overflow:hidden;}
 .sr-sec.ctx {--sr-accent:var(--color-v2-state-fg-info);}
 .sr-sec.pr {--sr-accent:var(--color-v2-state-fg-success);}
 .sr-sec.chg {--sr-accent:var(--color-v2-state-fg-warning);}
@@ -122,10 +157,24 @@ const CSS = `
 .sr-sec.cost {--sr-accent:var(--color-v2-state-fg-success);}
 .sr-sec.voice {--sr-accent:var(--color-v2-icon-icon-accent);}
 .sr-sec.conn {--sr-accent:var(--color-v2-text-text-muted);}
-.sr-sec-head {display:flex;align-items:center;gap:6px;margin-bottom:5px;}
-.sr-sec-title {font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sr-accent,var(--color-v2-text-text-muted));}
-.sr-sec-meta {margin-left:auto;font-size:10px;color:var(--color-v2-text-text-muted);}
+.sr-sec-head {display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;user-select:none;}
+.sr-sec-head:hover .sr-sec-title {filter:brightness(1.15);}
+.sr-sec-title {margin-right:auto;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sr-accent,var(--color-v2-text-text-muted));}
+.sr-sec-meta {font-size:10px;color:var(--color-v2-text-text-muted);}
 .sr-sec-body {display:flex;flex-direction:column;gap:4px;}
+.sr-sec-summary {display:none;font-size:11px;line-height:1.35;color:var(--color-v2-text-text-muted);margin-top:3px;overflow-wrap:anywhere;}
+.sr-sec.collapsed .sr-sec-head {margin-bottom:0;}
+.sr-sec.collapsed .sr-sec-body {display:none;}
+.sr-sec.collapsed .sr-sec-meta, .sr-sec.collapsed .sr-sec-action {display:none;}
+.sr-sec.collapsed .sr-sec-summary {display:block;}
+.sr-chevron {flex:none;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:10px;line-height:1;color:var(--color-v2-text-text-muted);background:none;border:0;padding:2px 1px;cursor:pointer;transition:transform .12s;}
+.sr-chevron:hover {color:var(--color-v2-text-text-base);}
+.sr-sec.collapsed .sr-chevron {transform:rotate(-90deg);}
+.sr-voice-box {border:1px solid var(--color-v2-border-border-muted);border-radius:7px;padding:6px 8px;background:color-mix(in srgb,var(--color-v2-icon-icon-accent) 8%,transparent);}
+.sr-voice-box.speaking {border-color:color-mix(in srgb,var(--color-v2-state-fg-success) 50%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-success) 9%,transparent);}
+.sr-voice-label {font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-v2-icon-icon-accent);margin-bottom:3px;}
+.sr-voice-box.speaking .sr-voice-label {color:var(--color-v2-state-fg-success);}
+.sr-voice-text {font-size:13px;line-height:1.45;color:var(--color-v2-text-text-base);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
 .sr-row {display:flex;align-items:center;gap:6px;min-width:0;}
 .sr-between {display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .sr-muted {color:var(--color-v2-text-text-muted);}
@@ -146,7 +195,7 @@ const CSS = `
 .sr-badge.info {color:var(--color-v2-state-fg-info);border-color:color-mix(in srgb,var(--color-v2-state-fg-info) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-info) 12%,transparent);}
 .sr-bar {display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--color-v2-background-bg-layer-02);}
 .sr-bar > i {display:block;height:100%;}
-.sr-btn {font:inherit;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid var(--color-v2-border-border-muted);background:color-mix(in srgb,var(--color-v2-background-bg-layer-02) 70%,transparent);color:var(--color-v2-text-text-base);cursor:pointer;}
+.sr-btn {display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid var(--color-v2-border-border-muted);background:color-mix(in srgb,var(--color-v2-background-bg-layer-02) 70%,transparent);color:var(--color-v2-text-text-base);cursor:pointer;}
 .sr-btn:hover {border-color:var(--color-v2-border-border-strong);background:var(--color-v2-background-bg-layer-02);}
 .sr-btn.accent {color:var(--color-v2-icon-icon-accent);border-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 45%,transparent);}
 .sr-btn:disabled {opacity:.45;cursor:default;}
@@ -269,20 +318,26 @@ function groups(reading) {
   return GROUPS.map(([id, label]) => ({id, label, tokens: values[id]})).filter((group) => group.tokens > 0);
 }
 
-function section(title, cls) {
+function section(title, cls, key, icon) {
   const root = node("section", `sr-sec ${cls ?? ""}`.trim());
   const head = node("div", "sr-sec-head");
   const titleEl = node("span", "sr-sec-title", title);
   const meta = node("span", "sr-sec-meta");
+  const summary = node("div", "sr-sec-summary");
   const body = node("div", "sr-sec-body");
-  head.append(titleEl, meta);
-  root.append(head, body);
-  return {root, head, body, meta};
+  const chevron = node("button", "sr-chevron", "▾");
+  chevron.type = "button";
+  chevron.setAttribute("aria-expanded", "true");
+  chevron.setAttribute("aria-label", `Toggle ${title}`);
+  head.append(iconNode(icon, "sr-ico sr-sec-icon"), titleEl, meta, chevron);
+  root.append(head, summary, body);
+  return {root, head, body, meta, summary, chevron, key: key ?? cls ?? title.toLowerCase()};
 }
 
-function button(label, className = "") {
+function button(label, className = "", icon = "") {
   const el = node("button", `sr-btn ${className}`.trim(), label);
   el.type = "button";
+  if (icon) el.prepend(iconNode(icon));
   return el;
 }
 
@@ -347,28 +402,56 @@ function branchName(session) {
 function panel(ctx, props, changes) {
   const root = node("div", "sr-panel");
 
+  const FOLD_STORAGE = "opencode.session-rail.folded";
+  let foldedKeys = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(FOLD_STORAGE) || "[]");
+    if (Array.isArray(saved)) foldedKeys = new Set(saved.filter((item) => typeof item === "string"));
+  } catch {}
+  const saveFolded = () => {
+    try {
+      localStorage.setItem(FOLD_STORAGE, JSON.stringify([...foldedKeys]));
+    } catch {}
+  };
+
   const hero = node("div", "sr-hero");
   const heroTitle = node("div", "sr-hero-title");
   const project = node("span", "", "Session");
   const kind = node("span", "sr-muted", "");
+  const foldAll = button("Fold all", "sr-foldall");
   const directory = node("div", "sr-hero-sub");
-  heroTitle.append(project, kind);
+  const directoryPath = node("span", "sr-hero-path");
+  const branchValue = node("span", "sr-hero-branch");
+  const branchText = node("span", "", "—");
+  branchValue.append(iconNode("branch"), branchText);
+  directory.append(directoryPath, branchValue);
+  heroTitle.append(project, kind, foldAll);
   hero.append(heroTitle, directory);
 
   //--------------------------------------------------------------------#
-  //-- Environment
+  //-- Voice
   //--------------------------------------------------------------------#
-  const environment = section("Environment", "env");
-  const branch = node("div", "sr-between");
-  const branchLabel = node("span", "sr-muted", "Branch");
-  const branchValue = node("span", "sr-mono sr-trunc", "—");
-  branch.append(branchLabel, branchValue);
-  environment.body.append(branch);
+  const voiceSection = section("Voice", "voice", "voice", "voice");
+  const voiceBody = node("div", "sr-list");
+  voiceSection.body.append(voiceBody);
+  const voiceSettingsButton = button("Settings");
+  voiceSettingsButton.classList.add("sr-sec-action");
+  voiceSettingsButton.style.fontSize = "10px";
+  voiceSettingsButton.style.padding = "1px 6px";
+  voiceSettingsButton.onclick = () => ctx.layout.settings("voice");
+  voiceSection.head.insertBefore(voiceSettingsButton, voiceSection.chevron);
+
+  //--------------------------------------------------------------------#
+  //-- Session tokens and speed
+  //--------------------------------------------------------------------#
+  const cost = section("Session", "cost", "cost", "chart");
+  const costLine = node("div", "sr-between");
+  cost.body.append(costLine);
 
   //--------------------------------------------------------------------#
   //-- Context
   //--------------------------------------------------------------------#
-  const context = section("Context", "ctx");
+  const context = section("Context", "ctx", "ctx", "layers");
   const contextHead = node("div", "sr-between");
   const contextPercent = node("div", "sr-num", "—");
   contextPercent.style.fontSize = "20px";
@@ -381,36 +464,25 @@ function panel(ctx, props, changes) {
   context.body.append(contextHead, contextBar, contextRows, contextUpdated);
 
   //--------------------------------------------------------------------#
-  //-- Pull request and CI
+  //-- Todo and background tasks
   //--------------------------------------------------------------------#
-  const prSection = section("Pull request and CI", "pr");
-  const prBody = node("div", "sr-sec-body");
-  prSection.body.replaceWith(prBody);
-  prSection.root.append(prBody);
-  prSection.body = prBody;
+  const todos = section("Todo", "todo", "todo", "todo");
+  const todoList = node("div", "sr-list");
+  todos.body.append(todoList);
 
-  //--------------------------------------------------------------------#
-  //-- Voice
-  //--------------------------------------------------------------------#
-  const voiceSection = section("Voice", "voice");
-  const voiceBody = node("div", "sr-list");
-  voiceSection.body.append(voiceBody);
-  const voiceSettingsButton = button("Settings");
-  voiceSettingsButton.style.marginLeft = "auto";
-  voiceSettingsButton.style.fontSize = "10px";
-  voiceSettingsButton.style.padding = "1px 6px";
-  voiceSettingsButton.onclick = () => ctx.layout.settings("voice");
-  voiceSection.head.append(voiceSettingsButton);
+  const tasks = section("Background tasks", "task", "tasks", "activity");
+  const taskList = node("div", "sr-list");
+  tasks.body.append(taskList);
 
   //--------------------------------------------------------------------#
   //-- Changes
   //--------------------------------------------------------------------#
-  const changesSection = section("Changes", "chg");
+  const changesSection = section("Changes", "chg", "chg", "diff");
   const changesHead = node("div", "sr-row");
   const additions = node("span", "sr-add sr-num");
   const deletions = node("span", "sr-del sr-num");
   const changedFiles = node("span", "sr-muted");
-  const review = button("Review");
+  const review = button("Review", "", "diff");
   review.style.marginLeft = "auto";
   const changesNote = node("div", "sr-meta-text");
   changesHead.append(additions, deletions, changedFiles, review);
@@ -419,52 +491,76 @@ function panel(ctx, props, changes) {
   //--------------------------------------------------------------------#
   //-- Quick actions
   //--------------------------------------------------------------------#
-  const actions = section("Quick actions", "act");
+  const actions = section("Quick actions", "act", "act", "bolt");
   const actionRow = node("div", "sr-btn-row");
-  const openPr = button("Open PR", "accent");
-  const copyBranch = button("Copy branch");
-  const reviewNow = button("Review");
+  const openPr = button("Open PR", "accent", "pr");
+  const copyBranch = button("Copy branch", "", "branch");
+  const reviewNow = button("Review", "", "diff");
   actionRow.append(openPr, copyBranch, reviewNow);
   actions.body.append(actionRow);
+  actions.summary.textContent = "Open PR · Copy branch · Review";
 
   //--------------------------------------------------------------------#
-  //-- Todos and tasks
+  //-- Pull request and CI
   //--------------------------------------------------------------------#
-  const todos = section("Todo", "todo");
-  const todoList = node("div", "sr-list");
-  todos.body.append(todoList);
-
-  const tasks = section("Background tasks", "task");
-  const taskList = node("div", "sr-list");
-  tasks.body.append(taskList);
-
-  //--------------------------------------------------------------------#
-  //-- Session cost and speed
-  //--------------------------------------------------------------------#
-  const cost = section("Session", "cost");
-  const costLine = node("div", "sr-between");
-  cost.body.append(costLine);
+  const prSection = section("Pull request and CI", "pr", "pr", "pr");
+  const prBody = prSection.body;
 
   //--------------------------------------------------------------------#
   //-- Connectors
   //--------------------------------------------------------------------#
-  const connectors = section("Connectors", "conn");
+  const connectors = section("Connectors", "conn", "conn", "link");
   const connectorList = node("div", "sr-list");
   connectors.body.append(connectorList);
 
   root.append(
     hero,
-    environment.root,
-    context.root,
-    prSection.root,
     voiceSection.root,
-    changesSection.root,
-    actions.root,
+    cost.root,
+    context.root,
     todos.root,
     tasks.root,
-    cost.root,
+    changesSection.root,
+    actions.root,
+    prSection.root,
     connectors.root,
   );
+
+  const foldable = [voiceSection, cost, context, todos, tasks, changesSection, actions, prSection, connectors];
+  const setFolded = (item, collapsed, remember = true) => {
+    item.root.classList.toggle("collapsed", collapsed);
+    item.chevron.setAttribute("aria-expanded", String(!collapsed));
+    item.chevron.setAttribute("aria-label", `${collapsed ? "Expand" : "Collapse"} ${item.key}`);
+    item.chevron.title = collapsed ? "Expand section" : "Collapse section";
+    if (remember) {
+      if (collapsed) foldedKeys.add(item.key);
+      else foldedKeys.delete(item.key);
+    }
+  };
+  const refreshFoldAll = () => {
+    const allFolded = foldable.every((item) => foldedKeys.has(item.key));
+    foldAll.textContent = allFolded ? "Expand all" : "Fold all";
+    foldAll.title = allFolded ? "Expand every section" : "Fold every section";
+  };
+  for (const item of foldable) {
+    item.head.onclick = (event) => {
+      const control = event.target.closest?.("button");
+      if (control && !control.classList.contains("sr-chevron")) return;
+      setFolded(item, !item.root.classList.contains("collapsed"));
+      saveFolded();
+      refreshFoldAll();
+    };
+    item.head.title = "Click to fold or expand";
+    setFolded(item, foldedKeys.has(item.key), false);
+  }
+  foldAll.onclick = () => {
+    const allFolded = foldable.every((item) => foldedKeys.has(item.key));
+    for (const item of foldable) setFolded(item, !allFolded, false);
+    foldedKeys = new Set(!allFolded ? foldable.map((item) => item.key) : []);
+    saveFolded();
+    refreshFoldAll();
+  };
+  refreshFoldAll();
 
   let reading = emptyReading();
   let prInfo = null;
@@ -609,13 +705,16 @@ function panel(ctx, props, changes) {
   const paintPr = () => {
     prBody.replaceChildren();
     if (!prInfo) {
+      prSection.summary.textContent = "Reading pull request…";
       prBody.append(node("div", "sr-meta-text", "Reading pull request…"));
       return;
     }
     if (!prInfo.available) {
       const error = String(prInfo.error ?? "");
       const quiet = /no pull requests found/i.test(error);
-      prBody.append(node("div", quiet ? "sr-meta-text" : "sr-meta-text sr-warn", quiet ? "No pull request for this branch." : error || "No pull request."));
+      const text = quiet ? "No pull request for this branch." : error || "No pull request.";
+      prSection.summary.textContent = quiet ? "No pull request for this branch" : text;
+      prBody.append(node("div", quiet ? "sr-meta-text" : "sr-meta-text sr-warn", text));
       return;
     }
     const checks = prInfo.checks ?? {total: 0, passing: 0, failing: 0, pending: 0, skipped: 0, items: []};
@@ -635,6 +734,14 @@ function panel(ctx, props, changes) {
                   ? "ok"
                   : "info";
     const label = prInfo.draft ? "Draft" : state ? state[0].toUpperCase() + state.slice(1) : "Open";
+    const ciSummary = checks.total > 0
+      ? checks.failing > 0
+        ? `${checks.failing} failing`
+        : checks.pending > 0
+          ? `${checks.pending} pending`
+          : `CI ${checks.passing}/${checks.total}`
+      : "";
+    prSection.summary.textContent = `${label}${prInfo.number !== undefined ? ` #${prInfo.number}` : ""}${ciSummary ? ` · ${ciSummary}` : ""}`;
     const titleRow = node("div", "sr-row");
     titleRow.append(node("span", "sr-badge " + badgeClass, label));
     if (prInfo.number !== undefined) {
@@ -692,6 +799,7 @@ function panel(ctx, props, changes) {
   const paintVoice = () => {
     voiceBody.replaceChildren();
     if (!voiceState) {
+      voiceSection.summary.textContent = "Voice plugin off or not responding";
       voiceBody.append(node("div", "sr-meta-text", "Voice plugin off or not responding."));
       return;
     }
@@ -703,7 +811,7 @@ function panel(ctx, props, changes) {
       node(
         "span",
         "",
-        voiceState.muted ? "Muted" : voiceState.speaking ? `Speaking: ${voiceState.current || "…"}` : `On · ${voiceState.voice}`,
+        voiceState.muted ? "Muted" : voiceState.speaking ? "Speaking" : `On · ${voiceState.voice}`,
       ),
     );
     status.append(left);
@@ -711,8 +819,24 @@ function panel(ctx, props, changes) {
     status.append(meta);
     voiceBody.append(status);
 
+    const textBox = node("div", voiceState.speaking ? "sr-voice-box speaking" : "sr-voice-box");
+    const spoken = String(voiceState.speaking ? voiceState.current ?? "" : voiceState.last ?? "").trim();
+    if (spoken) {
+      textBox.append(
+        node("div", "sr-voice-label", voiceState.speaking ? "Speaking now" : "Last spoken"),
+        node("div", "sr-voice-text", spoken),
+      );
+      textBox.title = spoken;
+    } else {
+      textBox.append(
+        node("div", "sr-voice-label", "Voice"),
+        node("div", "sr-voice-text sr-muted", "Nothing spoken yet."),
+      );
+    }
+    voiceBody.append(textBox);
+
     const row = node("div", "sr-btn-row");
-    const mute = button(voiceState.muted ? "Unmute" : "Mute", voiceState.muted ? "accent" : "");
+    const mute = button(voiceState.muted ? "Unmute" : "Mute", voiceState.muted ? "accent" : "", "voice");
     mute.onclick = async () => {
       try {
         voiceState = await ctx.client.rpc(Voice).update({muted: !voiceState.muted});
@@ -729,6 +853,9 @@ function panel(ctx, props, changes) {
     if (Array.isArray(voiceState.queued) || voiceState.queued) {
       voiceBody.append(node("div", "sr-meta-text", `${voiceState.queued} sentence(s) queued`));
     }
+    const stateLabel = voiceState.muted ? "Muted" : voiceState.speaking ? "Speaking" : `On · ${voiceState.voice}`;
+    const voiceLabel = voiceState.muted ? ` · ${voiceState.voice}` : "";
+    voiceSection.summary.textContent = `${stateLabel}${voiceLabel} · ${voiceState.mode} · ${voiceState.speed}×`;
   };
 
   const paintConnectors = (data) => {
@@ -767,6 +894,8 @@ function panel(ctx, props, changes) {
     ];
     const connected = list.filter((item) => item.state === "connected").length;
     connectors.meta.textContent = connected > 0 ? `${connected} connected` : "";
+    connectors.summary.textContent =
+      list.length === 0 ? "Nothing connected" : connected > 0 ? `${connected} connected` : `${list.length} listed`;
     connectorList.replaceChildren();
     for (const item of list) {
       const tone =
@@ -800,6 +929,10 @@ function panel(ctx, props, changes) {
     changedFiles.textContent = diffs.length > 0 ? `${diffs.length} file${diffs.length === 1 ? "" : "s"}` : "";
     changesNote.textContent =
       live.status !== "active" ? "Change data unavailable." : diffs.length > 0 ? "" : "No changes in the review.";
+    changesSection.summary.textContent =
+      live.status !== "active"
+        ? "Change data unavailable"
+        : `+${add.toLocaleString()} −${del.toLocaleString()}${diffs.length > 0 ? ` · ${diffs.length} file${diffs.length === 1 ? "" : "s"}` : ""}`;
     review.disabled = live.status !== "active";
     review.onclick = () => {
       if (live.status === "active") live.value.open(session);
@@ -856,6 +989,12 @@ function panel(ctx, props, changes) {
     const running = Array.isArray(session.background) ? session.background : [];
     const finished = finishedTasks(session);
     tasks.meta.textContent = finished.count > 0 ? `${finished.count} finished` : "";
+    tasks.summary.textContent =
+      finished.count > 0
+        ? `${finished.count} finished${running.length > 0 ? ` · ${running.length} running` : ""}`
+        : running.length > 0
+          ? `${running.length} running`
+          : "No background tasks";
     taskList.replaceChildren();
     for (const task of running) taskList.append(taskLine({label: task.label ?? task.agent ?? task.type, state: "running"}, true));
     for (const task of finished.all.slice(0, FINISHED)) taskList.append(taskLine(task, false));
@@ -864,7 +1003,9 @@ function panel(ctx, props, changes) {
 
   const paintTodos = (messages) => {
     const list = latestTodos(messages);
+    const done = list.filter((item) => item.status === "completed" || item.status === "done").length;
     todos.meta.textContent = list.length > 0 ? `${list.length} items` : "";
+    todos.summary.textContent = list.length > 0 ? `${list.length} items${done > 0 ? ` · ${done} done` : ""}` : "No todo list yet";
     todoList.replaceChildren();
     if (list.length === 0) {
       todoList.append(node("div", "sr-meta-text", "No todo list yet."));
@@ -884,14 +1025,8 @@ function panel(ctx, props, changes) {
     if (list.length > 8) todoList.append(node("div", "sr-meta-text", `+${list.length - 8} more`));
   };
 
-  const paintCost = (session, messages, info) => {
-    const data = store();
+  const paintCost = (messages, info) => {
     const step = lastAssistantWithUsage(messages, info?.revert?.messageID);
-    let totalCost;
-    try {
-      totalCost = data?.session?.cost?.(session.id);
-    } catch {}
-    if (totalCost === undefined && step?.cost !== undefined) totalCost = step.cost;
     const tokens = info?.tokens ? sumTokens(info.tokens) : step?.tokens ? sumTokens(step.tokens) : 0;
     let tps = "";
     const assistant = [...messages].reverse().find((message) => message?.type === "assistant" && message.tokens && message.time?.completed);
@@ -900,12 +1035,11 @@ function panel(ctx, props, changes) {
       const duration = ((assistant.time.completed ?? 0) - (start ?? 0)) / 1000;
       if (duration > 0.2 && assistant.tokens?.output) tps = `${Math.round(assistant.tokens.output / duration)} t/s`;
     }
-    costLine.replaceChildren();
-    costLine.append(
-      node("span", "sr-num", totalCost !== undefined ? `$${Number(totalCost).toFixed(2)}` : "$—"),
-      node("span", "sr-muted sr-num", `${formatTokens(tokens)} tokens`),
+    costLine.replaceChildren(
+      node("span", "sr-num", `${formatTokens(tokens)} tokens`),
       node("span", "sr-muted sr-num", tps || "— t/s"),
     );
+    cost.summary.textContent = `${formatTokens(tokens)} tokens · ${tps || "— t/s"}`;
   };
 
   const paint = () => {
@@ -935,14 +1069,17 @@ function panel(ctx, props, changes) {
     const limit = model?.limit?.context ?? reading.limit ?? 0;
 
     project.textContent = session.listedProject?.name ?? session.project?.name ?? baseName(session.directory);
-    directory.textContent = shortPath(session.directory);
+    directoryPath.textContent = shortPath(session.directory);
     kind.textContent = session.local ? "Project root" : "Worktree";
-    branchValue.textContent = branchName(session) || "—";
-    branchValue.title = branchValue.textContent;
+    branchText.textContent = branchName(session) || "—";
+    branchValue.title = branchText.textContent;
 
     const percent = limit > 0 ? (used / limit) * 100 : 0;
-    contextPercent.textContent = limit > 0 ? formatPercent(percent) : "—";
+    const percentText = limit > 0 ? formatPercent(percent) : "—";
+    contextPercent.textContent = percentText;
     contextTotal.textContent = limit > 0 ? `${formatTokens(used)} / ${formatTokens(limit)}` : `${formatTokens(used)} tokens`;
+    context.summary.textContent =
+      limit > 0 ? `${percentText} · ${formatTokens(used)} / ${formatTokens(limit)}` : `${formatTokens(used)} tokens`;
     paintContext(used, limit, reading, compactedAt);
     paintPr();
     paintVoice();
@@ -950,7 +1087,7 @@ function panel(ctx, props, changes) {
     paintChanges(session);
     paintTodos(messages);
     paintTasks(session);
-    paintCost(session, messages, info);
+    paintCost(messages, info);
 
     openPr.disabled = !prInfo?.available || !prInfo?.url;
     openPr.onclick = () => {
@@ -976,6 +1113,7 @@ function panel(ctx, props, changes) {
     clearInterval(timer);
     clearInterval(voiceTimer);
     unsubscribe();
+    voiceUnsubscribe();
     try {
       watch?.();
     } catch {}
@@ -993,9 +1131,18 @@ function panel(ctx, props, changes) {
   };
 
   let unsubscribe = () => {};
+  let voiceUnsubscribe = () => {};
   try {
     unsubscribe = ctx.client.rpc(Rail).events.on("changed", (event) => {
       if (event?.data?.sessionID === props.session?.id) void tick();
+    });
+  } catch {}
+  try {
+    voiceUnsubscribe = ctx.client.rpc(Voice).events.on("changed", (event) => {
+      if (!event?.data || typeof event.data !== "object") return;
+      voiceState = event.data;
+      voiceFetchedAt = Date.now();
+      paintVoice();
     });
   } catch {}
 
