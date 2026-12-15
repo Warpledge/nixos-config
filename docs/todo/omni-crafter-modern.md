@@ -88,6 +88,11 @@ Added 2026-12-11.
   status lines; Browse header contrast, category selection, slot hover and tooltips
   are clearer; the view switch icons and active state, Overview root row and craft
   tint are refined and tooltips name the F and Tab keys.
+- Interface pass 2 (2026-12-15): remove panel shadows; keep the Browse hover ring
+  inside the slot; anchor the view icons while status lines come and go; History's
+  +N opens a popup with every entry; auto-expand keeps the whole drawer frame open,
+  gaps included; find TFC advanced shaped/shapeless crafting recipes from the
+  planner's fallback index and show "✓ in inventory" for an in-stock target.
 
 ## Steps left
 
