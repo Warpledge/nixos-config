@@ -281,8 +281,9 @@ def describe(setting, entry):
 
 
 #--- claude.skillModels/agentModels -> the file whose frontmatter model null keeps
-OWN_MODEL_FILES = {"skillModels": "modules/home/programs/ai/skills/{}/SKILL.md",
-                   "agentModels": "modules/home/programs/ai/agents/{}.md"}
+OWN_MODEL_FILES = {"skillModels": ["modules/home/programs/ai/shared/skills/{}/SKILL.md",
+                                   "modules/home/programs/ai/claude/skills/{}/SKILL.md"],
+                   "agentModels": ["modules/home/programs/ai/claude/agents/{}.md"]}
 
 
 def name_own_models(flake, pages):
@@ -293,13 +294,15 @@ def name_own_models(flake, pages):
             continue
         name = re.sub(r"[A-Z]", lambda m: "-" + m.group(0).lower(), s.path[2])
         model = None
-        try:
-            with open(os.path.join(flake, OWN_MODEL_FILES[s.path[1]].format(name))) as f:
-                head = f.read().split("\n---", 1)[0]
-            m = re.search(r"^model:\s*(\S+)", head, re.M)
-            model = m and m.group(1)
-        except OSError:
-            pass
+        for template in OWN_MODEL_FILES[s.path[1]]:
+            try:
+                with open(os.path.join(flake, template.format(name))) as f:
+                    head = f.read().split("\n---", 1)[0]
+                m = re.search(r"^model:\s*(\S+)", head, re.M)
+                model = m and m.group(1)
+                break
+            except OSError:
+                continue
         own = f"{model[:1].upper()}{model[1:]}" if model and model != "inherit" else "The session's model"
         s.labels = {**s.labels, "None": f"{own} (its own)"}
 

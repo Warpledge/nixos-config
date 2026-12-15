@@ -1386,7 +1386,7 @@ def cmd_apparmor_check(_cfg, args):
 #--------------------------------------------------------------------#
 #-- MCP Keys
 #--------------------------------------------------------------------#
-#--- The MCP servers that read a key from ~/.nixos-config-mcp (ai/mcp.nix)
+#--- The MCP servers that read a key from ~/.nixos-config-mcp (ai/shared/mcp.nix)
 MCP_KEYS = {"context7": "Context7", "github": "GitHub"}
 MCP_DIR = os.path.expanduser("~/.nixos-config-mcp")
 

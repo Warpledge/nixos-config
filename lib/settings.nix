@@ -19,11 +19,18 @@
 
   machineDefaults = allOff (removeAttrs (import ../machines/_template/settings.nix) ["users"]);
   userDefaults = allOff (import ../users/_template/settings.nix);
-  #--- Older files' localAi.code and .chat still pass; resolveUser folds them
+  #--- Older files' localAi.code/.chat and claude.mcp still pass; resolveUser folds them
   acceptedUserKeys = lib.recursiveUpdate userDefaults {
     localAi = {
       code = [];
       chat = [];
+    };
+    claude.mcp = {
+      nixos = false;
+      context7 = false;
+      github = false;
+      deepwiki = false;
+      grep = false;
     };
   };
 
@@ -265,6 +272,8 @@
       "claude.outputStyle" = [null "default" "Explanatory" "Learning" "Concise"];
       "claude.builtins.agentsMdFiles" = ["claude-md" "claude-md-or-agents-md" "claude-md-and-agents-md"];
     }
+    #--- opencode.skills: each name the template lists, on or off
+    // lib.mapAttrs' (name: _: lib.nameValuePair "opencode.skills.${name}" ["on" "off"]) userDefaults.opencode.skills
     #--- claude.skills, .agents and their models: each name the template lists
     // claudeChoices "skills" ["on" "name-only" "user-invocable-only" "off"]
     // claudeChoices "agents" ["on" "off"]
@@ -463,12 +472,23 @@ in rec {
     #--- Defaults, then the user's own file, then this machine's changes
     resolveUser = user: let
       own = readUser user;
-      merged = lib.recursiveUpdate (lib.recursiveUpdate userDefaults own) listed.${user};
+      raw = lib.recursiveUpdate own listed.${user};
+      merged = lib.recursiveUpdate userDefaults raw;
+      #--- Older claude.mcp settings fold into ai.mcp; an explicit ai.mcp wins
+      legacyMcp = raw.claude.mcp or {};
+      chosenMcp = raw.ai.mcp or {};
+      aiMcp = lib.genAttrs (lib.attrNames merged.ai.mcp) (name:
+        if chosenMcp ? ${name}
+        then merged.ai.mcp.${name}
+        else if legacyMcp ? ${name}
+        then legacyMcp.${name}
+        else merged.ai.mcp.${name});
     in
       merged
       // lib.genAttrs (grouped ++ textSets ++ ["keybinds" "windowRules" "sideRail" "steamGames"]) (key: listed.${user}.${key} or own.${key} or userDefaults.${key})
       // {
         name = user;
+        ai = merged.ai // {mcp = aiMcp;};
         localAi = let
           # A `models` set anywhere wins, so a model switched off in Omni stays off
           models =

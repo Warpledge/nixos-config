@@ -6,7 +6,7 @@
   user,
   ...
 }: let
-  #--- The models picked in localAi (lib/local-ai.nix), served by ai/llama-swap.nix
+  #--- The models picked in localAi (lib/local-ai.nix), served by ai/local/llama-swap.nix
   models = import ../../../../lib/local-ai.nix {
     inherit lib;
     inherit (machine) localModels;
@@ -25,7 +25,7 @@
     then models.edit.${editId}
     else null;
 
-  #--- Same token file as ai/mcp.nix, read at launch so it never enters the store
+  #--- Same token file as ai/shared/mcp.nix, read at launch so it never enters the store
   githubMcp = pkgs.writeShellScript "github-mcp" ''
     GITHUB_PERSONAL_ACCESS_TOKEN=$(cat "$HOME/.nixos-config-mcp/github")
     export GITHUB_PERSONAL_ACCESS_TOKEN
@@ -382,7 +382,7 @@ in {
               ] (_: true);
             };
           };
-        #--- Inline completions from the small model in ai/llama-swap.nix
+        #--- Inline completions from the small model in ai/local/llama-swap.nix
         edit_predictions = lib.optionalAttrs (edit != null) {
           provider = "open_ai_compatible_api";
           open_ai_compatible_api = {
@@ -400,7 +400,7 @@ in {
             env = {};
           };
         };
-        #--- Local models served by ai/llama-swap.nix (same port and model ids)
+        #--- Local models served by ai/local/llama-swap.nix (same port and model ids)
         language_models = lib.optionalAttrs (defaultModel != null) {
           openai_compatible.llama-swap = {
             api_url = "http://127.0.0.1:8090/v1";
@@ -510,7 +510,7 @@ in {
           biome.settings.linter.rules.correctness.noUnknownTypeSelector = "off";
         };
 
-        #--- MCP Servers (opencode turns GitHub's off for its local models; opencode.nix)
+        #--- MCP Servers (opencode turns GitHub's off for its local models; opencode/opencode.nix)
         context_servers = {
           nixos = {
             command = lib.getExe pkgs.mcp-nixos;

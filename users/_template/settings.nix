@@ -264,6 +264,26 @@
   opencode.plugins.desktopBar = true; # Usage bar across the desktop app's bottom
   opencode.plugins.rebuildBadge = true; # Desktop badge to rebuild when changes aren't built
   opencode.plugins.sessionRail = false; # Desktop panel: context, changes, tasks
+  #--- OpenCode Skills
+  # on or off; shared skills for both agents, plus skills tuned for opencode and DeepSeek
+  opencode.skills.addApp = "on";
+  opencode.skills.androidDebloatRedo = "on";
+  opencode.skills.apparmorCheck = "on";
+  opencode.skills.commit = "on";
+  opencode.skills.designPicks = "on";
+  opencode.skills.disablePackage = "on";
+  opencode.skills.flakeUpdate = "on";
+  opencode.skills.freetubeSync = "on";
+  opencode.skills.gameTroubleshooting = "on";
+  opencode.skills.gtnhModUpdates = "on";
+  opencode.skills.handoff = "on";
+  opencode.skills.mokuBump = "on";
+  opencode.skills.onboard = "on";
+  opencode.skills.prReview = "on";
+  opencode.skills.rpgmSetup = "on";
+  opencode.skills.todo = "on";
+  opencode.skills.upstream = "on";
+  opencode.skills.vnSetup = "on";
   pi.enable = false; # Pi: a minimal terminal coding agent, on llama-swap's models
   lmstudio.enable = false; # Runs language models locally
   llamaSwap.enable = false; # llama.cpp server on the GPU, opencode's default model
@@ -287,12 +307,12 @@
   claude.plugins.skillCreator = true;
   claude.plugins.claudeCodeSetup = true;
   claude.plugins.claudeSecurity = false; # Lists 9 agents every session; scans cost a lot
-  #--- MCP Servers (Claude Code and OpenCode)
-  claude.mcp.nixos = true;
-  claude.mcp.context7 = true;
-  claude.mcp.github = true;
-  claude.mcp.deepwiki = true;
-  claude.mcp.grep = true;
+  #--- MCP Servers (Claude Code, OpenCode and Pi)
+  ai.mcp.nixos = true;
+  ai.mcp.context7 = true;
+  ai.mcp.github = true;
+  ai.mcp.deepwiki = true;
+  ai.mcp.grep = true;
   #--- claude.ai Connectors
   claude.connectors.gmail = true;
   claude.connectors.googleCalendar = true;
@@ -314,44 +334,26 @@
   claude.accountSkills.pdf = true;
   claude.accountSkills.pptx = true;
   claude.accountSkills.xlsx = true;
-  #--- Repo Skills
+  #--- Repo Skills (shared with opencode)
   # on, name-only, user-invocable-only or off; a model of null keeps the skill's own
   claude.skills.addApp = "on";
-  claude.skills.androidDebloatRedo = "on";
   claude.skills.apparmorCheck = "on";
   claude.skills.commit = "on";
-  claude.skills.designPicks = "on";
-  claude.skills.disablePackage = "on";
   claude.skills.flakeUpdate = "on";
-  claude.skills.freetubeSync = "on";
-  claude.skills.gameTroubleshooting = "on";
-  claude.skills.gtnhModUpdates = "on";
   claude.skills.handoff = "on";
   claude.skills.mokuBump = "on";
   claude.skills.onboard = "on";
   claude.skills.prReview = "on";
-  claude.skills.rpgmSetup = "on";
-  claude.skills.todo = "on";
   claude.skills.upstream = "on";
-  claude.skills.vnSetup = "on";
   claude.skillModels.addApp = null;
-  claude.skillModels.androidDebloatRedo = null;
   claude.skillModels.apparmorCheck = null;
   claude.skillModels.commit = null;
-  claude.skillModels.designPicks = null;
-  claude.skillModels.disablePackage = null;
   claude.skillModels.flakeUpdate = null;
-  claude.skillModels.freetubeSync = null;
-  claude.skillModels.gameTroubleshooting = null;
-  claude.skillModels.gtnhModUpdates = null;
   claude.skillModels.handoff = null;
   claude.skillModels.mokuBump = null;
   claude.skillModels.onboard = null;
   claude.skillModels.prReview = null;
-  claude.skillModels.rpgmSetup = null;
-  claude.skillModels.todo = null;
   claude.skillModels.upstream = null;
-  claude.skillModels.vnSetup = null;
   #--- Subagents
   claude.agents.buildTriager = "on";
   claude.agents.docsDriftAuditor = "on";

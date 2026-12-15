@@ -198,28 +198,35 @@ PAGES = {
                               "claude.mods.blastRadius", "claude.mods.replayTheater",
                               "claude.statusLine", "claude.builtins.youShouldKnow"])]),
     "Tools": ("cloudai", "application-x-addon-symbolic",
-              "Plugins, MCP servers and claude.ai connectors Claude Code loads.",
+              "Plugins and claude.ai connectors Claude Code loads.",
               [("Plugins", "", [f"claude.plugins.{n}" for n in (
                   "claudeMdManagement", "skillCreator", "claudeCodeSetup", "claudeSecurity")]),
-               ("MCP Servers", "Shared with OpenCode.", [f"claude.mcp.{n}" for n in (
-                   "nixos", "context7", "github", "deepwiki", "grep")]),
                ("claude.ai Connectors", "One turned off is blocked by name.", [f"claude.connectors.{n}" for n in (
                     "gmail", "googleCalendar", "googleDrive", "claudeDocs")]),
                ("Claude Desktop", "", ["claude.desktopPlanList"])]),
-    "Skills": ("cloudai", "view-list-symbolic",
-               "What Claude sees of each skill and subagent, and the model it runs on.",
-               [("Repo Skills", "", [f"claude.skills.{n}" for n in (
-                   "addApp", "androidDebloatRedo", "apparmorCheck", "commit", "designPicks",
-                   "disablePackage", "flakeUpdate", "freetubeSync", "gameTroubleshooting", "gtnhModUpdates",
-                   "handoff", "mokuBump", "onboard", "prReview", "rpgmSetup", "todo", "upstream",
-                   "vnSetup")]),
-                ("Subagents", "", [f"claude.agents.{n}" for n in (
-                    "buildTriager", "docsDriftAuditor", "proseReviewer", "publicRepoAuditor")]),
-                ("Account Skills", "Synced from your claude.ai account.",
-                 [f"claude.accountSkills.{n}" for n in (
-                     "builtInBrowser", "chromeBrowser", "computerUse", "deepResearch", "docs",
-                     "docx", "googleWorkspace", "importMemory", "mcpBuilder", "morning", "pdf",
-                     "pptx", "xlsx")])]),
+    "Claude Skills": ("cloudai", "view-list-symbolic",
+                      "What Claude sees of its shared repo skills and subagents, and the model they run on.",
+                      [("Repo Skills", "", [f"claude.skills.{n}" for n in (
+                          "addApp", "apparmorCheck", "commit", "flakeUpdate", "handoff", "mokuBump",
+                          "onboard", "prReview", "upstream")]),
+                       ("Subagents", "", [f"claude.agents.{n}" for n in (
+                           "buildTriager", "docsDriftAuditor", "proseReviewer", "publicRepoAuditor")]),
+                       ("Account Skills", "Synced from your claude.ai account.",
+                        [f"claude.accountSkills.{n}" for n in (
+                            "builtInBrowser", "chromeBrowser", "computerUse", "deepResearch", "docs",
+                            "docx", "googleWorkspace", "importMemory", "mcpBuilder", "morning", "pdf",
+                            "pptx", "xlsx")])]),
+    "MCP Servers": ("opencode", "network-server-symbolic",
+                    "MCP servers shared by OpenCode, Claude Code and Pi.",
+                    [("", "", [f"ai.mcp.{n}" for n in (
+                        "nixos", "context7", "github", "deepwiki", "grep")])]),
+    "OpenCode Skills": ("opencode", "view-list-symbolic",
+                        "Skills linked into ~/.agents/skills for opencode, DeepSeek and Zed's agent.",
+                        [("", "", [f"opencode.skills.{n}" for n in (
+                            "addApp", "androidDebloatRedo", "apparmorCheck", "commit", "designPicks",
+                            "disablePackage", "flakeUpdate", "freetubeSync", "gameTroubleshooting",
+                            "gtnhModUpdates", "handoff", "mokuBump", "onboard", "prReview",
+                            "rpgmSetup", "todo", "upstream", "vnSetup")])]),
     "Plugins": ("opencode", "application-x-addon-symbolic",
                 "OpenCode's plugins: usage bars, the rebuild badge and Session Rail.",
                 [("", "", ["opencode.plugins.usageBar", "opencode.plugins.desktopBar",
@@ -237,11 +244,11 @@ PAGES = {
 
 #--- (page, group) shown closed until its heading is clicked, and its heading's icon
 COLLAPSED = {("Claude", "Mods"): "brush",
-             ("Tools", "Plugins"): "extension", ("Tools", "MCP Servers"): "hub",
+             ("Tools", "Plugins"): "extension",
              ("Tools", "claude.ai Connectors"): "cable",
-             ("Skills", "Repo Skills"): "construction",
-             ("Skills", "Subagents"): "smart_toy",
-             ("Skills", "Account Skills"): "cloud"}
+             ("Claude Skills", "Repo Skills"): "construction",
+             ("Claude Skills", "Subagents"): "smart_toy",
+             ("Claude Skills", "Account Skills"): "cloud"}
 #--- Groups of switches shown as on/off chips instead of rows (an app card's too)
 CHIPS = {("Claude", "Mods"), ("Discord", "Plugins")}
 

@@ -2,7 +2,7 @@
 # LOCAL AI MODELS
 #=====================================================================#
 #- The models a user's localAi settings can pick, served by llama-swap
-#- (home/programs/ai/llama-swap.nix). Each file is found by `match` inside
+#- (home/programs/ai/local/llama-swap.nix). Each file is found by `match` inside
 #- `dir` under ~/.lmstudio/models, where LM Studio saves a download of the
 #- `dir` repo. `tuned.<profile>` holds offload measured on that GPU
 #- (gpu-profiles.nix); lib/local-ai.nix turns it into flags per machine,

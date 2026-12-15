@@ -1,9 +1,11 @@
 # AGENTS.md
 
-Rules for opencode running DeepSeek v4.1 Flash 1017 at high or max thinking.
-Qwen4 35B A3B reads the same file locally. `CLAUDE.md` is the long-form reference;
-this file carries every rule, checklist, command, playbook and project path opencode
-needs, so it never has to read that file to act.
+Rules for opencode running DeepSeek V4.1 Flash 1214 as the main daily agent.
+Qwen4 35B A3B reads the same file locally. This is the primary rulebook for
+opencode and other non-Claude agents; `CLAUDE.md` is Claude's specialist reference,
+and Claude-only tooling lives in `modules/home/programs/ai/claude/CLAUDE.md`. This file
+carries every rule, checklist, command, playbook and project path opencode needs, so it
+never has to read that file to act.
 
 NixOS flake by warpledge for their machines **eclipse** (desktop) and **legion**
 (laptop), and for anyone else who installs it with `setup.sh`. Nixpkgs unstable,
@@ -11,9 +13,11 @@ home-manager, Niri WM, Dux Shell (formerly DankMaterialShell, still called DMS i
 the code), colours from DMS's matugen (default Catppuccin Mocha), fonts and cursor
 from Stylix.
 
-Every folder with a `CLAUDE.md` also has an `AGENTS.md` symlink to it. opencode
-loads that folder's rules when you read a file there, so the full spec arrives with
-the file you are about to change. Edit the `CLAUDE.md`, never the symlink.
+Folders with a `CLAUDE.md` also have an `AGENTS.md` symlink to it. opencode loads a
+folder's rules when you read a file there, so the full spec arrives with the file you
+are about to change. Edit the `CLAUDE.md`, never the symlink. `modules/home/programs/ai/`
+is split into `AGENTS.md` for opencode, local AI and shared skills, and `claude/CLAUDE.md`
+for Claude only.
 
 ## How to work
 
@@ -109,7 +113,7 @@ Numbered as in CLAUDE.md, so a skill's "CLAUDE.md rule N" is rule N here.
    placeholders run Zed's biome out of memory. Asked for a specific colour? Say matugen
    sets it from the DMS theme, so it changes with the theme.
 6. **Commits** use Conventional Commits, `type(scope): subject` plus a bullet body,
-   through the `commit` skill (forked: pass what changed and why), authored by the
+   through the `commit` skill (pass what changed and why), authored by the
    person at the keyboard (`user.git.name`/`user.git.email` in
    `users/<name>/settings.nix`), never `--author` or `-c user.name`, never warpledge's
    identity on someone else's account. Commit one coherent unit of work, normally one
@@ -268,7 +272,7 @@ at the start, and do not write your summary before step 4.
 Keep sessions short to save usage: after a commit, suggest a new chat for the next
 unrelated request. When this one has grown large and the rest fits in a handoff note,
 suggest writing one (steps in
-`modules/home/programs/ai/skills/handoff/SKILL.md`). Never switch mid-task without
+`modules/home/programs/ai/shared/skills/handoff/SKILL.md`). Never switch mid-task without
 asking.
 
 ## Repo map
@@ -460,7 +464,7 @@ passes and the setting or page does nothing.
    load without `input` and `events`.
 2. Query `console.opencode.ai`, and `curl` it before wiring the code.
 3. Load the plugin in a session, not only `nix build`, then try the button.
-4. Update `programs/ai/CLAUDE.md` in the same commit.
+4. Update `programs/ai/opencode/AGENTS.md` in the same commit.
 
 **A NixOS module**
 
@@ -473,12 +477,19 @@ passes and the setting or page does nothing.
 
 **A new skill or subagent**
 
-1. Read `modules/home/programs/ai/CLAUDE.md`.
-2. Put the skill in `modules/home/programs/ai/skills/<name>/` with `SKILL.md`, or the
-   subagent in `agents/<name>.md`.
-3. Add `claude.skills.<name>` and `claude.skillModels.<name>` (or the agent pair) to
-   `users/_template/settings.nix`.
-4. Add the name to `schema.py`'s Skills page and `descriptions.json`.
+1. Read `modules/home/programs/ai/AGENTS.md` (and `opencode/AGENTS.md` or
+   `claude/CLAUDE.md` for the client you are changing).
+2. For an opencode skill, put it in `modules/home/programs/ai/opencode/skills/<name>/`
+   with `SKILL.md` (or `shared/skills/<name>/` if Claude also needs it), and add
+   `opencode.skills.<camelName> = "on"` to `users/_template/settings.nix`. Keep shared
+   `SKILL.md` files free of Claude-only frontmatter and wording.
+3. For a shared skill Claude uses, also add `claude.skills.<camelName>` and
+   `claude.skillModels.<camelName>`; Claude-only fork/model metadata goes in
+   `claude/claude.nix`'s `skillMeta`/`skillAppend`. A Claude subagent is
+   `claude/agents/<name>.md` plus its `claude.agents`/`claude.agentModels` pair; opencode's
+   copy in `opencode/agents/<name>.md` changes with it.
+4. Add the name to `schema.py`'s OpenCode Skills page (and Claude Skills for shared
+   skills) and `descriptions.json`.
 5. `nix flake check`, then load the skill or agent in a session and try it. A build
    proves it links, not that it triggers.
 
@@ -604,7 +615,8 @@ folder's `AGENTS.md` when you read a file there; this table says where to look f
 | --- | --- |
 | Omni Settings page or backend | `modules/home/programs/system/omni-settings/CLAUDE.md`, `src/CLAUDE.md`, `qml/CLAUDE.md` |
 | Omni Server, or an Omni Settings QML file it shares | `modules/home/programs/gaming/omni-server/CLAUDE.md` |
-| A skill, subagent, MCP entry or opencode setting | `modules/home/programs/ai/CLAUDE.md` |
+| A skill, subagent, MCP entry or opencode/local setting | `modules/home/programs/ai/AGENTS.md`, `opencode/AGENTS.md` |
+| Claude Code, hooks, mods or Claude Desktop | `modules/home/programs/ai/claude/CLAUDE.md` |
 | A NixOS module | `modules/nixos/CLAUDE.md` |
 | A home-manager module | `modules/home/CLAUDE.md` |
 | `lib/`: settings, default apps, mutable-merge | `lib/CLAUDE.md` |
@@ -625,12 +637,14 @@ preview pattern and the Copy picks bar. `handoff`, for wrapping up with a note i
 `.claude/handoffs/`, and `flake-update`, only when the user runs `/flake-update`, are
 not loaded here.
 
-- `<skill-dir>` is `modules/home/programs/ai/skills/<name>`.
-- `commit`, `freetube-sync` and `apparmor-check` run forked: they cannot see this chat,
-  so pass what changed and why as the argument, and expect questions back.
-- `design-picks` is not forked: it needs the conversation, the browser and the user's
+- `<skill-dir>` is `modules/home/programs/ai/opencode/skills/<name>` or
+  `modules/home/programs/ai/shared/skills/<name>`.
+- When a skill is run forked it cannot see this chat: pass what changed and why as the
+  argument, and expect questions back. When it runs inline, use the conversation and ask
+  as usual.
+- `design-picks` is opencode-only and needs the conversation, the browser and the user's
   picks.
-- opencode has the four subagents (`opencode-agents/`); start one with its name where a
+- opencode has the four subagents (`opencode/agents/`); start one with its name where a
   skill calls for it. Where your tool cannot start a subagent, its step is yours to do:
   for `public-repo-auditor` (only when the user asks), read `git diff --cached` for
   personal data, private paths, hostnames and tokens; for `prose-reviewer`, cut words
@@ -702,8 +716,10 @@ sessions.
 
 ## Keeping this file current
 
-CLAUDE.md is the source. When it changes a rule, a path or a gotcha listed here, this
-file changes in the same commit. Do not add anything here that contradicts it. This
-file is tuned for opencode plus DeepSeek v4.1 Flash; Qwen4 35B A3B reads the same rules
-locally. A folder's `AGENTS.md` is a symlink to its `CLAUDE.md`: never replace one with
-a copy, and never edit the link.
+This file is the primary manual for opencode and non-Claude agents, tuned for DeepSeek
+V4.1 Flash 1214; Qwen4 35B A3B reads the same rules locally. Shared repo rules,
+checklists, commands and gotchas stay in step with CLAUDE.md in the same commit and
+never contradict it; Claude-only tooling details live in CLAUDE.md and
+`modules/home/programs/ai/claude/CLAUDE.md`, and opencode/DeepSeek details live here and
+in `modules/home/programs/ai/opencode/AGENTS.md`. A folder's `AGENTS.md` is a symlink to
+its `CLAUDE.md`: never replace one with a copy, and never edit the link.

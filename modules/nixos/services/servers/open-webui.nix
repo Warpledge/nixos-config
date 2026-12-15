@@ -1,7 +1,7 @@
 #=====================================================================#
 # OPEN WEBUI - CHAT WITH THE LOCAL MODELS
 #=====================================================================#
-#- A chat app over llama-swap (home/programs/ai/llama-swap.nix), which it
+#- A chat app over llama-swap (home/programs/ai/local/llama-swap.nix), which it
 #- reaches on 127.0.0.1:8090, opened as a Helium app window. Listens on
 #- localhost only. Persistent config is off, so these settings win on every
 #- start and changes made in its admin panel last until the next restart.
@@ -72,7 +72,7 @@
   });
 
   #--- MCP servers it calls itself; only Streamable HTTP ones work without a proxy.
-  #--- Same servers as home/programs/ai/mcp.nix
+  #--- Same servers as home/programs/ai/shared/mcp.nix
   mcp = id: name: mcpUrl: {
     type = "mcp";
     url = mcpUrl;

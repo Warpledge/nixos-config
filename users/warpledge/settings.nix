@@ -193,6 +193,13 @@
   discord.hideReactions = true; # Hide the reactions under messages
 
   #--- AI Tools
+  ai.mcp = {
+    nixos = true;
+    context7 = true;
+    github = true;
+    deepwiki = true;
+    grep = true;
+  };
   claude = {
     enable = true;
     mods.usageBand = true;
@@ -209,13 +216,6 @@
       claudeMdManagement = true;
       skillCreator = true;
       claudeCodeSetup = false;
-    };
-    mcp = {
-      nixos = true;
-      context7 = true;
-      github = true;
-      deepwiki = true;
-      grep = true;
     };
     connectors.claudeDocs = true;
     desktopPlanList = false;
