@@ -141,7 +141,6 @@ const CSS = `
 .sr-hero-sub {display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--color-v2-text-text-muted);font-size:11px;}
 .sr-hero-path {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 .sr-hero-branch {flex:none;display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--color-v2-text-text-base);}
-.sr-foldall {margin-left:auto;font-size:10px;padding:1px 6px;}
 .sr-ico {display:inline-flex;flex:none;width:12px;height:12px;}
 .sr-ico svg {width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
 .sr-sec-icon {color:var(--sr-accent,var(--color-v2-text-text-muted));}
@@ -418,14 +417,13 @@ function panel(ctx, props, changes) {
   const heroTitle = node("div", "sr-hero-title");
   const project = node("span", "", "Session");
   const kind = node("span", "sr-muted", "");
-  const foldAll = button("Fold all", "sr-foldall");
   const directory = node("div", "sr-hero-sub");
   const directoryPath = node("span", "sr-hero-path");
   const branchValue = node("span", "sr-hero-branch");
   const branchText = node("span", "", "—");
   branchValue.append(iconNode("branch"), branchText);
   directory.append(directoryPath, branchValue);
-  heroTitle.append(project, kind, foldAll);
+  heroTitle.append(project, kind);
   hero.append(heroTitle, directory);
 
   //--------------------------------------------------------------------#
@@ -537,30 +535,16 @@ function panel(ctx, props, changes) {
       else foldedKeys.delete(item.key);
     }
   };
-  const refreshFoldAll = () => {
-    const allFolded = foldable.every((item) => foldedKeys.has(item.key));
-    foldAll.textContent = allFolded ? "Expand all" : "Fold all";
-    foldAll.title = allFolded ? "Expand every section" : "Fold every section";
-  };
   for (const item of foldable) {
     item.head.onclick = (event) => {
       const control = event.target.closest?.("button");
       if (control && !control.classList.contains("sr-chevron")) return;
       setFolded(item, !item.root.classList.contains("collapsed"));
       saveFolded();
-      refreshFoldAll();
     };
     item.head.title = "Click to fold or expand";
     setFolded(item, foldedKeys.has(item.key), false);
   }
-  foldAll.onclick = () => {
-    const allFolded = foldable.every((item) => foldedKeys.has(item.key));
-    for (const item of foldable) setFolded(item, !allFolded, false);
-    foldedKeys = new Set(!allFolded ? foldable.map((item) => item.key) : []);
-    saveFolded();
-    refreshFoldAll();
-  };
-  refreshFoldAll();
 
   let reading = emptyReading();
   let prInfo = null;

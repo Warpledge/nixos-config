@@ -48,8 +48,8 @@ branch and opening failing checks. The panel shows the branch in its header and 
 the cards Voice, Session, Context, Todo, Background tasks, Changes, Quick actions, Pull
 request and CI, Connectors, each with an icon, accent border and corner glow. Every card
 header folds it with a chevron or click, remembers folded keys in localStorage, and
-offers a Fold all / Expand all button; folded cards show a summary line. The Voice card
-shows the current or last spoken text, and Session shows tokens and speed without a price.
+shows a summary line when folded. The Voice card shows the current or last spoken text,
+and Session shows tokens and speed without a price.
 `opencode.plugins.sessionRail` adds it to `settings.plugins`.
 
 `plugins/voice/` is the local voice plugin (server, TUI and desktop parts). Its server part
@@ -82,4 +82,5 @@ holds global slash commands for the skills and subagents (`commit`, `handoff`,
 `opencode --completions zsh` and loaded after Carapace so it replaces Carapace's spec.
 Design picks for the 2026-12-15 cockpit, theme and voice round: Q1A Q2A Q3B Q4A; extras
 prci, actions, voicecard, todos, cost. Section design picks: Q1B Q2A Q3C | notes: Q2
-header clicks fold | extras: alltoggle; Environment moved into the header path line.
+header clicks fold | extras: alltoggle (Fold all later removed); Environment moved into
+the header path line.
