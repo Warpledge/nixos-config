@@ -81,6 +81,9 @@ Added 2026-12-11.
   between slots, Enter opens the part card, F fits the tree and Tab switches
   Tree/Overview; zoom and pan come back per target in a session; a run keeps the
   step being crafted in view. Picks page `design/round15-tree-picks.html`.
+- Browse scroll fix (2026-12-15): the scrollbar stays inside the panel, scrolling
+  stops with the last row in view, and the thumb is drawn only when the rows
+  overflow.
 
 ## Steps left
 
