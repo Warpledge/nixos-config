@@ -193,12 +193,16 @@ full workflow. The short version:
 
 1. Read the project's current UI and the latest `design/round*-picks.html` in that
    project. Reuse its chrome and interaction; do not start from a blank page.
-2. Make a self-contained HTML page with two live preview stages in the subject's own
-   palette and scale, real labels and real content. Every option is a radio card with
-   a mini mockup; extras are checkboxes; earlier picks are the defaults.
-3. Keep a sticky **Copy picks** bar that prints one line, for example
-   `Q1A Q2A Q3B | extras: keys, pause`. Keep localStorage, Reset, keyboard focus and
-   reduced-motion handling.
+2. Make a self-contained HTML page whose preview stays above a one-question stepper:
+   stage tabs, answered count and jump chips over the preview; Prev/Next, dots and a
+   note field below; floating 1:1/Replay/Reset tools over it. Two live preview stages
+   in the subject's own palette and scale, real labels and content. Every option is
+   a radio card with a mini mockup; extras are checkboxes; earlier picks are the
+   defaults.
+3. Keep summary chips above a sticky **Copy picks** bar that prints one line, for
+   example `Q1A Q2A Q3B | notes: Q1: ... | extras: keys, pause` (notes only when
+   filled). Fixed notes are a list; a Compact density toggle sits in the header.
+   Keep localStorage, Reset, keyboard focus and reduced-motion handling.
 4. Save it in the project's `design/round<N>-<topic>-picks.html` when the project has
    a `design/` folder; otherwise `/tmp/opencode/picks/<project>-round<N>.html` and do
    not commit it unless asked.

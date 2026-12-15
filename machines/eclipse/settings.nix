@@ -11,7 +11,7 @@
   users = {
     warpledge = {
       gaming.retroshelf = false;
-      fileBrowsers.dolphin = false;
+      fileBrowsers.dolphin = true;
       wallpaper = "carousel";
       editors.vscodium = false;
       localAi.edit = null;
@@ -50,7 +50,7 @@
       dev.node = false;
       dev.rust = false;
       editors.helix = false;
-      fileBrowsers.duxFiles = true;
+      fileBrowsers.duxFiles = false;
       gaming.satisfactoryModManager = false;
       gaming.r2modman = false;
       gaming.ludusavi = false;

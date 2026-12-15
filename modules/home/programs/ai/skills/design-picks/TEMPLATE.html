@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project · round 1 picks</title>
 <!--
-  design-picks template. Copy this file, then replace:
-  - the header, lede, stage captions and fixed note;
-  - the --subject-* variables with the subject's palette;
-  - the questions, options, mini mockups and extras;
-  - stageA() and stageB() with the real UI at real proportions.
-  Keep the live preview, Copy picks, localStorage and Reset.
+  design-picks template. Copy this file, then edit three blocks in the script:
+  1. CONFIG  — project/kicker, title, lede, questions, extras, fixed notes, stage tabs.
+  2. MINI    — SVG mockups keyed by each option's `mini`.
+  3. stageA() / stageB() and the sample stage actions — the live preview at real
+     proportions (480 x 340), using the subject's own palette and labels.
+  Keep the stepper layout, notes, tabs, toolbar, summary chips, Copy picks and Reset.
 -->
 <style>
   :root {
@@ -36,26 +36,196 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { background: var(--page); color: var(--ink); font: 15px/1.55 var(--sans); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 0; }
-  h1 { font: 600 26px/1.2 var(--sans); margin: 0 0 6px; letter-spacing: -.01em; }
-  h1 small { display: block; font: 500 12px var(--mono); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
-  .lede { color: var(--muted); max-width: 76ch; margin: 0 0 22px; }
+  body { background: var(--page); color: var(--ink); font: 15px/1.5 var(--sans); }
+  .wrap {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .head-text { min-width: 0; }
+  h1 { font: 600 24px/1.2 var(--sans); margin: 0 0 6px; letter-spacing: -.01em; text-wrap: balance; }
+  h1 small { display: block; font: 500 12px var(--mono); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px; }
+  .lede { color: var(--muted); max-width: 76ch; margin: 0 0 14px; font-size: 14px; }
   .lede b { color: var(--ink); font-weight: 500; }
-  h2 { font: 600 18px/1.3 var(--sans); margin: 0; }
-  .qh { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin: 34px 0 6px; }
-  .qh .n { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .06em; }
-  .qd { color: var(--muted); margin: 0 0 14px; max-width: 76ch; }
-  .rec { font: 500 11px var(--mono); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); padding: 0 4px; margin-left: 6px; letter-spacing: .04em; border-radius: 3px; }
-  .was { font: 500 11px var(--mono); color: var(--muted); border: 1px solid var(--line); padding: 0 4px; margin-left: 6px; border-radius: 3px; }
-  .stages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-  @media (max-width: 760px) { .stages { grid-template-columns: minmax(0, 1fr); } }
-  .stage-wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0b0c0e; min-width: 0; }
+  h2 { font: 600 17px/1.3 var(--sans); margin: 0; text-wrap: balance; }
+  .ghost {
+    flex: none; font: 600 12px var(--sans); background: #1a1c21; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; cursor: pointer;
+  }
+  .ghost:hover { border-color: #3a3e48; }
+  .ghost[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .rec { font: 500 11px var(--mono); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); padding: 0 4px; margin-left: 6px; letter-spacing: .04em; border-radius: 3px; white-space: nowrap; }
+  .was { font: 500 11px var(--mono); color: var(--muted); border: 1px solid var(--line); padding: 0 4px; margin-left: 6px; border-radius: 3px; white-space: nowrap; }
+
+  .picker { display: flex; flex-direction: column; gap: 7px; }
+  .preview-col { position: sticky; top: 0; z-index: 5; background: var(--page); display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+  .preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+  .stage-tabs { display: flex; gap: 4px; }
+  .tab {
+    font: 600 12px var(--sans); color: var(--muted); background: transparent;
+    border: 1px solid transparent; border-radius: 6px; padding: 5px 10px; cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); background: #1a1c21; border-color: var(--line); }
+  .answered { font: 500 11px var(--mono); color: var(--muted); letter-spacing: .03em; }
+  .jump-row { display: flex; flex-wrap: wrap; gap: 5px; min-height: 22px; }
+  .jump {
+    display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--mono);
+    color: var(--muted); background: #15171b; border: 1px solid var(--line);
+    border-radius: 6px; padding: 2px 7px; cursor: pointer;
+  }
+  .jump:hover { color: var(--ink); border-color: #3a3e48; }
+  .jump[aria-current="true"] { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 8%, #15171b); }
+  .jump .answer { color: var(--accent); }
+  .jump .note-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .stage-wrap {
+    width: min(100%, 620px); max-width: 100%; margin: 0 auto;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0b0c0e;
+  }
   .stage-fit { position: relative; width: 100%; aspect-ratio: 480 / 340; overflow: hidden; }
+  .stage-fit.actual { overflow: auto; }
   .stage { position: absolute; left: 0; top: 0; width: 480px; height: 340px; transform-origin: 0 0; overflow: hidden; }
-  .stage-cap { display: flex; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; padding: 8px 12px; font: 12px var(--mono); color: var(--muted); border-top: 1px solid var(--line); background: #111216; }
+  .stage[hidden] { display: none; }
+  .stage-tools {
+    position: absolute; right: 8px; top: 8px; z-index: 6; display: flex; gap: 4px;
+    padding: 4px; border-radius: 8px; background: rgba(11, 12, 14, .78);
+    border: 1px solid var(--line); backdrop-filter: blur(4px);
+  }
+  .tool {
+    font: 600 11px var(--sans); color: var(--ink); background: #1a1c21;
+    border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer;
+  }
+  .tool:hover { border-color: #3a3e48; }
+  .tool[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .stage-cap {
+    display: flex; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap;
+    padding: 6px 10px; font: 11px var(--mono); color: var(--muted);
+    border-top: 1px solid var(--line); background: #111216;
+  }
   .stage-cap b { color: var(--ink); font-weight: 500; }
-  .btn { font: 600 12px var(--sans); background: #1a1c21; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 11px; cursor: pointer; }
+
+  .stepper {
+    border: 1px solid var(--line); border-radius: 10px; background: #101216;
+    padding: 10px 13px 11px;
+  }
+  .step-head { display: flex; gap: 8px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px; }
+  .qh { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .qh .n { font: 500 11px var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .qd { color: var(--muted); margin: 0 0 8px; max-width: 76ch; font-size: 13px; }
+  .step-nav { display: flex; align-items: center; gap: 6px; }
+  .navbtn {
+    font: 600 15px/1 var(--sans); color: var(--ink); background: #1a1c21;
+    border: 1px solid var(--line); border-radius: 6px; width: 26px; height: 24px; cursor: pointer;
+  }
+  .navbtn:hover:not(:disabled) { border-color: #3a3e48; }
+  .navbtn:disabled { opacity: .35; cursor: default; }
+  .dots { display: flex; gap: 4px; }
+  .dot {
+    width: 14px; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #363b46; }
+  .dot.on::after { background: var(--accent); }
+  .opt {
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: #3a3e48; }
+  .opt.on { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .opt:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 9px; }
+  .opts.extras-opts { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .mini { position: relative; height: 76px; border-radius: 6px; background: #15171b; overflow: hidden; display: grid; place-items: center; }
+  .mini svg { width: 100%; height: 100%; }
+  .pick { display: flex; gap: 8px; align-items: flex-start; }
+  .pick input { margin-top: 4px; accent-color: var(--accent); flex: none; }
+  .pick .t { font-weight: 600; font-size: 14px; }
+  .pick .d { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .opt.extra { flex-direction: row; align-items: flex-start; }
+  .opt.extra .pick { align-items: flex-start; }
+  .note-row { margin: 7px 0 0; display: flex; gap: 8px; align-items: center; max-width: 560px; }
+  .note-row label { font: 11px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; flex: none; }
+  .note-row input {
+    flex: 1; min-width: 0; background: #121317; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 7px; padding: 6px 10px; font: 13px var(--sans);
+  }
+  .note-row input::placeholder { color: #6c707b; }
+
+  .pickbar {
+    position: sticky; bottom: 0; margin-top: 6px; background: #121317;
+    border: 1px solid var(--line); border-radius: 10px 10px 0 0;
+    padding: 8px 12px max(9px, env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 6px; z-index: 10;
+  }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    font: 500 11px var(--mono); color: var(--muted); background: #17191e;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px;
+    cursor: pointer; text-align: left;
+  }
+  .chip:hover { border-color: #3a3e48; }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .chip small { font: 11px var(--sans); color: var(--muted); }
+  .picks { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .picks code { font: 12px var(--mono); color: var(--ink); flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+  .picks button { font: 600 13px var(--sans); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 7px; padding: 7px 13px; cursor: pointer; }
+  .picks button.ghost { background: #1a1c21; color: var(--ink); border: 1px solid var(--line); padding: 6px 12px; }
+
+  .fixed-wrap { margin: 22px 0 28px; }
+  .fixed { color: var(--muted); max-width: 76ch; font-size: 13.5px; padding-left: 20px; margin: 8px 0 0; }
+  .fixed li { margin: 3px 0; }
+  .fixed b { color: var(--ink); font-weight: 500; }
+  .tab:focus-visible, .ghost:focus-visible, .tool:focus-visible, .jump:focus-visible, .navbtn:focus-visible, .dot:focus-visible, .chip:focus-visible, .picks button:focus-visible, .opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .note-row input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  body.dense .wrap { padding-top: 12px; }
+  body.dense .lede { display: none; }
+  body.dense h1 { font-size: 20px; margin-bottom: 3px; }
+  body.dense .picker { gap: 5px; }
+  body.dense .stepper { padding: 8px 10px 9px; }
+  body.dense .qd { margin-bottom: 6px; }
+  body.dense .opt { padding: 6px; gap: 4px; }
+  body.dense .mini { height: 54px; }
+  body.dense .pick .d { font-size: 12px; }
+  body.dense .note-row { margin-top: 6px; }
+  body.dense .pickbar { padding-top: 6px; gap: 5px; }
+  body.dense .fixed-wrap { margin-top: 16px; }
+
+  @media (max-height: 980px) { .stage-wrap { width: min(100%, 540px); } }
+  @media (max-height: 900px) {
+    .stage-wrap { width: min(100%, 480px); }
+    .lede { display: none; }
+    .wrap { padding-top: 14px; }
+  }
+  @media (max-height: 820px) {
+    .stage-wrap { width: min(100%, 430px); }
+    .mini { height: 64px; }
+    .stepper { padding: 8px 11px 9px; }
+  }
+  @media (max-height: 780px) {
+    .stage-wrap { width: min(100%, 380px); }
+    .mini { height: 56px; }
+    .pick .d { font-size: 12px; }
+  }
+  @media (max-height: 720px) {
+    .stage-wrap { width: min(100%, 340px); }
+    .qd { display: none; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding-top: 14px; }
+    h1 { font-size: 21px; }
+    .opts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .mini { height: 60px; }
+    .pick .t { font-size: 13px; }
+    .pick .d { font-size: 12px; }
+    .stepper { padding: 9px 10px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---- sample subject stage styles: replace with the project's own ---- */
   .scene { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #1c2a17 0 24px, #20301a 24px 48px, #1a2715 48px 72px), #1c2a17; }
   .scene::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
   .window { position: absolute; left: 140px; top: 48px; width: 200px; height: 204px; background: #c6c6c6; border: 2px solid #fff; border-right-color: #555; border-bottom-color: #555; border-radius: 4px; box-shadow: 0 0 0 2px #000; }
@@ -63,14 +233,16 @@
   .slot { position: absolute; width: 30px; height: 30px; background: #8b8b8b; border: 2px solid #373737; border-right-color: #fff; border-bottom-color: #fff; }
   .panel { position: absolute; overflow: hidden; background: color-mix(in srgb, var(--subject-panel) 96%, transparent); border: 1px solid var(--subject-edge); border-radius: 10px; color: var(--subject-muted); font: 11.5px/1.4 var(--ui); padding: 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); transition: left .2s, top .2s, width .2s, height .2s, border-color .2s; }
   .panel h3 { margin: 0 0 6px; font: 600 12px var(--ui); color: var(--subject-ink); }
-  .panel .row { display: flex; align-items: center; gap: 6px; margin-top: 5px; white-space: nowrap; }
-  .panel .dot { width: 14px; height: 14px; border-radius: 3px; background: linear-gradient(135deg, #b08a5a, #6a4a26); }
+  .panel .row { display: flex; align-items: center; gap: 6px; margin-top: 5px; white-space: nowrap; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .panel .row.on { color: var(--subject-ink); }
+  .panel .row.on .dot { box-shadow: 0 0 0 1px var(--subject-accent); }
+  .panel .dot { width: 14px; height: 14px; border-radius: 3px; background: linear-gradient(135deg, #b08a5a, #6a4a26); flex: none; }
   .panel .bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .10); overflow: hidden; margin-top: 7px; }
-  .panel .bar i { display: block; height: 100%; width: 62%; background: var(--subject-accent); }
+  .panel .bar i { display: block; height: 100%; background: var(--subject-accent); transition: width .15s; }
   .panel.q1A { left: 346px; top: 48px; width: 116px; height: 204px; }
   .panel.q1B { left: 190px; top: 70px; width: 150px; height: 160px; }
   .panel.q1C { left: 140px; top: 266px; width: 200px; height: 42px; }
-  .panel.q1C h3, .panel.q1C .row, .panel.q1C .keys, .panel.q1C .progress { display: none; }
+  .panel.q1C h3, .panel.q1C .row, .panel.q1C .keys { display: none; }
   .panel.q2A { border-color: color-mix(in srgb, var(--subject-accent) 55%, var(--subject-edge)); }
   .panel.q2B { border-color: var(--subject-edge); }
   .panel.q2B .bar i { background: var(--subject-muted); }
@@ -81,119 +253,140 @@
   .keys.on, .progress.on { display: block; }
   .keys { margin-top: 7px; font: 10px var(--mono); color: var(--subject-muted); }
   .progress { margin-top: 7px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .10); overflow: hidden; }
-  .progress i { display: block; height: 100%; width: 38%; background: var(--subject-ok); }
+  .progress i { display: block; height: 100%; background: var(--subject-ok); transition: width .08s linear; }
   .card { position: absolute; left: 34px; top: 34px; width: 300px; background: var(--subject-panel); border: 1px solid var(--subject-edge); border-radius: 10px; padding: 12px; color: var(--subject-muted); font: 12px/1.45 var(--ui); box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
-  .card h3 { margin: 0 0 8px; font: 600 14px var(--ui); color: var(--subject-ink); }
   .card .head { display: flex; align-items: center; gap: 8px; }
   .card .head i { width: 22px; height: 22px; border-radius: 4px; background: linear-gradient(135deg, #b08a5a, #6a4a26); }
   .card .head b { font: 600 13px var(--ui); color: var(--subject-ink); }
   .card .grid { display: grid; grid-template-columns: repeat(3, 24px); gap: 2px; margin-top: 8px; }
   .card .grid i { width: 24px; height: 24px; border-radius: 3px; background: rgba(255, 255, 255, .07); }
   .card .line { margin-top: 8px; color: var(--subject-ink); font-weight: 600; }
-  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-  .opt { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
-  .opt:hover { border-color: #3a3e48; }
-  .opt.on { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
-  .mini { position: relative; height: 96px; border-radius: 6px; background: #15171b; overflow: hidden; display: grid; place-items: center; }
-  .mini svg { width: 100%; height: 100%; }
-  .pick { display: flex; gap: 8px; align-items: flex-start; }
-  .pick input { margin-top: 4px; accent-color: var(--accent); }
-  .pick .t { font-weight: 600; }
-  .pick .d { color: var(--muted); font-size: 13.5px; }
-  .fixed { color: var(--muted); max-width: 76ch; font-size: 14px; padding-left: 20px; }
-  .fixed b { color: var(--ink); font-weight: 500; }
-  .picks { position: sticky; bottom: 0; margin-top: 30px; background: #121317; border: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 12px 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .picks code { font: 12px var(--mono); color: var(--ink); flex: 1 1 300px; min-width: 0; overflow-wrap: anywhere; }
-  .picks button { font: 600 13px var(--sans); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 7px; padding: 8px 14px; cursor: pointer; }
-  .picks button.ghost { background: #1a1c21; color: var(--ink); border: 1px solid var(--line); }
-  .picks button:focus-visible, .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .card .nav { font: 600 15px var(--ui); color: var(--subject-muted); background: none; border: 0; padding: 0 2px; cursor: pointer; }
+  .card .nav:hover { color: var(--subject-ink); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1><small>Project · round 1</small>Panel layout and accent</h1>
-  <p class="lede">Replace this with what changed since the last round and the decision in one sentence. The previews use the subject's own palette; click an option to redraw them. <span class="rec" style="margin:0">REC</span> is the recommendation.</p>
+  <header class="page-head">
+    <div class="head-text">
+      <h1><small id="project"></small><span id="title"></span></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <button id="density" class="ghost" type="button" aria-pressed="false">Compact</button>
+  </header>
 
-  <div class="stages">
-    <div class="stage-wrap">
-      <div class="stage-fit" data-fit><div class="stage" id="stage-a"></div></div>
-      <div class="stage-cap"><span><b>Panel</b> · Q1 and Q2</span><span>Live preview</span></div>
-    </div>
-    <div class="stage-wrap">
-      <div class="stage-fit" data-fit><div class="stage" id="stage-b"></div></div>
-      <div class="stage-cap"><span><b>Part card</b> · extras</span><span>Live preview</span></div>
-    </div>
-  </div>
+  <main class="picker">
+    <div class="preview-col">
+      <div class="preview-bar">
+        <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="Live preview stages"></div>
+        <span class="answered" id="answered" aria-live="polite"></span>
+      </div>
+      <div class="jump-row" id="jump-row" aria-label="Jump to question"></div>
 
-  <section class="q" data-q="q1">
-    <div class="qh"><span class="n">Q1</span><h2>Where the panel sits</h2></div>
-    <p class="qd">Pick the position that leaves the most room for the real content.</p>
-    <div class="opts" data-q="q1">
-      <label class="opt" data-v="A">
-        <div class="mini"><svg viewBox="0 0 200 96"><rect x="56" y="18" width="60" height="60" rx="2" fill="#c6c6c6"/><rect x="125" y="18" width="30" height="60" rx="4" fill="#1a1c21" stroke="#5fd4c4"/></svg></div>
-        <span class="pick"><input type="radio" name="q1"><span><span class="t">A · Beside the window</span><span class="rec">REC</span><br><span class="d">A separate panel on the right. Easiest to scan, uses the most width.</span></span></span>
-      </label>
-      <label class="opt" data-v="B">
-        <div class="mini"><svg viewBox="0 0 200 96"><rect x="56" y="18" width="60" height="60" rx="2" fill="#c6c6c6"/><rect x="86" y="28" width="55" height="50" rx="4" fill="#1a1c21" stroke="#5fd4c4"/></svg></div>
-        <span class="pick"><input type="radio" name="q1"><span><span class="t">B · Over the window</span><br><span class="d">Floats over the right edge. Saves width, hides part of the window.</span></span></span>
-      </label>
-      <label class="opt" data-v="C">
-        <div class="mini"><svg viewBox="0 0 200 96"><rect x="56" y="18" width="60" height="60" rx="2" fill="#c6c6c6"/><rect x="56" y="82" width="60" height="10" rx="4" fill="#1a1c21" stroke="#5fd4c4"/></svg></div>
-        <span class="pick"><input type="radio" name="q1"><span><span class="t">C · Docked below</span><br><span class="d">A strip under the window. Keeps the width, loses height.</span></span></span>
-      </label>
+      <div class="stage-wrap">
+        <div class="stage-fit" data-fit>
+          <div class="stage" id="stage-a" role="tabpanel" aria-labelledby="tab-a"></div>
+          <div class="stage" id="stage-b" role="tabpanel" aria-labelledby="tab-b" hidden></div>
+          <div class="stage-tools" role="group" aria-label="Preview controls">
+            <button type="button" class="tool" data-tool="actual" aria-pressed="false">1:1</button>
+            <button type="button" class="tool" data-tool="replay">Replay</button>
+            <button type="button" class="tool" data-tool="reset">Reset</button>
+          </div>
+        </div>
+        <div class="stage-cap"><span id="cap-left"></span><span id="cap-right"></span></div>
+      </div>
     </div>
+
+    <section class="stepper" id="stepper"></section>
+
+    <div class="pickbar">
+      <div class="chips" id="summary" aria-label="Current picks"></div>
+      <div class="picks">
+        <code id="out" aria-live="polite"></code>
+        <button id="copy" type="button">Copy picks</button>
+        <button id="reset" class="ghost" type="button">Reset</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="fixed-wrap" id="fixed-wrap">
+    <div class="qh"><span class="n">Fixed</span><h2 id="fixed-title"></h2></div>
+    <ul class="fixed" id="fixed"></ul>
   </section>
-
-  <section class="q" data-q="q2">
-    <div class="qh"><span class="n">Q2</span><h2>How the panel takes colour</h2></div>
-    <p class="qd">The subject's palette is already in the page; choose how strongly to use it.</p>
-    <div class="opts" data-q="q2">
-      <label class="opt" data-v="A">
-        <div class="mini"><svg viewBox="0 0 200 96"><rect x="55" y="18" width="90" height="60" rx="8" fill="#1a1c21" stroke="#5fd4c4"/><rect x="65" y="30" width="70" height="4" rx="2" fill="#5fd4c4"/><rect x="65" y="42" width="50" height="4" rx="2" fill="#979aa5"/></svg></div>
-        <span class="pick"><input type="radio" name="q2"><span><span class="t">A · Subject accent</span><span class="rec">REC</span><br><span class="d">The palette's accent on borders, bars and active states.</span></span></span>
-      </label>
-      <label class="opt" data-v="B">
-        <div class="mini"><svg viewBox="0 0 200 96"><rect x="55" y="18" width="90" height="60" rx="8" fill="#1a1c21" stroke="#979aa5"/><rect x="65" y="30" width="70" height="4" rx="2" fill="#979aa5"/><rect x="65" y="42" width="50" height="4" rx="2" fill="#979aa5"/></svg></div>
-        <span class="pick"><input type="radio" name="q2"><span><span class="t">B · Neutral</span><br><span class="d">Muted borders and text; colour only for status. Quietest.</span></span></span>
-      </label>
-      <label class="opt" data-v="C">
-        <div class="mini"><svg viewBox="0 0 200 96"><rect x="55" y="18" width="90" height="60" rx="8" fill="#fff" stroke="#111"/><rect x="65" y="30" width="70" height="4" rx="2" fill="#111"/><rect x="65" y="42" width="50" height="4" rx="2" fill="#111"/></svg></div>
-        <span class="pick"><input type="radio" name="q2"><span><span class="t">C · High contrast</span><br><span class="d">Light panel, black type. Best outdoors, heaviest in the scene.</span></span></span>
-      </label>
-    </div>
-  </section>
-
-  <section class="q">
-    <div class="qh"><span class="n">EXTRAS</span><h2>Optional additions</h2></div>
-    <div class="opts">
-      <label class="opt" data-x="keys"><span class="pick"><input type="checkbox"><span><span class="t">Key hints</span><br><span class="d">A short line of the keys the panel uses.</span></span></span></label>
-      <label class="opt" data-x="progress"><span class="pick"><input type="checkbox"><span><span class="t">Progress line</span><br><span class="d">A thin bar showing the current run or step.</span></span></span></label>
-    </div>
-  </section>
-
-  <p class="fixed"><b>Fixed:</b> Replace this with anything that is not a question, so the user does not wonder why it is missing.</p>
-
-  <div class="picks"><code id="out"></code><button id="copy" type="button">Copy picks</button><button id="reset" class="ghost" type="button">Reset</button></div>
 </div>
 <script>
 (function () {
   "use strict";
-  const KEY = "design-picks-template";
-  const DEF = { q1: "A", q2: "A", x: { keys: true, progress: true } };
   const $ = (s) => document.querySelector(s);
   const clone = (v) => JSON.parse(JSON.stringify(v));
-  let P = clone(DEF);
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (saved) {
-      P = Object.assign({}, DEF, saved);
-      P.x = Object.assign({}, DEF.x, saved.x || {});
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ===================== 1. CONFIG ===================== */
+  const CONFIG = {
+    key: "design-picks-template",
+    project: "Project · round 1",
+    title: "Panel layout and accent",
+    lede: 'Replace this with what changed since the last round and the decision in one sentence. The preview stays above the question; click an option to redraw it. <span class="rec" style="margin:0">REC</span> is the recommendation.',
+    stages: [
+      { id: "a", tab: "Stage A", caption: "<b>Panel</b> · Q1 and Q2", meta: "Live preview" },
+      { id: "b", tab: "Stage B", caption: "<b>Part card</b> · extras", meta: "Live preview" }
+    ],
+    questions: [
+      {
+        id: "q1",
+        title: "Where the panel sits",
+        desc: "Pick the position that leaves the most room for the real content.",
+        options: [
+          { value: "A", label: "Beside the window", rec: true, desc: "A separate panel on the right. Easiest to scan, uses the most width.", mini: "q1A" },
+          { value: "B", label: "Over the window", desc: "Floats over the right edge. Saves width, hides part of the window.", mini: "q1B" },
+          { value: "C", label: "Docked below", desc: "A strip under the window. Keeps the width, loses height.", mini: "q1C" }
+        ]
+      },
+      {
+        id: "q2",
+        title: "How the panel takes colour",
+        desc: "The subject's palette is already in the page; choose how strongly to use it.",
+        options: [
+          { value: "A", label: "Subject accent", rec: true, desc: "The palette's accent on borders, bars and active states.", mini: "q2A" },
+          { value: "B", label: "Neutral", desc: "Muted borders and text; colour only for status. Quietest.", mini: "q2B" },
+          { value: "C", label: "High contrast", desc: "Light panel, black type. Best outdoors, heaviest in the scene.", mini: "q2C" }
+        ]
+      }
+    ],
+    extras: {
+      kicker: "Extras",
+      title: "Optional additions",
+      desc: "Tick any that fit; they are included in the copied line.",
+      items: [
+        { id: "keys", label: "Key hints", desc: "A short line of the keys the panel uses.", default: true },
+        { id: "progress", label: "Progress line", desc: "A thin bar showing the current run or step.", default: true }
+      ]
+    },
+    fixed: {
+      title: "Already decided, not asked",
+      items: [
+        "<b>Fixed:</b> Replace this with anything that is not a question, so the user does not wonder why it is missing."
+      ]
     }
-  } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+  };
+
+  /* ===================== 2. MINI MOCKUPS ===================== */
+  const MINI = {
+    q1A: '<rect x="56" y="18" width="60" height="60" rx="2" fill="#c6c6c6"/><rect x="125" y="18" width="30" height="60" rx="4" fill="#1a1c21" stroke="#5fd4c4"/>',
+    q1B: '<rect x="56" y="18" width="60" height="60" rx="2" fill="#c6c6c6"/><rect x="86" y="28" width="55" height="50" rx="4" fill="#1a1c21" stroke="#5fd4c4"/>',
+    q1C: '<rect x="56" y="18" width="60" height="60" rx="2" fill="#c6c6c6"/><rect x="56" y="82" width="60" height="10" rx="4" fill="#1a1c21" stroke="#5fd4c4"/>',
+    q2A: '<rect x="55" y="18" width="90" height="60" rx="8" fill="#1a1c21" stroke="#5fd4c4"/><rect x="65" y="30" width="70" height="4" rx="2" fill="#5fd4c4"/><rect x="65" y="42" width="50" height="4" rx="2" fill="#979aa5"/>',
+    q2B: '<rect x="55" y="18" width="90" height="60" rx="8" fill="#1a1c21" stroke="#979aa5"/><rect x="65" y="30" width="70" height="4" rx="2" fill="#979aa5"/><rect x="65" y="42" width="50" height="4" rx="2" fill="#979aa5"/>',
+    q2C: '<rect x="55" y="18" width="90" height="60" rx="8" fill="#fff" stroke="#111"/><rect x="65" y="30" width="70" height="4" rx="2" fill="#111"/><rect x="65" y="42" width="50" height="4" rx="2" fill="#111"/>'
+  };
+
+  /* ===================== 3. SAMPLE STAGE ACTIONS ===================== */
+  const stageDefaults = { a: { item: 0, run: 0 }, b: { recipe: 0 } };
+  let stageState = clone(stageDefaults);
+  let runTimers = {};
 
   function stageA() {
+    const s = stageState.a;
     const k = P.x.keys ? " on" : "";
     const p = P.x.progress ? " on" : "";
     return `
@@ -208,17 +401,18 @@
         <div class="slot" style="left:82px;top:62px"></div>
         <div class="slot" style="left:46px;top:112px"></div>
       </div>
-      <div class="panel q1${P.q1} q2${P.q2}">
+      <div class="panel q1${P.q.q1} q2${P.q.q2}">
         <h3>Target</h3>
-        <div class="row"><span class="dot"></span><span>Bookshelf ×2</span></div>
-        <div class="row"><span class="dot"></span><span>Paper ×18</span></div>
-        <div class="bar"><i></i></div>
+        <button type="button" class="row${s.item === 0 ? " on" : ""}" data-stage-act="item" data-item="0"><span class="dot"></span><span>Bookshelf ×2</span></button>
+        <button type="button" class="row${s.item === 1 ? " on" : ""}" data-stage-act="item" data-item="1"><span class="dot"></span><span>Paper ×18</span></button>
+        <div class="bar"><i style="width:${s.item === 0 ? 62 : 38}%"></i></div>
         <div class="keys${k}">O target · R recipes</div>
-        <div class="progress${p}"><i></i></div>
+        <div class="progress${p}"><i style="width:${s.run || 38}%"></i></div>
       </div>`;
   }
 
   function stageB() {
+    const r = stageState.b.recipe;
     return `
       <div class="scene"></div>
       <div class="card">
@@ -228,76 +422,368 @@
           <i></i><i></i><i></i>
           <i></i><i></i><i></i>
         </div>
-        <div class="line">Recipe 2 of 4</div>
+        <div class="line">Recipe ${r + 1} of 4</div>
         <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
-          <span>‹</span><span>›</span><span style="margin-left:auto;color:var(--subject-accent)">Auto</span>
+          <button type="button" class="nav" data-stage-act="prev" aria-label="Previous recipe">‹</button>
+          <button type="button" class="nav" data-stage-act="next" aria-label="Next recipe">›</button>
+          <span style="margin-left:auto;color:var(--subject-accent)">Auto</span>
         </div>
       </div>`;
   }
 
-  function render() {
-    $("#stage-a").innerHTML = stageA();
-    $("#stage-b").innerHTML = stageB();
-    fit();
+  function handleStageAct(stageId, act, el) {
+    if (stageId === "a" && act === "item") stageState.a.item = Number(el.dataset.item);
+    if (stageId === "b" && act === "prev") stageState.b.recipe = (stageState.b.recipe + 3) % 4;
+    if (stageId === "b" && act === "next") stageState.b.recipe = (stageState.b.recipe + 1) % 4;
+    renderStage(stageId);
   }
 
-  function out() {
-    const extras = Object.keys(P.x).filter((k) => P.x[k]);
-    $("#out").textContent = ["q1", "q2"].map((q) => q.toUpperCase() + P[q]).join(" ")
-      + " | extras: " + (extras.length ? extras.join(", ") : "none");
+  function replayStage(id) {
+    clearRunTimer(id);
+    if (id !== "a") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stageState.a.run = 100;
+      renderStage("a");
+      return;
+    }
+    stageState.a.run = 4;
+    renderStage("a");
+    runTimers[id] = setInterval(() => {
+      stageState.a.run = Math.min(100, stageState.a.run + 6);
+      renderStage("a");
+      if (stageState.a.run >= 100) clearRunTimer(id);
+    }, 90);
   }
 
-  function sync() {
-    document.querySelectorAll(".opts[data-q]").forEach((group) => {
-      const q = group.dataset.q;
-      group.querySelectorAll(".opt").forEach((opt) => {
-        const on = opt.dataset.v === P[q];
-        opt.classList.toggle("on", on);
-        const input = opt.querySelector("input");
-        if (input) input.checked = on;
+  function resetStage(id) {
+    clearRunTimer(id);
+    stageState[id] = clone(stageDefaults[id]);
+    renderStage(id);
+  }
+  function clearRunTimer(id) {
+    if (runTimers[id]) { clearInterval(runTimers[id]); runTimers[id] = 0; }
+  }
+  function clearAllTimers() { Object.keys(runTimers).forEach(clearRunTimer); }
+
+  /* ===================== PICKER ENGINE ===================== */
+  function steps() {
+    const arr = CONFIG.questions.map((q, i) => ({ kind: "question", q, index: i }));
+    if (CONFIG.extras.items.length) arr.push({ kind: "extras" });
+    return arr;
+  }
+
+  function defaultPicks() {
+    const p = { q: {}, x: {}, notes: {}, dense: false, tab: CONFIG.stages[0].id, step: 0 };
+    CONFIG.questions.forEach((q) => {
+      const def = q.options.find((o) => o.default) || q.options.find((o) => o.rec) || q.options[0];
+      p.q[q.id] = def.value;
+      p.notes[q.id] = "";
+    });
+    CONFIG.extras.items.forEach((it) => { p.x[it.id] = !!it.default; });
+    return p;
+  }
+
+  let P = defaultPicks();
+  try {
+    const saved = JSON.parse(localStorage.getItem(CONFIG.key) || "null");
+    if (saved) {
+      if (saved.q) CONFIG.questions.forEach((q) => {
+        if (saved.q[q.id] && q.options.some((o) => o.value === saved.q[q.id])) P.q[q.id] = saved.q[q.id];
       });
+      if (saved.x) CONFIG.extras.items.forEach((it) => {
+        if (Object.prototype.hasOwnProperty.call(saved.x, it.id)) P.x[it.id] = !!saved.x[it.id];
+      });
+      if (saved.notes) CONFIG.questions.forEach((q) => {
+        if (typeof saved.notes[q.id] === "string") P.notes[q.id] = saved.notes[q.id];
+      });
+      if (typeof saved.dense === "boolean") P.dense = saved.dense;
+      if (saved.tab && CONFIG.stages.some((st) => st.id === saved.tab)) P.tab = saved.tab;
+      if (Number.isInteger(saved.step)) P.step = saved.step;
+    }
+  } catch (e) {}
+  P.step = Math.max(0, Math.min(steps().length - 1, P.step || 0));
+  const save = () => { try { localStorage.setItem(CONFIG.key, JSON.stringify(P)); } catch (e) {} };
+
+  function miniSVG(key) {
+    const body = MINI[key] || "";
+    return '<svg viewBox="0 0 200 96" preserveAspectRatio="xMidYMid meet">' + body + "</svg>";
+  }
+
+  function renderHeader() {
+    $("#project").textContent = CONFIG.project;
+    $("#title").textContent = CONFIG.title;
+    $("#lede").innerHTML = CONFIG.lede;
+    document.title = CONFIG.project + " · picks";
+    const tabs = $("#stage-tabs");
+    tabs.innerHTML = CONFIG.stages.map((st) =>
+      '<button type="button" class="tab" role="tab" id="tab-' + st.id + '" data-tab="' + st.id + '" aria-controls="stage-' + st.id + '" aria-selected="false" tabindex="-1">' + esc(st.tab) + "</button>"
+    ).join("");
+    const fixedWrap = $("#fixed-wrap");
+    if (!CONFIG.fixed || !CONFIG.fixed.items || !CONFIG.fixed.items.length) {
+      fixedWrap.hidden = true;
+    } else {
+      $("#fixed-title").textContent = CONFIG.fixed.title || "";
+      $("#fixed").innerHTML = CONFIG.fixed.items.map((item) => "<li>" + item + "</li>").join("");
+    }
+  }
+
+  function renderStage(id) {
+    const el = $("#stage-" + id);
+    if (!el) return;
+    if (id === "a") el.innerHTML = stageA();
+    if (id === "b") el.innerHTML = stageB();
+  }
+
+  function renderStages() {
+    CONFIG.stages.forEach((st) => renderStage(st.id));
+  }
+
+  function updateStageTabs() {
+    document.querySelectorAll(".tab").forEach((btn) => {
+      const on = btn.dataset.tab === P.tab;
+      btn.setAttribute("aria-selected", String(on));
+      btn.tabIndex = on ? 0 : -1;
     });
-    document.querySelectorAll("[data-x]").forEach((opt) => {
-      const on = !!P.x[opt.dataset.x];
-      opt.classList.toggle("on", on);
+    CONFIG.stages.forEach((st) => {
+      const el = $("#stage-" + st.id);
+      if (el) el.hidden = st.id !== P.tab;
+    });
+    const active = CONFIG.stages.find((st) => st.id === P.tab) || CONFIG.stages[0];
+    $("#cap-left").innerHTML = active.caption || "";
+    $("#cap-right").textContent = active.meta || "";
+  }
+
+  function renderJumpChips() {
+    $("#jump-row").innerHTML = CONFIG.questions.map((q, i) => {
+      const picked = P.q[q.id];
+      const active = P.step === i;
+      const hasNote = !!(P.notes[q.id] || "").trim();
+      return '<button type="button" class="jump" data-jump-step="' + i + '" aria-current="' + active + '">'
+        + '<span>' + esc(q.id.toUpperCase()) + '</span><span class="answer">' + esc(picked) + '</span>'
+        + (hasNote ? '<span class="note-dot" title="Has a note"></span>' : "")
+        + "</button>";
+    }).join("");
+  }
+
+  function renderAnswered() {
+    const total = CONFIG.questions.length;
+    const answered = CONFIG.questions.filter((q) => P.q[q.id] !== undefined && P.q[q.id] !== "").length;
+    $("#answered").textContent = answered + " of " + total + " answered";
+  }
+
+  function renderStepper() {
+    const allSteps = steps();
+    const step = allSteps[P.step] || allSteps[0];
+    let kicker, title, desc, optsHTML = "", noteHTML = "";
+    if (step.kind === "question") {
+      const q = step.q;
+      kicker = q.id.toUpperCase() + " · " + (P.step + 1) + " of " + allSteps.length;
+      title = q.title;
+      desc = q.desc;
+      optsHTML = '<div class="opts" role="radiogroup" aria-labelledby="q-title" data-q="' + q.id + '">'
+        + q.options.map((o) => {
+          const on = P.q[q.id] === o.value;
+          return '<label class="opt' + (on ? " on" : "") + '">'
+            + '<div class="mini">' + miniSVG(o.mini) + "</div>"
+            + '<span class="pick"><input type="radio" name="' + q.id + '" value="' + esc(o.value) + '"' + (on ? " checked" : "") + '>'
+            + '<span><span class="t">' + esc(o.value) + " · " + esc(o.label)
+            + (o.rec ? '<span class="rec">REC</span>' : "") + (o.was ? '<span class="was">' + esc(o.was) + "</span>" : "")
+            + "</span><br><span class=\"d\">" + esc(o.desc) + "</span></span></span></label>";
+        }).join("") + "</div>";
+      noteHTML = '<div class="note-row"><label for="note-' + q.id + '">Note</label>'
+        + '<input id="note-' + q.id + '" data-note="' + q.id + '" value="' + esc(P.notes[q.id] || "") + '" placeholder="Optional note for ' + q.id.toUpperCase() + ' (included in picks)"></div>';
+    } else {
+      kicker = (CONFIG.extras.kicker || "Extras").toUpperCase() + " · " + (P.step + 1) + " of " + allSteps.length;
+      title = CONFIG.extras.title || "Extras";
+      desc = CONFIG.extras.desc || "";
+      optsHTML = '<div class="opts extras-opts" role="group" aria-labelledby="q-title">'
+        + CONFIG.extras.items.map((it) => {
+          const on = !!P.x[it.id];
+          return '<label class="opt extra' + (on ? " on" : "") + '" data-x="' + it.id + '">'
+            + '<span class="pick"><input type="checkbox"' + (on ? " checked" : "") + '>'
+            + '<span><span class="t">' + esc(it.label) + '</span><br><span class="d">' + esc(it.desc) + "</span></span></span></label>";
+        }).join("") + "</div>";
+    }
+    const dots = allSteps.map((st, i) => {
+      const label = st.kind === "question" ? "Question " + (i + 1) + ": " + esc(st.q.title) : "Extras";
+      return '<button type="button" class="dot' + (i === P.step ? " on" : "") + '" data-step-to="' + i + '" aria-label="' + label + '"' + (i === P.step ? ' aria-current="step"' : "") + "></button>";
+    }).join("");
+    $("#stepper").innerHTML =
+      '<div class="step-head">'
+      + '<div class="qh"><span class="n">' + esc(kicker) + '</span><h2 id="q-title">' + esc(title) + "</h2></div>"
+      + '<div class="step-nav">'
+      + '<button type="button" class="navbtn" data-step="-1" aria-label="Previous step"' + (P.step === 0 ? " disabled" : "") + ">‹</button>"
+      + '<div class="dots">' + dots + "</div>"
+      + '<button type="button" class="navbtn" data-step="1" aria-label="Next step"' + (P.step === allSteps.length - 1 ? " disabled" : "") + ">›</button>"
+      + "</div></div>"
+      + (desc ? '<p class="qd">' + esc(desc) + "</p>" : "")
+      + optsHTML + noteHTML;
+  }
+
+  function renderSummary() {
+    $("#summary").innerHTML = CONFIG.questions.map((q, i) => {
+      const picked = P.q[q.id];
+      const opt = q.options.find((o) => o.value === picked);
+      const label = opt ? opt.label : "";
+      const note = (P.notes[q.id] || "").trim();
+      return '<button type="button" class="chip" data-jump-step="' + i + '" title="Jump to ' + esc(q.id.toUpperCase()) + '">'
+        + "<b>" + esc(q.id.toUpperCase()) + " " + esc(picked) + "</b> · " + esc(label)
+        + (note ? " <small>— " + esc(note) + "</small>" : "") + "</button>";
+    }).join("");
+  }
+
+  function output() {
+    const qs = CONFIG.questions.map((q) => q.id.toUpperCase() + P.q[q.id]).join(" ");
+    const notes = CONFIG.questions.filter((q) => (P.notes[q.id] || "").trim())
+      .map((q) => q.id.toUpperCase() + ": " + P.notes[q.id].trim().replace(/\s+/g, " ")).join("; ");
+    const extras = CONFIG.extras.items.filter((it) => P.x[it.id]).map((it) => it.id);
+    return qs + (notes ? " | notes: " + notes : "") + " | extras: " + (extras.length ? extras.join(", ") : "none");
+  }
+
+  function renderOutput() { $("#out").textContent = output(); }
+
+  function syncOptionCards() {
+    const active = $("#stepper");
+    const group = active.querySelector(".opts[data-q]");
+    if (group) {
+      const qid = group.dataset.q;
+      group.querySelectorAll(".opt").forEach((opt) => {
+        const input = opt.querySelector("input");
+        opt.classList.toggle("on", !!input && input.checked && input.value === P.q[qid]);
+      });
+    }
+    active.querySelectorAll(".opt.extra[data-x]").forEach((opt) => {
       const input = opt.querySelector("input");
-      if (input) input.checked = on;
+      opt.classList.toggle("on", !!input && input.checked);
     });
+  }
+
+  function syncViews() {
+    document.body.classList.toggle("dense", P.dense);
+    $("#density").setAttribute("aria-pressed", String(P.dense));
+    renderAnswered();
+    renderJumpChips();
+    renderSummary();
+    renderOutput();
+  }
+
+  function goStep(n) {
+    const max = steps().length - 1;
+    P.step = Math.max(0, Math.min(max, n));
+    save();
+    renderStepper();
+    syncViews();
   }
 
   function fit() {
-    document.querySelectorAll("[data-fit]").forEach((f) => {
-      const s = f.firstElementChild;
-      if (s) s.style.transform = "scale(" + (f.clientWidth / 480) + ")";
+    document.querySelectorAll(".stage-fit").forEach((f) => {
+      const actual = f.classList.contains("actual");
+      f.querySelectorAll(".stage").forEach((s) => {
+        s.style.transform = actual ? "none" : "scale(" + (f.clientWidth / 480) + ")";
+      });
     });
   }
 
+  /* ---- events ---- */
   document.addEventListener("change", (e) => {
-    const opt = e.target.closest(".opt");
-    if (!opt) return;
-    if (opt.dataset.v && opt.parentElement.dataset.q) {
-      P[opt.parentElement.dataset.q] = opt.dataset.v;
-    } else if (opt.dataset.x) {
-      P.x[opt.dataset.x] = !!e.target.checked;
+    const input = e.target;
+    if (input.matches(".opts[data-q] input[type=radio]")) {
+      const qid = input.closest(".opts").dataset.q;
+      P.q[qid] = input.value;
+      syncOptionCards();
+      save();
+      syncViews();
+      renderStages();
+    } else if (input.matches(".opt.extra[data-x] input[type=checkbox]")) {
+      const it = input.closest("[data-x]").dataset.x;
+      P.x[it] = input.checked;
+      syncOptionCards();
+      save();
+      syncViews();
+      renderStages();
     }
+  });
+
+  document.addEventListener("input", (e) => {
+    const note = e.target.closest("[data-note]");
+    if (!note) return;
+    P.notes[note.dataset.note] = note.value;
     save();
-    sync();
-    render();
-    out();
+    renderSummary();
+    renderJumpChips();
+    renderOutput();
+  });
+
+  document.addEventListener("click", (e) => {
+    const tool = e.target.closest("[data-tool]");
+    if (tool) {
+      const kind = tool.dataset.tool;
+      if (kind === "actual") {
+        const on = document.querySelector(".stage-fit").classList.toggle("actual");
+        tool.setAttribute("aria-pressed", String(on));
+        fit();
+      } else if (kind === "replay") {
+        replayStage(P.tab);
+      } else if (kind === "reset") {
+        resetStage(P.tab);
+      }
+      return;
+    }
+    const stageAct = e.target.closest("[data-stage-act]");
+    if (stageAct) {
+      const stageEl = stageAct.closest(".stage");
+      handleStageAct(stageEl.id.replace("stage-", ""), stageAct.dataset.stageAct, stageAct);
+      return;
+    }
+    const tab = e.target.closest("[data-tab]");
+    if (tab) { P.tab = tab.dataset.tab; save(); updateStageTabs(); fit(); return; }
+    const stepBtn = e.target.closest("[data-step]");
+    if (stepBtn) { goStep(P.step + Number(stepBtn.dataset.step)); return; }
+    const stepTo = e.target.closest("[data-step-to]");
+    if (stepTo) { goStep(Number(stepTo.dataset.stepTo)); return; }
+    const jump = e.target.closest("[data-jump-step]");
+    if (jump) { goStep(Number(jump.dataset.jumpStep)); return; }
+    if (e.target.closest("#density")) {
+      P.dense = !P.dense;
+      save();
+      syncViews();
+      fit();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest(".stage-tabs")) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tabs = CONFIG.stages;
+    const cur = Math.max(0, tabs.findIndex((st) => st.id === P.tab));
+    const next = tabs[(cur + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    P.tab = next.id;
+    save();
+    updateStageTabs();
+    fit();
+    const btn = document.querySelector('.tab[data-tab="' + next.id + '"]');
+    if (btn) btn.focus();
+    e.preventDefault();
   });
 
   $("#reset").addEventListener("click", () => {
-    P = clone(DEF);
+    clearAllTimers();
+    P = defaultPicks();
+    stageState = clone(stageDefaults);
+    document.querySelector(".stage-fit").classList.remove("actual");
+    document.querySelector('[data-tool="actual"]').setAttribute("aria-pressed", "false");
     save();
-    sync();
-    render();
-    out();
+    renderStepper();
+    renderStages();
+    updateStageTabs();
+    syncViews();
+    fit();
     $("#copy").textContent = "Copy picks";
   });
 
   $("#copy").addEventListener("click", function () {
     const button = this;
-    const text = $("#out").textContent;
+    const text = output();
     const done = () => { button.textContent = "Copied"; setTimeout(() => { button.textContent = "Copy picks"; }, 1500); };
     const manual = () => {
       const r = document.createRange();
@@ -333,9 +819,13 @@
   });
 
   window.addEventListener("resize", fit);
-  sync();
-  render();
-  out();
+
+  renderHeader();
+  renderStepper();
+  renderStages();
+  updateStageTabs();
+  syncViews();
+  fit();
 })();
 </script>
 </body>
