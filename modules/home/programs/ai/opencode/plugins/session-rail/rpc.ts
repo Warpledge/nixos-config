@@ -1,5 +1,5 @@
 //=====================================================================#
-// SESSION RAIL - RPC CONTRACT
+// SESSION COCKPIT - RPC CONTRACT
 //=====================================================================#
 import {Rpc} from "@opencode/plugin/rpc";
 
@@ -29,6 +29,51 @@ const reading = {
   additionalProperties: false,
 } as const;
 
+const check = {
+  type: "object",
+  properties: {
+    name: {type: "string"},
+    bucket: {type: "string"},
+    state: {type: "string"},
+    link: {type: "string"},
+  },
+  required: ["name", "bucket", "state", "link"],
+  additionalProperties: false,
+} as const;
+
+const prReading = {
+  type: "object",
+  properties: {
+    available: {type: "boolean"},
+    number: {type: "number"},
+    title: {type: "string"},
+    state: {type: "string"},
+    draft: {type: "boolean"},
+    url: {type: "string"},
+    reviewDecision: {type: "string"},
+    mergeState: {type: "string"},
+    baseRefName: {type: "string"},
+    headRefName: {type: "string"},
+    error: {type: "string"},
+    checks: {
+      type: "object",
+      properties: {
+        total: {type: "number"},
+        passing: {type: "number"},
+        failing: {type: "number"},
+        pending: {type: "number"},
+        skipped: {type: "number"},
+        items: {type: "array", items: check},
+      },
+      required: ["total", "passing", "failing", "pending", "skipped", "items"],
+      additionalProperties: false,
+    },
+    fetchedAt: {type: "number"},
+  },
+  required: ["available", "checks", "fetchedAt"],
+  additionalProperties: false,
+} as const;
+
 export const RailRpc = Rpc.define({
   id: "session-rail",
   methods: {
@@ -40,6 +85,15 @@ export const RailRpc = Rpc.define({
         additionalProperties: false,
       },
       output: reading,
+    },
+    pr: {
+      input: {
+        type: "object",
+        properties: {directory: {type: "string"}},
+        required: ["directory"],
+        additionalProperties: false,
+      },
+      output: prReading,
     },
   },
   events: {

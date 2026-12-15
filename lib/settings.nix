@@ -271,6 +271,10 @@
       "claude.effort" = [null "low" "medium" "high" "xhigh" "max"];
       "claude.outputStyle" = [null "default" "Explanatory" "Learning" "Concise"];
       "claude.builtins.agentsMdFiles" = ["claude-md" "claude-md-or-agents-md" "claude-md-and-agents-md"];
+      "opencode.voice.mode" = ["stream" "after-turn" "key-points" "on-demand"];
+      "opencode.voice.voice" = ["amy" "lessac" "ryan"];
+      "opencode.voice.speed" = ["0.8" "1.0" "1.2" "1.5"];
+      "opencode.voice.volume" = ["0.5" "0.75" "1.0"];
     }
     #--- opencode.skills: each name the template lists, on or off
     // lib.mapAttrs' (name: _: lib.nameValuePair "opencode.skills.${name}" ["on" "off"]) userDefaults.opencode.skills

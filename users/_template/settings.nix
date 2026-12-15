@@ -263,7 +263,14 @@
   opencode.plugins.usageBar = true; # Bars in the terminal's prompt and home footers
   opencode.plugins.desktopBar = true; # Usage bar across the desktop app's bottom
   opencode.plugins.rebuildBadge = true; # Desktop badge to rebuild when changes aren't built
-  opencode.plugins.sessionRail = false; # Desktop panel: context, changes, tasks
+  opencode.plugins.sessionRail = false; # Desktop cockpit: context, PR and CI, changes, tasks
+  opencode.plugins.voice = false; # Spoken replies and status through local Piper
+  opencode.plugins.desktopTheme = false; # Desktop theme colours from matugen
+  opencode.voice.mode = "stream"; # stream replies, after-turn, key-points or on-demand
+  opencode.voice.voice = "amy"; # amy, lessac or ryan
+  opencode.voice.speed = "1.0"; # 0.8, 1.0, 1.2 or 1.5
+  opencode.voice.volume = "1.0"; # 0.5, 0.75 or 1.0
+  opencode.voice.status = true; # Speak short tool and status updates
   #--- OpenCode Skills
   # on or off; shared skills for both agents, plus skills tuned for opencode and DeepSeek
   opencode.skills.addApp = "on";

@@ -1,0 +1,338 @@
+"use strict";
+//=====================================================================#
+// OPENCODE VOICE - DESKTOP CONTROLS
+//=====================================================================#
+// Settings page, composer pill and palette commands for the local Piper
+// voice server. Playback lives in the server part; this only reads and
+// changes its settings.
+const {Command, ComposerPill, Plugin, SettingsPage} = require("@opencode/plugin/gui");
+const {createSignal} = require("solid-js");
+
+const ACCENT = "var(--color-v2-icon-icon-accent)";
+const SUCCESS = "var(--color-v2-state-fg-success)";
+const WARNING = "var(--color-v2-state-fg-warning)";
+const DANGER = "var(--color-v2-state-fg-danger)";
+const INFO = "var(--color-v2-state-fg-info)";
+const MUTED = "var(--color-v2-text-text-muted)";
+const FAINT = "var(--color-v2-text-text-faint)";
+const TRACK = "var(--color-v2-background-bg-layer-02)";
+const BORDER = "var(--color-v2-border-border-muted)";
+const TEXT = "var(--color-v2-text-text-base)";
+
+// Matches rpc.ts. The desktop only reads ids, method names and events.
+const Voice = {
+  id: "voice",
+  methods: {
+    state: {
+      input: {type: "object", properties: {}, additionalProperties: false},
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+    update: {
+      input: {type: "object", properties: {}, additionalProperties: true},
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+    speak: {
+      input: {
+        type: "object",
+        properties: {text: {type: "string"}},
+        required: ["text"],
+        additionalProperties: false,
+      },
+      output: {type: "object", properties: {ok: {type: "boolean"}}, additionalProperties: true},
+    },
+    stop: {
+      input: {type: "object", properties: {}, additionalProperties: false},
+      output: {type: "object", properties: {ok: {type: "boolean"}}, additionalProperties: true},
+    },
+    replay: {
+      input: {type: "object", properties: {}, additionalProperties: false},
+      output: {type: "object", properties: {ok: {type: "boolean"}}, additionalProperties: true},
+    },
+  },
+  events: {
+    changed: {schema: {type: "object", properties: {}, additionalProperties: true}},
+  },
+};
+
+const MODES = [
+  ["stream", "Stream replies", "Speak sentences as they arrive; skip code blocks."],
+  ["after-turn", "After the turn", "Wait for the full answer, then read it once."],
+  ["key-points", "Key points", "Headings and first sentences only."],
+  ["on-demand", "On demand", "Only the speak tool or /voice speak."],
+];
+const VOICES = [
+  ["amy", "Amy", "US female, medium"],
+  ["lessac", "Lessac", "US female, medium"],
+  ["ryan", "Ryan", "US male, medium"],
+];
+const SPEEDS = ["0.8", "1.0", "1.2", "1.5"];
+const VOLUMES = ["0.5", "0.75", "1.0"];
+
+function node(tag, style, text) {
+  const el = document.createElement(tag);
+  if (style) el.style.cssText = style;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function button(label, style = "") {
+  const el = node(
+    "button",
+    `font:12px system-ui,sans-serif;padding:5px 10px;border-radius:6px;border:1px solid ${BORDER};background:transparent;color:${TEXT};cursor:pointer;${style}`,
+    label,
+  );
+  el.type = "button";
+  return el;
+}
+
+function section(title, desc) {
+  const root = node("div", "display:flex;flex-direction:column;gap:7px;padding:10px 0;border-top:1px solid var(--color-v2-border-border-muted);");
+  const head = node("div", `font-weight:600;color:${TEXT};`, title);
+  root.append(head);
+  if (desc) root.append(node("div", `font-size:12px;line-height:1.45;color:${MUTED};`, desc));
+  return root;
+}
+
+module.exports = Plugin.define({
+  setup(ctx) {
+    const voice = ctx.client.rpc(Voice);
+    const [state, setState] = createSignal(null);
+    let stopped = false;
+    let current = null;
+    const painters = new Set();
+
+    const paint = () => {
+      for (const painter of [...painters]) {
+        if (!painter.root.isConnected) {
+          painters.delete(painter);
+          continue;
+        }
+        painter.sync();
+      }
+    };
+
+    const set = (value) => {
+      current = value;
+      if (!stopped) setState(value);
+      paint();
+    };
+
+    const refresh = async () => {
+      try {
+        const value = await voice.state({});
+        if (!stopped) set(value);
+      } catch {}
+    };
+
+    const apply = async (partial) => {
+      try {
+        const result = await voice.update(partial);
+        set(result);
+        return true;
+      } catch (error) {
+        ctx.toast.show({variant: "error", title: "Voice setting failed", description: String(error)});
+        return false;
+      }
+    };
+
+    const toggleMute = async () => {
+      const latest = current || (await voice.state({}).catch(() => null));
+      if (!latest) return;
+      await apply({muted: !latest.muted});
+      ctx.toast.show({
+        variant: "default",
+        title: latest.muted ? "Voice on" : "Voice muted",
+      });
+    };
+
+    void refresh();
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = voice.events.on("changed", (event) => set(event.data));
+    } catch {}
+    const timer = setInterval(() => void refresh(), 15000);
+
+    ctx.add(ComposerPill, {
+      id: "voice",
+      order: 30,
+      show: () => {
+        const value = state();
+        if (!value) return undefined;
+        return {
+          icon: "status",
+          label: value.muted ? "voice off" : value.speaking ? "voice speaking" : `voice · ${value.voice}`,
+          tone: !value.muted && value.speaking ? "success" : undefined,
+          title: value.muted ? "Voice is muted; click to unmute" : "Click to mute or open voice settings",
+          rows: [
+            {
+              id: "mute",
+              label: value.muted ? "Unmute voice" : "Mute voice",
+              icon: "status",
+              run: () => void toggleMute(),
+            },
+            {
+              id: "settings",
+              label: "Voice settings",
+              icon: "terminal",
+              run: () => ctx.layout.settings("voice"),
+            },
+            {
+              id: "replay",
+              label: "Replay last",
+              icon: "status",
+              run: () => void voice.replay({}).catch(() => {}),
+            },
+          ],
+        };
+      },
+    });
+
+    ctx.add(Command, () => ({
+      id: "voice.mute",
+      title: "Toggle voice mute",
+      keywords: "voice mute speak audio",
+      section: "general",
+      run: () => void toggleMute(),
+    }));
+
+    ctx.add(Command, () => ({
+      id: "voice.settings",
+      title: "Open voice settings",
+      keywords: "voice settings piper speech",
+      section: "general",
+      run: () => ctx.layout.settings("voice"),
+    }));
+
+    ctx.add(SettingsPage, {
+      id: "voice",
+      title: "Voice",
+      entries: [
+        {id: "voice-mode", title: "Voice mode", description: "Stream replies, after the turn, key points or on demand", keywords: "voice speech mode"},
+        {id: "voice-pick", title: "Voice", description: "Piper voice", keywords: "voice piper amy lessac ryan"},
+        {id: "voice-speed", title: "Speed", description: "How fast the voice speaks", keywords: "voice speed rate"},
+        {id: "voice-volume", title: "Volume", description: "Playback volume", keywords: "voice volume loudness"},
+      ],
+      render: () => {
+        const root = node(
+          "div",
+          "display:flex;flex-direction:column;gap:10px;padding:4px 0;font:13px system-ui,sans-serif;",
+        );
+        const status = node("div", `font-size:12px;line-height:1.5;color:${MUTED};`);
+        root.append(status);
+
+        const groups = new Map();
+
+        const choiceGroup = (title, desc, id, options, key) => {
+          const box = section(title, desc);
+          box.id = id;
+          const row = node("div", "display:flex;gap:6px;flex-wrap:wrap;");
+          const buttons = new Map();
+          for (const [value, label] of options) {
+            const b = button(label);
+            b.onclick = async () => {
+              const parsed = key === "speed" || key === "volume" ? Number(value) : value;
+              await apply({[key]: parsed});
+            };
+            buttons.set(String(value), b);
+            row.append(b);
+          }
+          box.append(row);
+          groups.set(key, {buttons, numeric: key === "speed" || key === "volume", valueOf: (s) => s[key]});
+          root.append(box);
+        };
+
+        choiceGroup(
+          "Voice mode",
+          "What gets spoken during a turn. Stream speaks sentences as they arrive; key points reads headings and first sentences; on demand only uses the speak tool or /voice speak.",
+          "voice-mode",
+          MODES.map(([value, label]) => [value, label]),
+          "mode",
+        );
+        choiceGroup(
+          "Voice",
+          "Local Piper voice. All three run offline on the CPU; changes apply to the next sentence.",
+          "voice-pick",
+          VOICES.map(([value, label]) => [value, label]),
+          "voice",
+        );
+        choiceGroup("Speed", "Piper's length scale.", "voice-speed", SPEEDS.map((value) => [value, `${value}×`]), "speed");
+        choiceGroup("Volume", "Playback volume for PipeWire.", "voice-volume", VOLUMES.map((value) => [value, `${Math.round(Number(value) * 100)}%`]), "volume");
+
+        const behavior = section("Behavior", "Mute stops the current sentence and queues nothing new; status lines speak short task and tool updates while the agent works.");
+        const row = node("div", "display:flex;gap:6px;flex-wrap:wrap;");
+        const statusButton = button("Status lines: on");
+        statusButton.onclick = async () => {
+          if (!current) return;
+          await apply({status: !current.status});
+        };
+        const muteButton = button("Mute");
+        muteButton.onclick = () => void toggleMute();
+        const sample = button("Speak sample");
+        sample.onclick = async () => {
+          if (!current || current.muted) {
+            ctx.toast.show({variant: "default", title: "Voice is muted", description: "Unmute first to hear the sample."});
+            return;
+          }
+          try {
+            const result = await voice.speak({text: "This is the OpenCode voice. Choose a voice, speed and mode in Settings."});
+            if (!result.ok) ctx.toast.show({variant: "error", title: "Could not speak"});
+          } catch (error) {
+            ctx.toast.show({variant: "error", title: "Could not speak", description: String(error)});
+          }
+        };
+        const replay = button("Replay last");
+        replay.onclick = async () => {
+          try {
+            const result = await voice.replay({});
+            if (!result.ok) ctx.toast.show({variant: "default", title: "Nothing to replay or voice is muted"});
+          } catch (error) {
+            ctx.toast.show({variant: "error", title: "Could not replay", description: String(error)});
+          }
+        };
+        const stop = button("Stop");
+        stop.onclick = () => void voice.stop({}).catch(() => {});
+        row.append(statusButton, muteButton, sample, replay, stop);
+        behavior.append(row);
+        root.append(behavior);
+
+        const sync = () => {
+          const value = current;
+          if (!value) {
+            status.textContent = "Voice server is not responding.";
+            status.style.color = WARNING;
+            return;
+          }
+          status.style.color = value.speaking ? ACCENT : value.muted ? WARNING : MUTED;
+          status.textContent = value.speaking
+            ? `Speaking: ${value.current || "…"}`
+            : value.muted
+              ? "Voice is muted."
+              : `Voice is on: ${value.voice}, ${value.speed}×, ${Math.round(value.volume * 100)}%, mode ${value.mode}.`;
+          for (const [key, group] of groups) {
+            const active = group.valueOf(value);
+            for (const [choice, b] of group.buttons) {
+              const on = group.numeric ? Number(choice) === Number(active) : choice === String(active);
+              b.style.borderColor = on ? ACCENT : BORDER;
+              b.style.background = on ? `color-mix(in srgb, ${ACCENT} 16%, transparent)` : "transparent";
+              b.setAttribute("aria-pressed", String(on));
+            }
+          }
+          statusButton.textContent = `Status lines: ${value.status ? "on" : "off"}`;
+          statusButton.style.borderColor = value.status ? SUCCESS : BORDER;
+          muteButton.textContent = value.muted ? "Unmute" : "Mute";
+          muteButton.style.borderColor = value.muted ? DANGER : BORDER;
+          muteButton.style.color = value.muted ? DANGER : TEXT;
+        };
+        sync();
+        painters.add({root, sync});
+        return root;
+      },
+    });
+
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      unsubscribe();
+    };
+  },
+});

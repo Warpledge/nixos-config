@@ -45,6 +45,41 @@
       --replace-fail __DESKTOP_BAR__ ${flag parts.desktopBar} \
       --replace-fail __REBUILD_BADGE__ ${flag parts.rebuildBadge}
   '';
+  #--- Matugen writes the desktop theme; the plugin reads it over RPC and adds it to the picker
+  themePlugin = pkgs.runCommandLocal "opencode-dank-theme" {} ''
+    cp -r ${./plugins/theme} $out
+    chmod -R u+w $out
+    substituteInPlace $out/server.ts \
+      --replace-fail __THEME_PATH__ ${lib.escapeShellArg "${config.xdg.configHome}/opencode/themes/dank-desktop.json"}
+  '';
+  #--- Pinned Piper voices; each directory keeps the json config beside the model
+  voiceFiles = name: onnxHash: jsonHash:
+    pkgs.runCommandLocal "opencode-voice-${name}" {} ''
+      mkdir -p $out
+      ln -s ${pkgs.fetchurl {
+        url = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/${name}/medium/en_US-${name}-medium.onnx";
+        hash = onnxHash;
+      }} $out/en_US-${name}-medium.onnx
+      ln -s ${pkgs.fetchurl {
+        url = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/${name}/medium/en_US-${name}-medium.onnx.json";
+        hash = jsonHash;
+      }} $out/en_US-${name}-medium.onnx.json
+    '';
+  voicePlugin = pkgs.runCommandLocal "opencode-voice" {} ''
+    cp -r ${./plugins/voice} $out
+    chmod -R u+w $out
+    substituteInPlace $out/server.ts \
+      --replace-fail __PIPER__ ${lib.getExe pkgs.piper-tts} \
+      --replace-fail __PW_PLAY__ ${lib.getExe' pkgs.pipewire "pw-play"} \
+      --replace-fail __VOICE_AMY__ ${voiceFiles "amy" "sha256-z5zN7FnwWt7kcXP2+02J6LDF8wwXh0jSVy/k79HSckw=" "sha256-J0kMIZfj57VmsFH8Cx2uISAOcrRMIJcxQZ7/274HieU="}/en_US-amy-medium.onnx \
+      --replace-fail __VOICE_LESSAC__ ${voiceFiles "lessac" "sha256-Xv4J5pkCGHgnr2RuGm6dJp3udp+Yd9F7FrG0buqvAZ8=" "sha256-7+GcQXvtBV8taZCCSMa6ZQ+hNbyGiw5quz2hgdq2kKA="}/en_US-lessac-medium.onnx \
+      --replace-fail __VOICE_RYAN__ ${voiceFiles "ryan" "sha256-M7UxBuBJ9opR8BTk+hC/WgTg99ZmhpLcBSKMxFVMHXE=" "sha256-0pBhZ15mARPVH4FlDpIhNNlMq3UCcfnOK8sFEh+SWmA="}/en_US-ryan-medium.onnx \
+      --replace-fail __VOICE_MODE__ ${user.opencode.voice.mode} \
+      --replace-fail __VOICE__ ${user.opencode.voice.voice} \
+      --replace-fail __VOICE_SPEED__ ${user.opencode.voice.speed} \
+      --replace-fail __VOICE_VOLUME__ ${user.opencode.voice.volume} \
+      --replace-fail __VOICE_STATUS__ ${flag user.opencode.voice.status}
+  '';
 in {
   config = lib.mkIf user.opencode.enable {
     #--- It reads the skills from ~/.agents/skills (skills.nix); without this
@@ -188,10 +223,13 @@ in {
       commands = ./commands;
 
       #--- Usage bars in the footer, from the Console session /connect created,
-      #--- the desktop app's rebuild badge, and Session Rail's side panel
+      #--- the desktop app's rebuild badge, the Session Cockpit, the Dank theme
+      #--- and local Piper voice output
       settings.plugins =
         lib.optional (parts.usageBar || parts.desktopBar || parts.rebuildBadge) "${plugin}"
-        ++ lib.optional parts.sessionRail "${./plugins/session-rail}";
+        ++ lib.optional parts.sessionRail "${./plugins/session-rail}"
+        ++ lib.optional parts.voice "${voicePlugin}"
+        ++ lib.optional parts.desktopTheme "${themePlugin}";
 
       #--- Context7 indexes JS/Python framework docs; deepwiki and grep provide
       #--- upstream wiki docs and real-world code examples.

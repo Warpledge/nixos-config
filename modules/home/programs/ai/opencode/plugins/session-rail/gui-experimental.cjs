@@ -1,34 +1,22 @@
 "use strict";
 //=====================================================================#
-// SESSION RAIL - DESKTOP PANEL
+// SESSION COCKPIT - DESKTOP PANEL AND PILLS
 //=====================================================================#
-// Runs in every OpenCode Desktop window. The panel shows what the routed
-// session runs on and uses: its project, context split, connectors,
-// changes and background tasks. DOM nodes keep the file plain CJS;
-// colours and fonts come from the app's own theme variables.
-const {Command, MenuItem, Panel, Plugin, Slot} = require("@opencode/plugin/gui");
+// A visible Cockpit tab in the side panel plus compact composer pills for
+// branch, context and PR/CI. The pills stay above the composer while Review
+// or the browser owns the side panel.
+const {Command, ComposerPill, MenuItem, Panel, Plugin, Slot, Style} = require("@opencode/plugin/gui");
 const {Changes} = require("@opencode/plugin/gui/review");
 const {lastAssistantWithUsage} = require("@opencode/client/solid");
+const {createSignal} = require("solid-js");
 
 const ID = "session-rail";
 const TAB = "main";
 const KEY = `${ID}:${TAB}`;
 const REFRESH_MS = 2000;
+const PR_REFRESH_MS = 15_000;
 const CHILDREN_MS = 20_000;
 const FINISHED = 5;
-
-const TEXT = "var(--color-v2-text-text-base)";
-const MUTED = "var(--color-v2-text-text-muted)";
-const BORDER = "var(--color-v2-border-border-muted)";
-const TRACK = "var(--color-v2-background-bg-layer-02)";
-const ACCENT = "var(--color-v2-icon-icon-accent)";
-const SUCCESS = "var(--color-v2-state-fg-success)";
-const WARNING = "var(--color-v2-state-fg-warning)";
-const DANGER = "var(--color-v2-state-fg-danger)";
-
-// Material's analytics glyph, a panel of bars like the rail itself
-const RAIL_ICON =
-  '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM9 17H7v-5h2v5zm4 0h-2V7h2v10zm4 0h-2v-3h2v3z"/></svg>';
 
 // Matches rpc.ts. The client only reads ids, method names and events.
 const Rail = {
@@ -41,6 +29,41 @@ const Rail = {
         required: ["sessionID"],
         additionalProperties: false,
       },
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+    pr: {
+      input: {
+        type: "object",
+        properties: {directory: {type: "string"}},
+        required: ["directory"],
+        additionalProperties: false,
+      },
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+  },
+  events: {
+    changed: {schema: {type: "object", properties: {}, additionalProperties: true}},
+  },
+};
+
+// Matches voice/rpc.ts; the cockpit voice card talks to the voice plugin.
+const Voice = {
+  id: "voice",
+  methods: {
+    state: {
+      input: {type: "object", properties: {}, additionalProperties: false},
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+    update: {
+      input: {type: "object", properties: {}, additionalProperties: true},
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+    stop: {
+      input: {type: "object", properties: {}, additionalProperties: false},
+      output: {type: "object", properties: {}, additionalProperties: true},
+    },
+    replay: {
+      input: {type: "object", properties: {}, additionalProperties: false},
       output: {type: "object", properties: {}, additionalProperties: true},
     },
   },
@@ -61,16 +84,16 @@ const GROUPS = [
   ["instructions", "Instructions"],
 ];
 
-const SHADES = {
-  messages: 100,
-  tools: 78,
-  mcpTools: 58,
-  system: 42,
-  memory: 32,
-  skills: 26,
-  mcpInstructions: 20,
-  agents: 14,
-  instructions: 8,
+const GROUP_COLOR = {
+  messages: "var(--color-v2-icon-icon-accent)",
+  tools: "var(--color-v2-state-fg-info)",
+  mcpTools: "var(--color-v2-text-text-code-accent)",
+  system: "var(--color-v2-state-fg-warning)",
+  memory: "var(--color-v2-state-fg-success)",
+  skills: "var(--color-v2-state-fg-danger)",
+  mcpInstructions: "var(--color-v2-text-text-muted)",
+  agents: "var(--color-v2-text-text-code-accent)",
+  instructions: "var(--color-v2-border-border-strong)",
 };
 
 const STATUS = {
@@ -82,39 +105,85 @@ const STATUS = {
   unknown: "?",
 };
 
-function node(tag, style, text) {
-  const element = document.createElement(tag);
-  if (style) element.style.cssText = style;
-  if (text) element.textContent = text;
-  return element;
+const CSS = `
+.sr-panel {display:flex;flex-direction:column;gap:8px;min-height:0;padding:2px 12px 14px;overflow-y:auto;color:var(--color-v2-text-text-base);font-size:12px;line-height:1.4;}
+.sr-hero {display:flex;flex-direction:column;gap:3px;padding:2px 2px 4px;}
+.sr-hero-title {font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.sr-hero-sub {color:var(--color-v2-text-text-muted);font-size:11px;overflow-wrap:anywhere;}
+.sr-sec {position:relative;border:1px solid var(--color-v2-border-border-muted);border-radius:9px;padding:8px 10px 9px 12px;background:color-mix(in srgb,var(--color-v2-background-bg-layer-01) 80%,transparent);overflow:hidden;}
+.sr-sec::before {content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sr-accent,var(--color-v2-icon-icon-accent));}
+.sr-sec.env {--sr-accent:var(--color-v2-icon-icon-accent);}
+.sr-sec.ctx {--sr-accent:var(--color-v2-state-fg-info);}
+.sr-sec.pr {--sr-accent:var(--color-v2-state-fg-success);}
+.sr-sec.chg {--sr-accent:var(--color-v2-state-fg-warning);}
+.sr-sec.act {--sr-accent:var(--color-v2-icon-icon-accent);}
+.sr-sec.todo {--sr-accent:var(--color-v2-text-text-code-accent);}
+.sr-sec.task {--sr-accent:var(--color-v2-text-text-muted);}
+.sr-sec.cost {--sr-accent:var(--color-v2-state-fg-success);}
+.sr-sec.voice {--sr-accent:var(--color-v2-icon-icon-accent);}
+.sr-sec.conn {--sr-accent:var(--color-v2-text-text-muted);}
+.sr-sec-head {display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.sr-sec-title {font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sr-accent,var(--color-v2-text-text-muted));}
+.sr-sec-meta {margin-left:auto;font-size:10px;color:var(--color-v2-text-text-muted);}
+.sr-sec-body {display:flex;flex-direction:column;gap:4px;}
+.sr-row {display:flex;align-items:center;gap:6px;min-width:0;}
+.sr-between {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.sr-muted {color:var(--color-v2-text-text-muted);}
+.sr-faint {color:var(--color-v2-text-text-faint);}
+.sr-num {font-variant-numeric:tabular-nums;}
+.sr-trunc {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.sr-mono {font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;}
+.sr-dot {display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--color-v2-text-text-muted);}
+.sr-dot.ok {background:var(--color-v2-state-fg-success);}
+.sr-dot.warn {background:var(--color-v2-state-fg-warning);}
+.sr-dot.bad {background:var(--color-v2-state-fg-danger);}
+.sr-dot.info {background:var(--color-v2-state-fg-info);}
+.sr-dot.accent {background:var(--color-v2-icon-icon-accent);}
+.sr-badge {display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:600;border:1px solid var(--color-v2-border-border-muted);color:var(--color-v2-text-text-base);background:color-mix(in srgb,var(--color-v2-background-bg-layer-02) 65%,transparent);}
+.sr-badge.ok {color:var(--color-v2-state-fg-success);border-color:color-mix(in srgb,var(--color-v2-state-fg-success) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-success) 12%,transparent);}
+.sr-badge.warn {color:var(--color-v2-state-fg-warning);border-color:color-mix(in srgb,var(--color-v2-state-fg-warning) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-warning) 12%,transparent);}
+.sr-badge.bad {color:var(--color-v2-state-fg-danger);border-color:color-mix(in srgb,var(--color-v2-state-fg-danger) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-danger) 12%,transparent);}
+.sr-badge.info {color:var(--color-v2-state-fg-info);border-color:color-mix(in srgb,var(--color-v2-state-fg-info) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-info) 12%,transparent);}
+.sr-bar {display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--color-v2-background-bg-layer-02);}
+.sr-bar > i {display:block;height:100%;}
+.sr-btn {font:inherit;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid var(--color-v2-border-border-muted);background:color-mix(in srgb,var(--color-v2-background-bg-layer-02) 70%,transparent);color:var(--color-v2-text-text-base);cursor:pointer;}
+.sr-btn:hover {border-color:var(--color-v2-border-border-strong);background:var(--color-v2-background-bg-layer-02);}
+.sr-btn.accent {color:var(--color-v2-icon-icon-accent);border-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 45%,transparent);}
+.sr-btn:disabled {opacity:.45;cursor:default;}
+.sr-btn-row {display:flex;gap:6px;flex-wrap:wrap;}
+.sr-clickable {cursor:pointer;}
+.sr-clickable:hover {color:var(--color-v2-text-text-base);text-decoration:underline;}
+.sr-file {display:flex;align-items:center;gap:6px;font-size:11px;}
+.sr-add {color:var(--color-v2-state-fg-success);font-weight:600;}
+.sr-del {color:var(--color-v2-state-fg-danger);font-weight:600;}
+.sr-list {display:flex;flex-direction:column;gap:3px;}
+.sr-check {display:flex;align-items:center;gap:6px;font-size:11px;}
+.sr-pr-title {font-weight:600;font-size:12px;}
+.sr-pr-meta {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--color-v2-text-text-muted);}
+.sr-warn {color:var(--color-v2-state-fg-warning);}
+.sr-bad {color:var(--color-v2-state-fg-danger);}
+.sr-ok {color:var(--color-v2-state-fg-success);}
+.sr-accent {color:var(--color-v2-icon-icon-accent);}
+.sr-meta-text {font-size:10.5px;color:var(--color-v2-text-text-muted);}
+.sr-btn-row .sr-btn {flex:none;}
+`;
+
+function node(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
 }
 
-function shade(id, percent) {
-  return `color-mix(in srgb, ${ACCENT} ${percent ?? SHADES[id] ?? 20}%, transparent)`;
-}
-
-function section(title) {
-  const root = node("section", `display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid ${BORDER};`);
-  const head = node("div", "display:flex;align-items:center;gap:8px;");
-  head.append(
-    node(
-      "div",
-      `font-size:0.78em;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:${MUTED};`,
-      title,
-    ),
+function sumTokens(tokens) {
+  if (!tokens) return 0;
+  return (
+    (tokens.input ?? 0) +
+    (tokens.output ?? 0) +
+    (tokens.reasoning ?? 0) +
+    (tokens.cache?.read ?? 0) +
+    (tokens.cache?.write ?? 0)
   );
-  const body = node("div", "display:flex;flex-direction:column;gap:4px;");
-  root.append(head, body);
-  return {root, head, body};
-}
-
-function row(label, value) {
-  const root = node("div", "display:flex;align-items:baseline;gap:8px;font-size:0.85em;");
-  const name = node("span", `color:${MUTED};white-space:nowrap;`, label);
-  const fill = node("span", `flex:1;border-bottom:1px dotted ${BORDER};transform:translateY(-2px);`);
-  const last = node("span", `font-variant-numeric:tabular-nums;white-space:nowrap;`, value);
-  root.append(name, fill, last);
-  return {root, value: last};
 }
 
 function formatTokens(value) {
@@ -154,23 +223,10 @@ function baseName(directory) {
   return String(directory ?? "").split("/").filter(Boolean).pop() ?? String(directory ?? "");
 }
 
-function sumTokens(tokens) {
-  if (!tokens) return 0;
-  return (
-    (tokens.input ?? 0) +
-    (tokens.output ?? 0) +
-    (tokens.reasoning ?? 0) +
-    (tokens.cache?.read ?? 0) +
-    (tokens.cache?.write ?? 0)
-  );
-}
-
-function empty() {
+function emptyReading() {
   return {updatedAt: 0, limit: 0, system: 0, tools: 0, mcp: 0, messages: 0, residual: 0, sources: []};
 }
 
-// The instruction sources carry keys such as core/codemode, project files
-// or skills; anything unrecognised stays in Instructions.
 function groups(reading) {
   const mapped = new Map();
   for (const source of reading.sources ?? []) {
@@ -194,7 +250,6 @@ function groups(reading) {
     mapped.set(id, (mapped.get(id) ?? 0) + (source.tokens ?? 0));
   }
   if (reading.residual > 0) mapped.set("instructions", (mapped.get("instructions") ?? 0) + reading.residual);
-
   const values = {
     messages: reading.messages ?? 0,
     tools: Math.max(0, (reading.tools ?? 0) - (reading.mcp ?? 0)),
@@ -206,132 +261,221 @@ function groups(reading) {
     agents: mapped.get("agents") ?? 0,
     instructions: mapped.get("instructions") ?? 0,
   };
-
   return GROUPS.map(([id, label]) => ({id, label, tokens: values[id]})).filter((group) => group.tokens > 0);
 }
 
-function connectorDot(tone) {
-  return node("span", `flex:none;width:7px;height:7px;border-radius:50%;background:${tone};`);
+function section(title, cls) {
+  const root = node("section", `sr-sec ${cls ?? ""}`.trim());
+  const head = node("div", "sr-sec-head");
+  const titleEl = node("span", "sr-sec-title", title);
+  const meta = node("span", "sr-sec-meta");
+  const body = node("div", "sr-sec-body");
+  head.append(titleEl, meta);
+  root.append(head, body);
+  return {root, head, body, meta};
 }
 
-// The rail's own header toggle, outside the review panel. The panel's tab is
-// hidden, so this is the only trigger while the side region is open.
-function railButton(ctx, input) {
-  const button = node(
-    "button",
-    `display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:${MUTED};cursor:pointer;`,
-  );
-  button.type = "button";
-  button.title = "Session Rail";
-  button.setAttribute("aria-label", "Toggle Session Rail");
-  button.innerHTML = RAIL_ICON;
+function button(label, className = "") {
+  const el = node("button", `sr-btn ${className}`.trim(), label);
+  el.type = "button";
+  return el;
+}
 
-  const paint = () => {
-    const session = input.session;
-    if (!session) return;
-    const visible = ctx.layout.state(KEY, session) === "visible";
-    button.style.color = visible ? ACCENT : MUTED;
-    button.setAttribute("aria-pressed", String(visible));
-  };
-
-  button.onmouseenter = () => {
-    button.style.background = TRACK;
-  };
-  button.onmouseleave = () => {
-    button.style.background = "transparent";
-  };
-  button.onclick = () => {
-    const session = input.session;
-    if (session) ctx.layout.toggle(KEY, session);
-    paint();
-  };
-
-  paint();
-  const timer = setInterval(() => {
-    if (!button.isConnected) {
-      clearInterval(timer);
-      return;
+function latestTodos(messages) {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    if (!message || !Array.isArray(message.content)) continue;
+    for (let partIndex = message.content.length - 1; partIndex >= 0; partIndex--) {
+      const part = message.content[partIndex];
+      if (!part || part.type !== "tool") continue;
+      const input = part.state?.input ?? part.input;
+      if (!input || typeof input !== "object") continue;
+      const name = String(part.name ?? part.tool ?? "").toLowerCase();
+      const todos = input.todos ?? input.items;
+      if (Array.isArray(todos) && (name.includes("todo") || todos.some((item) => item && typeof item === "object" && "content" in item))) {
+        const list = todos
+          .filter((item) => item && typeof item === "object")
+          .map((item) => ({
+            content: String(item.content ?? item.title ?? item.text ?? ""),
+            status: String(item.status ?? item.state ?? "pending"),
+          }))
+          .filter((item) => item.content);
+        if (list.length > 0) return list;
+      }
     }
-    paint();
-  }, 1000);
+  }
+  return [];
+}
 
-  return button;
+function dot(className) {
+  return node("i", `sr-dot ${className ?? ""}`.trim());
+}
+
+function ctxPercent(session) {
+  try {
+    const data = session?.server?.data;
+    if (!data) return 0;
+    const info = data.session?.get?.(session.id);
+    const messages = data.session?.message?.list?.(session.id) ?? [];
+    const step = lastAssistantWithUsage(messages, info?.revert?.messageID);
+    const used = step?.tokens ? sumTokens(step.tokens) : 0;
+    const ref = step?.model ?? info?.model;
+    const models = data.location?.model?.list?.(session.location) ?? [];
+    const model = ref
+      ? models.find((item) => item.providerID === ref.providerID && (item.id === ref.id || item.modelID === ref.id))
+      : undefined;
+    const limit = model?.limit?.context ?? 0;
+    return limit > 0 ? (used / limit) * 100 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function branchName(session) {
+  try {
+    return session?.server?.data?.location?.vcs?.info?.(session.location)?.branch?.current ?? "";
+  } catch {
+    return "";
+  }
 }
 
 function panel(ctx, props, changes) {
-  const root = node(
-    "div",
-    `display:flex;flex-direction:column;min-height:0;padding:2px 12px 12px;color:${TEXT};overflow-y:auto;`,
-  );
+  const root = node("div", "sr-panel");
+
+  const hero = node("div", "sr-hero");
+  const heroTitle = node("div", "sr-hero-title");
+  const project = node("span", "", "Session");
+  const kind = node("span", "sr-muted", "");
+  const directory = node("div", "sr-hero-sub");
+  heroTitle.append(project, kind);
+  hero.append(heroTitle, directory);
 
   //--------------------------------------------------------------------#
   //-- Environment
   //--------------------------------------------------------------------#
-  const environment = section("Environment");
-  const project = node("div", "font-weight:600;overflow-wrap:anywhere;");
-  const directory = node("div", `font-size:0.82em;color:${MUTED};overflow-wrap:anywhere;`);
-  const branch = row("Branch", "—");
-  const kind = node("div", `font-size:0.82em;color:${MUTED};`);
-  environment.body.append(project, directory, branch.root, kind);
+  const environment = section("Environment", "env");
+  const branch = node("div", "sr-between");
+  const branchLabel = node("span", "sr-muted", "Branch");
+  const branchValue = node("span", "sr-mono sr-trunc", "—");
+  branch.append(branchLabel, branchValue);
+  environment.body.append(branch);
 
   //--------------------------------------------------------------------#
   //-- Context
   //--------------------------------------------------------------------#
-  const context = section("Context");
-  const contextHead = node("div", "display:flex;align-items:baseline;gap:8px;");
-  const contextPercent = node("div", "font-size:1.35em;font-weight:600;font-variant-numeric:tabular-nums;");
-  const contextTotal = node("div", `margin-left:auto;font-size:0.82em;color:${MUTED};font-variant-numeric:tabular-nums;`);
+  const context = section("Context", "ctx");
+  const contextHead = node("div", "sr-between");
+  const contextPercent = node("div", "sr-num", "—");
+  contextPercent.style.fontSize = "20px";
+  contextPercent.style.fontWeight = "700";
+  const contextTotal = node("div", "sr-muted sr-num", "");
   contextHead.append(contextPercent, contextTotal);
-  const contextBar = node("div", `display:flex;height:6px;border-radius:3px;overflow:hidden;background:${TRACK};`);
-  const contextRows = node("div", "display:flex;flex-direction:column;gap:3px;");
-  const contextUpdated = node("div", `font-size:0.78em;line-height:1.4;color:${MUTED};`);
+  const contextBar = node("div", "sr-bar");
+  const contextRows = node("div", "sr-list");
+  const contextUpdated = node("div", "sr-meta-text");
   context.body.append(contextHead, contextBar, contextRows, contextUpdated);
 
   //--------------------------------------------------------------------#
-  //-- Connectors
+  //-- Pull request and CI
   //--------------------------------------------------------------------#
-  const connectors = section("Connectors");
-  const connectorCount = node("span", `margin-left:auto;font-size:0.78em;color:${MUTED};`);
-  connectors.head.append(connectorCount);
-  const connectorRows = node("div", "display:flex;flex-direction:column;gap:3px;");
-  connectors.body.append(connectorRows);
+  const prSection = section("Pull request and CI", "pr");
+  const prBody = node("div", "sr-sec-body");
+  prSection.body.replaceWith(prBody);
+  prSection.root.append(prBody);
+  prSection.body = prBody;
+
+  //--------------------------------------------------------------------#
+  //-- Voice
+  //--------------------------------------------------------------------#
+  const voiceSection = section("Voice", "voice");
+  const voiceBody = node("div", "sr-list");
+  voiceSection.body.append(voiceBody);
+  const voiceSettingsButton = button("Settings");
+  voiceSettingsButton.style.marginLeft = "auto";
+  voiceSettingsButton.style.fontSize = "10px";
+  voiceSettingsButton.style.padding = "1px 6px";
+  voiceSettingsButton.onclick = () => ctx.layout.settings("voice");
+  voiceSection.head.append(voiceSettingsButton);
 
   //--------------------------------------------------------------------#
   //-- Changes
   //--------------------------------------------------------------------#
-  const changesSection = section("Changes");
-  const changesHead = node("div", "display:flex;align-items:center;gap:10px;");
-  const additions = node("span", `font-weight:600;color:${SUCCESS};font-variant-numeric:tabular-nums;`);
-  const deletions = node("span", `font-weight:600;color:${DANGER};font-variant-numeric:tabular-nums;`);
-  const changedFiles = node("span", `font-size:0.82em;color:${MUTED};`);
-  const review = node(
-    "button",
-    `margin-left:auto;font:inherit;font-size:0.8em;padding:3px 10px;border-radius:6px;border:1px solid ${BORDER};background:${TRACK};color:${TEXT};cursor:pointer;`,
-    "Review",
-  );
-  const changesNote = node("div", `font-size:0.78em;color:${MUTED};`);
+  const changesSection = section("Changes", "chg");
+  const changesHead = node("div", "sr-row");
+  const additions = node("span", "sr-add sr-num");
+  const deletions = node("span", "sr-del sr-num");
+  const changedFiles = node("span", "sr-muted");
+  const review = button("Review");
+  review.style.marginLeft = "auto";
+  const changesNote = node("div", "sr-meta-text");
   changesHead.append(additions, deletions, changedFiles, review);
   changesSection.body.append(changesHead, changesNote);
 
   //--------------------------------------------------------------------#
-  //-- Background tasks
+  //-- Quick actions
   //--------------------------------------------------------------------#
-  const tasks = section("Background tasks");
-  const taskCount = node("span", `margin-left:auto;font-size:0.78em;color:${MUTED};`);
-  tasks.head.append(taskCount);
-  const taskRows = node("div", "display:flex;flex-direction:column;gap:3px;");
-  tasks.body.append(taskRows);
+  const actions = section("Quick actions", "act");
+  const actionRow = node("div", "sr-btn-row");
+  const openPr = button("Open PR", "accent");
+  const copyBranch = button("Copy branch");
+  const reviewNow = button("Review");
+  actionRow.append(openPr, copyBranch, reviewNow);
+  actions.body.append(actionRow);
 
-  root.append(environment.root, context.root, connectors.root, changesSection.root, tasks.root);
+  //--------------------------------------------------------------------#
+  //-- Todos and tasks
+  //--------------------------------------------------------------------#
+  const todos = section("Todo", "todo");
+  const todoList = node("div", "sr-list");
+  todos.body.append(todoList);
 
-  let reading = empty();
+  const tasks = section("Background tasks", "task");
+  const taskList = node("div", "sr-list");
+  tasks.body.append(taskList);
+
+  //--------------------------------------------------------------------#
+  //-- Session cost and speed
+  //--------------------------------------------------------------------#
+  const cost = section("Session", "cost");
+  const costLine = node("div", "sr-between");
+  cost.body.append(costLine);
+
+  //--------------------------------------------------------------------#
+  //-- Connectors
+  //--------------------------------------------------------------------#
+  const connectors = section("Connectors", "conn");
+  const connectorList = node("div", "sr-list");
+  connectors.body.append(connectorList);
+
+  root.append(
+    hero,
+    environment.root,
+    context.root,
+    prSection.root,
+    voiceSection.root,
+    changesSection.root,
+    actions.root,
+    todos.root,
+    tasks.root,
+    cost.root,
+    connectors.root,
+  );
+
+  let reading = emptyReading();
+  let prInfo = null;
+  let voiceState = null;
   let sessionID = "";
   let children = {at: 0, session: "", data: []};
+  let prFetchedAt = 0;
+  let voiceFetchedAt = 0;
   let watch;
   let watched = false;
   let busy = false;
   let stopped = false;
+  let connected = false;
   let timer;
+  let voiceTimer;
+  let currentSession = null;
 
   const store = () => {
     try {
@@ -355,15 +499,37 @@ function panel(ctx, props, changes) {
     if (!session) return;
     if (session.id !== sessionID) {
       sessionID = session.id;
-      reading = empty();
+      reading = emptyReading();
+      prInfo = null;
+      voiceState = null;
+      prFetchedAt = 0;
+      voiceFetchedAt = 0;
       children = {at: 0, session: "", data: []};
+      watched = false;
     }
+    currentSession = session;
     if (busy) return;
     busy = true;
     try {
       const value = await ctx.client.rpc(Rail).context({sessionID: session.id});
-      if (value) reading = value;
+      if (value && session.id === sessionID) reading = value;
     } catch {}
+    try {
+      if (session.id === sessionID && Date.now() - prFetchedAt > PR_REFRESH_MS) {
+        prFetchedAt = Date.now();
+        const value = await ctx.client.rpc(Rail).pr({directory: session.directory});
+        if (value && session.id === sessionID) prInfo = value;
+      }
+    } catch {}
+    try {
+      if (session.id === sessionID && Date.now() - voiceFetchedAt > 4000) {
+        voiceFetchedAt = Date.now();
+        const value = await ctx.client.rpc(Voice).state({});
+        if (value && session.id === sessionID) voiceState = value;
+      }
+    } catch {
+      if (session.id === sessionID) voiceState = null;
+    }
     try {
       if (children.session !== session.id || Date.now() - children.at > CHILDREN_MS) {
         const page = await ctx.client.session.list({parentID: session.id, limit: 50});
@@ -373,72 +539,190 @@ function panel(ctx, props, changes) {
     busy = false;
   };
 
-  const paintBar = (used, limit, value) => {
+  const paintContext = (used, limit, value) => {
     contextBar.replaceChildren();
     const usedFraction = limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 0;
-    if (usedFraction <= 0) return;
-
-    const list = groups(value);
-    const estimate = list.reduce((total, group) => total + group.tokens, 0);
-    if (estimate <= 0) {
-      contextBar.append(node("div", `width:${usedFraction * 100}%;background:${ACCENT};`));
+    if (usedFraction <= 0) {
+      contextBar.append(node("div", "sr-faint", ""));
     } else {
-      for (const group of list) {
-        const share = (group.tokens / estimate) * usedFraction * 100;
-        if (share <= 0) continue;
-        const part = node("div", `width:${share}%;background:${shade(group.id)};`);
-        part.title = `${group.label}: about ${formatTokens(group.tokens)} tokens`;
+      const list = groups(value);
+      const estimate = list.reduce((total, group) => total + group.tokens, 0);
+      if (estimate <= 0) {
+        const part = node("i");
+        part.style.width = `${usedFraction * 100}%`;
+        part.style.background = "var(--color-v2-icon-icon-accent)";
         contextBar.append(part);
+      } else {
+        for (const group of list) {
+          const share = (group.tokens / estimate) * usedFraction * 100;
+          if (share <= 0) continue;
+          const part = node("i");
+          part.style.width = `${share}%`;
+          part.style.background = GROUP_COLOR[group.id] ?? "var(--color-v2-text-text-muted)";
+          part.title = `${group.label}: about ${formatTokens(group.tokens)} tokens`;
+          contextBar.append(part);
+        }
       }
     }
-    if (usedFraction < 1) contextBar.append(node("div", "flex:1;"));
-  };
 
-  const paintContext = (used, limit, value) => {
     contextRows.replaceChildren();
     const list = groups(value);
     for (const group of list) {
-      const line = node("div", "display:flex;align-items:center;gap:6px;font-size:0.82em;");
+      const line = node("div", "sr-check");
+      const swatch = node("i", "sr-dot");
+      swatch.style.background = GROUP_COLOR[group.id] ?? "var(--color-v2-text-text-muted)";
       line.append(
-        connectorDot(shade(group.id)),
-        node("span", `color:${MUTED};white-space:nowrap;`, group.label),
-        node(
-          "span",
-          `margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;`,
-          formatTokens(group.tokens),
-        ),
-        node(
-          "span",
-          `width:6ch;text-align:right;font-variant-numeric:tabular-nums;color:${MUTED};white-space:nowrap;`,
-          limit > 0 ? formatPercent((group.tokens / limit) * 100) : "",
-        ),
+        swatch,
+        node("span", "sr-muted sr-trunc", group.label),
+        node("span", "sr-num", formatTokens(group.tokens)),
+        node("span", "sr-muted sr-num", limit > 0 ? formatPercent((group.tokens / limit) * 100) : ""),
       );
+      line.style.justifyContent = "space-between";
       contextRows.append(line);
     }
-
     const free = limit > 0 ? Math.max(0, limit - used) : 0;
     if (free > 0) {
-      const line = node("div", "display:flex;align-items:center;gap:6px;font-size:0.82em;");
+      const line = node("div", "sr-check");
+      const swatch = node("i", "sr-dot");
+      swatch.style.background = "var(--color-v2-background-bg-layer-02)";
       line.append(
-        connectorDot(TRACK),
-        node("span", `color:${MUTED};white-space:nowrap;`, "Free space"),
-        node(
-          "span",
-          `margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;color:${MUTED};`,
-          formatTokens(free),
-        ),
-        node(
-          "span",
-          `width:6ch;text-align:right;font-variant-numeric:tabular-nums;color:${MUTED};white-space:nowrap;`,
-          formatPercent((free / limit) * 100),
-        ),
+        swatch,
+        node("span", "sr-muted sr-trunc", "Free space"),
+        node("span", "sr-muted sr-num", formatTokens(free)),
+        node("span", "sr-muted sr-num", formatPercent((free / limit) * 100)),
       );
+      line.style.justifyContent = "space-between";
       contextRows.append(line);
     }
-
     contextUpdated.textContent = value.updatedAt
       ? `Estimated split from the last request, ${relative(value.updatedAt)}. The total is exact.`
       : "The split appears after this session's next turn.";
+  };
+
+  const paintPr = () => {
+    prBody.replaceChildren();
+    if (!prInfo) {
+      prBody.append(node("div", "sr-meta-text", "Reading pull request…"));
+      return;
+    }
+    if (!prInfo.available) {
+      const error = String(prInfo.error ?? "");
+      const quiet = /no pull requests found/i.test(error);
+      prBody.append(node("div", quiet ? "sr-meta-text" : "sr-meta-text sr-warn", quiet ? "No pull request for this branch." : error || "No pull request."));
+      return;
+    }
+    const checks = prInfo.checks ?? {total: 0, passing: 0, failing: 0, pending: 0, skipped: 0, items: []};
+    const state = String(prInfo.state ?? "OPEN").toLowerCase();
+    const badgeClass =
+      prInfo.draft || state === "draft"
+        ? "warn"
+        : state === "merged"
+          ? "info"
+          : state === "closed"
+            ? "bad"
+            : checks.failing > 0
+              ? "bad"
+              : checks.pending > 0
+                ? "warn"
+                : checks.total > 0
+                  ? "ok"
+                  : "info";
+    const label = prInfo.draft ? "Draft" : state ? state[0].toUpperCase() + state.slice(1) : "Open";
+    const titleRow = node("div", "sr-row");
+    titleRow.append(node("span", "sr-badge " + badgeClass, label));
+    if (prInfo.number !== undefined) {
+      const link = node("span", "sr-pr-title sr-clickable sr-trunc", `#${prInfo.number} ${prInfo.title ?? ""}`);
+      if (prInfo.url) link.onclick = () => ctx.system.openExternal(prInfo.url);
+      titleRow.append(link);
+    } else {
+      titleRow.append(node("span", "sr-pr-title sr-trunc", prInfo.title ?? "Pull request"));
+    }
+    prBody.append(titleRow);
+
+    const meta = node("div", "sr-pr-meta");
+    if (checks.total > 0) {
+      const summary = checks.failing > 0
+        ? `${checks.failing} failing`
+        : checks.pending > 0
+          ? `${checks.pending} pending`
+          : `${checks.passing}/${checks.total} checks`;
+      const tone = checks.failing > 0 ? "bad" : checks.pending > 0 ? "warn" : "ok";
+      meta.append(node("span", `sr-badge ${tone}`, `CI ${summary}`));
+    }
+    if (prInfo.reviewDecision) {
+      const decision = String(prInfo.reviewDecision).toLowerCase();
+      const tone = decision.includes("approve") ? "ok" : decision.includes("change") ? "bad" : "warn";
+      meta.append(node("span", `sr-badge ${tone}`, prInfo.reviewDecision));
+    }
+    if (prInfo.mergeState && prInfo.mergeState !== "CLEAN") {
+      meta.append(node("span", "sr-badge", prInfo.mergeState.replace(/_/g, " ")));
+    }
+    if (prInfo.headRefName && prInfo.baseRefName) {
+      meta.append(node("span", "sr-mono sr-muted", `${prInfo.headRefName} → ${prInfo.baseRefName}`));
+    }
+    if (meta.childNodes.length > 0) prBody.append(meta);
+    if (Array.isArray(checks.items) && checks.items.length > 0) {
+      const list = node("div", "sr-list");
+      for (const item of checks.items.slice(0, 8)) {
+        const line = node("div", "sr-check");
+        const swatch = dot(item.bucket === "fail" ? "bad" : item.bucket === "pending" ? "warn" : item.bucket === "pass" ? "ok" : "info");
+        const name = node("span", "sr-trunc", item.name);
+        if (item.link) {
+          name.classList.add("sr-clickable");
+          name.onclick = () => ctx.system.openExternal(item.link);
+        }
+        const stateText = node("span", "sr-muted", item.bucket === "pass" ? "pass" : item.bucket === "fail" ? "fail" : item.bucket === "pending" ? "pending" : item.bucket);
+        line.append(swatch, name, stateText);
+        line.style.justifyContent = "space-between";
+        list.append(line);
+      }
+      if (checks.items.length > 8) list.append(node("div", "sr-meta-text", `+${checks.items.length - 8} more checks`));
+      prBody.append(list);
+    } else if (checks.total === 0) {
+      prBody.append(node("div", "sr-meta-text", "No checks reported yet."));
+    }
+  };
+
+  const paintVoice = () => {
+    voiceBody.replaceChildren();
+    if (!voiceState) {
+      voiceBody.append(node("div", "sr-meta-text", "Voice plugin off or not responding."));
+      return;
+    }
+    const status = node("div", "sr-between");
+    const left = node("div", "sr-row");
+    const tone = voiceState.muted ? "" : voiceState.speaking ? "ok" : "accent";
+    left.append(dot(tone));
+    left.append(
+      node(
+        "span",
+        "",
+        voiceState.muted ? "Muted" : voiceState.speaking ? `Speaking: ${voiceState.current || "…"}` : `On · ${voiceState.voice}`,
+      ),
+    );
+    status.append(left);
+    const meta = node("span", "sr-muted sr-mono", `${voiceState.mode} · ${voiceState.speed}×`);
+    status.append(meta);
+    voiceBody.append(status);
+
+    const row = node("div", "sr-btn-row");
+    const mute = button(voiceState.muted ? "Unmute" : "Mute", voiceState.muted ? "accent" : "");
+    mute.onclick = async () => {
+      try {
+        voiceState = await ctx.client.rpc(Voice).update({muted: !voiceState.muted});
+        voiceFetchedAt = Date.now();
+        paintVoice();
+      } catch {}
+    };
+    const replay = button("Replay");
+    replay.onclick = () => void ctx.client.rpc(Voice).replay({}).catch(() => {});
+    const stop = button("Stop");
+    stop.onclick = () => void ctx.client.rpc(Voice).stop({}).catch(() => {});
+    row.append(mute, replay, stop);
+    voiceBody.append(row);
+    if (Array.isArray(voiceState.queued) || voiceState.queued) {
+      voiceBody.append(node("div", "sr-meta-text", `${voiceState.queued} sentence(s) queued`));
+    }
   };
 
   const paintConnectors = (data) => {
@@ -453,7 +737,6 @@ function panel(ctx, props, changes) {
       const list = data?.location?.integration?.list?.(session.location);
       integrations = Array.isArray(list) ? list : [];
     } catch {}
-
     const list = [
       ...mcp
         .filter((server) => server.status?.status !== "disabled")
@@ -476,35 +759,24 @@ function panel(ctx, props, changes) {
           };
         }),
     ];
-
     const connected = list.filter((item) => item.state === "connected").length;
-    connectorCount.textContent = connected > 0 ? `${connected} connected` : "";
-    connectorRows.replaceChildren();
-
+    connectors.meta.textContent = connected > 0 ? `${connected} connected` : "";
+    connectorList.replaceChildren();
     for (const item of list) {
       const tone =
-        item.state === "connected"
-          ? SUCCESS
-          : item.state === "failed"
-            ? DANGER
-            : item.state === "pending" || item.state === "needs_auth"
-              ? WARNING
-              : MUTED;
-      const line = node("div", "display:flex;align-items:center;gap:6px;font-size:0.82em;");
+        item.state === "connected" ? "ok" : item.state === "failed" ? "bad" : item.state === "pending" || item.state === "needs_auth" ? "warn" : "";
+      const line = node("div", "sr-check");
+      const swatch = dot(tone);
       line.append(
-        connectorDot(tone),
-        node("span", "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", item.name),
-        node("span", `font-size:0.9em;color:${MUTED};white-space:nowrap;`, item.kind),
-        node(
-          "span",
-          `margin-left:auto;font-size:0.9em;color:${MUTED};white-space:nowrap;`,
-          STATUS[item.state] ?? item.state,
-        ),
+        swatch,
+        node("span", "sr-trunc", item.name),
+        node("span", "sr-meta-text", item.kind),
+        node("span", "sr-meta-text", STATUS[item.state] ?? item.state),
       );
-      connectorRows.append(line);
+      line.style.justifyContent = "space-between";
+      connectorList.append(line);
     }
-
-    if (list.length === 0) connectorRows.append(node("div", `font-size:0.82em;color:${MUTED};`, "Nothing connected."));
+    if (list.length === 0) connectorList.append(node("div", "sr-meta-text", "Nothing connected."));
   };
 
   const paintChanges = (session) => {
@@ -516,7 +788,6 @@ function panel(ctx, props, changes) {
         diffs = Array.isArray(list) ? list : [];
       } catch {}
     }
-
     const add = diffs.reduce((total, diff) => total + (diff.additions ?? 0), 0);
     const del = diffs.reduce((total, diff) => total + (diff.deletions ?? 0), 0);
     additions.textContent = `+${add.toLocaleString()}`;
@@ -525,12 +796,9 @@ function panel(ctx, props, changes) {
     changesNote.textContent =
       live.status !== "active" ? "Change data unavailable." : diffs.length > 0 ? "" : "No changes in the review.";
     review.disabled = live.status !== "active";
-    review.style.opacity = review.disabled ? "0.5" : "1";
-    review.style.cursor = review.disabled ? "default" : "pointer";
     review.onclick = () => {
       if (live.status === "active") live.value.open(session);
     };
-
     if (!watched && live.status === "active") {
       try {
         watch = live.value.watch(props.screen, "tree");
@@ -548,7 +816,6 @@ function panel(ctx, props, changes) {
         if (child?.id) known.set(child.id, child);
       }
     } catch {}
-
     const subagents = [...known.values()]
       .filter((child) => child.parentID === session.id && child.outcome)
       .map((child) => ({
@@ -558,42 +825,23 @@ function panel(ctx, props, changes) {
         duration: Math.max(0, (child.time?.updated ?? 0) - (child.time?.created ?? 0)),
         open: () => ctx.tabs.open({server: session.server.id, id: child.id}, {focus: true}),
       }));
-
-    const all = subagents.sort((a, b) => b.duration - a.duration);
-    return {all, count: all.length};
+    return {all: subagents.sort((a, b) => b.duration - a.duration), count: subagents.length};
   };
 
   const taskLine = (task, running) => {
     const tone =
-      running || task.state === "succeeded" || task.state === "exited"
-        ? running
-          ? ACCENT
-          : SUCCESS
-        : task.state === "failed" || task.state === "error" || task.state === "timeout" || task.state === "killed"
-          ? DANGER
-          : MUTED;
-    const label =
-      running || task.state === "succeeded" || task.state === "exited"
-        ? running
-          ? "running"
-          : "done"
-        : STATUS[task.state] ?? String(task.state ?? "");
-    const line = node(
-      "div",
-      "display:flex;align-items:center;gap:6px;font-size:0.82em;",
-    );
+      running || task.state === "succeeded" || task.state === "exited" ? (running ? "accent" : "ok") : ["failed", "error", "timeout", "killed"].includes(task.state) ? "bad" : "";
+    const label = running || ["succeeded", "exited"].includes(task.state) ? (running ? "running" : "done") : STATUS[task.state] ?? String(task.state ?? "");
+    const line = node("div", "sr-check");
     line.append(
-      connectorDot(tone),
-      node("span", "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", task.label),
-      node("span", `margin-left:auto;font-size:0.9em;color:${MUTED};white-space:nowrap;`, label),
-      node(
-        "span",
-        `width:7ch;text-align:right;font-size:0.9em;color:${MUTED};font-variant-numeric:tabular-nums;white-space:nowrap;`,
-        task.duration !== undefined ? formatDuration(task.duration) : "",
-      ),
+      dot(tone),
+      node("span", "sr-trunc", task.label),
+      node("span", "sr-meta-text", label),
+      node("span", "sr-meta-text sr-num", task.duration !== undefined ? formatDuration(task.duration) : ""),
     );
+    line.style.justifyContent = "space-between";
     if (task.open) {
-      line.style.cursor = "pointer";
+      line.classList.add("sr-clickable");
       line.onclick = task.open;
       line.title = "Open this subagent's session";
     }
@@ -603,16 +851,57 @@ function panel(ctx, props, changes) {
   const paintTasks = (session) => {
     const running = Array.isArray(session.background) ? session.background : [];
     const finished = finishedTasks(session);
-    taskCount.textContent = finished.count > 0 ? `${finished.count} finished` : "";
-    taskRows.replaceChildren();
+    tasks.meta.textContent = finished.count > 0 ? `${finished.count} finished` : "";
+    taskList.replaceChildren();
+    for (const task of running) taskList.append(taskLine({label: task.label ?? task.agent ?? task.type, state: "running"}, true));
+    for (const task of finished.all.slice(0, FINISHED)) taskList.append(taskLine(task, false));
+    if (running.length === 0 && finished.all.length === 0) taskList.append(node("div", "sr-meta-text", "No background tasks."));
+  };
 
-    for (const task of running) {
-      taskRows.append(taskLine({label: task.label ?? task.agent ?? task.type, state: "running"}, true));
+  const paintTodos = (messages) => {
+    const list = latestTodos(messages);
+    todos.meta.textContent = list.length > 0 ? `${list.length} items` : "";
+    todoList.replaceChildren();
+    if (list.length === 0) {
+      todoList.append(node("div", "sr-meta-text", "No todo list yet."));
+      return;
     }
-    for (const task of finished.all.slice(0, FINISHED)) taskRows.append(taskLine(task, false));
-    if (running.length === 0 && finished.all.length === 0) {
-      taskRows.append(node("div", `font-size:0.82em;color:${MUTED};`, "No background tasks."));
+    for (const item of list.slice(0, 8)) {
+      const done = item.status === "completed" || item.status === "done";
+      const active = item.status === "in_progress" || item.status === "active";
+      const line = node("div", "sr-check");
+      line.append(
+        dot(done ? "ok" : active ? "warn" : "info"),
+        node("span", done ? "sr-muted" : "", item.content),
+      );
+      if (done) line.style.opacity = "0.72";
+      todoList.append(line);
     }
+    if (list.length > 8) todoList.append(node("div", "sr-meta-text", `+${list.length - 8} more`));
+  };
+
+  const paintCost = (session, messages, info) => {
+    const data = store();
+    const step = lastAssistantWithUsage(messages, info?.revert?.messageID);
+    let totalCost;
+    try {
+      totalCost = data?.session?.cost?.(session.id);
+    } catch {}
+    if (totalCost === undefined && step?.cost !== undefined) totalCost = step.cost;
+    const tokens = step?.tokens ? sumTokens(step.tokens) : info?.tokens ? sumTokens(info.tokens) : 0;
+    let tps = "";
+    const assistant = [...messages].reverse().find((message) => message?.type === "assistant" && message.tokens && message.time?.completed);
+    if (assistant) {
+      const start = assistant.time.firstToken ?? assistant.time.created;
+      const duration = ((assistant.time.completed ?? 0) - (start ?? 0)) / 1000;
+      if (duration > 0.2 && assistant.tokens?.output) tps = `${Math.round(assistant.tokens.output / duration)} t/s`;
+    }
+    costLine.replaceChildren();
+    costLine.append(
+      node("span", "sr-num", totalCost !== undefined ? `$${Number(totalCost).toFixed(2)}` : "$—"),
+      node("span", "sr-muted sr-num", `${formatTokens(tokens)} tokens`),
+      node("span", "sr-muted sr-num", tps || "— t/s"),
+    );
   };
 
   const paint = () => {
@@ -625,7 +914,7 @@ function panel(ctx, props, changes) {
     } catch {}
     const messages = messageList();
     const step = lastAssistantWithUsage(messages, info?.revert?.messageID);
-    const used = step?.tokens ? sumTokens(step.tokens) : 0;
+    const used = step?.tokens ? sumTokens(step.tokens) : info?.tokens ? sumTokens(info.tokens) : 0;
     const ref = step?.model ?? info?.model;
     let models = [];
     try {
@@ -633,46 +922,57 @@ function panel(ctx, props, changes) {
       models = Array.isArray(list) ? list : [];
     } catch {}
     const model = ref
-      ? models.find(
-          (item) => item.providerID === ref.providerID && (item.id === ref.id || item.modelID === ref.id),
-        )
+      ? models.find((item) => item.providerID === ref.providerID && (item.id === ref.id || item.modelID === ref.id))
       : undefined;
     const limit = model?.limit?.context ?? reading.limit ?? 0;
 
     project.textContent = session.listedProject?.name ?? session.project?.name ?? baseName(session.directory);
     directory.textContent = shortPath(session.directory);
-    try {
-      branch.value.textContent = data?.location?.vcs?.info?.(session.location)?.branch?.current ?? "—";
-    } catch {
-      branch.value.textContent = "—";
-    }
     kind.textContent = session.local ? "Project root" : "Worktree";
+    branchValue.textContent = branchName(session) || "—";
+    branchValue.title = branchValue.textContent;
 
     const percent = limit > 0 ? (used / limit) * 100 : 0;
     contextPercent.textContent = limit > 0 ? formatPercent(percent) : "—";
-    contextTotal.textContent =
-      limit > 0 ? `${formatTokens(used)} / ${formatTokens(limit)}` : `${formatTokens(used)} tokens`;
-    paintBar(used, limit, reading);
+    contextTotal.textContent = limit > 0 ? `${formatTokens(used)} / ${formatTokens(limit)}` : `${formatTokens(used)} tokens`;
     paintContext(used, limit, reading);
+    paintPr();
+    paintVoice();
     paintConnectors(data);
     paintChanges(session);
+    paintTodos(messages);
     paintTasks(session);
-  };
+    paintCost(session, messages, info);
 
-  let connected = false;
+    openPr.disabled = !prInfo?.available || !prInfo?.url;
+    openPr.onclick = () => {
+      if (prInfo?.available && prInfo?.url) ctx.system.openExternal(prInfo.url);
+    };
+    copyBranch.onclick = () => {
+      const name = branchName(session);
+      if (name) {
+        void ctx.system.copy(name);
+        ctx.toast.show({variant: "default", title: `Copied ${name}`});
+      }
+    };
+    reviewNow.disabled = changes().status !== "active";
+    reviewNow.onclick = () => {
+      const live = changes();
+      if (live.status === "active") live.value.open(session);
+    };
+  };
 
   const stop = () => {
     if (stopped) return;
     stopped = true;
     clearInterval(timer);
+    clearInterval(voiceTimer);
     unsubscribe();
     try {
       watch?.();
     } catch {}
   };
 
-  // The host inserts the root after render returns, so the first tick runs
-  // before the node is connected; only stop once it has been shown and left.
   const tick = async () => {
     if (stopped) return;
     if (root.isConnected) connected = true;
@@ -692,27 +992,65 @@ function panel(ctx, props, changes) {
   } catch {}
 
   timer = setInterval(() => void tick(), REFRESH_MS);
+  voiceTimer = setInterval(() => {
+    if (stopped) return;
+    voiceFetchedAt = 0;
+    void tick();
+  }, 4000);
   void tick();
-
   return root;
 }
 
 module.exports = Plugin.define({
   setup(ctx) {
     const changes = ctx.use(Changes);
+    const rail = ctx.client.rpc(Rail);
+    const voice = ctx.client.rpc(Voice);
+    const [pill, setPill] = createSignal({key: "", branch: "", context: 0, pr: null, error: ""});
+    let stopped = false;
+
+    if (Style) ctx.add(Style, CSS);
+
+    const refreshPills = async () => {
+      const session = ctx.sessions.current();
+      if (!session) return;
+      let pr = null;
+      let error = "";
+      try {
+        pr = await rail.pr({directory: session.directory});
+      } catch (err) {
+        error = String(err);
+      }
+      if (stopped) return;
+      setPill({
+        key: session.server.id + "\n" + session.id,
+        branch: branchName(session),
+        context: ctxPercent(session),
+        pr,
+        error,
+      });
+    };
+    void refreshPills();
+    const pillTimer = setInterval(() => void refreshPills(), 5000);
 
     const open = () => {
       const session = ctx.sessions.current();
       if (session) ctx.layout.open(KEY, session, {tab: "select"});
     };
 
+    const openChanges = () => {
+      const session = ctx.sessions.current();
+      if (!session) return;
+      const live = changes();
+      if (live.status === "active") live.value.open(session);
+    };
+
     const tab = {
       id: TAB,
       get title() {
-        return "Session Rail";
+        return "Cockpit";
       },
-      hidden: true,
-      closable: false,
+      closable: "hover",
     };
 
     ctx.add(Panel, {
@@ -720,7 +1058,7 @@ module.exports = Plugin.define({
       region: "side",
       mobile: {
         get title() {
-          return "Session Rail";
+          return "Cockpit";
         },
         order: 40,
         kind: "menu",
@@ -736,15 +1074,84 @@ module.exports = Plugin.define({
       render: (input) => railButton(ctx, input),
     });
 
+    ctx.add(ComposerPill, {
+      id: "cockpit-status",
+      order: 20,
+      show: () => {
+        const value = pill();
+        if (!value.key) return undefined;
+        const percent = formatPercent(value.context);
+        const label = `${value.branch || "no branch"} · ctx ${percent}`;
+        return {
+          icon: "folder",
+          label,
+          title: `${value.branch || "No branch"} · context ${percent}`,
+          rows: [
+            {id: "cockpit", label: "Open Cockpit", run: open},
+            {id: "review", label: "Review changes", run: openChanges},
+            {
+              id: "copy",
+              label: "Copy branch",
+              run: () => {
+                if (!value.branch) return;
+                void ctx.system.copy(value.branch);
+                ctx.toast.show({variant: "default", title: `Copied ${value.branch}`});
+              },
+            },
+          ],
+          run: open,
+        };
+      },
+    });
+
+    ctx.add(ComposerPill, {
+      id: "cockpit-pr",
+      order: 21,
+      show: () => {
+        const value = pill();
+        const pr = value.pr;
+        if (!pr?.available) return undefined;
+        const checks = pr.checks ?? {total: 0, passing: 0, failing: 0, pending: 0, skipped: 0, items: []};
+        const label = checks.total > 0
+          ? `PR #${pr.number} · ${checks.failing > 0 ? `${checks.failing} failing` : checks.pending > 0 ? `${checks.pending} pending` : `CI ${checks.passing}/${checks.total}`}`
+          : `PR #${pr.number} ${pr.draft ? "draft" : String(pr.state ?? "open").toLowerCase()}`;
+        const tone = checks.failing > 0 ? "danger" : checks.pending > 0 ? "warning" : checks.total > 0 ? "success" : undefined;
+        const failing = (checks.items ?? []).filter((item) => item.bucket === "fail" || item.bucket === "pending").slice(0, 4);
+        const rows = [];
+        if (pr.url) {
+          rows.push({id: "open", label: `Open PR #${pr.number}`, icon: "github", run: () => ctx.system.openExternal(pr.url)});
+        }
+        for (const item of failing) {
+          rows.push({
+            id: "check:" + item.name,
+            label: `${item.bucket === "fail" ? "Failing" : "Pending"}: ${item.name}`,
+            icon: "circle-x",
+            tone: item.bucket === "fail" ? "danger" : "warning",
+            run: item.link ? () => ctx.system.openExternal(item.link) : undefined,
+          });
+        }
+        rows.push({id: "cockpit", label: "Open Cockpit", run: open});
+        const title = pr.title ? `#${pr.number} ${pr.title}` : `Pull request #${pr.number}`;
+        return {
+          icon: "github",
+          label,
+          tone,
+          title,
+          rows,
+          run: pr.url ? () => ctx.system.openExternal(pr.url) : open,
+        };
+      },
+    });
+
     ctx.add(MenuItem, () => {
       const session = ctx.sessions.current();
       if (!session) return undefined;
       return {
         menu: "session.panel",
         id: "open",
-        title: "Session Rail",
+        title: "Cockpit",
         icon: "window-analytics",
-        description: "Context, connectors, changes and tasks",
+        description: "Context, PR and CI, changes, actions and tasks",
         opened: ctx.layout.state(KEY, session) !== "closed",
         run: open,
       };
@@ -752,10 +1159,75 @@ module.exports = Plugin.define({
 
     ctx.add(Command, () => ({
       id: "open",
-      title: "Open Session Rail",
-      keywords: "context connectors changes tasks background",
+      title: "Open Session Cockpit",
+      keywords: "context connectors changes tasks background pr ci cockpit",
       section: "navigation",
       run: open,
     }));
+
+    return () => {
+      stopped = true;
+      clearInterval(pillTimer);
+    };
   },
 });
+
+// The header toggle outside the side panel, so a closed or otherwise hidden
+// Cockpit tab can always be opened.
+function railButton(ctx, input) {
+  const button = node(
+    "button",
+    "sr-btn",
+  );
+  button.style.width = "24px";
+  button.style.height = "24px";
+  button.style.padding = "0";
+  button.style.border = "0";
+  button.style.background = "transparent";
+  button.style.display = "inline-flex";
+  button.style.alignItems = "center";
+  button.style.justifyContent = "center";
+  button.style.color = "var(--color-v2-text-text-muted)";
+  button.style.flex = "none";
+  button.type = "button";
+  button.title = "Session Cockpit";
+  button.setAttribute("aria-label", "Toggle Session Cockpit");
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM9 17H7v-5h2v5zm4 0h-2V7h2v10zm4 0h-2v-3h2v3z"/></svg>';
+
+  const paint = () => {
+    const session = input.session;
+    if (!session) return;
+    const active = ctx.layout.state(KEY, session) === "visible";
+    button.style.color = active
+      ? "var(--color-v2-icon-icon-accent)"
+      : "var(--color-v2-text-text-muted)";
+    button.style.background = active
+      ? "color-mix(in srgb, var(--color-v2-icon-icon-accent) 16%, transparent)"
+      : "transparent";
+    button.setAttribute("aria-pressed", String(active));
+  };
+
+  button.onmouseenter = () => {
+    if (button.getAttribute("aria-pressed") !== "true")
+      button.style.background = "var(--color-v2-background-bg-layer-02)";
+  };
+  button.onmouseleave = () => {
+    paint();
+  };
+  button.onclick = () => {
+    const session = input.session;
+    if (session) ctx.layout.toggle(KEY, session);
+    paint();
+  };
+
+  paint();
+  const timer = setInterval(() => {
+    if (!button.isConnected) {
+      clearInterval(timer);
+      return;
+    }
+    paint();
+  }, 1000);
+  return button;
+}

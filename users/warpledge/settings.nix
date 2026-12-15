@@ -248,6 +248,15 @@
       desktopBar = true;
       rebuildBadge = true;
       sessionRail = true;
+      voice = true;
+      desktopTheme = true;
+    };
+    voice = {
+      mode = "stream";
+      voice = "amy";
+      speed = "1.0";
+      volume = "1.0";
+      status = true;
     };
   };
   opencodeDesktop = {enable = true;};

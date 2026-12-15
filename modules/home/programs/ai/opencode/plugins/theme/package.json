@@ -1,0 +1,10 @@
+{
+  "name": "opencode-dank-theme",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./server.ts",
+    "./gui-experimental": "./gui-experimental.cjs",
+    "./rpc": "./rpc.ts"
+  }
+}

@@ -37,15 +37,31 @@ variables. Each part is a switch under Omni Settings' AI, OpenCode: `opencode.ni
 `__TUI__`, `__DESKTOP_BAR__`, `__REBUILD_BADGE__` and `__FLAKE_PATH__` in the plugin's
 store copy, which the TUI, the bar, the badge and the server part read.
 
-`plugins/session-rail/` is a second local OpenCode V2 plugin (server and desktop parts, no
-TUI). Its server part measures each model request in the `context` hook: system parts,
-instruction sources, tool schemas and messages, at about four characters per token, served
-to the panel over RPC. The desktop part is a `Panel` tab in the session's side region, a
-`session.panel` menu item and a palette command; it reads the project and branch, context,
-MCP servers and integrations, changes and background tasks from the app's data stores, so
-only the split needs the server. `opencode.nix` adds the plugin path to `settings.plugins`
-when `opencode.plugins.sessionRail` is on. The split appears after the session's next turn
-and is labelled as an estimate; the used total is the app's own last-step figure.
+`plugins/session-rail/` is the Session Cockpit plugin (server and desktop parts, no TUI).
+Its server part measures each model request in the `context` hook, as an estimate at about
+four characters per token, and answers `pr` through the cached `gh pr view` fields for the
+running branch. The desktop part is a Cockpit tab in the side region, a header
+toggle, `session.panel` menu item and palette command; it never opens itself or takes over
+Review or the browser. Two `ComposerPill` contributions stay above the composer for branch
+and context and for PR/CI, with rows for opening the Cockpit, reviewing or copying the
+branch and opening failing checks. The panel keeps environment, context split, connectors,
+changes and background tasks, and adds PR/CI, quick actions, the latest `todowrite` list,
+session cost and speed, and the Voice card. `opencode.plugins.sessionRail` adds it to
+`settings.plugins`.
+
+`plugins/voice/` is the local voice plugin (server, TUI and desktop parts). Its server part
+subscribes to text, tool and execution events, strips Markdown and code, speaks sentences
+through pinned Piper voices and `pw-play`, and exposes the `speak` tool and `/voice` command.
+`opencode.voice.*` in the user's settings sets the defaults for mode (`stream`, `after-turn`,
+`key-points` or `on-demand`), voice (`amy`, `lessac`, `ryan`), speed, volume and status
+lines; the desktop Settings page and Voice card, `/voice` and the composer pill change them
+live. `opencode.plugins.voice` adds the plugin and fills its path and default placeholders.
+
+`plugins/theme/` reads the matugen-rendered `~/.config/opencode/themes/dank-desktop.json`
+over RPC and contributes it as the Dank desktop theme plus scrollbar and selection
+styles; `opencode.plugins.desktopTheme` adds it. The terminal theme is still
+`modules/theme/matugen/opencode.json` rendered to `dank.json`, now in the OpenCode V2 theme
+format; both templates use the matugen palette and `dank16` values.
 
 `agents/` holds opencode's V2 copies of the four repo subagents; the Claude frontmatter
 versions live in `../claude/agents/`. Edit both when a shared prompt changes. `commands/`
@@ -58,3 +74,5 @@ holds global slash commands for the skills and subagents (`commit`, `handoff`,
 `moku-bump` read their own tokens through it. `settings.references.nixos-config` exposes
 `machine.flakePath` as a reference from other projects. The zsh completion is built from
 `opencode --completions zsh` and loaded after Carapace so it replaces Carapace's spec.
+Design picks for the 2026-12-15 cockpit, theme and voice round: Q1A Q2A Q3B Q4A; extras
+prci, actions, voicecard, todos, cost.

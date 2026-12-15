@@ -74,6 +74,7 @@
           }
           // lib.optionalAttrs (on "opencode") {
             opencode = tpl ./matugen/opencode.json "${cfg}/opencode/themes/dank.json";
+            opencode-desktop = tpl ./matugen/opencode-desktop.json "${cfg}/opencode/themes/dank-desktop.json";
           };
 
         #--- Before zsh-syntax-highlighting loads, where catppuccin/nix's port sat
