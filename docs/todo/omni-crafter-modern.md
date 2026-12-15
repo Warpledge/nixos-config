@@ -93,9 +93,10 @@ Added 2026-12-11.
   +N opens a popup with every entry; auto-expand keeps the whole drawer frame open,
   gaps included; find TFC advanced shaped/shapeless crafting recipes from the
   planner's fallback index and show "✓ in inventory" for an in-stock target.
-- GT tool recipe matching (2026-12-15): ignore the top-level `Damage` tag when
-  matching a recipe result to a selected tool, so saved tools carrying `Damage:0`
-  plan from the recipe output that omits it.
+- GT tool recipe matching (2026-12-15): ignore the top-level `Damage` tag and
+  accept recipe result NBT as a subset of the selected stack's NBT, so saved GT
+  tools carrying `Damage:0` and derived `GT.Tool` stats (Harvest Level, Tool Speed,
+  Default Enchantments) plan from recipe outputs holding only `MaxDamage`.
 
 ## Steps left
 
