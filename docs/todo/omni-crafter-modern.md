@@ -84,6 +84,10 @@ Added 2026-12-11.
 - Browse scroll fix (2026-12-15): the scrollbar stays inside the panel, scrolling
   stops with the last row in view, and the thumb is drawn only when the rows
   overflow.
+- UI polish (2026-12-15): item hovers show the full item tooltip plus the drawer's
+  status lines; Browse header contrast, category selection, slot hover and tooltips
+  are clearer; the view switch icons and active state, Overview root row and craft
+  tint are refined and tooltips name the F and Tab keys.
 
 ## Steps left
 
