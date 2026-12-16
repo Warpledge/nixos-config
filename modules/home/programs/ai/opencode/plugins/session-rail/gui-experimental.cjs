@@ -118,8 +118,6 @@ const ICONS = {
     '<path d="M1.8 8h2.6L6 3.8l3 8.4L10.6 8h3.6"/>',
   diff:
     '<path d="M3.5 2.2h5.2l3 3v8.6h-8.2z"/><path d="M8.7 2.2v3h3"/><path d="M5.6 8h4.8M8 5.6v4.8"/>',
-  bolt:
-    '<path d="M9 1.8 3.8 8.8h3.6L7 14.2l5.2-7H8.6z"/>',
   pr:
     '<circle cx="3.8" cy="3.6" r="1.5"/><circle cx="3.8" cy="12.4" r="1.5"/><path d="M3.8 5.1v5.8"/><circle cx="11.8" cy="12.4" r="1.5"/><path d="M11.8 10.9V6.8a3 3 0 0 0-3-3H7.2"/><path d="M8.5 2.4 7 3.8l1.5 1.4"/>',
   link:
@@ -143,14 +141,13 @@ const CSS = `
 .sr-hero-branch {flex:none;display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--color-v2-text-text-base);}
 .sr-ico {display:inline-flex;flex:none;width:12px;height:12px;}
 .sr-ico svg {width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.sr-sec-icon {color:var(--sr-accent,var(--color-v2-text-text-muted));}
+.sr-sec-icon {color:color-mix(in srgb,var(--sr-accent,var(--color-v2-text-text-muted)) 78%,var(--color-v2-text-text-muted));}
 .sr-hero-branch .sr-ico {width:11px;height:11px;color:var(--color-v2-text-text-muted);}
 .sr-btn .sr-ico {width:11px;height:11px;}
-.sr-sec {position:relative;border:1px solid color-mix(in srgb,var(--sr-accent,var(--color-v2-border-border-muted)) 40%,var(--color-v2-border-border-muted));border-radius:9px;padding:8px 10px 9px;background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--sr-accent,transparent) 16%,transparent),transparent 58%),color-mix(in srgb,var(--color-v2-background-bg-layer-01) 80%,transparent);overflow:hidden;}
+.sr-sec {position:relative;border:1px solid color-mix(in srgb,var(--sr-accent,var(--color-v2-border-border-muted)) 26%,var(--color-v2-border-border-muted));border-radius:9px;padding:8px 10px 9px;background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--sr-accent,transparent) 10%,transparent),transparent 56%),color-mix(in srgb,var(--color-v2-background-bg-layer-01) 85%,transparent);overflow:hidden;}
 .sr-sec.ctx {--sr-accent:var(--color-v2-state-fg-info);}
 .sr-sec.pr {--sr-accent:var(--color-v2-state-fg-success);}
 .sr-sec.chg {--sr-accent:var(--color-v2-state-fg-warning);}
-.sr-sec.act {--sr-accent:var(--color-v2-icon-icon-accent);}
 .sr-sec.todo {--sr-accent:var(--color-v2-text-text-code-accent);}
 .sr-sec.task {--sr-accent:var(--color-v2-text-text-muted);}
 .sr-sec.cost {--sr-accent:var(--color-v2-state-fg-success);}
@@ -158,7 +155,7 @@ const CSS = `
 .sr-sec.conn {--sr-accent:var(--color-v2-text-text-muted);}
 .sr-sec-head {display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;user-select:none;}
 .sr-sec-head:hover .sr-sec-title {filter:brightness(1.15);}
-.sr-sec-title {margin-right:auto;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sr-accent,var(--color-v2-text-text-muted));}
+.sr-sec-title {margin-right:auto;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--sr-accent,var(--color-v2-text-text-muted)) 82%,var(--color-v2-text-text-muted));}
 .sr-sec-meta {font-size:10px;color:var(--color-v2-text-text-muted);}
 .sr-sec-body {display:flex;flex-direction:column;gap:4px;}
 .sr-sec-summary {display:none;font-size:11px;line-height:1.35;color:var(--color-v2-text-text-muted);margin-top:3px;overflow-wrap:anywhere;}
@@ -169,9 +166,9 @@ const CSS = `
 .sr-chevron {flex:none;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:10px;line-height:1;color:var(--color-v2-text-text-muted);background:none;border:0;padding:2px 1px;cursor:pointer;transition:transform .12s;}
 .sr-chevron:hover {color:var(--color-v2-text-text-base);}
 .sr-sec.collapsed .sr-chevron {transform:rotate(-90deg);}
-.sr-voice-box {border:1px solid var(--color-v2-border-border-muted);border-radius:7px;padding:6px 8px;background:color-mix(in srgb,var(--color-v2-icon-icon-accent) 8%,transparent);}
-.sr-voice-box.speaking {border-color:color-mix(in srgb,var(--color-v2-state-fg-success) 50%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-success) 9%,transparent);}
-.sr-voice-label {font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-v2-icon-icon-accent);margin-bottom:3px;}
+.sr-voice-box {border:1px solid var(--color-v2-border-border-muted);border-radius:7px;padding:6px 8px;background:color-mix(in srgb,var(--color-v2-icon-icon-accent) 5%,transparent);}
+.sr-voice-box.speaking {border-color:color-mix(in srgb,var(--color-v2-state-fg-success) 36%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-success) 6%,transparent);}
+.sr-voice-label {font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 85%,var(--color-v2-text-text-muted));margin-bottom:3px;}
 .sr-voice-box.speaking .sr-voice-label {color:var(--color-v2-state-fg-success);}
 .sr-voice-text {font-size:13px;line-height:1.45;color:var(--color-v2-text-text-base);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
 .sr-row {display:flex;align-items:center;gap:6px;min-width:0;}
@@ -274,6 +271,10 @@ function shortPath(directory) {
 
 function baseName(directory) {
   return String(directory ?? "").split("/").filter(Boolean).pop() ?? String(directory ?? "");
+}
+
+function rpcLocation(session) {
+  return session?.directory ? {location: {directory: session.directory}} : undefined;
 }
 
 function emptyReading() {
@@ -487,18 +488,6 @@ function panel(ctx, props, changes) {
   changesSection.body.append(changesHead, changesNote);
 
   //--------------------------------------------------------------------#
-  //-- Quick actions
-  //--------------------------------------------------------------------#
-  const actions = section("Quick actions", "act", "act", "bolt");
-  const actionRow = node("div", "sr-btn-row");
-  const openPr = button("Open PR", "accent", "pr");
-  const copyBranch = button("Copy branch", "", "branch");
-  const reviewNow = button("Review", "", "diff");
-  actionRow.append(openPr, copyBranch, reviewNow);
-  actions.body.append(actionRow);
-  actions.summary.textContent = "Open PR · Copy branch · Review";
-
-  //--------------------------------------------------------------------#
   //-- Pull request and CI
   //--------------------------------------------------------------------#
   const prSection = section("Pull request and CI", "pr", "pr", "pr");
@@ -519,12 +508,11 @@ function panel(ctx, props, changes) {
     todos.root,
     tasks.root,
     changesSection.root,
-    actions.root,
     prSection.root,
     connectors.root,
   );
 
-  const foldable = [voiceSection, cost, context, todos, tasks, changesSection, actions, prSection, connectors];
+  const foldable = [voiceSection, cost, context, todos, tasks, changesSection, prSection, connectors];
   const setFolded = (item, collapsed, remember = true) => {
     item.root.classList.toggle("collapsed", collapsed);
     item.chevron.setAttribute("aria-expanded", String(!collapsed));
@@ -595,21 +583,22 @@ function panel(ctx, props, changes) {
     currentSession = session;
     if (busy) return;
     busy = true;
+    const where = rpcLocation(session);
     try {
-      const value = await ctx.client.rpc(Rail).context({sessionID: session.id});
+      const value = await ctx.client.rpc(Rail).context({sessionID: session.id}, where);
       if (value && session.id === sessionID) reading = value;
     } catch {}
     try {
       if (session.id === sessionID && Date.now() - prFetchedAt > PR_REFRESH_MS) {
         prFetchedAt = Date.now();
-        const value = await ctx.client.rpc(Rail).pr({directory: session.directory});
+        const value = await ctx.client.rpc(Rail).pr({directory: session.directory}, where);
         if (value && session.id === sessionID) prInfo = value;
       }
     } catch {}
     try {
       if (session.id === sessionID && Date.now() - voiceFetchedAt > 4000) {
         voiceFetchedAt = Date.now();
-        const value = await ctx.client.rpc(Voice).state({});
+        const value = await ctx.client.rpc(Voice).state({}, where);
         if (value && session.id === sessionID) voiceState = value;
       }
     } catch {
@@ -820,18 +809,19 @@ function panel(ctx, props, changes) {
     voiceBody.append(textBox);
 
     const row = node("div", "sr-btn-row");
+    const where = rpcLocation(props.session);
     const mute = button(voiceState.muted ? "Unmute" : "Mute", voiceState.muted ? "accent" : "", "voice");
     mute.onclick = async () => {
       try {
-        voiceState = await ctx.client.rpc(Voice).update({muted: !voiceState.muted});
+        voiceState = await ctx.client.rpc(Voice).update({muted: !voiceState.muted}, where);
         voiceFetchedAt = Date.now();
         paintVoice();
       } catch {}
     };
     const replay = button("Replay");
-    replay.onclick = () => void ctx.client.rpc(Voice).replay({}).catch(() => {});
+    replay.onclick = () => void ctx.client.rpc(Voice).replay({}, where).catch(() => {});
     const stop = button("Stop");
-    stop.onclick = () => void ctx.client.rpc(Voice).stop({}).catch(() => {});
+    stop.onclick = () => void ctx.client.rpc(Voice).stop({}, where).catch(() => {});
     row.append(mute, replay, stop);
     voiceBody.append(row);
     if (Array.isArray(voiceState.queued) || voiceState.queued) {
@@ -1072,23 +1062,6 @@ function panel(ctx, props, changes) {
     paintTodos(messages);
     paintTasks(session);
     paintCost(messages, info);
-
-    openPr.disabled = !prInfo?.available || !prInfo?.url;
-    openPr.onclick = () => {
-      if (prInfo?.available && prInfo?.url) ctx.system.openExternal(prInfo.url);
-    };
-    copyBranch.onclick = () => {
-      const name = branchName(session);
-      if (name) {
-        void ctx.system.copy(name);
-        ctx.toast.show({variant: "default", title: `Copied ${name}`});
-      }
-    };
-    reviewNow.disabled = changes().status !== "active";
-    reviewNow.onclick = () => {
-      const live = changes();
-      if (live.status === "active") live.value.open(session);
-    };
   };
 
   const stop = () => {
@@ -1116,14 +1089,19 @@ function panel(ctx, props, changes) {
 
   let unsubscribe = () => {};
   let voiceUnsubscribe = () => {};
+  const keepLocation = (event) => {
+    const directory = props.session?.directory;
+    const at = event?.location?.directory;
+    return !directory || !at || at === directory;
+  };
   try {
     unsubscribe = ctx.client.rpc(Rail).events.on("changed", (event) => {
-      if (event?.data?.sessionID === props.session?.id) void tick();
+      if (event?.data?.sessionID === props.session?.id && keepLocation(event)) void tick();
     });
   } catch {}
   try {
     voiceUnsubscribe = ctx.client.rpc(Voice).events.on("changed", (event) => {
-      if (!event?.data || typeof event.data !== "object") return;
+      if (!event?.data || typeof event.data !== "object" || !keepLocation(event)) return;
       voiceState = event.data;
       voiceFetchedAt = Date.now();
       paintVoice();
@@ -1144,7 +1122,6 @@ module.exports = Plugin.define({
   setup(ctx) {
     const changes = ctx.use(Changes);
     const rail = ctx.client.rpc(Rail);
-    const voice = ctx.client.rpc(Voice);
     const [pill, setPill] = createSignal({key: "", branch: "", context: 0, pr: null, error: ""});
     let stopped = false;
 
@@ -1156,7 +1133,7 @@ module.exports = Plugin.define({
       let pr = null;
       let error = "";
       try {
-        pr = await rail.pr({directory: session.directory});
+        pr = await rail.pr({directory: session.directory}, rpcLocation(session));
       } catch (err) {
         error = String(err);
       }
@@ -1290,7 +1267,7 @@ module.exports = Plugin.define({
         id: "open",
         title: "Cockpit",
         icon: "window-analytics",
-        description: "Context, PR and CI, changes, actions and tasks",
+        description: "Context, PR and CI, changes, todos and tasks",
         opened: ctx.layout.state(KEY, session) !== "closed",
         run: open,
       };

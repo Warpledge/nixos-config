@@ -100,6 +100,16 @@ module.exports = Plugin.define({
     let stopped = false;
     let current = null;
     const painters = new Set();
+    const targetDirectory = () => {
+      try {
+        const session = ctx.sessions.current();
+        return session?.directory ? String(session.directory) : "";
+      } catch {
+        return "";
+      }
+    };
+    let activeDirectory = targetDirectory();
+    const optionsFor = (directory) => (directory ? {location: {directory}} : undefined);
 
     const paint = () => {
       for (const painter of [...painters]) {
@@ -117,17 +127,19 @@ module.exports = Plugin.define({
       paint();
     };
 
-    const refresh = async () => {
+    const refresh = async (directory = targetDirectory()) => {
+      if (directory !== activeDirectory) activeDirectory = directory;
       try {
-        const value = await voice.state({});
-        if (!stopped) set(value);
+        const value = await voice.state({}, optionsFor(directory));
+        if (!stopped && directory === activeDirectory) set(value);
       } catch {}
     };
 
-    const apply = async (partial) => {
+    const apply = async (partial, directory = targetDirectory()) => {
+      if (directory !== activeDirectory) activeDirectory = directory;
       try {
-        const result = await voice.update(partial);
-        set(result);
+        const result = await voice.update(partial, optionsFor(directory));
+        if (directory === activeDirectory) set(result);
         return true;
       } catch (error) {
         ctx.toast.show({variant: "error", title: "Voice setting failed", description: String(error)});
@@ -135,10 +147,12 @@ module.exports = Plugin.define({
       }
     };
 
-    const toggleMute = async () => {
-      const latest = current || (await voice.state({}).catch(() => null));
+    const toggleMute = async (directory = targetDirectory()) => {
+      const same = directory === activeDirectory;
+      if (!same) activeDirectory = directory;
+      const latest = current && same ? current : await voice.state({}, optionsFor(directory)).catch(() => null);
       if (!latest) return;
-      await apply({muted: !latest.muted});
+      await apply({muted: !latest.muted}, directory);
       ctx.toast.show({
         variant: "default",
         title: latest.muted ? "Voice on" : "Voice muted",
@@ -148,14 +162,24 @@ module.exports = Plugin.define({
     void refresh();
     let unsubscribe = () => {};
     try {
-      unsubscribe = voice.events.on("changed", (event) => set(event.data));
+      unsubscribe = voice.events.on("changed", (event) => {
+        const at = event?.location?.directory;
+        if (at && activeDirectory && at !== activeDirectory) return;
+        if (!event?.data || typeof event.data !== "object") return;
+        set(event.data);
+      });
     } catch {}
-    const timer = setInterval(() => void refresh(), 15000);
+    const timer = setInterval(() => void refresh(), 4000);
 
     ctx.add(ComposerPill, {
       id: "voice",
       order: 30,
-      show: () => {
+      show: (input) => {
+        const directory = input?.session?.directory ? String(input.session.directory) : targetDirectory();
+        if (directory !== activeDirectory) {
+          activeDirectory = directory;
+          void refresh(directory);
+        }
         const value = state();
         if (!value) return undefined;
         return {
@@ -168,7 +192,7 @@ module.exports = Plugin.define({
               id: "mute",
               label: value.muted ? "Unmute voice" : "Mute voice",
               icon: "status",
-              run: () => void toggleMute(),
+              run: () => void toggleMute(directory),
             },
             {
               id: "settings",
@@ -180,7 +204,7 @@ module.exports = Plugin.define({
               id: "replay",
               label: "Replay last",
               icon: "status",
-              run: () => void voice.replay({}).catch(() => {}),
+              run: () => void voice.replay({}, optionsFor(directory)).catch(() => {}),
             },
           ],
         };
@@ -274,7 +298,10 @@ module.exports = Plugin.define({
             return;
           }
           try {
-            const result = await voice.speak({text: "This is the OpenCode voice. Choose a voice, speed and mode in Settings."});
+            const result = await voice.speak(
+              {text: "This is the OpenCode voice. Choose a voice, speed and mode in Settings."},
+              optionsFor(targetDirectory()),
+            );
             if (!result.ok) ctx.toast.show({variant: "error", title: "Could not speak"});
           } catch (error) {
             ctx.toast.show({variant: "error", title: "Could not speak", description: String(error)});
@@ -283,14 +310,14 @@ module.exports = Plugin.define({
         const replay = button("Replay last");
         replay.onclick = async () => {
           try {
-            const result = await voice.replay({});
+            const result = await voice.replay({}, optionsFor(targetDirectory()));
             if (!result.ok) ctx.toast.show({variant: "default", title: "Nothing to replay or voice is muted"});
           } catch (error) {
             ctx.toast.show({variant: "error", title: "Could not replay", description: String(error)});
           }
         };
         const stop = button("Stop");
-        stop.onclick = () => void voice.stop({}).catch(() => {});
+        stop.onclick = () => void voice.stop({}, optionsFor(targetDirectory())).catch(() => {});
         row.append(statusButton, muteButton, sample, replay, stop);
         behavior.append(row);
         root.append(behavior);
