@@ -100,6 +100,16 @@ Added 2026-12-11.
 - Controls (2026-12-15): change the default "Plan the hovered item" keybind from O
   to C; drop Tab view switching and never consume Tab in the drawer, so Tab closes
   the screen when it is the inventory key. View icons still switch Tree/Overview.
+- 1.20.1 Forge drawer controls (2026-12-15, round 16): picks
+  `Q1A Q2A Q3A Q4A | extras: tray, craftspare, tieroffer, savedtag`. A strip above the
+  tools row holds the Save materials leaf and tier chips (Steam to IV), the saved-summary
+  tag and a live depth stepper (plan and can-make search together, Shift steps 5); tools
+  chips open the inventory/storage picker with wear bars, uses left, Auto and
+  `Craft a spare…` recipes; the part card footer has quick-craft sub-chains (Back or a
+  finished craft returns) and Stock only/Craft it; the recipe picker's label opens the
+  full recipe tray; a failed run shows a red strip with Retry step, Skip and Stop and
+  turns its slot red; holding a higher-tier GT machine offers Switch/Not yet. Picks page
+  `design/round16-drawer-controls-picks.html`.
 
 ## Steps left
 
