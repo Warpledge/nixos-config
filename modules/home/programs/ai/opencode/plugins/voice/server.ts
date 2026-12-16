@@ -111,8 +111,17 @@ function keyPoints(text: string) {
   return out.join(" ");
 }
 
-type SpeechEvent = {id?: string; type: string; data?: any};
-type SessionInfo = {parentID?: unknown; data?: {parentID?: unknown}};
+type SpeechEvent = {
+  id?: string;
+  type: string;
+  data?: any;
+  location?: {directory?: unknown; workspaceID?: unknown};
+};
+type SessionInfo = {
+  parentID?: unknown;
+  directory?: unknown;
+  data?: {parentID?: unknown; directory?: unknown};
+};
 
 export default Plugin.define({
   id: "voice",
@@ -144,7 +153,8 @@ export default Plugin.define({
     const sessions = new Map<string, StreamState>();
     const seenEvents = new Set<string>();
     const seenOrder: string[] = [];
-    const childCache = new Map<string, boolean>();
+    const sessionCache = new Map<string, {child: boolean; directory: string}>();
+    const here = (ctx as {location?: {directory?: unknown; workspaceID?: unknown}}).location;
 
     const state = () => ({
       mode: settings.mode,
@@ -396,19 +406,30 @@ export default Plugin.define({
       }
     };
 
-    const isChild = async (sessionID: string) => {
-      if (!sessionID) return false;
-      const cached = childCache.get(sessionID);
-      if (cached !== undefined) return cached;
+    const sessionMeta = async (sessionID: string) => {
+      if (!sessionID) return {child: false, directory: ""};
+      const cached = sessionCache.get(sessionID);
+      if (cached) return cached;
       try {
         const result = (await ctx.session.get({sessionID})) as SessionInfo | undefined;
         const parent = result?.parentID ?? result?.data?.parentID;
-        const child = Boolean(parent);
-        childCache.set(sessionID, child);
-        return child;
+        const directory =
+          typeof result?.directory === "string"
+            ? result.directory
+            : typeof result?.data?.directory === "string"
+              ? result.data.directory
+              : "";
+        const meta = {child: Boolean(parent), directory};
+        sessionCache.set(sessionID, meta);
+        if (sessionCache.size > 200) {
+          const first = sessionCache.keys().next().value;
+          if (typeof first === "string") sessionCache.delete(first);
+        }
+        return meta;
       } catch {
-        childCache.set(sessionID, false);
-        return false;
+        const meta = {child: false, directory: ""};
+        sessionCache.set(sessionID, meta);
+        return meta;
       }
     };
 
@@ -487,7 +508,14 @@ export default Plugin.define({
       const data = (event?.data ?? {}) as any;
       const sessionID = typeof data.sessionID === "string" ? data.sessionID : "";
       if (!sessionID) return;
-      if (await isChild(sessionID)) return;
+      const meta = await sessionMeta(sessionID);
+      if (meta.child) return;
+      const eventDirectory =
+        typeof event.location?.directory === "string" && event.location.directory
+          ? event.location.directory
+          : meta.directory;
+      const hereDirectory = typeof here?.directory === "string" ? here.directory : "";
+      if (hereDirectory && eventDirectory && eventDirectory !== hereDirectory) return;
       const state = streamState(sessionID);
 
       if (event.type === "session.text.delta") {

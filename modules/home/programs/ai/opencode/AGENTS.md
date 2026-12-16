@@ -53,8 +53,9 @@ and Session shows tokens and speed without a price.
 `opencode.plugins.sessionRail` adds it to `settings.plugins`.
 
 `plugins/voice/` is the local voice plugin (server, TUI and desktop parts). Its server part
-subscribes to text, tool failure and execution events, strips Markdown and code, speaks
-sentences through pinned Piper voices and `pw-play`, and exposes the `speak` tool and `/voice`
+subscribes to text, tool failure and execution events for its own `ctx.location` only, so
+open projects don't echo each other's speech, strips Markdown and code, speaks sentences
+through pinned Piper voices and `pw-play`, and exposes the `speak` tool and `/voice`
 command. `opencode.voice.*` in the user's settings sets the defaults for mode (`stream`,
 `after-turn`, `key-points` or `on-demand`), voice (`amy`, `lessac`, `ryan`), speed, volume and
 status lines (off by default; finish and failure messages only). The desktop Settings page
