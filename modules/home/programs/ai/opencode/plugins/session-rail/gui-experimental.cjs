@@ -20,9 +20,10 @@ const FINISHED = 5;
 const REPLIES_TTL_MS = 4000;
 const REPLIES_PAGE = 200;
 const REPLIES_MAX_PAGES = 100;
-const REPLY_JUMP_MS = 6000;
 const REPLY_FLASH_MS = 1800;
 const REPLY_SNIPPET_MAX = 160;
+const REPLY_SEARCH_PROBES = 18;
+const REPLY_SCAN_STEPS = 36;
 
 // Matches rpc.ts. The client only reads ids, method names and events.
 const Rail = {
@@ -486,17 +487,18 @@ function escapeSelector(value) {
   return String(value).replace(/["\\]/g, "\\$&");
 }
 
-function findReplyElement(partID) {
+function findReplyElement(partID, scope) {
   if (!partID) return null;
   try {
     if (typeof document === "undefined") return null;
+    const root = scope && typeof scope.querySelectorAll === "function" ? scope : document;
     const escaped = escapeSelector(partID);
     let direct = null;
     try {
-      direct = document.querySelector(`[data-timeline-part-id="${escaped}"]`);
+      direct = root.querySelector(`[data-timeline-part-id="${escaped}"]`);
     } catch {}
     if (direct) return direct;
-    const grouped = document.querySelectorAll("[data-timeline-part-ids]");
+    const grouped = root.querySelectorAll("[data-timeline-part-ids]");
     for (const candidate of grouped) {
       const ids = candidate.getAttribute("data-timeline-part-ids") ?? "";
       if (ids.split(",").some((token) => token.trim() === partID)) return candidate;
@@ -560,80 +562,371 @@ function timelineRowFor(el) {
   }
 }
 
-function dispatchPopState() {
+// Desktop routes use a memory router, so jump by driving the virtualized timeline DOM.
+function timelineViewport() {
   try {
-    if (typeof window === "undefined") return;
-    const event =
-      typeof PopStateEvent === "function"
-        ? new PopStateEvent("popstate", {state: window.history?.state ?? null})
-        : new Event("popstate");
-    window.dispatchEvent(event);
-  } catch {}
-}
-
-// Replaces the route hash without a history entry, then lets the router read it.
-function replaceRouteHash(url) {
-  try {
-    if (typeof window.history?.replaceState !== "function") return false;
-    window.history.replaceState(window.history.state ?? null, "", url);
-    dispatchPopState();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function navigateToMessageHash(messageID) {
-  const id = String(messageID ?? "").trim();
-  if (!id) return false;
-  try {
-    if (typeof window === "undefined" || !window.location) return false;
-    const hash = `#message-${id}`;
-    const base = window.location.pathname + window.location.search;
-    if (window.location.hash === hash) {
-      // Same hash fires no router navigation; clear it briefly to reapply the jump.
-      if (!replaceRouteHash(base)) return false;
-      setTimeout(() => {
-        if (!replaceRouteHash(base + hash)) window.location.hash = hash;
-      }, 30);
-      return true;
+    if (typeof document === "undefined") return null;
+    const timelines = document.querySelectorAll('[data-slot="session-timeline-scroll"]');
+    let fallback = null;
+    for (const timeline of timelines) {
+      let viewport = null;
+      try {
+        viewport = timeline.querySelector(":scope > .scroll-view__viewport");
+      } catch {}
+      if (!viewport) {
+        try {
+          viewport = timeline.querySelector(".scroll-view__viewport");
+        } catch {}
+      }
+      viewport = viewport ?? timeline;
+      if (!fallback) fallback = viewport;
+      try {
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) return viewport;
+      } catch {}
     }
-    if (!replaceRouteHash(base + hash)) window.location.hash = hash;
-    return true;
+    return fallback;
+  } catch {
+    return null;
+  }
+}
+
+let replyJumpSequence = 0;
+let replyJumpAbort = null;
+
+function cancelReplyJump() {
+  if (!replyJumpAbort) return;
+  try {
+    replyJumpAbort.abort();
+  } catch {}
+  replyJumpAbort = null;
+}
+
+function beginReplyJump() {
+  replyJumpSequence += 1;
+  cancelReplyJump();
+  try {
+    if (typeof AbortController === "function") replyJumpAbort = new AbortController();
+  } catch {}
+  return {token: replyJumpSequence, signal: replyJumpAbort?.signal};
+}
+
+function replyJumpActive(token, isCurrent) {
+  if (token !== replyJumpSequence) return false;
+  try {
+    return typeof isCurrent !== "function" || isCurrent();
   } catch {
     return false;
   }
 }
 
-function jumpToReply(reply) {
-  if (!reply?.partID) return;
-  const apply = (el) => {
-    const row = timelineRowFor(el);
-    bringTimelineElementIntoView(row ?? el);
-    flashReplyElement(el);
-  };
-  const mounted = findReplyElement(reply.partID);
-  if (mounted) {
-    apply(mounted);
-    return;
-  }
-  navigateToMessageHash(reply.promptID);
-  const deadline = Date.now() + REPLY_JUMP_MS;
-  const poll = () => {
+function nextPaint() {
+  return new Promise((resolve) => {
+    let done = false;
+    let timer = null;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (timer !== null) clearTimeout(timer);
+      resolve();
+    };
     try {
-      const target = findReplyElement(reply.partID);
-      if (target) {
-        apply(target);
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(finish);
+        timer = setTimeout(finish, 100);
         return;
       }
     } catch {}
-    if (Date.now() >= deadline) return;
+    timer = setTimeout(finish, 16);
+  });
+}
+
+async function waitFrames(count = 2) {
+  for (let index = 0; index < count; index += 1) await nextPaint();
+}
+
+function loadedMessageOrder(session) {
+  const order = new Map();
+  const list = loadedSessionMessages(session);
+  if (!list) return order;
+  for (let index = 0; index < list.length; index += 1) {
+    const id = list[index]?.id;
+    if (id) order.set(String(id), index);
+  }
+  return order;
+}
+
+async function ensureReplyLoaded(reply, session, signal, active) {
+  const messages = session?.server?.data?.session?.message;
+  if (!messages || typeof messages.get !== "function" || typeof messages.loadMore !== "function") return false;
+  const loaded = () => {
     try {
-      setTimeout(poll, 120);
-    } catch {}
+      return (
+        Boolean(messages.get(session.id, reply.id)) &&
+        (reply.promptID === reply.id || Boolean(messages.get(session.id, reply.promptID)))
+      );
+    } catch {
+      return false;
+    }
   };
+  for (let page = 0; page < REPLIES_MAX_PAGES; page += 1) {
+    if (!active()) return false;
+    if (loaded()) return true;
+    if (typeof messages.more === "function") {
+      let more = true;
+      try {
+        more = Boolean(messages.more(session.id));
+      } catch {}
+      if (!more) break;
+    }
+    try {
+      await messages.loadMore(session.id, signal ? {signal} : undefined);
+    } catch {
+      return false;
+    }
+    if (!active()) return false;
+  }
+  return loaded();
+}
+
+function releaseTimelineFollow(viewport) {
   try {
-    setTimeout(poll, 90);
+    if (!viewport || typeof viewport.dispatchEvent !== "function") return;
+    if (typeof WheelEvent === "function") {
+      viewport.dispatchEvent(new WheelEvent("wheel", {deltaY: -1, bubbles: false, cancelable: false}));
+      return;
+    }
+    const event = new Event("wheel");
+    try {
+      Object.defineProperty(event, "deltaY", {value: -1});
+    } catch {}
+    viewport.dispatchEvent(event);
+  } catch {}
+}
+
+function scrollTimelineTo(viewport, top) {
+  try {
+    if (!viewport) return 0;
+    const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+    const next = Math.max(0, Math.min(max, Math.round(top)));
+    if (typeof viewport.scrollTo === "function") viewport.scrollTo({top: next, behavior: "auto"});
+    else viewport.scrollTop = next;
+    if (Math.abs(Number(viewport.scrollTop) - next) > 1) viewport.scrollTop = next;
+    return Number(viewport.scrollTop) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function mountedTimelineRows(viewport) {
+  try {
+    if (!viewport || typeof viewport.querySelectorAll !== "function") return [];
+    return Array.from(viewport.querySelectorAll("[data-timeline-row][data-message-id]"));
+  } catch {
+    return [];
+  }
+}
+
+function rowMessageID(row) {
+  try {
+    return String(row?.getAttribute?.("data-message-id") ?? "");
+  } catch {
+    return "";
+  }
+}
+
+function hasTurnRow(viewport, promptID) {
+  for (const row of mountedTimelineRows(viewport)) {
+    if (rowMessageID(row) === promptID) return true;
+  }
+  return false;
+}
+
+function readCenterRow(viewport) {
+  let box = null;
+  try {
+    box = viewport.getBoundingClientRect();
+  } catch {}
+  if (!box || !(box.height > 0)) return null;
+  const center = box.top + box.height / 2;
+  let best = null;
+  let bestDistance = Infinity;
+  for (const row of mountedTimelineRows(viewport)) {
+    let rect = null;
+    try {
+      rect = row.getBoundingClientRect();
+    } catch {}
+    if (!rect || !(rect.bottom > rect.top)) continue;
+    const distance = Math.abs((rect.top + rect.bottom) / 2 - center);
+    if (distance >= bestDistance) continue;
+    bestDistance = distance;
+    best = {id: rowMessageID(row), row};
+  }
+  return best;
+}
+
+function rowAssistantOrder(row, order) {
+  try {
+    const holder = row.closest?.("[data-timeline-key]") ?? row;
+    const key = holder?.getAttribute?.("data-timeline-key") ?? "";
+    if (!key.startsWith("assistant-part:")) return undefined;
+    const parts = key.split(":");
+    if (parts.length < 4) return undefined;
+    return order.get(parts[3]);
+  } catch {
+    return undefined;
+  }
+}
+
+async function scanTurnForReply(viewport, reply, promptID, origin, direction, token, isCurrent) {
+  const step = Math.max(180, Math.round((viewport.clientHeight || 400) * 0.72));
+  for (let index = 1; index <= REPLY_SCAN_STEPS; index += 1) {
+    if (!replyJumpActive(token, isCurrent)) return null;
+    const top = scrollTimelineTo(viewport, origin + direction * step * index);
+    await waitFrames(2);
+    if (!replyJumpActive(token, isCurrent)) return null;
+    const part = findReplyElement(reply.partID, viewport);
+    if (part) return part;
+    if (!hasTurnRow(viewport, promptID)) return null;
+    const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+    if (direction > 0 && top >= max - 1) return null;
+    if (direction < 0 && top <= 1) return null;
+  }
+  return null;
+}
+
+async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
+  const promptID = String(reply.promptID ?? "");
+  const order = loadedMessageOrder(session);
+  const targetOrder = order.get(String(reply.id));
+  let maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+  let low = 0;
+  let high = maxScroll;
+  let lastDirection = 0;
+  for (let probe = 0; probe < REPLY_SEARCH_PROBES; probe += 1) {
+    if (!replyJumpActive(token, isCurrent)) return null;
+    let part = findReplyElement(reply.partID, viewport);
+    if (part) return part;
+    if (hasTurnRow(viewport, promptID)) break;
+    const top = probe === 0 ? viewport.scrollTop : Math.round((low + high) / 2);
+    scrollTimelineTo(viewport, top);
+    await waitFrames(2);
+    if (!replyJumpActive(token, isCurrent)) return null;
+    part = findReplyElement(reply.partID, viewport);
+    if (part) return part;
+    if (hasTurnRow(viewport, promptID)) break;
+    maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+    const now = viewport.scrollTop;
+    const center = readCenterRow(viewport);
+    if (!center) break;
+    const centerOrder = order.get(center.id);
+    const below =
+      centerOrder !== undefined && targetOrder !== undefined ? targetOrder > centerOrder : promptID > center.id;
+    lastDirection = below ? 1 : -1;
+    if (below) {
+      low = Math.max(low, now + 1);
+      high = Math.max(high, maxScroll);
+      if (now >= maxScroll - 1) break;
+    } else {
+      high = Math.min(high, now - 1);
+      if (now <= 1) break;
+    }
+    if (high < low) {
+      if (below) high = Math.max(low, maxScroll);
+      else low = 0;
+      if (high < low) break;
+    }
+    if (high - low <= 1) break;
+  }
+  if (!hasTurnRow(viewport, promptID)) {
+    const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+    const origin = viewport.scrollTop;
+    const center = readCenterRow(viewport);
+    let direction = lastDirection || 1;
+    if (center) {
+      const centerOrder = order.get(center.id);
+      if (centerOrder !== undefined && targetOrder !== undefined) direction = targetOrder > centerOrder ? 1 : -1;
+      else direction = promptID > center.id ? 1 : -1;
+    }
+    const step = Math.max(180, Math.round((viewport.clientHeight || 400) * 0.72));
+    for (let index = 1; index <= 10; index += 1) {
+      if (!replyJumpActive(token, isCurrent)) return null;
+      const top = scrollTimelineTo(viewport, origin + direction * step * index);
+      await waitFrames(2);
+      if (!replyJumpActive(token, isCurrent)) return null;
+      const part = findReplyElement(reply.partID, viewport);
+      if (part) return part;
+      if (hasTurnRow(viewport, promptID)) break;
+      if (direction > 0 && top >= max - 1) break;
+      if (direction < 0 && top <= 1) break;
+    }
+  }
+  if (!replyJumpActive(token, isCurrent)) return null;
+  if (!hasTurnRow(viewport, promptID)) return null;
+  const direct = findReplyElement(reply.partID, viewport);
+  if (direct) return direct;
+  let minOrder = Infinity;
+  let maxOrder = -Infinity;
+  for (const row of mountedTimelineRows(viewport)) {
+    if (rowMessageID(row) !== promptID) continue;
+    const rowOrder = rowAssistantOrder(row, order);
+    if (rowOrder === undefined) continue;
+    minOrder = Math.min(minOrder, rowOrder);
+    maxOrder = Math.max(maxOrder, rowOrder);
+  }
+  let direction = 0;
+  if (targetOrder !== undefined && maxOrder !== -Infinity) {
+    if (targetOrder < minOrder) direction = -1;
+    else if (targetOrder > maxOrder) direction = 1;
+  }
+  const origin = viewport.scrollTop;
+  if (direction === 0) {
+    const down = await scanTurnForReply(viewport, reply, promptID, origin, 1, token, isCurrent);
+    if (down) return down;
+    if (!replyJumpActive(token, isCurrent)) return null;
+    return await scanTurnForReply(viewport, reply, promptID, origin, -1, token, isCurrent);
+  }
+  const found = await scanTurnForReply(viewport, reply, promptID, origin, direction, token, isCurrent);
+  if (found) return found;
+  if (!replyJumpActive(token, isCurrent)) return null;
+  return await scanTurnForReply(viewport, reply, promptID, origin, -direction, token, isCurrent);
+}
+
+async function jumpToReply(reply, session, isCurrent) {
+  if (!reply?.partID) return;
+  const {token, signal} = beginReplyJump();
+  const active = () => replyJumpActive(token, isCurrent);
+  try {
+    if (!active()) return;
+    let viewport = timelineViewport();
+    let mounted = viewport ? findReplyElement(reply.partID, viewport) : findReplyElement(reply.partID);
+    if (mounted) {
+      const row = timelineRowFor(mounted);
+      bringTimelineElementIntoView(row ?? mounted);
+      flashReplyElement(mounted);
+      return;
+    }
+    if (!session?.id) return;
+    const loaded = await ensureReplyLoaded(reply, session, signal, active);
+    if (!active()) return;
+    await waitFrames(2);
+    if (!active()) return;
+    viewport = timelineViewport();
+    if (!viewport) return;
+    mounted = findReplyElement(reply.partID, viewport);
+    if (mounted) {
+      const row = timelineRowFor(mounted);
+      bringTimelineElementIntoView(row ?? mounted);
+      flashReplyElement(mounted);
+      return;
+    }
+    if (!loaded) return;
+    releaseTimelineFollow(viewport);
+    const found = await scrollRepliesToPart(reply, session, viewport, token, isCurrent);
+    if (!found || !active()) return;
+    const row = timelineRowFor(found);
+    bringTimelineElementIntoView(row ?? found);
+    flashReplyElement(found);
   } catch {}
 }
 
@@ -1592,6 +1885,14 @@ module.exports = Plugin.define({
     const buildRepliesMenu = (view) => {
       const session = view?.session ?? ctx.sessions.current();
       const close = typeof view?.close === "function" ? view.close : () => {};
+      const isCurrent = () => {
+        try {
+          const active = ctx.sessions.current();
+          return Boolean(active && active.id === session?.id && active.server?.id === session?.server?.id);
+        } catch {
+          return false;
+        }
+      };
       const key = sessionKey(session);
       const root = node("div", "sr-replies");
       const head = node("div", "sr-replies-head");
@@ -1651,7 +1952,7 @@ module.exports = Plugin.define({
           );
           row.onclick = () => {
             try {
-              jumpToReply(reply);
+              void jumpToReply(reply, session, isCurrent);
             } catch {}
             try {
               close();
@@ -1860,6 +2161,8 @@ module.exports = Plugin.define({
     return () => {
       stopped = true;
       clearInterval(pillTimer);
+      replyJumpSequence += 1;
+      cancelReplyJump();
       replyCache.clear();
       replyListeners.clear();
     };

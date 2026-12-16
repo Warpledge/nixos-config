@@ -48,16 +48,17 @@ reviewing or copying the branch and opening failing checks. The replies pill ope
 popover with search over all assistant replies in a fixed-height scroll area, newest
 first with two-digit numbers from oldest 01 to newest and relative times on the right;
 clicking a reply jumps to it, closes the popover and briefly flashes the target. No
-public plugin API exposes a jump, so it uses the timeline's `data-timeline-part-id` when
-mounted and otherwise the owning user prompt's guarded `#message-<id>` hash for
-OpenCode's cursor to load the turn, then retries for the part for a few seconds.
-Subagent sessions stay hidden. The panel shows the branch in its header and orders
-the cards Voice, Session, Context, Todo, Background tasks, Changes, Pull request and CI,
-Connectors, each with an icon, soft accent border and corner glow. Every card header
-folds it with a chevron or click, remembers folded keys in localStorage, and shows a
-summary line when folded. The Voice card shows the current or last spoken text, and
-Session shows tokens and speed without a price. The Cockpit and pill RPC calls pass the
-session directory location, so they reach the right location's plugin instance.
+public plugin API exposes a jump, so it scrolls the virtualized timeline: loads older
+pages with the session store's `loadMore`, detaches follow with an upward wheel, finds
+the owning prompt's `data-message-id` turn, scans its `data-timeline-part-id` row to
+center and flash. Subagent sessions stay hidden. The panel shows the branch in its
+header and orders the cards Voice, Session, Context, Todo, Background tasks, Changes,
+Pull request and CI, Connectors, each with an icon, soft accent border and corner glow.
+Every card header folds it with a chevron or click, remembers folded keys in
+localStorage, and shows a summary line when folded. The Voice card shows the current or
+last spoken text, and Session shows tokens and speed without a price. The Cockpit and
+pill RPC calls pass the session directory location, so they reach the right
+location's plugin instance.
 `opencode.plugins.sessionRail` adds it to `settings.plugins`.
 
 `plugins/voice/` is the local voice plugin (server, TUI and desktop parts). Its server part
