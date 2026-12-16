@@ -10,6 +10,7 @@
 }: let
   #--- One file per server; opencode/opencode.nix reads the context7 key from here too
   tokenDir = "${config.home.homeDirectory}/.nixos-config-mcp";
+  screenMcp = import ./screen-mcp.nix {inherit pkgs;};
 in {
   #--------------------------------------------------------------------#
   #-- Server Definitions
@@ -38,6 +39,9 @@ in {
 
       #--- Remote and keyless: regex code search across public GitHub repos
       grep.url = "https://mcp.grep.app";
+
+      #--- Local desktop screenshot/input server for GUI testing
+      screen.command = lib.getExe screenMcp;
     };
   };
 

@@ -89,6 +89,7 @@
       --replace-fail __VOICE_VOLUME__ ${user.opencode.voice.volume} \
       --replace-fail __VOICE_STATUS__ ${flag user.opencode.voice.status}
   '';
+  screenMcp = import ../shared/screen-mcp.nix {inherit pkgs;};
 in {
   config = lib.mkIf user.opencode.enable {
     #--- It reads the skills from ~/.agents/skills (skills.nix); without this
@@ -267,6 +268,15 @@ in {
         type = "local";
         command = [(lib.getExe pkgs.github-mcp-server) "stdio" "--read-only"];
         enabled = false;
+      };
+      #--- Direct tools (not Code Mode) so screenshot images reach the model, legacy
+      #--- stdio handshake; behind ai.mcp.screen because it can send desktop input
+      settings.mcp.servers.screen = {
+        type = "local";
+        command = [(lib.getExe screenMcp)];
+        protocol = "legacy";
+        codemode = false;
+        disabled = !user.ai.mcp.screen;
       };
 
       #--- Named outside material attachable from the composer

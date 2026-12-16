@@ -187,6 +187,7 @@
   "ai.mcp.github": {"title": "GitHub", "summary": "Read-only GitHub access", "text": "Reads GitHub releases, issues, pull requests and files, never writes. Reads its token from ~/.nixos-config-mcp/github. OpenCode keeps it off either way."},
   "ai.mcp.deepwiki": {"title": "DeepWiki", "summary": "Questions about a public repo", "text": "Answers questions about how a public GitHub repo works, from its generated wiki."},
   "ai.mcp.grep": {"title": "grep.app", "summary": "Search public GitHub code", "text": "Searches code across public GitHub repos, to see how other people configure something."},
+  "ai.mcp.screen": {"title": "Screen", "summary": "Desktop screenshots and input", "text": "Captures the Niri desktop and sends clicks, keys and typing, for testing GUIs such as Omni Settings and games. Only turn it on when you are ready for agents to control the desktop."},
   "claude.connectors.gmail": {"title": "Gmail"},
   "claude.connectors.googleCalendar": {"title": "Google Calendar"},
   "claude.connectors.googleDrive": {"title": "Google Drive"},

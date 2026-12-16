@@ -219,7 +219,7 @@ PAGES = {
     "MCP Servers": ("opencode", "network-server-symbolic",
                     "MCP servers shared by OpenCode, Claude Code and Pi.",
                     [("", "", [f"ai.mcp.{n}" for n in (
-                        "nixos", "context7", "github", "deepwiki", "grep")])]),
+                        "nixos", "context7", "github", "deepwiki", "grep", "screen")])]),
     "OpenCode Skills": ("opencode", "view-list-symbolic",
                         "Skills linked into ~/.agents/skills for opencode, DeepSeek and Zed's agent.",
                         [("", "", [f"opencode.skills.{n}" for n in (

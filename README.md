@@ -151,8 +151,8 @@ The search box at the top finds any page or setting, including Dux Shell's own. 
 
 #### AI
 
-- **Claude:** Claude Code and Claude Desktop, their plugins, MCP servers and claude.ai connectors, and what Claude sees of each skill and subagent
-- **OpenCode:** opencode's usage bars, rebuild badge, Session Cockpit panel, Dank theme and look settings, and local Piper voice output
+- **Claude:** Claude Code and Claude Desktop, their plugins and claude.ai connectors, and what Claude sees of each skill and subagent
+- **OpenCode:** MCP servers shared by OpenCode, Claude Code and Pi, opencode's usage bars, rebuild badge, Session Cockpit panel, Dank theme and look settings, and local Piper voice output
 - **Local AI:** the local model server and its chat page, the models it serves, and tuning how each one loads on the GPU, with a test and a fit check
 
 #### Docs
@@ -350,12 +350,12 @@ My two computers:
 <details>
 <summary>Managing it with AI</summary>
 
-Turn the tools on in Omni Settings: Claude Code and Claude Desktop under **AI > Claude**, the model server and the models under **AI > Local AI**, and opencode in **Default Packages**. opencode's plugin parts are switches under **AI > OpenCode**.
+Turn the tools on in Omni Settings: Claude Code and Claude Desktop under **AI > Claude**, the model server and the models under **AI > Local AI**, and opencode in **Default Packages**. opencode's plugins and the shared MCP servers are switches under **AI > OpenCode**.
 
 - **Rules:** `CLAUDE.md` (plus one in several folders) tells Claude Code how the repo is laid out and what not to do, such as rebuilding on its own or committing a secret. `AGENTS.md` is opencode's primary rulebook, tuned for DeepSeek V4.1 Flash 1214, with the question and design workflows it needs; Qwen4 reads the same rules locally. The AI tooling is split under `modules/home/programs/ai/` into `opencode/`, `local/`, `shared/` and `claude/`, each with its own docs.
 - **Skills:** step-by-step jobs split between `modules/home/programs/ai/opencode/skills/` for opencode and DeepSeek (`design-picks`, `todo`, `game-troubleshooting` and others) and `modules/home/programs/ai/shared/skills/` for both clients (`add-app`, `flake-update`, `commit` and others). Claude Code reads only its shared set with Claude metadata; opencode and Zed's agent read the full opencode set from `~/.agents/skills`.
 - **Mods:** `claude.mods.usageBand` adds a band above Claude Code's prompt, built on [Ribbon][ribbon] and coloured by matugen, with the usage used and whether the prompt cache is warm or cold; `claude.mods.rebuildPrompt` adds Rebuild and Restart DMS buttons to it; and `claude.statusLine` adds a status line with the context used. Others, each behind its own `claude.mods.*` toggle: [Skins][claude-skins] (with a matugen skin that follows the wallpaper), [File Tree][claude-filetree], [Savvy Progress][savvy-progress], and Anthropic's [Blast Radius and Replay Theater][claude-playground].
-- **Lookups:** MCP servers search nixpkgs and NixOS options, library docs and GitHub, so answers come from current sources rather than the model's memory (`ai/shared/mcp.nix`).
+- **Lookups and screen:** MCP servers search nixpkgs and NixOS options, library docs and GitHub, so answers come from current sources rather than the model's memory (`ai/shared/mcp.nix`). The `screen` server (`ai/shared/screen_mcp.py`, behind `ai.mcp.screen`) captures the Niri desktop and returns screenshots with actions.
 - **Local models:** [llama-swap][llama-swap] serves the models you pick to opencode, Zed, Pi and Open WebUI, with no cloud account.
 
 </details>

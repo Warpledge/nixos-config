@@ -329,6 +329,7 @@
   ai.mcp.github = true;
   ai.mcp.deepwiki = true;
   ai.mcp.grep = true;
+  ai.mcp.screen = false; # Desktop screenshots and input for UI testing
   #--- claude.ai Connectors
   claude.connectors.gmail = true;
   claude.connectors.googleCalendar = true;

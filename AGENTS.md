@@ -104,9 +104,10 @@ it; descriptions say when. `design-picks` covers every visual or design choice: 
 ask in prose or implement before the picks. Use dedicated tools over shell (`read`,
 `glob`, `grep`, `edit`, `write`; `shell` for commands, checks, git; `todowrite`;
 `question`; `skill`; `subagent`; `browser` for picks pages). MCP tools (`nixos`,
-`context7`, `deepwiki`, `grep`) run inside `execute`; find paths with `search` when
-unsure. GitHub MCP is off; use `gh` read-only. Never call a tool name you did not
-find.
+`context7`, `deepwiki`, `grep`) run inside `execute`; the `screen` tools (`shot`, `act`,
+`wait`, `burst`; `ai.mcp.screen`) run directly, not in `execute`, and only send desktop
+input when the user says the desktop is free; find paths with `search` when unsure.
+GitHub MCP is off; use `gh` read-only. Never call a tool name you did not find.
 
 **Read and verify.** Read the smallest set of files that answers; batch independent
 reads. Never guess a path, option, API or setting; open it and name the `file:line`

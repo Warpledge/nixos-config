@@ -9,7 +9,9 @@ from Claude:
   the main area. See its `AGENTS.md` for opencode settings and details.
 - `local/` — Pi (`pi.nix`), llama-swap (`llama-swap.nix`) and LM Studio (`lmstudio.nix`).
 - `shared/` — `mcp.nix` (MCP servers and key files behind `ai.mcp.*`, shared by Claude,
-  opencode and Pi) and `skills/` (neutral skills used by both opencode and Claude).
+  opencode and Pi), `screen_mcp.py` and `screen-mcp.nix` (the `screen` MCP server
+  behind `ai.mcp.screen`: `shot`, `act`, `wait` text/change, and `burst`), and
+  `skills/` (neutral skills used by both opencode and Claude).
 - `claude/` — Claude Code, Claude Desktop, hooks, mods, plugins, Claude agents and
   Claude-only skills; its `CLAUDE.md` has the rest.
 

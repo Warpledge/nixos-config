@@ -866,6 +866,7 @@ apps=(
   "AI tools|lmstudio.enable|LM Studio: run language models locally"
   "AI tools|llamaSwap.enable|llama-swap: llama.cpp server for opencode"
   "AI tools|openWebui.enable|Open WebUI: chat with the local models in the browser"
+  "AI tools|ai.mcp.screen|Screen: desktop screenshots and input for agents"
   "Japanese|japanese.ime|Japanese typing (fcitx5 + Mozc)"
   "Japanese|japanese.vn|Japanese visual novel tools"
 )

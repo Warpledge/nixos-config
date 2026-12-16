@@ -199,6 +199,7 @@
     github = true;
     deepwiki = true;
     grep = true;
+    screen = true;
   };
   claude = {
     enable = true;

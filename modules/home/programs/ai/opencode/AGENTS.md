@@ -91,7 +91,12 @@ holds global slash commands for the skills and subagents (`commit`, `handoff`,
 `settings.policies` denies the read and edit tools on token and state paths
 (`~/.nixos-config-mcp`, `~/.ssh`, `~/.config/gh`, `~/.local/share/opencode`,
 `~/.config/opencode/service.json`); shell is not sandboxed because skills such as
-`moku-bump` read their own tokens through it. `settings.references.nixos-config` exposes
+`moku-bump` read their own tokens through it. `settings.mcp.servers.screen` adds the
+shared `screen_mcp.py` server as direct tools (`protocol = "legacy"`, `codemode = false`)
+behind `ai.mcp.screen`, default off in the template: `shot`, `act`, `wait` and `burst`,
+returning PNG images for GUI testing on Niri/Wayland. It uses `grim`, `ydotool` and
+`tesseract` from `screen-mcp.nix`; `act` takes an optional `window` title guard.
+`settings.references.nixos-config` exposes
 `machine.flakePath` as a reference from other projects. The zsh completion is built from
 `opencode --completions zsh` and loaded after Carapace so it replaces Carapace's spec.
 Design picks for the 2026-12-15 cockpit, theme and voice round: Q1A Q2A Q3B Q4A; extras
