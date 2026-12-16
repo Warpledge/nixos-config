@@ -22,8 +22,11 @@ const REPLIES_PAGE = 200;
 const REPLIES_MAX_PAGES = 100;
 const REPLY_FLASH_MS = 1800;
 const REPLY_SNIPPET_MAX = 160;
-const REPLY_SEARCH_PROBES = 18;
-const REPLY_SCAN_STEPS = 36;
+const REPLY_JUMP_BUDGET_MS = 6000;
+const REPLY_SEARCH_PROBES = 24;
+const REPLY_SCAN_STEPS = 140;
+const REPLY_SETTLE_MS = 30;
+const REPLY_SETTLE_FRAMES = 10;
 
 // Matches rpc.ts. The client only reads ids, method names and events.
 const Rail = {
@@ -487,7 +490,7 @@ function escapeSelector(value) {
   return String(value).replace(/["\\]/g, "\\$&");
 }
 
-function findReplyElement(partID, scope) {
+function findReplyElement(partID, scope, messageID) {
   if (!partID) return null;
   try {
     if (typeof document === "undefined") return null;
@@ -498,40 +501,23 @@ function findReplyElement(partID, scope) {
       direct = root.querySelector(`[data-timeline-part-id="${escaped}"]`);
     } catch {}
     if (direct) return direct;
+    const prefix = messageID ? `${messageID}:text:` : "";
+    if (prefix) {
+      const parts = root.querySelectorAll("[data-timeline-part-id]");
+      for (const part of parts) {
+        const id = part.getAttribute("data-timeline-part-id") ?? "";
+        if (id.startsWith(prefix)) return part;
+      }
+    }
     const grouped = root.querySelectorAll("[data-timeline-part-ids]");
     for (const candidate of grouped) {
       const ids = candidate.getAttribute("data-timeline-part-ids") ?? "";
-      if (ids.split(",").some((token) => token.trim() === partID)) return candidate;
+      const tokens = ids.split(",");
+      if (tokens.some((token) => token.trim() === partID)) return candidate;
+      if (prefix && tokens.some((token) => token.trim().startsWith(prefix))) return candidate;
     }
   } catch {}
   return null;
-}
-
-function reducedMotion() {
-  try {
-    return (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-  } catch {
-    return false;
-  }
-}
-
-function bringTimelineElementIntoView(el) {
-  try {
-    if (!el || typeof el.scrollIntoView !== "function") return;
-    el.scrollIntoView({
-      behavior: reducedMotion() ? "auto" : "smooth",
-      block: "center",
-      inline: "nearest",
-    });
-  } catch {
-    try {
-      el?.scrollIntoView?.();
-    } catch {}
-  }
 }
 
 function flashReplyElement(el) {
@@ -778,14 +764,107 @@ function rowAssistantOrder(row, order) {
   }
 }
 
-async function scanTurnForReply(viewport, reply, promptID, origin, direction, token, isCurrent) {
+// The virtualizer only renders an overscan around the viewport; wait until rows cover its center.
+function timelineCenterCovered(viewport) {
+  try {
+    const box = viewport.getBoundingClientRect();
+    if (!box || !(box.height > 0)) return false;
+    const middle = box.top + box.height / 2;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const row of mountedTimelineRows(viewport)) {
+      const rect = row.getBoundingClientRect();
+      if (!rect || !(rect.height > 0)) continue;
+      if (rect.top < top) top = rect.top;
+      if (rect.bottom > bottom) bottom = rect.bottom;
+    }
+    return top <= middle && bottom >= middle;
+  } catch {
+    return false;
+  }
+}
+
+async function settleTimeline(viewport, token, isCurrent) {
+  let previousTop = Number(viewport.scrollTop) || 0;
+  await waitFrames(2);
+  await new Promise((resolve) => setTimeout(resolve, REPLY_SETTLE_MS));
+  if (token !== undefined && !replyJumpActive(token, isCurrent)) return false;
+  for (let attempt = 0; attempt < REPLY_SETTLE_FRAMES; attempt += 1) {
+    const top = Number(viewport.scrollTop) || 0;
+    if (top === previousTop && timelineCenterCovered(viewport)) return true;
+    previousTop = top;
+    await waitFrames(1);
+    if (token !== undefined && !replyJumpActive(token, isCurrent)) return false;
+  }
+  return true;
+}
+
+function centerReplyElement(viewport, el) {
+  try {
+    const row = timelineRowFor(el) ?? el;
+    const box = viewport.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    if (!box || !rect) return;
+    let topInset = 0;
+    let bottomInset = 0;
+    try {
+      const sticky = typeof viewport.querySelector === "function" ? viewport.querySelector("[data-session-title]") : null;
+      topInset = Math.max(0, Number(sticky?.offsetHeight) || 0);
+    } catch {}
+    try {
+      if (typeof getComputedStyle === "function") {
+        const value = parseFloat(getComputedStyle(viewport).getPropertyValue("--session-timeline-inset") || "");
+        if (Number.isFinite(value) && value > 0) bottomInset = value;
+      }
+    } catch {}
+    const available = Math.max(0, box.height - topInset - bottomInset);
+    const desired = box.top + topInset + Math.max(0, (available - rect.height) / 2);
+    scrollTimelineTo(viewport, (Number(viewport.scrollTop) || 0) + rect.top - desired);
+  } catch {}
+}
+
+function replyRowVisible(viewport, el) {
+  try {
+    const row = timelineRowFor(el) ?? el;
+    const box = viewport.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    if (!box || !rect) return true;
+    const overlap = Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top);
+    return overlap > 0 && overlap >= Math.min(rect.height, box.height) * 0.5;
+  } catch {
+    return true;
+  }
+}
+
+async function finishReplyJump(viewport, reply, initial, token, isCurrent) {
+  let current = initial;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    if (!replyJumpActive(token, isCurrent)) return;
+    if (!current) current = findReplyElement(reply.partID, viewport, reply.id);
+    if (!current) return;
+    centerReplyElement(viewport, current);
+    if (!(await settleTimeline(viewport, token, isCurrent))) return;
+    const landed = findReplyElement(reply.partID, viewport, reply.id);
+    if (!landed) {
+      current = null;
+      continue;
+    }
+    if (replyRowVisible(viewport, landed)) {
+      flashReplyElement(landed);
+      return;
+    }
+    current = landed;
+  }
+  if (replyJumpActive(token, isCurrent) && current) flashReplyElement(current);
+}
+
+async function scanTurnForReply(viewport, reply, promptID, origin, direction, token, isCurrent, deadline) {
   const step = Math.max(180, Math.round((viewport.clientHeight || 400) * 0.72));
-  for (let index = 1; index <= REPLY_SCAN_STEPS; index += 1) {
+  for (let index = 1; index <= REPLY_SCAN_STEPS && Date.now() < deadline; index += 1) {
     if (!replyJumpActive(token, isCurrent)) return null;
     const top = scrollTimelineTo(viewport, origin + direction * step * index);
-    await waitFrames(2);
-    if (!replyJumpActive(token, isCurrent)) return null;
-    const part = findReplyElement(reply.partID, viewport);
+    if (!(await settleTimeline(viewport, token, isCurrent))) return null;
+    const part = findReplyElement(reply.partID, viewport, reply.id);
     if (part) return part;
     if (!hasTurnRow(viewport, promptID)) return null;
     const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
@@ -795,7 +874,7 @@ async function scanTurnForReply(viewport, reply, promptID, origin, direction, to
   return null;
 }
 
-async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
+async function scrollRepliesToPart(reply, session, viewport, token, isCurrent, deadline) {
   const promptID = String(reply.promptID ?? "");
   const order = loadedMessageOrder(session);
   const targetOrder = order.get(String(reply.id));
@@ -803,16 +882,15 @@ async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
   let low = 0;
   let high = maxScroll;
   let lastDirection = 0;
-  for (let probe = 0; probe < REPLY_SEARCH_PROBES; probe += 1) {
+  for (let probe = 0; probe < REPLY_SEARCH_PROBES && Date.now() < deadline; probe += 1) {
     if (!replyJumpActive(token, isCurrent)) return null;
-    let part = findReplyElement(reply.partID, viewport);
+    let part = findReplyElement(reply.partID, viewport, reply.id);
     if (part) return part;
     if (hasTurnRow(viewport, promptID)) break;
     const top = probe === 0 ? viewport.scrollTop : Math.round((low + high) / 2);
     scrollTimelineTo(viewport, top);
-    await waitFrames(2);
-    if (!replyJumpActive(token, isCurrent)) return null;
-    part = findReplyElement(reply.partID, viewport);
+    if (!(await settleTimeline(viewport, token, isCurrent))) return null;
+    part = findReplyElement(reply.partID, viewport, reply.id);
     if (part) return part;
     if (hasTurnRow(viewport, promptID)) break;
     maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
@@ -838,6 +916,7 @@ async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
     }
     if (high - low <= 1) break;
   }
+  if (!replyJumpActive(token, isCurrent)) return null;
   if (!hasTurnRow(viewport, promptID)) {
     const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
     const origin = viewport.scrollTop;
@@ -849,12 +928,11 @@ async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
       else direction = promptID > center.id ? 1 : -1;
     }
     const step = Math.max(180, Math.round((viewport.clientHeight || 400) * 0.72));
-    for (let index = 1; index <= 10; index += 1) {
+    for (let index = 1; index <= 12 && Date.now() < deadline; index += 1) {
       if (!replyJumpActive(token, isCurrent)) return null;
       const top = scrollTimelineTo(viewport, origin + direction * step * index);
-      await waitFrames(2);
-      if (!replyJumpActive(token, isCurrent)) return null;
-      const part = findReplyElement(reply.partID, viewport);
+      if (!(await settleTimeline(viewport, token, isCurrent))) return null;
+      const part = findReplyElement(reply.partID, viewport, reply.id);
       if (part) return part;
       if (hasTurnRow(viewport, promptID)) break;
       if (direction > 0 && top >= max - 1) break;
@@ -863,7 +941,7 @@ async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
   }
   if (!replyJumpActive(token, isCurrent)) return null;
   if (!hasTurnRow(viewport, promptID)) return null;
-  const direct = findReplyElement(reply.partID, viewport);
+  const direct = findReplyElement(reply.partID, viewport, reply.id);
   if (direct) return direct;
   let minOrder = Infinity;
   let maxOrder = -Infinity;
@@ -881,29 +959,30 @@ async function scrollRepliesToPart(reply, session, viewport, token, isCurrent) {
   }
   const origin = viewport.scrollTop;
   if (direction === 0) {
-    const down = await scanTurnForReply(viewport, reply, promptID, origin, 1, token, isCurrent);
+    const down = await scanTurnForReply(viewport, reply, promptID, origin, 1, token, isCurrent, deadline);
     if (down) return down;
     if (!replyJumpActive(token, isCurrent)) return null;
-    return await scanTurnForReply(viewport, reply, promptID, origin, -1, token, isCurrent);
+    return await scanTurnForReply(viewport, reply, promptID, origin, -1, token, isCurrent, deadline);
   }
-  const found = await scanTurnForReply(viewport, reply, promptID, origin, direction, token, isCurrent);
+  const found = await scanTurnForReply(viewport, reply, promptID, origin, direction, token, isCurrent, deadline);
   if (found) return found;
   if (!replyJumpActive(token, isCurrent)) return null;
-  return await scanTurnForReply(viewport, reply, promptID, origin, -direction, token, isCurrent);
+  return await scanTurnForReply(viewport, reply, promptID, origin, -direction, token, isCurrent, deadline);
 }
 
 async function jumpToReply(reply, session, isCurrent) {
   if (!reply?.partID) return;
   const {token, signal} = beginReplyJump();
   const active = () => replyJumpActive(token, isCurrent);
+  const deadline = Date.now() + REPLY_JUMP_BUDGET_MS;
   try {
     if (!active()) return;
     let viewport = timelineViewport();
-    let mounted = viewport ? findReplyElement(reply.partID, viewport) : findReplyElement(reply.partID);
-    if (mounted) {
-      const row = timelineRowFor(mounted);
-      bringTimelineElementIntoView(row ?? mounted);
-      flashReplyElement(mounted);
+    let mounted = viewport
+      ? findReplyElement(reply.partID, viewport, reply.id)
+      : findReplyElement(reply.partID, undefined, reply.id);
+    if (mounted && viewport) {
+      await finishReplyJump(viewport, reply, mounted, token, isCurrent);
       return;
     }
     if (!session?.id) return;
@@ -913,20 +992,16 @@ async function jumpToReply(reply, session, isCurrent) {
     if (!active()) return;
     viewport = timelineViewport();
     if (!viewport) return;
-    mounted = findReplyElement(reply.partID, viewport);
+    mounted = findReplyElement(reply.partID, viewport, reply.id);
     if (mounted) {
-      const row = timelineRowFor(mounted);
-      bringTimelineElementIntoView(row ?? mounted);
-      flashReplyElement(mounted);
+      await finishReplyJump(viewport, reply, mounted, token, isCurrent);
       return;
     }
     if (!loaded) return;
     releaseTimelineFollow(viewport);
-    const found = await scrollRepliesToPart(reply, session, viewport, token, isCurrent);
+    const found = await scrollRepliesToPart(reply, session, viewport, token, isCurrent, deadline);
     if (!found || !active()) return;
-    const row = timelineRowFor(found);
-    bringTimelineElementIntoView(row ?? found);
-    flashReplyElement(found);
+    await finishReplyJump(viewport, reply, found, token, isCurrent);
   } catch {}
 }
 
