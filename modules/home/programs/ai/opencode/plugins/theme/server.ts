@@ -88,9 +88,20 @@ html body [data-component="composer"] {
 }
 html body [data-component="composer"] [data-action="composer-submit"] {
   background-color: var(--color-v2-icon-icon-accent) !important;
+  background-image: linear-gradient(180deg, color-mix(in srgb, white 14%, transparent), transparent) !important;
   border-color: transparent !important;
   color: var(--color-v2-text-text-inverse) !important;
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-v2-icon-icon-accent) 55%, transparent) !important;
+}
+html body [data-component="composer"] [data-action="composer-submit"] svg,
+html body [data-component="composer"] [data-action="composer-submit"] [data-slot="icon-svg"] {
+  color: var(--color-v2-text-text-inverse) !important;
+}
+html body [data-component="composer"] [data-action="composer-submit"]:is(:hover, [data-state="hover"]):not(:disabled) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, white 20%, transparent), transparent) !important;
+}
+html body [data-component="composer"] [data-action="composer-submit"]:is(:active, [data-state="pressed"]):not(:disabled) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, black 10%, transparent), transparent) !important;
 }
 html body [data-component="composer"] [data-slot="composer-controls"] [data-component="button-v2"] {
   border-color: color-mix(in srgb, var(--color-v2-icon-icon-accent) 18%, var(--color-v2-border-border-muted));
