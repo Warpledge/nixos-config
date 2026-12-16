@@ -271,6 +271,15 @@
   opencode.voice.speed = "1.0"; # 0.8, 1.0, 1.2 or 1.5
   opencode.voice.volume = "1.0"; # 0.5, 0.75 or 1.0
   opencode.voice.status = false; # Speak short finish and failure status lines
+  opencode.gui.aurora = true; # Soft matugen washes behind OpenCode Desktop panes
+  opencode.gui.accentChrome = true; # Tint active tab, header rule and context ring
+  opencode.gui.accentIcons = true; # Tint titlebar and header icons with the accent
+  opencode.gui.composerGlow = true; # Glow-glass composer and accent send button
+  opencode.gui.chatCards = true; # Soft cards for prompts, thoughts, code and tools
+  opencode.gui.compactChat = true; # Compact sans chat typography
+  opencode.gui.paletteRoles = true; # Blue user, violet thought, green code and tools
+  opencode.gui.chatLabels = true; # Uppercase Thought label and compact tool labels
+  opencode.gui.turnDividers = true; # Accent hairline before each user turn
   #--- OpenCode Skills
   # on or off; shared skills for both agents, plus skills tuned for opencode and DeepSeek
   opencode.skills.addApp = "on";

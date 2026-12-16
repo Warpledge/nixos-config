@@ -65,10 +65,14 @@ Settings row. `opencode.plugins.voice` adds the plugin and fills its path and de
 placeholders.
 
 `plugins/theme/` reads the matugen-rendered `~/.config/opencode/themes/dank-desktop.json`
-over RPC and contributes it as the Dank desktop theme plus scrollbar and selection
-styles; `opencode.plugins.desktopTheme` adds it. The terminal theme is still
-`modules/theme/matugen/opencode.json` rendered to `dank.json`, now in the OpenCode V2 theme
-format; both templates use the matugen palette and `dank16` values.
+over RPC and contributes it as the Dank desktop theme plus the Dank Look styles and its
+Settings page. `opencode.gui.*` sets the default layers: aurora, accent chrome, accent
+icons, composer glow, chat cards, compact chat type, palette colour roles, chat labels and
+turn dividers. The page changes them live, stores overrides in
+`~/.config/opencode/dank-look.json`, and Reset clears them. `opencode.plugins.desktopTheme`
+adds it. The terminal theme is still `modules/theme/matugen/opencode.json` rendered to
+`dank.json`, now in the OpenCode V2 theme format; both templates use the matugen palette
+and `dank16` values.
 
 `agents/` holds opencode's V2 copies of the four repo subagents; the Claude frontmatter
 versions live in `../claude/agents/`. Edit both when a shared prompt changes. `commands/`
@@ -84,4 +88,6 @@ holds global slash commands for the skills and subagents (`commit`, `handoff`,
 Design picks for the 2026-12-15 cockpit, theme and voice round: Q1A Q2A Q3B Q4A; extras
 prci, actions, voicecard, todos, cost. Section design picks: Q1B Q2A Q3C | notes: Q2
 header clicks fold | extras: alltoggle (Fold all later removed); Environment moved into
-the header path line.
+the header path line. Look picks: Q1A Q2A Q3A Q4A | extras: sendglow, accenticons; Q1C
+Q2C Q3A | notes: Q1 inline text + dashed outline, B-style Thought label, no left bar |
+extras: labels, turnrules.

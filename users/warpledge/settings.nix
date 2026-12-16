@@ -258,6 +258,17 @@
       volume = "1.0";
       status = false;
     };
+    gui = {
+      aurora = true;
+      accentChrome = true;
+      accentIcons = true;
+      composerGlow = true;
+      chatCards = true;
+      compactChat = true;
+      paletteRoles = true;
+      chatLabels = true;
+      turnDividers = true;
+    };
   };
   opencodeDesktop = {enable = true;};
   lmstudio = {enable = true;};

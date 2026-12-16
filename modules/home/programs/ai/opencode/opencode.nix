@@ -50,7 +50,16 @@
     cp -r ${./plugins/theme} $out
     chmod -R u+w $out
     substituteInPlace $out/server.ts \
-      --replace-fail __THEME_PATH__ ${lib.escapeShellArg "${config.xdg.configHome}/opencode/themes/dank-desktop.json"}
+      --replace-fail __THEME_PATH__ ${lib.escapeShellArg "${config.xdg.configHome}/opencode/themes/dank-desktop.json"} \
+      --replace-fail __GUI_AURORA__ ${flag user.opencode.gui.aurora} \
+      --replace-fail __GUI_ACCENT_CHROME__ ${flag user.opencode.gui.accentChrome} \
+      --replace-fail __GUI_ACCENT_ICONS__ ${flag user.opencode.gui.accentIcons} \
+      --replace-fail __GUI_COMPOSER_GLOW__ ${flag user.opencode.gui.composerGlow} \
+      --replace-fail __GUI_CHAT_CARDS__ ${flag user.opencode.gui.chatCards} \
+      --replace-fail __GUI_COMPACT_CHAT__ ${flag user.opencode.gui.compactChat} \
+      --replace-fail __GUI_PALETTE_ROLES__ ${flag user.opencode.gui.paletteRoles} \
+      --replace-fail __GUI_CHAT_LABELS__ ${flag user.opencode.gui.chatLabels} \
+      --replace-fail __GUI_TURN_DIVIDERS__ ${flag user.opencode.gui.turnDividers}
   '';
   #--- Pinned Piper voices; each directory keeps the json config beside the model
   voiceFiles = name: onnxHash: jsonHash:
