@@ -42,9 +42,16 @@ Its server part measures each model request in the `context` hook, as an estimat
 four characters per token, and answers `pr` through the cached `gh pr view` fields for the
 running branch. The desktop part is a Cockpit tab in the side region, a header
 toggle, `session.panel` menu item and palette command; it never opens itself or takes over
-Review or the browser. Two `ComposerPill` contributions stay above the composer for branch
-and context and for PR/CI, with rows for opening the Cockpit, reviewing or copying the
-branch and opening failing checks. The panel shows the branch in its header and orders
+Review or the browser. Three `ComposerPill` contributions stay above the composer: branch
+and context, PR/CI, and replies. The first two have rows for opening the Cockpit,
+reviewing or copying the branch and opening failing checks. The replies pill opens a
+popover with search over all assistant replies in a fixed-height scroll area, newest
+first with two-digit numbers from oldest 01 to newest and relative times on the right;
+clicking a reply jumps to it, closes the popover and briefly flashes the target. No
+public plugin API exposes a jump, so it uses the timeline's `data-timeline-part-id` when
+mounted and otherwise the owning user prompt's guarded `#message-<id>` hash for
+OpenCode's cursor to load the turn, then retries for the part for a few seconds.
+Subagent sessions stay hidden. The panel shows the branch in its header and orders
 the cards Voice, Session, Context, Todo, Background tasks, Changes, Pull request and CI,
 Connectors, each with an icon, soft accent border and corner glow. Every card header
 folds it with a chevron or click, remembers folded keys in localStorage, and shows a
@@ -91,4 +98,7 @@ prci, actions, voicecard, todos, cost. Section design picks: Q1B Q2A Q3C | notes
 header clicks fold | extras: alltoggle (Fold all later removed); Environment moved into
 the header path line. Quick actions were later removed and the card colours toned down. Look picks: Q1A Q2A Q3A Q4A | extras: sendglow, accenticons; Q1C
 Q2C Q3A | notes: Q1 inline text + dashed outline, B-style Thought label, no left bar |
-extras: labels, turnrules.
+extras: labels, turnrules. Replies navigator picks: Q1C Q2B Q3A | notes: composer pill
+popover, fixed-height scroll area with search on top, click jumps and flashes; newest
+first, numbers oldest to newest, relative times on right | extras: times, idx; no copy
+button.

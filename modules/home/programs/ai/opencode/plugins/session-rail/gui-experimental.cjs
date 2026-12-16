@@ -17,6 +17,12 @@ const REFRESH_MS = 2000;
 const PR_REFRESH_MS = 15_000;
 const CHILDREN_MS = 20_000;
 const FINISHED = 5;
+const REPLIES_TTL_MS = 4000;
+const REPLIES_PAGE = 200;
+const REPLIES_MAX_PAGES = 100;
+const REPLY_JUMP_MS = 6000;
+const REPLY_FLASH_MS = 1800;
+const REPLY_SNIPPET_MAX = 160;
 
 // Matches rpc.ts. The client only reads ids, method names and events.
 const Rail = {
@@ -216,6 +222,25 @@ const CSS = `
 .sr-accent {color:var(--color-v2-icon-icon-accent);}
 .sr-meta-text {font-size:10.5px;color:var(--color-v2-text-text-muted);}
 .sr-btn-row .sr-btn {flex:none;}
+.sr-replies {display:flex;flex-direction:column;gap:7px;min-width:0;padding:5px 4px 4px;color:var(--color-v2-text-text-base);font-size:12px;line-height:1.4;}
+.sr-replies-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;}
+.sr-replies-title {font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-v2-text-text-muted);}
+.sr-replies-count {font-size:10px;color:var(--color-v2-text-text-muted);}
+.sr-replies-search {width:100%;box-sizing:border-box;font:inherit;font-size:12px;color:var(--color-v2-text-text-base);background:color-mix(in srgb,var(--color-v2-background-bg-layer-02) 70%,transparent);border:1px solid var(--color-v2-border-border-muted);border-radius:7px;padding:5px 8px;outline:none;}
+.sr-replies-search::placeholder {color:var(--color-v2-text-text-faint);}
+.sr-replies-search:focus {border-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 55%,var(--color-v2-border-border-muted));}
+.sr-replies-list {display:flex;flex-direction:column;gap:2px;min-height:0;max-height:300px;overflow-y:auto;padding-right:1px;scrollbar-width:thin;scrollbar-color:var(--color-v2-border-border-muted) transparent;}
+.sr-replies-item {display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:7px;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--color-v2-text-text-base);background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 7px;cursor:pointer;appearance:none;}
+.sr-replies-item:hover, .sr-replies-item:focus-visible {border-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 32%,var(--color-v2-border-border-muted));background:color-mix(in srgb,var(--color-v2-icon-icon-accent) 10%,transparent);outline:none;}
+.sr-replies-item:active {background:color-mix(in srgb,var(--color-v2-icon-icon-accent) 16%,transparent);}
+.sr-replies-idx {font-size:10.5px;font-weight:700;line-height:1.45;color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 70%,var(--color-v2-text-text-muted));font-variant-numeric:tabular-nums;}
+.sr-replies-snippet {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:var(--color-v2-text-text-base);overflow-wrap:anywhere;}
+.sr-replies-time {font-size:10px;line-height:1.5;color:var(--color-v2-text-text-muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sr-replies-state {padding:10px 6px;text-align:center;font-size:11px;color:var(--color-v2-text-text-muted);}
+.sr-replies-state.error {color:var(--color-v2-state-fg-danger);}
+.sr-reply-flash {border-radius:6px;animation:sr-reply-flash 1.8s ease-out;}
+@keyframes sr-reply-flash {0% {background-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 18%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--color-v2-icon-icon-accent) 75%,transparent);} 60% {background-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 10%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--color-v2-icon-icon-accent) 45%,transparent);} 100% {background-color:transparent;box-shadow:0 0 0 2px transparent;}}
+@media (prefers-reduced-motion: reduce) {.sr-reply-flash {animation:none;background-color:color-mix(in srgb,var(--color-v2-icon-icon-accent) 12%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--color-v2-icon-icon-accent) 55%,transparent);}}
 `;
 
 function node(tag, cls, text) {
@@ -275,6 +300,341 @@ function baseName(directory) {
 
 function rpcLocation(session) {
   return session?.directory ? {location: {directory: session.directory}} : undefined;
+}
+
+function sessionKey(session) {
+  let server = "";
+  try {
+    server = String(session?.server?.id ?? "");
+  } catch {}
+  return `${server}\n${String(session?.id ?? "")}`;
+}
+
+function isSubagentSession(session) {
+  try {
+    return Boolean(session?.parentID ?? session?.data?.parentID);
+  } catch {
+    return false;
+  }
+}
+
+// Markdown and code are noisy in one-line snippets; keep the prose
+function cleanReplyText(raw) {
+  return String(raw ?? "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/~~~[\s\S]*?~~~/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replace(/[*_~|]/g, " ")
+    .replace(/<\/?[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function replySnippet(text) {
+  if (text.length <= REPLY_SNIPPET_MAX) return text;
+  return `${text.slice(0, REPLY_SNIPPET_MAX - 1).trimEnd()}…`;
+}
+
+function replyFromMessage(message, promptID) {
+  if (!message || message.type !== "assistant" || !message.id) return null;
+  const content = Array.isArray(message.content) ? message.content : [];
+  let ordinal = 0;
+  let partID = "";
+  const texts = [];
+  for (const part of content) {
+    if (!part || part.type !== "text") continue;
+    const current = ordinal;
+    ordinal += 1;
+    const raw =
+      typeof part.text === "string" ? part.text : typeof part.content === "string" ? part.content : "";
+    if (!raw.trim()) continue;
+    if (!partID) partID = `${message.id}:text:${current}`;
+    texts.push(raw);
+  }
+  if (!partID) return null;
+  const cleaned = cleanReplyText(texts.join(" "));
+  const createdRaw = message.time?.created ?? message.time?.completed ?? message.time?.updated ?? 0;
+  const created = Number(createdRaw);
+  return {
+    id: String(message.id),
+    partID,
+    promptID: promptID ? String(promptID) : String(message.id),
+    text: cleaned,
+    snippet: replySnippet(cleaned) || "(code block)",
+    search: (cleaned || "(code block)").toLowerCase(),
+    time: Number.isFinite(created) && created > 0 ? relative(created) : "",
+    index: 0,
+    number: "",
+  };
+}
+
+function buildReplies(messages) {
+  const list = Array.isArray(messages) ? messages : [];
+  const replies = [];
+  let promptID = "";
+  for (const message of list) {
+    if (!message) continue;
+    if (message.type === "user") {
+      if (message.id) promptID = String(message.id);
+      continue;
+    }
+    if (message.type !== "assistant") continue;
+    const reply = replyFromMessage(message, promptID);
+    if (reply) replies.push(reply);
+  }
+  replies.forEach((reply, index) => {
+    reply.index = index + 1;
+    reply.number = String(index + 1).padStart(2, "0");
+  });
+  return replies;
+}
+
+async function fetchRawMessages(session) {
+  const api = session?.server?.client?.message;
+  if (!api || typeof api.list !== "function") throw new Error("message list unavailable");
+  const collected = [];
+  const seenIDs = new Set();
+  const seenCursors = new Set();
+  let cursor;
+  for (let page = 0; page < REPLIES_MAX_PAGES; page += 1) {
+    const args = {sessionID: session.id, limit: REPLIES_PAGE};
+    if (cursor !== undefined && cursor !== null && cursor !== "") args.cursor = cursor;
+    else args.order = "desc";
+    const response = await api.list(args);
+    const batch = Array.isArray(response)
+      ? response
+      : Array.isArray(response?.data)
+        ? response.data
+        : Array.isArray(response?.messages)
+          ? response.messages
+          : null;
+    if (!batch) throw new Error("unexpected message list response");
+    for (const message of batch) {
+      const id = message?.id;
+      if (id) {
+        const key = String(id);
+        if (seenIDs.has(key)) continue;
+        seenIDs.add(key);
+      }
+      collected.push(message);
+    }
+    const next = response?.cursor?.next ?? response?.next;
+    if (!next || batch.length === 0) break;
+    let token;
+    try {
+      token = typeof next === "string" ? next : JSON.stringify(next);
+    } catch {
+      token = String(next);
+    }
+    if (seenCursors.has(token)) break;
+    seenCursors.add(token);
+    cursor = next;
+  }
+  return collected.reverse();
+}
+
+function loadedSessionMessages(session) {
+  try {
+    const list = session?.server?.data?.session?.message?.list?.(session.id);
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+// Tracks new store messages or a new reply text part without counting streamed chunks.
+function loadedReplySignature(session) {
+  const list = loadedSessionMessages(session);
+  if (!list || list.length === 0) return "";
+  const last = list[list.length - 1];
+  if (!last) return "";
+  const content = Array.isArray(last.content) ? last.content : [];
+  let texts = 0;
+  for (const part of content) {
+    if (!part || part.type !== "text") continue;
+    const raw =
+      typeof part.text === "string" ? part.text : typeof part.content === "string" ? part.content : "";
+    if (raw.trim()) texts += 1;
+  }
+  return `${String(last.id ?? "")}:${texts}`;
+}
+
+async function fetchSessionReplies(session) {
+  let messages = null;
+  let failure = null;
+  try {
+    messages = await fetchRawMessages(session);
+  } catch (err) {
+    failure = err;
+  }
+  if (messages === null) {
+    messages = loadedSessionMessages(session);
+    if (messages === null) throw failure ?? new Error("could not load messages");
+  }
+  return buildReplies(messages);
+}
+
+const replyFlashTimers = new WeakMap();
+
+function escapeSelector(value) {
+  try {
+    if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(String(value));
+  } catch {}
+  return String(value).replace(/["\\]/g, "\\$&");
+}
+
+function findReplyElement(partID) {
+  if (!partID) return null;
+  try {
+    if (typeof document === "undefined") return null;
+    const escaped = escapeSelector(partID);
+    let direct = null;
+    try {
+      direct = document.querySelector(`[data-timeline-part-id="${escaped}"]`);
+    } catch {}
+    if (direct) return direct;
+    const grouped = document.querySelectorAll("[data-timeline-part-ids]");
+    for (const candidate of grouped) {
+      const ids = candidate.getAttribute("data-timeline-part-ids") ?? "";
+      if (ids.split(",").some((token) => token.trim() === partID)) return candidate;
+    }
+  } catch {}
+  return null;
+}
+
+function reducedMotion() {
+  try {
+    return (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+function bringTimelineElementIntoView(el) {
+  try {
+    if (!el || typeof el.scrollIntoView !== "function") return;
+    el.scrollIntoView({
+      behavior: reducedMotion() ? "auto" : "smooth",
+      block: "center",
+      inline: "nearest",
+    });
+  } catch {
+    try {
+      el?.scrollIntoView?.();
+    } catch {}
+  }
+}
+
+function flashReplyElement(el) {
+  if (!el) return;
+  try {
+    const previous = replyFlashTimers.get(el);
+    if (previous) clearTimeout(previous);
+    el.classList.remove("sr-reply-flash");
+    try {
+      void el.offsetWidth;
+    } catch {}
+    el.classList.add("sr-reply-flash");
+    const timer = setTimeout(() => {
+      replyFlashTimers.delete(el);
+      try {
+        el.classList.remove("sr-reply-flash");
+      } catch {}
+    }, REPLY_FLASH_MS);
+    replyFlashTimers.set(el, timer);
+  } catch {}
+}
+
+function timelineRowFor(el) {
+  try {
+    return el?.closest?.("[data-timeline-row]") ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function dispatchPopState() {
+  try {
+    if (typeof window === "undefined") return;
+    const event =
+      typeof PopStateEvent === "function"
+        ? new PopStateEvent("popstate", {state: window.history?.state ?? null})
+        : new Event("popstate");
+    window.dispatchEvent(event);
+  } catch {}
+}
+
+// Replaces the route hash without a history entry, then lets the router read it.
+function replaceRouteHash(url) {
+  try {
+    if (typeof window.history?.replaceState !== "function") return false;
+    window.history.replaceState(window.history.state ?? null, "", url);
+    dispatchPopState();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function navigateToMessageHash(messageID) {
+  const id = String(messageID ?? "").trim();
+  if (!id) return false;
+  try {
+    if (typeof window === "undefined" || !window.location) return false;
+    const hash = `#message-${id}`;
+    const base = window.location.pathname + window.location.search;
+    if (window.location.hash === hash) {
+      // Same hash fires no router navigation; clear it briefly to reapply the jump.
+      if (!replaceRouteHash(base)) return false;
+      setTimeout(() => {
+        if (!replaceRouteHash(base + hash)) window.location.hash = hash;
+      }, 30);
+      return true;
+    }
+    if (!replaceRouteHash(base + hash)) window.location.hash = hash;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function jumpToReply(reply) {
+  if (!reply?.partID) return;
+  const apply = (el) => {
+    const row = timelineRowFor(el);
+    bringTimelineElementIntoView(row ?? el);
+    flashReplyElement(el);
+  };
+  const mounted = findReplyElement(reply.partID);
+  if (mounted) {
+    apply(mounted);
+    return;
+  }
+  navigateToMessageHash(reply.promptID);
+  const deadline = Date.now() + REPLY_JUMP_MS;
+  const poll = () => {
+    try {
+      const target = findReplyElement(reply.partID);
+      if (target) {
+        apply(target);
+        return;
+      }
+    } catch {}
+    if (Date.now() >= deadline) return;
+    try {
+      setTimeout(poll, 120);
+    } catch {}
+  };
+  try {
+    setTimeout(poll, 90);
+  } catch {}
 }
 
 function emptyReading() {
@@ -1149,6 +1509,195 @@ module.exports = Plugin.define({
     void refreshPills();
     const pillTimer = setInterval(() => void refreshPills(), 5000);
 
+    //--------------------------------------------------------------------#
+    //-- Replies pill and searchable popover
+    //--------------------------------------------------------------------#
+    const replyCache = new Map();
+    const replyListeners = new Map();
+    const [replyVersion, setReplyVersion] = createSignal(0);
+
+    const notifyReplies = (key) => {
+      if (stopped) return;
+      try {
+        setReplyVersion((value) => value + 1);
+      } catch {}
+      const listeners = replyListeners.get(key);
+      if (!listeners) return;
+      for (const listener of [...listeners]) {
+        try {
+          listener();
+        } catch {}
+      }
+    };
+
+    const subscribeReplies = (key, listener) => {
+      let listeners = replyListeners.get(key);
+      if (!listeners) {
+        listeners = new Set();
+        replyListeners.set(key, listeners);
+      }
+      listeners.add(listener);
+      return () => {
+        const set = replyListeners.get(key);
+        if (!set) return;
+        set.delete(listener);
+        if (set.size === 0) replyListeners.delete(key);
+      };
+    };
+
+    const replyEntry = (key) => {
+      let entry = replyCache.get(key);
+      if (!entry) {
+        entry = {
+          replies: [],
+          loadedAt: 0,
+          checkedAt: 0,
+          loading: false,
+          promise: null,
+          error: "",
+          storeSig: "",
+        };
+        replyCache.set(key, entry);
+      }
+      return entry;
+    };
+
+    const ensureReplies = (session, refresh = false) => {
+      if (!session?.id) return Promise.resolve();
+      const key = sessionKey(session);
+      const entry = replyEntry(key);
+      if (entry.promise) return entry.promise;
+      const now = Date.now();
+      if (!refresh && entry.checkedAt > 0 && now - entry.checkedAt < REPLIES_TTL_MS) return Promise.resolve();
+      entry.loading = true;
+      entry.promise = (async () => {
+        try {
+          const replies = await fetchSessionReplies(session);
+          entry.replies = replies;
+          entry.loadedAt = Date.now();
+          entry.error = "";
+        } catch (err) {
+          entry.error = err instanceof Error ? err.message : String(err ?? "failed");
+          if (entry.loadedAt === 0) entry.replies = [];
+        } finally {
+          entry.checkedAt = Date.now();
+          entry.loading = false;
+          entry.promise = null;
+          notifyReplies(key);
+        }
+      })();
+      return entry.promise;
+    };
+
+    const buildRepliesMenu = (view) => {
+      const session = view?.session ?? ctx.sessions.current();
+      const close = typeof view?.close === "function" ? view.close : () => {};
+      const key = sessionKey(session);
+      const root = node("div", "sr-replies");
+      const head = node("div", "sr-replies-head");
+      const title = node("span", "sr-replies-title", "Replies");
+      const count = node("span", "sr-replies-count sr-num");
+      head.append(title, count);
+      const search = node("input", "sr-replies-search");
+      search.type = "search";
+      search.placeholder = "Search replies";
+      search.setAttribute("aria-label", "Search replies");
+      search.autocomplete = "off";
+      search.spellcheck = false;
+      const list = node("div", "sr-replies-list");
+      root.append(head, search, list);
+
+      let disposed = false;
+      let sawConnected = false;
+      let unsubscribe = () => {};
+
+      const paint = () => {
+        if (disposed) return;
+        const entry = replyEntry(key);
+        const loaded = entry.loadedAt > 0;
+        const total = entry.replies.length;
+        count.textContent = loaded ? `${total} repl${total === 1 ? "y" : "ies"}` : entry.loading ? "…" : "";
+        const query = String(search.value ?? "").trim().toLowerCase();
+        list.replaceChildren();
+        if (!loaded && entry.error && !entry.loading) {
+          list.append(node("div", "sr-replies-state error", "Could not load replies."));
+          return;
+        }
+        if (!loaded) {
+          list.append(node("div", "sr-replies-state", "Loading replies…"));
+          return;
+        }
+        if (total === 0) {
+          list.append(node("div", "sr-replies-state", "No replies yet"));
+          return;
+        }
+        const visible = [];
+        for (let index = entry.replies.length - 1; index >= 0; index -= 1) {
+          const reply = entry.replies[index];
+          if (!query || reply.search.includes(query)) visible.push(reply);
+        }
+        if (visible.length === 0) {
+          list.append(node("div", "sr-replies-state", "No matching replies"));
+          return;
+        }
+        for (const reply of visible) {
+          const row = node("button", "sr-replies-item");
+          row.type = "button";
+          row.title = reply.text || reply.snippet;
+          row.append(
+            node("span", "sr-replies-idx", reply.number),
+            node("span", "sr-replies-snippet", reply.snippet),
+            node("span", "sr-replies-time", reply.time),
+          );
+          row.onclick = () => {
+            try {
+              jumpToReply(reply);
+            } catch {}
+            try {
+              close();
+            } catch {}
+          };
+          list.append(row);
+        }
+      };
+
+      search.oninput = () => paint();
+      search.onkeydown = (event) => {
+        if ((event.key === "Escape" || event.key === "Esc") && search.value !== "") {
+          event.preventDefault();
+          event.stopPropagation();
+          search.value = "";
+          paint();
+        }
+      };
+
+      const onUpdate = () => {
+        if (disposed) return;
+        if (root.isConnected) sawConnected = true;
+        else if (sawConnected) {
+          disposed = true;
+          unsubscribe();
+          return;
+        }
+        paint();
+      };
+      unsubscribe = subscribeReplies(key, onUpdate);
+      if (!session?.id) {
+        disposed = true;
+        unsubscribe();
+        list.replaceChildren(node("div", "sr-replies-state error", "Could not load replies."));
+        return root;
+      }
+      const pending = ensureReplies(session, true);
+      paint();
+      void pending.finally(() => {
+        try {
+          if (!disposed) paint();
+        } catch {}
+      });
+      return root;
+    };
+
     const open = () => {
       const session = ctx.sessions.current();
       if (session) ctx.layout.open(KEY, session, {tab: "select"});
@@ -1259,6 +1808,33 @@ module.exports = Plugin.define({
       },
     });
 
+    ctx.add(ComposerPill, {
+      id: "cockpit-replies",
+      order: 22,
+      show: (input) => {
+        const session = input?.session;
+        if (!session?.id || isSubagentSession(session)) return undefined;
+        const key = sessionKey(session);
+        const entry = replyEntry(key);
+        const sig = loadedReplySignature(session);
+        const changed = entry.storeSig !== sig;
+        const started = entry.loadedAt > 0 || entry.loading || Boolean(entry.promise);
+        if (changed) entry.storeSig = sig;
+        void ensureReplies(session, changed && started);
+        replyVersion();
+        const loaded = (entry?.loadedAt ?? 0) > 0;
+        const count = entry?.replies?.length ?? 0;
+        const label = loaded ? `replies · ${count}` : "replies";
+        const title = loaded
+          ? `${count} repl${count === 1 ? "y" : "ies"} · search and jump`
+          : entry?.error && !entry?.loading
+            ? "Replies unavailable"
+            : "Replies";
+        return {label, title};
+      },
+      menu: (input) => buildRepliesMenu(input),
+    });
+
     ctx.add(MenuItem, () => {
       const session = ctx.sessions.current();
       if (!session) return undefined;
@@ -1284,6 +1860,8 @@ module.exports = Plugin.define({
     return () => {
       stopped = true;
       clearInterval(pillTimer);
+      replyCache.clear();
+      replyListeners.clear();
     };
   },
 });
