@@ -40,9 +40,19 @@ Terralith to open cleanly.
 **YUNG's ores.** `config/bettermineshafts-forge-1_20.toml` keeps `Enable Ore Deposits`
 false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corners` to
 false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
-features. The updated staging instance loaded 237 mods in a fresh world without a crash;
-that world was Terralith's because of the override above, so the SRTG fresh-world check
-is still to run after its removal.
+features.
+
+**Fresh SRTG world check (2026-12-17).** Staging world `testworld4` loaded with
+`terraintool:overworld` and `terraintool:continents`, and `terraintool/world.json`
+(Smooth, Mixed, ×0.85, 2 km, structures on, vanilla structures on). A scan of its 1,135
+fully generated chunks found 258,067 GTCEu ore blocks across 109 ore types and 19
+indicator types, 10,986 GTO crystal ore blocks, rubber trees in 397 chunks, oil in 69
+chunks, `terraintool` vegetation in 858 chunks, and 62 structure starts from vanilla and
+modded sets. Vanilla ore blocks in full chunks were only inside Dungeons Arise and deep
+crypt structures; SRTG's pre-decoration ore blobs are stripped. Initial spawn generation
+triggered GTO's chunk stall watchdog for 16 s and 11 s on ticks 0 and 1 without a crash.
+Dungeons Arise `mechanical_nest` logged its template warnings (empty pool, hanging
+entities and sculk sensors) during that load.
 
 ## Dev 33 remake (2026-11-20)
 
