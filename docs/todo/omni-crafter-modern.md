@@ -111,6 +111,15 @@ Added 2026-12-11.
   full recipe tray; a failed run shows a red strip with Retry step, Skip and Stop and
   turns its slot red; holding a higher-tier GT machine offers Switch/Not yet. Picks page
   `design/round16-drawer-controls-picks.html`.
+- TFG Artisan Table (2026-12-17): its `tfg:artisan_table` EMI recipes
+  (`emi/ArtisanTable`, guarded reflection, no TFG compile dependency) plan on the Artisan
+  Table screen only: 1-2 material stack slots, two kept tool slots and a 6x6 pattern. The
+  drawer gates recipes per screen (2x2 in the inventory, grid recipes elsewhere, Artisan
+  only on its screen; `NEEDS_TABLE` names both), wraps tool chips onto more lines, fills
+  slots and clicks pattern cells through TFC's `ScreenButtonPacket` (resetting a stale
+  pattern), then shift-clicks the result and cleans up; verified in TFG for ×1/×2 prints, a
+  casting mold and the ×4 recipe (tools kept/worn, stop cleanup, no errors). Jar
+  `e16bcc693af1c0aa3da256e6ac116efbd99ac00fa5398d51fe446cff825b35c5`.
 
 ## Steps left
 
@@ -276,7 +285,6 @@ Added 2026-12-11.
      include it for non-machine short parts, and `ChainPlannerTest.cycleStops` guards the reason.
 2. **Later:**
    - AE2 terminal crafting and requests (autocrafting UI/actions).
-   - Artisan Table support was investigated in Phase 3 and deferred (custom pattern table, not a crafting grid).
    - GT-specific parts (`GtSaver`, multiblock counts).
    - A modern Omni Utilities port. Its source in `~/Projects/ezminer-balanced` was about
      96k lines on 2026-12-11, with 30 files tied to GregTech. The user wants it
