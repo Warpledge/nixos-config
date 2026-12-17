@@ -33,8 +33,8 @@ worlds and configs on load. Youkai's Homecoming stays at 2.7.2: 2.7.3 removes
 **Terralith restored on Dev 34 (2026-12-17).** SRTG 1.0.2 with `srtg-gto-compat`
 and UltraTerraForged 1.0.4 were tried in staging and removed. Dev 34 is back on the
 pack's Terralith jar (`Terralith_1.20.x_v2.5.4.jar`, same as Dev 33) and the default
-overworld generator; Terralith is back in `overlay.json`'s `mods` list. `SRTG-Test1`
-is a Terralith world and opens cleanly again with the restored jar.
+overworld generator; Terralith is in `overlay.json`'s `mods` list. `SRTG-Test1`
+is a Terralith world and opens cleanly again.
 
 **YUNG's ores.** `config/bettermineshafts-forge-1_20.toml` keeps `Enable Ore Deposits`
 false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corners` to
