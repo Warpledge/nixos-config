@@ -30,38 +30,16 @@ replaced by Effortless Building Expanded 7.1.0, which changed its mod id and mig
 worlds and configs on load. Youkai's Homecoming stays at 2.7.2: 2.7.3 removes
 `CardHolder`, which Maid Spell 1.8.2 reflects on server start, crashing the world load.
 
-**Terralith removed from Dev 34.** Terralith's `data/minecraft/dimension/overworld.json`
-and overworld noise settings override the overworld even when the SRTG world type is
-selected, so a new world saved as a Terralith `minecraft:noise` world with 1,705 biomes
-and no `terraintool/world.json`. It is in `overlay.json`'s `removed` list; Dev 33 keeps
-its jar. Existing Terralith worlds in Dev 34, including `SRTG-Test1`, still need
-Terralith to open cleanly.
+**Terralith restored on Dev 34 (2026-12-17).** SRTG 1.0.2 with `srtg-gto-compat`
+and UltraTerraForged 1.0.4 were tried in staging and removed. Dev 34 is back on the
+pack's Terralith jar (`Terralith_1.20.x_v2.5.4.jar`, same as Dev 33) and the default
+overworld generator; Terralith is back in `overlay.json`'s `mods` list. `SRTG-Test1`
+is a Terralith world and opens cleanly again with the restored jar.
 
 **YUNG's ores.** `config/bettermineshafts-forge-1_20.toml` keeps `Enable Ore Deposits`
 false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corners` to
 false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
 features.
-
-**Fresh SRTG world check (2026-12-17).** Staging world `testworld4` loaded with
-`terraintool:overworld` and `terraintool:continents`, and `terraintool/world.json`
-(Smooth, Mixed, ×0.85, 2 km, structures on, vanilla structures on). A scan of its 1,135
-fully generated chunks found 258,067 GTCEu ore blocks across 109 ore types and 19
-indicator types, 10,986 GTO crystal ore blocks, rubber trees in 397 chunks, oil in 69
-chunks, `terraintool` vegetation in 858 chunks, and 62 structure starts from vanilla and
-modded sets. Vanilla ore blocks in full chunks were only inside Dungeons Arise and deep
-crypt structures; SRTG's pre-decoration ore blobs are stripped. GTO's chunk stall
-watchdog logged 16 s at tick 0 in `logs/latest.log` (before Distant Horizons
-request threads logged at 15:43:40) and 11 s at tick 1, 6 s after join while they
-were active. DH was tested at 4096, 1024, 512 and 256-chunk render radii
-(`lodChunkRenderDistanceRadius`); the staging views showed neighbouring landmasses
-at 1024 chunks (16,384 blocks) and none at 256 (4,096 blocks).
-`config/DistantHorizons.toml` kept 4096 for `maxGenerationRequestDistance` and
-`maxSyncOnLoadRequestDistance` through those runs. In the 4096 run, DH's `data`
-folder reached 559 MB (`DistantHorizons.sqlite` plus WAL), GTO Core's LeakMonitor
-logged heap warnings (about 6.9 GB of 12 GB after GC in `logs/latest.log`), and
-AllTheLeaks listed 9,788 retained `LevelChunk`s at 90% memory. Dungeons Arise
-`mechanical_nest` logged its template warnings (empty pool, hanging entities and
-sculk sensors) during that load.
 
 ## Dev 33 remake (2026-11-20)
 

@@ -134,6 +134,13 @@
       "added": "2026-11-07"
     },
     {
+      "jar": "Terralith_1.20.x_v2.5.4.jar",
+      "modId": "terralith",
+      "name": "Terralith",
+      "source": "https://modrinth.com/mod/terralith",
+      "added": "2026-11-08"
+    },
+    {
       "jar": "YungsApi-1.20-Forge-4.0.6.jar",
       "modId": "yungsapi",
       "name": "YUNG's API",
@@ -886,12 +893,6 @@
       "name": "MoreMoreLang",
       "reason": "Pack mod, disabled in the Dev 33 remake",
       "removed": "2026-11-20"
-    },
-    {
-      "modId": "terralith",
-      "name": "Terralith",
-      "reason": "Overrides the overworld dimension and noise settings; SRTG worlds need it off",
-      "removed": "2026-12-17"
     }
   ],
   "carry": [
