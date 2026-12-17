@@ -470,6 +470,13 @@
       "added": "2026-11-20"
     },
     {
+      "jar": "gtomaid-0.1.1.jar",
+      "modId": "gtomaid",
+      "name": "GTOMaid",
+      "source": "https://github.com/krau/gtomaid/releases",
+      "added": "2026-12-17"
+    },
+    {
       "jar": "trashslotblacklist-forge-1.20.1-1.1.0.jar",
       "modId": "trashslotblacklist",
       "name": "Trashslotblacklist",
@@ -895,6 +902,8 @@
     "config/maidsoulkitchen-common.toml",
     "config/touhou_little_maid-common.toml",
     "config/touhou_little_maid/sites/llm.json",
+    "config/gtomaid.toml",
+    "config/gtomaid-mixin.properties",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
     "config/openloader/data/warpledge-gto",

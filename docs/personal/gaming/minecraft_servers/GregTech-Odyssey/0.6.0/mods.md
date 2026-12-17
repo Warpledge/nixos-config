@@ -64,6 +64,16 @@ every 1.20.1 Forge add-on on Modrinth, 2026-11-20):
 | `Touhou-Little-Maid-Sophisticated-1.3.0.jar` | Maid Sophisticated | Maids wear Sophisticated Backpacks |
 | `tlmforae-1.2.jar` | TLM for AE2 | An AE2 autocraft task that keeps an item above a stock limit; the pack's ME Requester does the same from a block |
 
+**GTOMaid 0.1.1** (`gtomaid-0.1.1.jar`, [GitHub](https://github.com/krau/gtomaid)) was
+added to Dev 34 on 2026-12-17. It adds the Time Twist task (maids use GTO's Time Twister
+on working GT machines in their work area), lets maids spend Botania mana for tool
+durability and attack Botania and ExtraBotany Gaia guardians, and makes a maid holding a
+mana item immune to magic and player damage. Its release targets GTO 0.5.5beta and Forge
+47.4.10; on Dev 34 both Botania mixins apply and `gtomaid:time_twist` appears in the maid
+task list (staging trial, 2026-12-17). Cold-start and task registration passed; live
+machine acceleration was not tested. Its defaults (`config/gtomaid.toml`,
+`config/gtomaid-mixin.properties`) keep all features on, and `gto carry` copies both.
+
 **Maid Spell is on 1.8.2** (`touhou_little_maid_spell-1.8.2-forge+mc1.20.1-all.jar`,
 Modrinth). The 1.9.3.2 bootstrap jar picked for the remake has a ModLauncher service,
 which `gto_native` refuses ([below](#maid-addons-and-youkais-homecoming-2026-11-12)), and
@@ -643,6 +653,12 @@ Since 2026-11-20 the list is Tom's Simple Storage, Touhou Little Maid, Maid Stor
 Manager, Maidsoul Kitchen, TrashSlot, and the new Maid Storage Manager Extension
 (`BusinessLicenseJeiPlugin`) and TLM for AE2 (`TlmforaeJeiPlugin`) JEI plugins; Create,
 Supplementaries, Cataclysm and the Reliable plugins went with their mods.
+
+On Dev 34 (2026-12-17) the pack drops JEI, so `config/gtocore.yaml` enables only
+Touhou Little Maid's `MaidEmiPlugin`, Maid Storage Manager's `Plugin` and Maidsoul
+Kitchen's `MaidEmiPlugin`. Maid Storage Manager Extension's and TLM for AE2's JEI
+plugins are skipped, and TLM for AE2's AE2 task still registers without recipe transfer
+support. All three EMI plugins loaded and EMI reloaded in 11.7 s in the staging trial.
 
 GTO loads only its own list of EMI and JEI plugins
 ([internals/mixins.md](./internals/mixins.md#emi-and-jei)), so 13 of the added mods'
