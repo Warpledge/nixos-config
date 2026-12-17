@@ -100,7 +100,7 @@ Added 2026-12-11.
 - Controls (2026-12-15): change the default "Plan the hovered item" keybind from O
   to C; drop Tab view switching and never consume Tab in the drawer, so Tab closes
   the screen when it is the inventory key. View icons still switch Tree/Overview.
-- Phase 3 storage (2026-12-16): AE2 crafting terminal and Crafting Station side-container menu adapters (semantic result/grid slots, network stock), pulling tools/ingredients, stashing outputs/leftovers/fetched tools and making room with `stashInStorage` default true. Artisan Table investigated and deferred (custom 2 material + 2 tool slots, 6x6 pattern screen, display-only EMI recipe). Minimal world Crafting Station test passed; AE2 terminal needs a powered network TFG test.
+- Phase 3 storage (2026-12-16): AE2 crafting terminal and Crafting Station side-container menu adapters (semantic result/grid slots, network stock), pulling tools/ingredients, stashing outputs/leftovers/fetched tools and making room with `stashInStorage` default true. Artisan Table investigated and deferred (custom 2 material + 2 tool slots, 6x6 pattern screen, display-only EMI recipe). Minimal world Crafting Station test passed; TFG AE2 terminal test passed with native `CRAFT_ITEM` packet (vanilla result click does nothing), crafting Bronze Rod ×1 and ×3 from ME network stock/tool and returning grid placeholders/tool to the network.
 - 1.20.1 Forge drawer controls (2026-12-15, round 16): picks
   `Q1A Q2A Q3A Q4A | extras: tray, craftspare, tieroffer, savedtag`. A strip above the
   tools row holds the Save materials leaf and tier chips (Steam to IV), the saved-summary
