@@ -98,7 +98,10 @@ check keeps more reasoning than the others without inheriting the parent's `max`
 shared `screen_mcp.py` server as direct tools (`protocol = "legacy"`, `codemode = false`)
 behind `ai.mcp.screen`, default off in the template: `shot`, `act`, `wait` and `burst`,
 returning PNG images for GUI testing on Niri/Wayland. It uses `grim`, `ydotool` and
-`tesseract` from `screen-mcp.nix`; `act` takes an optional `window` title guard.
+`tesseract` from `screen-mcp.nix`. Captures default to the main output at logical `0,0`
+(`SCREEN_MCP_OUTPUT` overrides it; `output="all"` captures every monitor). `act` and
+`burst` take `window` as a title substring and focus the matching Niri window first when
+another window has focus, refusing if none or several match.
 `settings.references.nixos-config` exposes
 `machine.flakePath` as a reference from other projects. The zsh completion is built from
 `opencode --completions zsh` and loaded after Carapace so it replaces Carapace's spec.

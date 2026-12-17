@@ -2,7 +2,8 @@
 """Local MCP server for desktop screen feedback on Niri/Wayland.
 
 Returns screenshots as MCP image content and sends mouse/keyboard input through
-ydotool, so an action and its resulting screen arrive in one tool result.
+ydotool, so an action and its resulting screen arrive in one tool result. Captures
+default to the main Niri output; window-targeted actions focus the matching window.
 """
 import base64
 import json
@@ -19,21 +20,26 @@ OUT_DIR = Path("/tmp/opencode/screen-mcp")
 LOG_DIR = Path("/tmp/opencode")
 SOCK = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / ".ydotool_socket"
 DEFAULT_OUTPUT = os.environ.get("SCREEN_MCP_OUTPUT") or None
+_MAIN_OUTPUT = None
 SEQ = 0
 TOOLS = [
     {
         "name": "shot",
         "description": (
-            "Capture the desktop (or a region/output of it) and return the PNG image directly. "
-            "Region is a grim crop like '0,0 800x900'; output is a Niri output name like DP-2 "
-            "(defaults to SCREEN_MCP_OUTPUT then the full layout). Prefer a small crop of the "
-            "area you care about: it is much faster and cheaper."
+            "Capture the main monitor (or a region/output of it) and return the PNG image "
+            "directly. Region is a grim crop like '0,0 800x900'; output is a Niri output "
+            "name like DP-2, or 'all' for every monitor (defaults to SCREEN_MCP_OUTPUT, "
+            "then the main output at logical 0,0). Prefer a small crop of the area you care "
+            "about: it is much faster and cheaper."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "region": {"type": "string", "description": "grim region 'x,y WxH'"},
-                "output": {"type": "string", "description": "grim output name, e.g. DP-2"},
+                "output": {
+                    "type": "string",
+                    "description": "Niri output name like DP-2, or 'all' for full layout",
+                },
             },
             "additionalProperties": False,
         },
@@ -44,8 +50,9 @@ TOOLS = [
             "Send one input action to the focused window, optionally wait for a screen change, "
             "then return the resulting screenshot. Actions: click (moves pointer to x,y), "
             "rawclick (current pointer), move, key (evdev code: 1 Esc, 28 Enter), type (text "
-            "entry). Pass window to refuse unless the focused Niri window title contains it; "
-            "only send input when the user says the desktop is free. wait_change=true blocks "
+            "entry). Pass window as a title substring to target: if another window has focus, "
+            "the matching Niri window is focused first; refuses if none or several match. "
+            "Only send input when the user says the desktop is free. wait_change=true blocks "
             "until the crop changes instead of sleeping. Reports the focused window title."
         ),
         "inputSchema": {
@@ -57,14 +64,20 @@ TOOLS = [
                 "button": {"type": "string", "enum": ["left", "right", "middle"], "default": "left"},
                 "key": {"type": "integer", "description": "Linux evdev key code, e.g. 28 Enter"},
                 "text": {"type": "string"},
-                "window": {"type": "string", "description": "required substring of focused title"},
+                "window": {
+                    "type": "string",
+                    "description": "title substring of target window; focuses it if another window has focus",
+                },
                 "wait_ms": {"type": "integer", "minimum": 0, "default": 250},
                 "wait_change": {"type": "boolean", "default": False},
                 "timeout_ms": {"type": "integer", "minimum": 100, "maximum": 30000, "default": 3000},
                 "interval_ms": {"type": "integer", "minimum": 30, "maximum": 5000, "default": 80},
                 "settle_ms": {"type": "integer", "minimum": 0, "maximum": 3000, "default": 100},
                 "region": {"type": "string", "description": "crop for the returned screenshot / wait_change"},
-                "output": {"type": "string"},
+                "output": {
+                    "type": "string",
+                    "description": "Niri output name or 'all'; defaults to main monitor",
+                },
                 "capture": {"type": "boolean", "default": True},
             },
             "required": ["action"],
@@ -75,9 +88,9 @@ TOOLS = [
         "name": "wait",
         "description": (
             "Wait locally without model turns until a screen condition is met. mode=text polls "
-            "tesseract OCR in region/output for regex pattern and returns matched lines plus the "
-            "final image; mode=change waits until pixels differ from now and returns the changed "
-            "image."
+            "tesseract OCR in region/output (defaults to the main monitor) for regex pattern and "
+            "returns matched lines plus the final image; mode=change waits until pixels differ "
+            "from now and returns the changed image."
         ),
         "inputSchema": {
             "type": "object",
@@ -85,7 +98,10 @@ TOOLS = [
                 "mode": {"type": "string", "enum": ["text", "change"]},
                 "pattern": {"type": "string", "description": "regex for text mode"},
                 "region": {"type": "string", "description": "grim region 'x,y WxH'"},
-                "output": {"type": "string"},
+                "output": {
+                    "type": "string",
+                    "description": "Niri output name or 'all'; defaults to main monitor",
+                },
                 "timeout_s": {"type": "number", "minimum": 0.1, "maximum": 120, "default": 10},
                 "interval_ms": {"type": "integer", "minimum": 30, "maximum": 5000, "default": 250},
                 "settle_ms": {"type": "integer", "minimum": 0, "maximum": 3000, "default": 100},
@@ -98,8 +114,9 @@ TOOLS = [
         "name": "burst",
         "description": (
             "Capture several frames spaced over time in one tool result, optionally first doing "
-            "one act action. Good for transitions and animations. Pass a small region to keep "
-            "all frames small; count is capped at 8."
+            "one act action. Pass window as a title substring to target: if another window has "
+            "focus, the matching Niri window is focused first. Pass a small region to keep all "
+            "frames small; count is capped at 8."
         ),
         "inputSchema": {
             "type": "object",
@@ -107,7 +124,10 @@ TOOLS = [
                 "count": {"type": "integer", "minimum": 1, "maximum": 8, "default": 4},
                 "interval_ms": {"type": "integer", "minimum": 30, "maximum": 5000, "default": 150},
                 "region": {"type": "string"},
-                "output": {"type": "string"},
+                "output": {
+                    "type": "string",
+                    "description": "Niri output name or 'all'; defaults to main monitor",
+                },
                 "wait_ms": {"type": "integer", "minimum": 0, "default": 0},
                 "action": {"type": "string", "enum": ["click", "rawclick", "move", "key", "type"]},
                 "x": {"type": "integer"},
@@ -115,7 +135,10 @@ TOOLS = [
                 "button": {"type": "string", "enum": ["left", "right", "middle"], "default": "left"},
                 "key": {"type": "integer"},
                 "text": {"type": "string"},
-                "window": {"type": "string"},
+                "window": {
+                    "type": "string",
+                    "description": "title substring of target window; focuses it if another window has focus",
+                },
             },
             "additionalProperties": False,
         },
@@ -168,9 +191,72 @@ def out_path(tag="shot"):
     return OUT_DIR / f"{tag}-{time.time_ns()}-{SEQ}.png"
 
 
+def niri_json(*args):
+    niri = shutil.which("niri")
+    if not niri:
+        return None
+    try:
+        res = subprocess.run(
+            [niri, "msg", "--json", *args], capture_output=True, text=True, timeout=5
+        )
+        if res.returncode != 0 or not res.stdout.strip():
+            return None
+        return json.loads(res.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+        return None
+
+
+def niri_windows():
+    data = niri_json("windows")
+    return data if isinstance(data, list) else []
+
+
+def output_position(info):
+    pos = info.get("logical") or info.get("logical_position") or {}
+    if isinstance(pos, dict):
+        return pos.get("x", 0), pos.get("y", 0)
+    if isinstance(pos, (list, tuple)) and len(pos) >= 2:
+        return pos[0], pos[1]
+    return 0, 0
+
+
+def main_output():
+    global _MAIN_OUTPUT
+    if _MAIN_OUTPUT:
+        return _MAIN_OUTPUT
+    outputs = niri_json("outputs")
+    if not isinstance(outputs, dict) or not outputs:
+        return None
+    names = sorted(outputs)
+    for name in names:
+        x, y = output_position(outputs[name])
+        if x == 0 and y == 0:
+            _MAIN_OUTPUT = name
+            return name
+    _MAIN_OUTPUT = min(
+        names,
+        key=lambda n: (output_position(outputs[n])[1], output_position(outputs[n])[0]),
+    )
+    return _MAIN_OUTPUT
+
+
+def resolve_output(output=None):
+    pick = output if output is not None else DEFAULT_OUTPUT
+    if pick:
+        return None if pick.lower() == "all" else pick
+    return main_output()
+
+
+def capture_label(region=None, output=None):
+    if region:
+        return region
+    out = resolve_output(output)
+    return f"output {out}" if out else "full layout"
+
+
 def capture(region=None, output=None, path=None, scale=None):
     dest = path or out_path()
-    out = output or DEFAULT_OUTPUT
+    out = resolve_output(output)
     cmd = [grim_path()]
     if scale:
         cmd += ["-s", str(scale)]
@@ -195,17 +281,8 @@ def text_block(text):
 
 
 def focused_window():
-    niri = shutil.which("niri")
-    if not niri:
-        return None
-    try:
-        res = subprocess.run([niri, "msg", "--json", "focused-window"], capture_output=True, text=True, timeout=5)
-        if res.returncode != 0 or not res.stdout.strip():
-            return None
-        data = json.loads(res.stdout)
-        return data if isinstance(data, dict) else None
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
-        return None
+    data = niri_json("focused-window")
+    return data if isinstance(data, dict) else None
 
 
 def window_text(win):
@@ -216,12 +293,61 @@ def window_text(win):
     return f'focused window: "{title}" ({app})'
 
 
-def check_window(win, expected):
+def ensure_window(expected):
+    win = focused_window()
     if not expected:
-        return
-    title = (win or {}).get("title") or ""
-    if expected.lower() not in title.lower():
-        raise ToolError(f'focused window "{title}" does not match "{expected}"; refusing input')
+        return win, False
+    matches = [
+        w for w in niri_windows()
+        if expected.lower() in (w.get("title") or "").lower()
+    ]
+    if not matches:
+        raise ToolError(
+            f'no window title matches "{expected}"; {window_text(win)}; refusing input'
+        )
+    if len(matches) > 1:
+        # Floating windows include the side rail and chat panels whose titles can
+        # contain the project name; prefer the single tiled match when there is one.
+        tiled = [w for w in matches if not w.get("is_floating")]
+        win_id = (win or {}).get("id")
+        focused_match = [w for w in matches if w.get("id") == win_id]
+        if len(tiled) == 1:
+            matches = tiled
+        elif focused_match:
+            matches = focused_match
+        else:
+            titles = ", ".join(
+                f'"{w.get("title") or "(untitled)"}"' for w in matches[:5]
+            )
+            raise ToolError(
+                f'window "{expected}" matches several windows: {titles}; refusing input'
+            )
+    target = matches[0]
+    if win and win.get("id") == target.get("id"):
+        return win, False
+    niri = shutil.which("niri")
+    if not niri:
+        raise ToolError(
+            f'focused window does not match "{expected}" and niri is unavailable'
+        )
+    res = subprocess.run(
+        [niri, "msg", "action", "focus-window", "--id", str(target.get("id"))],
+        capture_output=True, text=True, timeout=5,
+    )
+    if res.returncode != 0:
+        raise ToolError(
+            f"niri focus-window failed: {res.stderr.strip() or res.stdout.strip()}"
+        )
+    deadline = time.monotonic() + 1.5
+    while time.monotonic() < deadline:
+        win = focused_window()
+        if win and win.get("id") == target.get("id"):
+            return win, True
+        time.sleep(0.05)
+    raise ToolError(
+        f'could not focus window "{expected}"; {window_text(focused_window())}; '
+        "refusing input"
+    )
 
 
 def ensure_daemon():
@@ -332,13 +458,13 @@ def wait_for_change(region, output, baseline_path, timeout_ms, interval_ms, sett
 def tool_shot(args):
     region = args.get("region") or None
     output = args.get("output") or None
+    label = capture_label(region, output)
     path = capture(region, output)
     win = focused_window()
     size = path.stat().st_size
-    what = region or output or DEFAULT_OUTPUT or "full layout"
     return {
         "content": [
-            text_block(f"Captured {what} ({size} bytes): {path}\n{window_text(win)}"),
+            text_block(f"Captured {label} ({size} bytes): {path}\n{window_text(win)}"),
             image_block(path),
         ]
     }
@@ -346,8 +472,7 @@ def tool_shot(args):
 
 def tool_act(args):
     t0 = time.monotonic()
-    win = focused_window()
-    check_window(win, args.get("window"))
+    win, focused = ensure_window(args.get("window"))
     action = args.get("action")
     region = args.get("region") or None
     output = args.get("output") or None
@@ -366,8 +491,12 @@ def tool_act(args):
         frame = capture(region, output) if capture_after else None
     elapsed = (time.monotonic() - t0) * 1000
     head = f"{action_summary(action, args)}: {elapsed:.0f} ms\n{window_text(win)}"
+    if focused:
+        head += "\nfocused matching window"
     if wait_change and capture_after:
         head += f"\nchanged={changed}"
+    if capture_after:
+        head += f"\ncapture: {capture_label(region, output)}"
     blocks = [text_block(head)]
     if frame:
         blocks.append(image_block(frame))
@@ -430,7 +559,7 @@ def tool_wait_change(args, t0):
     )
     elapsed = (time.monotonic() - t0) * 1000
     note = "changed" if changed else "timed out"
-    what = region or output or DEFAULT_OUTPUT or "full layout"
+    what = capture_label(region, output)
     return {
         "content": [
             text_block(f"screen {note} in {elapsed:.0f} ms ({what})"),
@@ -452,12 +581,9 @@ def tool_wait(args):
 def tool_burst(args):
     t0 = time.monotonic()
     action = args.get("action")
-    win = focused_window()
+    win, focused = ensure_window(args.get("window"))
     if action:
-        check_window(win, args.get("window"))
         do_action(action, args)
-    else:
-        check_window(win, args.get("window"))
     region = args.get("region") or None
     output = args.get("output") or None
     pre_wait = int(args.get("wait_ms", 0))
@@ -465,7 +591,10 @@ def tool_burst(args):
         time.sleep(pre_wait / 1000.0)
     count = max(1, min(8, int(args.get("count", 4))))
     interval_ms = max(30, int(args.get("interval_ms", 150)))
-    blocks = [text_block(window_text(win))] if win else []
+    head = window_text(win) if win else ""
+    if focused:
+        head += ("\n" if head else "") + "focused matching window"
+    blocks = [text_block(head)] if head else []
     start = time.monotonic()
     for i in range(count):
         target = start + i * interval_ms / 1000.0
@@ -511,9 +640,10 @@ def handle_message(msg):
                 "serverInfo": {"name": "screen", "version": "1.0.0"},
                 "instructions": (
                     "Desktop screen tools for Niri/Wayland. Tools return PNG images directly. "
-                    "Prefer small region crops and pass output for a named display. act sends "
-                    "real mouse/keyboard input to the focused window; pass window to guard the "
-                    "expected title and only act when the user says the desktop is free."
+                    "Captures default to the main output at logical 0,0; pass output='all' for "
+                    "every monitor. Prefer small region crops. act sends real mouse/keyboard "
+                    "input; pass window as a title substring to focus and target a matching "
+                    "window, and only act when the user says the desktop is free."
                 ),
             },
         }
