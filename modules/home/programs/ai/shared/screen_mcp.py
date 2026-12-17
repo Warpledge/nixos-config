@@ -386,10 +386,8 @@ def button_code(button):
 
 
 def move_to(x, y):
-    for _ in range(10):
-        ydo(["mousemove", "--", "-1000", "-1000"])
-    time.sleep(0.15)
-    ydo(["mousemove", "--", str(x), str(y)])
+    ydo(["mousemove", "-a", "--", str(x), str(y)])
+    time.sleep(0.05)
 
 
 def do_action(action, args):
