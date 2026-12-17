@@ -50,17 +50,18 @@ indicator types, 10,986 GTO crystal ore blocks, rubber trees in 397 chunks, oil 
 chunks, `terraintool` vegetation in 858 chunks, and 62 structure starts from vanilla and
 modded sets. Vanilla ore blocks in full chunks were only inside Dungeons Arise and deep
 crypt structures; SRTG's pre-decoration ore blobs are stripped. GTO's chunk stall
-watchdog logged 16 s at tick 0, before Distant Horizons request threads logged at
-15:43:40, and 11 s at tick 1, 6 s after join while they were active. DH was tested at
-4096, 1024, 512 and 256-chunk render radii (`lodChunkRenderDistanceRadius`); 1024
-chunks (16,384 blocks) showed neighbouring landmasses, while 256 (4,096 blocks) did
-not. `config/DistantHorizons.toml` kept 4096 for `maxGenerationRequestDistance` and
-`maxSyncOnLoadRequestDistance` through those runs.
-In the 4096 run, DH's `data` folder reached 559 MB (`DistantHorizons.sqlite` plus WAL),
-GTO Core's LeakMonitor logged heap warnings (about 6.9 GB of 12 GB after GC), and
+watchdog logged 16 s at tick 0 in `logs/latest.log` (before Distant Horizons
+request threads logged at 15:43:40) and 11 s at tick 1, 6 s after join while they
+were active. DH was tested at 4096, 1024, 512 and 256-chunk render radii
+(`lodChunkRenderDistanceRadius`); the staging views showed neighbouring landmasses
+at 1024 chunks (16,384 blocks) and none at 256 (4,096 blocks).
+`config/DistantHorizons.toml` kept 4096 for `maxGenerationRequestDistance` and
+`maxSyncOnLoadRequestDistance` through those runs. In the 4096 run, DH's `data`
+folder reached 559 MB (`DistantHorizons.sqlite` plus WAL), GTO Core's LeakMonitor
+logged heap warnings (about 6.9 GB of 12 GB after GC in `logs/latest.log`), and
 AllTheLeaks listed 9,788 retained `LevelChunk`s at 90% memory. Dungeons Arise
-`mechanical_nest` logged its template warnings (empty pool, hanging entities and sculk
-sensors) during that load.
+`mechanical_nest` logged its template warnings (empty pool, hanging entities and
+sculk sensors) during that load.
 
 ## Dev 33 remake (2026-11-20)
 
