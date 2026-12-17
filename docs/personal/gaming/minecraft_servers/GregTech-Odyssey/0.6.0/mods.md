@@ -21,6 +21,29 @@ EMI's repair-recipe message count reaching seven; the Youkai kettle mixin warnin
 load warnings match Dev 33. `SRTG-Test1` on Dev 34 was not touched, and new-world
 worldgen was not tested.
 
+**Mod updates (2026-12-17).** Thirteen overlay jars were updated: AmbientSounds 6.4.0,
+CreativeCore 2.12.43, Chroma Patch 1.1.0, Drip Sounds 0.6.4, Entity Model Features
+3.3.16, Entity Texture Features 7.2.10, Fusion 1.3.17, Maid Builder 1.3.0, Resourcify
+1.8.8, Shoulder Surfing Reloaded 5.4.0, Spice of Life: Maid 1.1.1, Touhou Little Maid:
+Sophisticated 1.3.1 and YUNG's Better Caves 2.0.10. Sophisticated Building 5.1.2 was
+replaced by Effortless Building Expanded 7.1.0, which changed its mod id and migrates
+worlds and configs on load. Youkai's Homecoming stays at 2.7.2: 2.7.3 removes
+`CardHolder`, which Maid Spell 1.8.2 reflects on server start, crashing the world load.
+
+**Terralith removed from Dev 34.** Terralith's `data/minecraft/dimension/overworld.json`
+and overworld noise settings override the overworld even when the SRTG world type is
+selected, so a new world saved as a Terralith `minecraft:noise` world with 1,705 biomes
+and no `terraintool/world.json`. It is in `overlay.json`'s `removed` list; Dev 33 keeps
+its jar. Existing Terralith worlds in Dev 34, including `SRTG-Test1`, still need
+Terralith to open cleanly.
+
+**YUNG's ores.** `config/bettermineshafts-forge-1_20.toml` keeps `Enable Ore Deposits`
+false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corners` to
+false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
+features. The updated staging instance loaded 237 mods in a fresh world without a crash;
+that world was Terralith's because of the override above, so the SRTG fresh-world check
+is still to run after its removal.
+
 ## Dev 33 remake (2026-11-20)
 
 `GregTech.Odyssey-0.6.0-dev33` (Forge 47.4.29, 148 CurseForge files) was rebuilt by

@@ -15,7 +15,7 @@
       "added": "2026-11-07"
     },
     {
-      "jar": "Resourcify (1.20.1-forge)-1.8.7.jar",
+      "jar": "Resourcify (1.20.1-forge)-1.8.8.jar",
       "modId": "resourcify",
       "name": "Resourcify",
       "source": "https://modrinth.com/mod/resourcify",
@@ -64,14 +64,14 @@
       "added": "2026-11-07"
     },
     {
-      "jar": "entity_model_features-3.3.12-1.20.1-forge.jar",
+      "jar": "entity_model_features-3.3.16-1.20.1-forge.jar",
       "modId": "entity_model_features",
       "name": "Entity Model Features",
       "source": "https://modrinth.com/mod/entity-model-features",
       "added": "2026-11-07"
     },
     {
-      "jar": "entity_texture_features-7.2.7-1.20.1-forge.jar",
+      "jar": "entity_texture_features-7.2.10-1.20.1-forge.jar",
       "modId": "entity_texture_features",
       "name": "Entity Texture Features",
       "source": "https://modrinth.com/mod/entitytexturefeatures",
@@ -132,13 +132,6 @@
       "name": "Simply Tooltips",
       "source": "https://modrinth.com/mod/simply-tooltips",
       "added": "2026-11-07"
-    },
-    {
-      "jar": "Terralith_1.20.x_v2.5.4.jar",
-      "modId": "terralith",
-      "name": "Terralith",
-      "source": "https://modrinth.com/mod/terralith",
-      "added": "2026-11-08"
     },
     {
       "jar": "YungsApi-1.20-Forge-4.0.6.jar",
@@ -267,7 +260,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "solmaid-1.0.1.jar",
+      "jar": "solmaid-1.1.1-1.20.1.jar",
       "modId": "solmaid",
       "name": "Spice of Life: Maid",
       "source": "https://modrinth.com/mod/spice-of-life-maid",
@@ -302,14 +295,14 @@
       "added": "2026-11-08"
     },
     {
-      "jar": "ShoulderSurfing-Forge-1.20.1-5.3.1.jar",
+      "jar": "ShoulderSurfing-Forge-1.20.1-5.4.0.jar",
       "modId": "shouldersurfing",
       "name": "Shoulder Surfing Reloaded",
       "source": "https://modrinth.com/mod/shoulder-surfing-reloaded",
       "added": "2026-11-10"
     },
     {
-      "jar": "chromapatch-1.0.3-forge1201-1.20.1.jar",
+      "jar": "chromapatch-1.1.0-forge1201-1.20.1.jar",
       "modId": "chromapatch",
       "name": "Chroma Patch",
       "source": "https://github.com/Summxx/ChromaPatch/releases",
@@ -323,21 +316,21 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "AmbientSounds_FORGE_v6.3.11_mc1.20.1.jar",
+      "jar": "AmbientSounds_FORGE_v6.4.0_mc1.20.1.jar",
       "modId": "ambientsounds",
       "name": "AmbientSounds",
       "source": "https://modrinth.com/mod/ambientsounds",
       "added": "2026-11-20"
     },
     {
-      "jar": "CreativeCore_FORGE_v2.12.42_mc1.20.1.jar",
+      "jar": "CreativeCore_FORGE_v2.12.43_mc1.20.1.jar",
       "modId": "creativecore",
       "name": "CreativeCore",
       "source": "https://www.curseforge.com/minecraft/mc-mods/creativecore",
       "added": "2026-11-20"
     },
     {
-      "jar": "Drip Sounds-0.6.3+1.20.1-Forge.jar",
+      "jar": "Drip-Sounds-0.6.4-1.20.1-Forge.jar",
       "modId": "waterdripsound",
       "name": "Drip Sounds",
       "source": "https://www.curseforge.com/minecraft/mc-mods/dripsounds",
@@ -372,7 +365,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "Touhou-Little-Maid-Sophisticated-1.3.0.jar",
+      "jar": "Touhou-Little-Maid-Sophisticated-1.20.1-1.3.1.jar",
       "modId": "maid_sophisticated",
       "name": "车万女仆：这很精妙",
       "source": "https://www.curseforge.com/minecraft/mc-mods/touhou-little-maid-sophisticated",
@@ -386,7 +379,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "YungsBetterCaves-1.20.1-Forge-2.0.7.jar",
+      "jar": "YUNGs-Better-Caves-Forge-1.20.1-2.0.10.jar",
       "modId": "bettercaves",
       "name": "YUNG's Better Caves",
       "source": "https://www.curseforge.com/minecraft/mc-mods/yungs-better-caves",
@@ -421,7 +414,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "fusion-1.3.16-forge-mc1.20.1.jar",
+      "jar": "fusion-1.3.17-forge-mc1.20.1.jar",
       "modId": "fusion",
       "name": "Fusion",
       "source": "https://www.curseforge.com/minecraft/mc-mods/fusion-connected-textures",
@@ -435,17 +428,17 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "maidbuilder-release_1.2.0_forge1.20.1.jar",
+      "jar": "maidbuilder-release_1.3.0_forge1.20.1.jar",
       "modId": "maidbuilder",
       "name": "Maid Builder",
       "source": "https://www.curseforge.com/minecraft/mc-mods/maid-builder",
       "added": "2026-11-20"
     },
     {
-      "jar": "sophisticatedbuilding-forge-1.20.1-5.1.2.jar",
-      "modId": "sophisticatedbuilding",
-      "name": "Sophisticated Building",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-sophisticated",
+      "jar": "effortlessbuildingexpanded-forge-1.20.1-7.1.0.jar",
+      "modId": "effortlessbuildingexpanded",
+      "name": "Effortless Building Expanded",
+      "source": "https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-expanded",
       "added": "2026-11-20"
     },
     {
@@ -893,11 +886,18 @@
       "name": "MoreMoreLang",
       "reason": "Pack mod, disabled in the Dev 33 remake",
       "removed": "2026-11-20"
+    },
+    {
+      "modId": "terralith",
+      "name": "Terralith",
+      "reason": "Overrides the overworld dimension and noise settings; SRTG worlds need it off",
+      "removed": "2026-12-17"
     }
   ],
   "carry": [
     "config/DistantHorizons.toml",
     "config/bettermineshafts-forge-1_20.toml",
+    "config/betterdungeons-forge-1_20.toml",
     "config/maid_storage_manager-common.toml",
     "config/maidsoulkitchen-common.toml",
     "config/touhou_little_maid-common.toml",
