@@ -99,13 +99,6 @@
       "added": "2026-11-07"
     },
     {
-      "jar": "trashslot-forge-1.20.1-15.1.5.jar",
-      "modId": "trashslot",
-      "name": "TrashSlot",
-      "source": "https://modrinth.com/mod/trashslot",
-      "added": "2026-11-07"
-    },
-    {
       "jar": "toms_storage-1.20-1.7.1.jar",
       "modId": "toms_storage",
       "name": "Tom's Simple Storage",
@@ -477,13 +470,6 @@
       "added": "2026-12-17"
     },
     {
-      "jar": "trashslotblacklist-forge-1.20.1-1.1.0.jar",
-      "modId": "trashslotblacklist",
-      "name": "Trashslotblacklist",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/trashslot-blacklist-addon",
-      "added": "2026-11-20"
-    },
-    {
       "jar": "moreoverlays-1.22.7-mc1.20.2.jar",
       "modId": "moreoverlays",
       "name": "More Overlays Updated",
@@ -531,6 +517,20 @@
       "name": "Iceberg",
       "source": "https://modrinth.com/mod/iceberg",
       "added": "2026-11-20"
+    },
+    {
+      "jar": "omnicrafter-1.20.1-0.1.0.jar",
+      "modId": "omnicrafter",
+      "name": "Omni Crafter",
+      "source": "own build: ~/Projects/omnicrafter-1201 (1.20.1-forge)",
+      "added": "2026-12-17"
+    },
+    {
+      "jar": "omniutilities-1.20.1-0.1.0.jar",
+      "modId": "omniutilities",
+      "name": "Omni Utilities",
+      "source": "own build: ~/Projects/omniutilities-modern",
+      "added": "2026-12-17"
     }
   ],
   "removed": [
@@ -893,6 +893,18 @@
       "name": "MoreMoreLang",
       "reason": "Pack mod, disabled in the Dev 33 remake",
       "removed": "2026-11-20"
+    },
+    {
+      "modId": "trashslot",
+      "name": "TrashSlot",
+      "reason": "Replaced by Omni Utilities trash slot",
+      "removed": "2026-12-17"
+    },
+    {
+      "modId": "trashslotblacklist",
+      "name": "Trashslotblacklist",
+      "reason": "Depends on TrashSlot; removed with it",
+      "removed": "2026-12-17"
     }
   ],
   "carry": [
@@ -905,6 +917,8 @@
     "config/touhou_little_maid/sites/llm.json",
     "config/gtomaid.toml",
     "config/gtomaid-mixin.properties",
+    "config/omniutilities-client.toml",
+    "config/omnicrafter-client.toml",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
     "config/openloader/data/warpledge-gto",
@@ -945,6 +959,7 @@
     "keep_stepping",
     "moreoverlays",
     "ok_zoomer",
+    "omnicrafter",
     "presencefootsteps",
     "resourcify",
     "shouldersurfing",

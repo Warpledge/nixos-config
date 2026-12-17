@@ -41,6 +41,16 @@ false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corn
 false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
 features.
 
+**Omni Crafter and Omni Utilities (2026-12-17).** `omnicrafter-1.20.1-0.1.0.jar`
+and `omniutilities-1.20.1-0.1.0.jar` are the 1.20.1 Forge builds from
+`~/Projects/omnicrafter-1201` and `~/Projects/omniutilities-modern`. Omni Utilities
+adds the inventory trash slot and replaces TrashSlot and Trashslotblacklist, which are
+off. Omni Crafter's Save materials code was patched to read GTO's GTCEu 26.12.5
+`GTRecipeDefinition.RECIPES`; staging logged `Save materials: 3355 machine recipes for
+1813 GT parts read in 286 ms` and completed iron-hammer crafting runs before both jars
+were copied to Dev 34. `omnicrafter` is client-only; both client configs are in
+`overlay.json`'s carry list.
+
 ## Dev 33 remake (2026-11-20)
 
 `GregTech.Odyssey-0.6.0-dev33` (Forge 47.4.29, 148 CurseForge files) was rebuilt by
