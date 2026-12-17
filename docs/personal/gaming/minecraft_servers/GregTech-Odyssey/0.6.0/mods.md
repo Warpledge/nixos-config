@@ -5,6 +5,22 @@ The jars added by hand, on top of the pack. Descriptions come from each jar's
 [Dev 33 remake](#dev-33-remake-2026-11-20) says what was dropped and added when the pack
 was rebuilt on dev33, and each older section names its jars that went.
 
+## Dev 34 overlay carry (2026-12-17)
+
+Dev 34 received 51 of the Dev 33 overlay jars. Left out:
+`toms_storage`, `Toms-Performant-Storage`, `moreoverlays` (Dev 34 has no JEI),
+`entityculling`, and `Highlighter` with its `Iceberg` library. The tuned
+`config/bettermineshafts-forge-1_20.toml` was copied, and Dev 34's Open Loader
+`warpledge-gto` pack, which had only the Maid Spell gates, got the 46 Simply Swords
+recipes from [warpledge-gto](../datapack/warpledge-gto/data/simplyswords/recipes).
+
+A staging trial loaded 237 mods and joined a copy of `SRTG-Test1` with no crash or new
+load failure. New log lines were AllTheLeaks failing to hook EMF's animation context,
+Delightful adding campfire recipes to Maid Storage Manager's duplicate-recipe log, and
+EMI's repair-recipe message count reaching seven; the Youkai kettle mixin warning and
+load warnings match Dev 33. `SRTG-Test1` on Dev 34 was not touched, and new-world
+worldgen was not tested.
+
 ## Dev 33 remake (2026-11-20)
 
 `GregTech.Odyssey-0.6.0-dev33` (Forge 47.4.29, 148 CurseForge files) was rebuilt by
