@@ -100,6 +100,7 @@ Added 2026-12-11.
 - Controls (2026-12-15): change the default "Plan the hovered item" keybind from O
   to C; drop Tab view switching and never consume Tab in the drawer, so Tab closes
   the screen when it is the inventory key. View icons still switch Tree/Overview.
+- Phase 3 storage (2026-12-16): AE2 crafting terminal and Crafting Station side-container menu adapters (semantic result/grid slots, network stock), pulling tools/ingredients, stashing outputs/leftovers/fetched tools and making room with `stashInStorage` default true. Artisan Table investigated and deferred (custom 2 material + 2 tool slots, 6x6 pattern screen, display-only EMI recipe). Minimal world Crafting Station test passed; AE2 terminal needs a powered network TFG test.
 - 1.20.1 Forge drawer controls (2026-12-15, round 16): picks
   `Q1A Q2A Q3A Q4A | extras: tray, craftspare, tieroffer, savedtag`. A strip above the
   tools row holds the Save materials leaf and tier chips (Steam to IV), the saved-summary
@@ -271,9 +272,11 @@ Added 2026-12-11.
        with an Auto chip to hand back to the planner. Picks are kept per item.
      - Extras: a line saying why the recipe was chosen, and a dot on parts picked by
        hand. The "only from inventory" switch was turned down.
-   - Still pending from earlier rounds: the planner's iron ingot/block cycle message.
+   - `DrawerTree.howText` explains a CYCLE step ("iron block ↔ iron ingot"); `TreeView` tooltips
+     include it for non-machine short parts, and `ChainPlannerTest.cycleStops` guards the reason.
 2. **Later:**
-   - AE2 terminal crafting and requests.
+   - AE2 terminal crafting and requests (autocrafting UI/actions).
+   - Artisan Table support was investigated in Phase 3 and deferred (custom pattern table, not a crafting grid).
    - GT-specific parts (`GtSaver`, multiblock counts).
    - A modern Omni Utilities port. Its source in `~/Projects/ezminer-balanced` was about
      96k lines on 2026-12-11, with 30 files tied to GregTech. The user wants it
