@@ -120,6 +120,16 @@ Added 2026-12-11.
   pattern), then shift-clicks the result and cleans up; verified in TFG for ×1/×2 prints, a
   casting mold and the ×4 recipe (tools kept/worn, stop cleanup, no errors). Jar
   `e16bcc693af1c0aa3da256e6ac116efbd99ac00fa5398d51fe446cff825b35c5`.
+- TFC/TFG knapping (2026-12-17): `tfc:knapping` recipes from the client recipe manager
+  (including TFG KubeJS additions and custom `tfg:*` types) are read through guarded
+  reflection (`emi/Knapping`, `emi/ScreenButtons`) as one-slot grids with a 5x5 pattern
+  bitmask. The drawer hooks `KnappingScreen`; planner gating allows only recipes matching
+  the screen's knapping type and held stack (`mode=knapping`); `CraftRunner` sends TFC
+  `ScreenButtonPacket` presses for the off cells, takes one craft per opening and counts
+  clay/fire-clay results when TFC closes the screen after consuming the held stack. TFG
+  verified a stone axe head (loose granite ×2), unfired ingot mold ×2 (clay ×5) and flint
+  axe head (flint ×2); no errors. Jar
+  `a7c7525da7ab6bedb549998e90274a3124a10f97232edc50c4bcdec946a6c7ab`.
 
 ## Steps left
 
