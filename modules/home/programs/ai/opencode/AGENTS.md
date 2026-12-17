@@ -84,8 +84,11 @@ adds it. The terminal theme is still `modules/theme/matugen/opencode.json` rende
 and `dank16` values.
 
 `agents/` holds opencode's V2 copies of the four repo subagents; the Claude frontmatter
-versions live in `../claude/agents/`. Edit both when a shared prompt changes. `commands/`
-holds global slash commands for the skills and subagents (`commit`, `handoff`,
+versions live in `../claude/agents/`. Edit both when a shared prompt changes. The three
+mechanical agents (`build-triager`, `docs-drift-auditor`, `prose-reviewer`) pin
+`opencode-go/deepseek-v4.1-flash#low`; `public-repo-auditor` pins `#high` so the leak
+check keeps more reasoning than the others without inheriting the parent's `max`.
+`commands/` holds global slash commands for the skills and subagents (`commit`, `handoff`,
 `flake-update`, `review`, `drift`, `prose`); `global-instructions.md` is installed as
 `~/.config/opencode/AGENTS.md` and loaded before every project's `AGENTS.md`.
 `settings.policies` denies the read and edit tools on token and state paths

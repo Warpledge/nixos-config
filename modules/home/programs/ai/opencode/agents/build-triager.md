@@ -1,6 +1,7 @@
 ---
 description: Builds one host's system closure in this NixOS repo without activating it and reports only what failed - the derivation, the error class and which repo skill fixes it - so build logs stay out of the main conversation. Use when a nix build has failed with more log than is worth reading inline, including the flake-update skill's build step. A clean build never needs it, so run the build inline first.
 mode: subagent
+model: opencode-go/deepseek-v4.1-flash#low
 permissions:
   - action: edit
     resource: "*"
