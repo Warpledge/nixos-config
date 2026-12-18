@@ -11,7 +11,7 @@
   users = {
     warpledge = {
       gaming.retroshelf = false;
-      fileBrowsers.dolphin = true;
+      fileBrowsers.dolphin = false;
       wallpaper = "carousel";
       editors.vscodium = false;
       localAi.edit = null;
@@ -20,7 +20,7 @@
       media.moku = true;
       media.boorusama = true;
       defaultApps.fileManager = "duxFiles";
-      fileBrowsers.nautilus = false;
+      fileBrowsers.nautilus = true;
       fileBrowsers.yazi = false;
       claudeDesktop.enable = true;
       artcraft.photocraft = false;

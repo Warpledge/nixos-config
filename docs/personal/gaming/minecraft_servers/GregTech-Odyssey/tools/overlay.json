@@ -533,10 +533,17 @@
       "added": "2026-12-17"
     },
     {
-      "jar": "tectonic-forge-1.20.1-2.4.1.jar",
+      "jar": "tectonic-3.0.17-forge-1.20.1.jar",
       "modId": "tectonic",
       "name": "Tectonic",
       "source": "https://modrinth.com/mod/tectonic",
+      "added": "2026-12-17"
+    },
+    {
+      "jar": "lithostitched-forge-1.20.1-1.4.12.jar",
+      "modId": "lithostitched",
+      "name": "Lithostitched",
+      "source": "https://modrinth.com/mod/lithostitched",
       "added": "2026-12-17"
     }
   ],
@@ -634,12 +641,6 @@
     {
       "modId": "fastchunkgen",
       "name": "FastChunkGen",
-      "reason": "Worldgen speed-ups and Tectonic dropped in the Dev 33 remake",
-      "removed": "2026-11-20"
-    },
-    {
-      "modId": "lithostitched",
-      "name": "Lithostitched",
       "reason": "Worldgen speed-ups and Tectonic dropped in the Dev 33 remake",
       "removed": "2026-11-20"
     },

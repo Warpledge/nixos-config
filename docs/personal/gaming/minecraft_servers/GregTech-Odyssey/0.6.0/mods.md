@@ -41,15 +41,19 @@ false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corn
 false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
 features.
 
-**Tectonic 2.4.1 (2026-12-17).** `tectonic-forge-1.20.1-2.4.1.jar` is the latest v2
-Forge 1.20.1 build (no Lithostitched dependency; no v3 continents). Staging world
-`New Worlddfgghdf` loaded Terralith with 1,705 biomes; 560 full chunks had 131,441
-GTCEu ore blocks across 98 ore types, 18 indicator types (460 blocks), 9 vanilla iron
-ore blocks inside structures, and Terralith, Ad Astra, Dungeons Enhanced and other
-structure starts. There were no Tectonic mixin errors, far-chunk errors or GTO stall
-watchdog warnings, and main-menu to in-game took 22.6 s. `config/tectonic.json` keeps
-its defaults and is in `overlay.json`'s carry list; the jar and config are on Dev 34 and
-staging.
+**Tectonic 3.0.17 (2026-12-17).** `tectonic-3.0.17-forge-1.20.1.jar` and
+`lithostitched-forge-1.20.1-1.4.12.jar` are the latest Forge 1.20.1 builds, and both
+are in `overlay.json`'s mods list. `config/tectonic.json` was replaced with a GTO
+preset: `vertical_scale` 1.0 (stock 1.125), `ocean_offset` -0.6 (stock -0.8) and
+`continents_scale` 0.16 (stock 0.13). It keeps height -64..320, deep oceans, islands,
+rivers and default caves, with `ultrasmooth` off. Staging world `New Worldfgdhjgfj`
+loaded Terralith with 1,705 biomes; 644 full chunks had 98,634 GTCEu ore blocks across
+102 ore types, 16 indicator types (356 blocks), 82 vanilla ore blocks, and Terralith,
+Ad Astra, Dungeons Enhanced and other structure starts. No Tectonic or Lithostitched
+mixin errors and no far-chunk errors were logged. Main-menu to in-game took 31.6 s
+against 22.6 s for 2.4.1, with one GTO stall watchdog line at tick 0 during initial
+spawn generation and three Can't keep up warnings (138, 48 and 56 ticks behind) over
+the session. Both jars and the config are on Dev 34 and staging.
 
 **Omni Crafter and Omni Utilities (2026-12-17).** `omnicrafter-1.20.1-0.1.0.jar`
 and `omniutilities-1.20.1-0.1.0.jar` are the 1.20.1 Forge builds from
@@ -329,7 +333,7 @@ All of these are carried by `gto carry`, along with these configs:
 
 | File | Setting | Why |
 | --- | --- | --- |
-| `config/tectonic.json` | Tectonic 3.0.17's defaults (since 2026-11-12; checked against the jar's constants on 2026-11-13) | The Cosmic Frontiers-style tweaks first used here (`ultrasmooth`, height -128 to 544, fewer oceans, no islands) were dropped; terrain stays at vanilla height, so GT's ore layers sit where the pack expects |
+| `config/tectonic.json` | Tectonic 3.0.17's defaults in dev27; Dev 34 replaces it with a GTO preset (2026-12-17) | The Cosmic Frontiers-style tweaks first used here (`ultrasmooth`, height -128 to 544, fewer oceans, no islands) were dropped; terrain stays at vanilla height, so GT's ore layers sit where the pack expects. Dev 34's preset lowers `vertical_scale` to 1.0 and raises `ocean_offset` and `continents_scale` for closer land |
 | `config/terrablender.toml` | `overworld_region_size` 4 | Smaller biome-mod regions, so they swap more often |
 | `config/biomeswevegone/world_generation.json` | 51 of dev27's 54 BWG biomes on; off: crimson_tundra, eroded_borealis, pumpkin_valley. Allium Shrubland, Amaranth Grassland and Rainbow Beach came back on 2026-11-12 (giant alliums give the petal blocks GTO turns into purple, pink and white wool; red wool's rose petal blocks are on Forgotten Forest's Florus trees). Eroded Borealis, off by BWG's default, was tried the same day and turned off again. Region weights 8 to 2 | At 8, BWG's 3 regions outweighed the vanilla region (10, where Terralith's biomes live) and the world was mostly BWG. At 1, BWG showed up in about 1% of 3,510 visited chunks (2026-11-08) |
 | `config/bettermineshafts-forge-1_20.toml` | `Enable Ore Deposits` false | Its deposits are vanilla ores outside GT's veins |
