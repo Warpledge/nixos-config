@@ -19,8 +19,8 @@ can't be redistributed, so the ChromaPatch mod builds it locally from the Eclips
 
 Installed 2026-11-06; ChromaPatch 1.1.0 replaced 1.0.3 on 2026-11-30, with Eclipse still
 pinned to `e89e6c6` (1.0.3 had replaced 1.0.2 and `3c18afc` on 2026-11-15). It needs GTNH
-2.9.0 or newer on Java 25 or newer; the 2.9.2 instance runs Java 25.0.4.1 and Angelica
-2.2.47.
+2.9.0 or newer on Java 25 or newer; the 2.9.3 Omni instance runs Java 25.0.5.1 and
+Angelica 2.2.47.
 
 | Part | Version | File |
 | --- | --- | --- |
@@ -535,15 +535,13 @@ Eclipse and Photon experiments are in `.minecraft/eclipse-tuning/`.
 
 - **Distant Horizons** (see [mods.md](./mods.md)): enable Aggressive Chunk Loading under
   Video Settings → Performance to stop transparent chunks.
-- **Photonics NH 0.1.0 alpha** (removed 2026-12-18; see [mods.md](./mods.md)): the
-  jar is in `backups/removed-mods/2026-12-18/`. Its JcppProcessorMixin no longer matches
-  Angelica 2.2.54+'s glslPreprocessSource signature, which crashed world load on 2.2.56.
-  Restore it only with a Photonics release that supports Angelica 2.2.54+ or with
-  Angelica 2.2.53 or older. The official `Photonics-0.3.4.jar` stays in `photonics/` in
-  the game folder, never `mods/`. It added traced lamp light, sky light and world
-  reflections to Eclipse through ChromaPatch 1.1.0's Photonics screen (Basic by default,
-  ReSTIR optional), with lower FPS in large bases and no light from GregTech LEDs or the
-  AE2 controller. Settings were in `photonics/photonics.properties` and the shader's
+- **Photonics NH 0.1.0 alpha** (see [mods.md](./mods.md)): client only,
+  `mods/photonicsgtnh-0.1.0.jar`, with the official `Photonics-0.3.4.jar` in `photonics/`,
+  never `mods/`. It adds traced lamp light, sky light and world
+  reflections to Eclipse through ChromaPatch 1.1.0's Photonics screen; Basic is the default
+  and ReSTIR is optional. Keep Angelica on 2.2.47: 0.1.0's JcppProcessorMixin crashes
+  world load on Angelica 2.2.54+, and a patched mixin loaded on 2.2.56 with no reflections. Expect lower FPS in large bases; GregTech LEDs and the AE2 controller do
+  not give light yet. Settings: `photonics/photonics.properties` and the shader's
   Photonics screen.
 - **Living Horizons** (see [mods.md](./mods.md)): built for vanilla looks, not shaders.
   Its `sunShadows` and `contactShadows` capture each entity mid-frame and switch buffers,

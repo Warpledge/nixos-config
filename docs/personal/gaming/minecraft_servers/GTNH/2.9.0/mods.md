@@ -1965,6 +1965,15 @@ and Processing Plus lines: 49 lines, 4,202 quests and 4,337 placements; the old 
 until a separate server move. Launched into the fresh world on 2026-12-18 and flew
 around in creative without issues; the copied `World` save is not yet tested on 2.9.3.
 
+**2026-12-18, later: Angelica back to 2.2.47 and Photonics NH restored.** Patched
+Photonics NH 0.1.0's `JcppProcessorMixin` for Angelica 2.2.54+'s `RealtimeSettings`
+parameter and launched it on 2.2.56: world load passed and Photonics built its passes,
+but world reflections stayed empty while SSR worked with it off. Rolled the 2.9.3 Omni
+client back to Angelica 2.2.47 from the old 2.9.2 instance with its matching configs
+(`multi_draw_mode=DIRECT`) and the original `photonicsgtnh-0.1.0.jar`; reflections then
+worked. Angelica 2.2.56 and its configs are in
+`backups/replaced-mods/2026-12-18-angelica-2.2.56/`.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
