@@ -123,6 +123,7 @@ every 1.20.1 Forge add-on on Modrinth, 2026-11-20):
 | `maidbuilder-release_1.2.0_forge1.20.1.jar` | Maid Builder | Maids build from `.litematic` blueprints |
 | `Touhou-Little-Maid-Sophisticated-1.3.0.jar` | Maid Sophisticated | Maids wear Sophisticated Backpacks |
 | `tlmforae-1.2.jar` | TLM for AE2 | An AE2 autocraft task that keeps an item above a stock limit; the pack's ME Requester does the same from a block |
+| `maid_odyssey-1.0.8+mc1.20.1.jar` | Maid Odyssey | Cleans muffler hatch ash, repairs maintenance hatches and runs a combined factory housekeeping task |
 
 **GTOMaid 0.1.1** (`gtomaid-0.1.1.jar`, [GitHub](https://github.com/krau/gtomaid)) was
 added to Dev 34 on 2026-12-17. It adds the Time Twist task (maids use GTO's Time Twister
@@ -133,6 +134,17 @@ mana item immune to magic and player damage. Its release targets GTO 0.5.5beta a
 task list (staging trial, 2026-12-17). Cold-start and task registration passed; live
 machine acceleration was not tested. Its defaults (`config/gtomaid.toml`,
 `config/gtomaid-mixin.properties`) keep all features on, and `gto carry` copies both.
+
+**Maid Odyssey 1.0.8** (`maid_odyssey-1.0.8+mc1.20.1.jar`,
+[GitHub](https://github.com/zack-zzq/maid-odyssey)) was added to Dev 34 on 2026-12-17.
+It adds Muffler Cleaning, Hatch Maintenance and Factory Housekeeping tasks for GTO
+machines, and keeps maids away from muffler exhaust and hot machines. Maintenance uses
+the maid's tools and damages them by 1 per problem; if a tool is missing, she can consume
+one `gtceu:duct_tape` to patch all problems and reset the timer. It adds no recipes or
+items and has no mixins; it requires Touhou Little Maid 1.4+. Staging world
+`New Worldfgdhd` loaded with it and logged no mixin or startup errors. Its defaults
+(`config/maid_odyssey-common.toml`) keep chat reports on, search radius 24, duct tape
+and timer reset on; `gto carry` copies it.
 
 **Maid Spell is on 1.8.2** (`touhou_little_maid_spell-1.8.2-forge+mc1.20.1-all.jar`,
 Modrinth). The 1.9.3.2 bootstrap jar picked for the remake has a ModLauncher service,

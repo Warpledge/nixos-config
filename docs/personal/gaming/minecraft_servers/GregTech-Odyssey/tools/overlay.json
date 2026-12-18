@@ -545,6 +545,13 @@
       "name": "Lithostitched",
       "source": "https://modrinth.com/mod/lithostitched",
       "added": "2026-12-17"
+    },
+    {
+      "jar": "maid_odyssey-1.0.8+mc1.20.1.jar",
+      "modId": "maid_odyssey",
+      "name": "Maid Odyssey",
+      "source": "https://github.com/zack-zzq/maid-odyssey",
+      "added": "2026-12-17"
     }
   ],
   "removed": [
@@ -919,6 +926,7 @@
     "config/touhou_little_maid/sites/llm.json",
     "config/gtomaid.toml",
     "config/gtomaid-mixin.properties",
+    "config/maid_odyssey-common.toml",
     "config/omniutilities-client.toml",
     "config/omnicrafter-client.toml",
     "config/tectonic.json",
@@ -931,6 +939,7 @@
     "config/tlm_maid_manager-common.toml",
     "defaultconfigs/maidbuilder-server.toml",
     "options.txt",
+    "config/sidebar_buttons.json",
     "resourcepacks/Warpledge GT PBR.zip",
     "shaderpacks/Eclipse-Shader-e89e6c6.zip",
     "shaderpacks/Eclipse-Shader Warpledge Edit.zip",
