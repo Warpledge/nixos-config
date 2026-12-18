@@ -30,6 +30,12 @@ replaced by Effortless Building Expanded 7.1.0, which changed its mod id and mig
 worlds and configs on load. Youkai's Homecoming stays at 2.7.2: 2.7.3 removes
 `CardHolder`, which Maid Spell 1.8.2 reflects on server start, crashing the world load.
 
+**Effortless Building (2026-12-17).** Dev 34 had two Effortless Building jars: the
+pack's `effortlessbuilding-1.20.1-3.11.jar` and the overlay's
+`effortlessbuildingexpanded-forge-1.20.1-7.1.0.jar`. The base mod is disabled by hand
+(`.disabled`, matching `overlay.json`'s `removed` list); Effortless Building Expanded
+7.1.0 and Placement Fix stay on.
+
 **Terralith restored on Dev 34 (2026-12-17).** SRTG 1.0.2 with `srtg-gto-compat`
 and UltraTerraForged 1.0.4 were tried in staging and removed. Dev 34 is back on the
 pack's Terralith jar (`Terralith_1.20.x_v2.5.4.jar`, same as Dev 33) and the default
