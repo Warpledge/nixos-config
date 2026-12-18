@@ -1,14 +1,18 @@
 # GTO 0.6.0 World Rules
 
-Every rule in `config/gtocore-rules.txt` as shipped in 0.6.0-dev27, read from the
-client instance's file on 2026-11-12. How rules lock into a world and which this world
-got are in [../difficulty-rules.md](../difficulty-rules.md); this is the reference.
+Every rule in `config/gtocore-rules.txt` as shipped in 0.6.0-dev34, read from the
+client's jar (`gtocore-forge-1.20.1-26.12.2.jar`, `com.gtocore.config.GTORules`) on
+2026-12-17. How rules lock into a world and which this world got are in
+[../difficulty-rules.md](../difficulty-rules.md); this is the reference.
 
-All 102 rules are marked adjustable, and under `preset = custom` a rule left commented
-out takes the Normal value. "= preset" means the rule follows the base preset's name
-(easy, normal or expert) and is Normal under Custom. The last column is the value the
-client's file sets, blank where it's commented out. Every change needs a game restart
-and only reaches worlds created afterwards (GTOCore-Main `docs/world-rules.md`).
+Dev 34 has 105 rules. Only three are marked `[可调]` (adjustable) in its generated file
+and can change outside Custom: `resources.ancient_steam_ruins`,
+`machines.jumbo_furnace_firebricks` and `research.no_space_challenge`. Under
+`preset = custom` every rule can be set, and a rule left unset takes the Normal value.
+"= preset" means the rule follows the base preset's name (easy, normal or expert) and is
+Normal under Custom. The last column is the value the client's Dev 34 file sets, blank
+where it is not written and therefore uses Normal. Every change needs a game restart and
+only reaches worlds created afterwards (GTOCore-Main `docs/world-rules.md`).
 
 ## Rules that reach other mods
 
@@ -45,6 +49,7 @@ The values are easy / normal / expert from each rule's comment in the file.
 | --- | --- | --- | --- | --- |
 | `resources.fluid` | Fluid Resource Difficulty | = preset | easy, normal, expert | **expert** |
 | `resources.loot` | Loot Difficulty | = preset | easy, normal, expert |  |
+| `resources.ancient_steam_ruins` | Ancient Steam Ruins | true / false / false | true, false |  |
 | `gtm.rubber_tree_chance` | Rubber Tree Spawn Chance | 1.5 / 1.0 / 0.5 | 0 ~ 10 |  |
 | `gtm.bedrock_ore_distance` | Bedrock Ore Vein Distance | 1 / 2 / 3 | 1 ~ 64 |  |
 | `gtm.infinite_bedrock_resources` | Infinite Bedrock Resources | true / false / false | true, false |  |
@@ -90,13 +95,14 @@ The values are easy / normal / expert from each rule's comment in the file.
 
 | Rule | Name | Easy / Normal / Expert | Allowed | Client file |
 | --- | --- | --- | --- | --- |
+| `machines.jumbo_furnace_firebricks` | Firebrick Jumbo Furnace | false / false / true | true, false | **true** |
 | `machines.fluid_pipe_throughput` | Fluid Pipe Throughput Multiplier | 3 / 2 / 1 | 1 ~ 64 |  |
 | `machines.maintenance_wear` | Damage Rate | 1 / 2 / 3 | 0 ~ 100 |  |
 | `machines.maintenance_random_failures` | Maintenance Failures | false / true / true | true, false |  |
 | `machines.configurable_maintenance_max` | Load Regulating Auto Maintenance Duration Multiplier Maximum | 1.3 / 1.2 / 1.1 | 0.01 ~ 100 |  |
 | `machines.configurable_maintenance_min` | Load Regulating Auto Maintenance Duration Multiplier Minimum | 0.7 / 0.8 / 0.9 | 0.01 ~ 100 |  |
 | `machines.muffler` | Muffler Mechanics | = preset | easy, normal, expert |  |
-| `machines.power_loss_shutdown` | Shut Down on Power Loss | false / false / true | true, false |  |
+| `machines.power_loss_shutdown` | Shut Down on Power Loss | false / false / true | true, false | **false** |
 | `machines.parallel_hatch_bonus` | Parallel Hatch Tier Bonus | 1 / 0 / 0 | 0 ~ 5 |  |
 | `machines.processing_plant_parallel` | Processing Plant Parallels per Tier | 4 / 2 / 2 | 1 ~ 1024 |  |
 | `machines.time_twister_energy` | Time Twister Energy Multiplier | 4 / 8 / 16 | 1 ~ 1024 |  |
@@ -107,6 +113,7 @@ The values are easy / normal / expert from each rule's comment in the file.
 | Rule | Name | Easy / Normal / Expert | Allowed | Client file |
 | --- | --- | --- | --- | --- |
 | `me.simple_pattern_buffer_slots` | ME Simple Pattern Buffer Slots | 9 / 0 / 0 | 0 ~ 64 |  |
+| `me.capacity_limit` | ME Hatch Capacity Limit | false / true / true | true, false |  |
 | `me.muffler_amplifier_max` | ME Muffler Hatch Amplifier Maximum | 4 / 16 / 64 | 1 ~ 64 |  |
 | `me.muffler_amplifier_min` | ME Muffler Hatch Amplifier Minimum | 1 / 4 / 16 | 0 ~ 64 |  |
 | `gtm.me_hatch_energy` | ME Hatch Energy Usage | 32.0 / 64.0 / 96.0 | 0 ~ 100000 |  |
@@ -163,11 +170,11 @@ The values are easy / normal / expert from each rule's comment in the file.
 | Rule | Name | Easy / Normal / Expert | Allowed | Client file |
 | --- | --- | --- | --- | --- |
 | `gtm.enchanted_tools` | Enchanted Tools | true / false / false | true, false |  |
-| `gtm.recipe_progress_low_energy` | Reset Progress on Low Energy | false / false / true | true, false |  |
+| `gtm.recipe_progress_low_energy` | Reset Progress on Low Energy | false / false / true | true, false | **false** |
 | `gtm.require_gt_tools` | Require GT Tools | false / true / true | true, false |  |
-| `gtm.weather_explosions` | Weather and Terrain Explosions | false / false / true | true, false |  |
+| `gtm.weather_explosions` | Weather and Terrain Explosions | false / false / true | true, false | **false** |
 | `gtm.explosion_damages_terrain` | Explosions Damage Terrain | false / true / true | true, false | **false** |
-| `gtm.harmless_active_transformers` | Harmless Active Transformers | true / false / false | true, false |  |
+| `gtm.harmless_active_transformers` | Harmless Active Transformers | true / false / false | true, false | **true** |
 | `gtm.cleanroom` | Enable Cleanroom | false / true / true | true, false |  |
 | `gtm.clean_multiblocks` | Multiblocks Ignore Cleanroom | true / false / false | true, false |  |
 | `gtm.maintenance` | Enable Maintenance | false / true / true | true, false |  |
@@ -188,6 +195,6 @@ The values are easy / normal / expert from each rule's comment in the file.
 
 ## Sources
 
-- `config/gtocore-rules.txt` in the dev27 client instance, 2026-11-12, tabulated by a
-  one-off parse of its comments
-- GTOCore-Main `0.6.0` `docs/world-rules.md`
+- `config/gtocore-rules.txt` and `com.gtocore.config.GTORules` in
+  `gtocore-forge-1.20.1-26.12.2.jar`, Dev 34 client, read 2026-12-17
+- GTOCore-Main `0.6.0` `docs/world-rules.md`, `BaseNodes.java` and `AENodes.java`

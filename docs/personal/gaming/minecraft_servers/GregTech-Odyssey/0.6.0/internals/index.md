@@ -1,9 +1,10 @@
 # GTO 0.6.0 Internals
 
 What GregTech Odyssey itself adds and patches, so a mod can be judged against it before
-it goes into staging. Everything here was read from 0.6.0-dev27 (`gtocore` 26.11.1,
-jars dated 2026-11-03) on 2026-11-12. A new dev build can change any of it, so rerun
-`gto.py map` after an update and check the counts below still hold.
+it goes into staging. Most of this was read from 0.6.0-dev27 (`gtocore` 26.11.1, jars
+dated 2026-11-03) on 2026-11-12; [rules.md](./rules.md) is updated from Dev 34 on
+2026-12-17. A new dev build can change any of it, so rerun `gto.py map` after an update
+and check the counts below still hold.
 
 ## Sub-Notes
 
@@ -13,7 +14,7 @@ jars dated 2026-11-03) on 2026-11-12. A new dev build can change any of it, so r
   six mods it ships as forks
 - [mixins.md](./mixins.md): what GTO's 405 mixins patch, grouped by target mod, with
   the hot spots for add-ons
-- [rules.md](./rules.md): all 102 world rules with their preset values
+- [rules.md](./rules.md): all 105 world rules with their preset values
 - [content.md](./content.md): GTO's dimensions, worldgen, loot and tags, and where its
   machines, materials and recipes come from
 

@@ -1,75 +1,96 @@
 # GTO 0.6.0 Difficulty Rules
 
-The goal is Expert recipes without Expert's penalties: no rain or terrain explosions, no
-progress lost when power runs low, and no shutdown when power runs out.
+Goal: GTNH-style recipe, processing and logistics difficulty on a Normal base, without
+the grind and failure penalties. No weather, terrain, transformer, overvoltage or dry
+boiler explosions, no progress or item loss on power failure, and no shutdown on power
+loss. The world rules cover weather, terrain and transformer explosions;
+[classpatch.py](../tools/classpatch.py) also turns GTCEu's hardcoded overvoltage and
+boiler explosions into no-ops ([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)).
+GTO's own Fission Reactor meltdown and Stellar Forge failure override `doExplosion`
+directly, so those two endgame paths are not covered by the rule file or the GTCEu
+patch.
 
 ## How rules work
 
-Rules live in `config/gtocore-rules.txt`. The preset and any changed rules are written
-into a world when it's created and locked there; editing the file later changes new
-worlds only. Under `preset = custom`, any rule left commented out takes the **Normal**
-value. Each rule's comment in the file lists its easy, normal and expert values.
+Rules live in `config/gtocore-rules.txt`. Dev 34 has 105 rules. Its generated file shows
+key lines only for the three `[可调]` (adjustable) rules, which can change outside
+Custom: `resources.ancient_steam_ruins`, `machines.jumbo_furnace_firebricks` and
+`research.no_space_challenge`. Under `preset = custom`, every rule can be set there, and
+any rule not set takes the **Normal** value. The preset and changed rules are written
+into a world when it is created and locked there; editing the file later changes new
+worlds only. A rule change needs a game restart; the world creation screen's Save Rules
+and Quit button does that. A 0.5.6 world migrated to 0.6 keeps Normal for good; in 0.5.6
+difficulty was `gamePlay.difficulty` in `config/gtocore.yaml`.
 
-Only a world created on 0.6 with the Custom preset can mix rules like this. A 0.5.6 world
-migrated to 0.6 keeps the Normal preset for good. In 0.5.6 the difficulty was a single
-setting, `gamePlay.difficulty` in `config/gtocore.yaml`.
-
-The file below is the client's as of 14:24 on 2026-11-08, when the client had no world
-left. The next world, the laptop server's ([server.md](./server.md)), takes it only if
-the server folder carries this copy. To confirm what a world got, open the in-game View
-Rules screen.
-
-## Rules set in the file
-
-| Rule | Name | Value | Normal |
-| --- | --- | --- | --- |
-| `recipes.tier` | Recipe Difficulty | expert | normal |
-| `recipes.mod_integration` | Mod Recipe Difficulty | expert | normal |
-| `recipes.ore_processing` | Ore Processing Difficulty | expert | normal |
-| `resources.fluid` | Fluid Resource Difficulty | expert | normal |
-| `gtm.harder_rods` | Harder Rods | true | false |
-| `gtm.harder_bricks` | Harder Bricks | true | false |
-| `gtm.hard_multiblock_controllers` | Hard Multiblock Controller Recipes | true | false |
-| `gtm.explosion_damages_terrain` | Explosions Damage Terrain | false | true |
-| `gtm.electric_tool_damage_chance` | Electric Tool Damage Chance (%) | 0 | 20 |
-| `gtm.ordered_assembly_line_fluids` | Ordered Assembly Line Fluids | true | false |
-
-`gtm.ordered_assembly_line_fluids` was added on the laptop server's copy on 2026-11-08,
-before its world existed, to match GTNH's ordered assembly line inputs. The client's
-file had it too by 2026-11-12. Every rule with its preset values is in
+Both Dev 34 instances took this file on 2026-12-17. Existing worlds keep their locked
+rules, including staging's `New Worldfgdhd`, created on 2026-12-17 under Normal. Create
+a new world to get this set. At world creation the GTO difficulty selector shows Custom,
+and View Rules or Edit Rules shows these values beside the Normal and Expert values. Every rule with its preset values is in
 [internals/rules.md](./internals/rules.md).
 
-## Back to Normal on 2026-11-08
+## Recipe and processing difficulty
 
-Set in `New Worldaa`'s file and commented out again on 2026-11-08, so they take Normal:
+These nine rules take the Expert value where Normal differs.
 
-| Rule | Was | Normal |
-| --- | --- | --- |
-| `recipes.circuit_assembly_line_amount` | 4 | 3 |
-| `resources.loot` | expert | normal |
-| `gtm.rubber_tree_chance` | 0.5 | 1.0 |
-| `gtm.bedrock_ore_distance` | 3 | 2 |
-| `gtm.require_gt_tools` | false | true (GT tools needed to break machines) |
-| `gtm.harmless_active_transformers` | true | false |
+| Rule | Name | Custom | Normal | Expert |
+| --- | --- | --- | --- | --- |
+| `recipes.tier` | Recipe Difficulty | expert | normal | expert |
+| `recipes.mod_integration` | Mod Recipe Difficulty | expert | normal | expert |
+| `recipes.ore_processing` | Ore Processing Difficulty | expert | normal | expert |
+| `resources.fluid` | Fluid Resource Difficulty | expert | normal | expert |
+| `machines.jumbo_furnace_firebricks` | Firebrick Jumbo Furnace | true | false | true |
+| `gtm.harder_rods` | Harder Rods | true | false | true |
+| `gtm.harder_bricks` | Harder Bricks | true | false | true |
+| `gtm.hard_multiblock_controllers` | Hard Multiblock Controller Recipes | true | false | true |
+| `gtm.ordered_assembly_line_fluids` | Ordered Assembly Line Fluids | true | false | true |
 
-## Penalties left at Normal
+## Failure handling
 
-These are off because they're commented out, and Normal turns them off. Expert turns
-them on.
+| Rule | Name | Custom | Normal | Expert |
+| --- | --- | --- | --- | --- |
+| `gtm.explosion_damages_terrain` | Explosions Damage Terrain | false | true | true |
+| `gtm.weather_explosions` | Weather and Terrain Explosions | false | false | true |
+| `gtm.harmless_active_transformers` | Harmless Active Transformers | true | false | false |
+| `gtm.electric_tool_damage_chance` | Electric Tool Damage Chance (%) | 0 | 20 | 40 |
+| `gtm.recipe_progress_low_energy` | Reset Progress on Low Energy | false | false | true |
+| `machines.power_loss_shutdown` | Shut Down on Power Loss | false | false | true |
 
-| Rule | Normal |
-| --- | --- |
-| `gtm.weather_explosions` | false |
-| `gtm.recipe_progress_low_energy` | false |
-| `machines.power_loss_shutdown` | false |
-| `gtm.harder_circuits` | true (wanted on, and Normal has it) |
+The safety rows are written out even where they match Normal, so the file itself states
+the no-explosion and no-wipe choices.
 
-All `power.*` rules stay at Normal (decided 2026-11-07). Changing one now needs a new
-world.
+## Left at Normal
 
-No rule clearly covers AE2's recipes; View Rules may show more than the file does.
+These stay at Normal because Expert only adds time, resource grind or failure
+punishment:
+
+- Power and steam: Expert lowers boiler, solar, tank and generator output, raises array
+  loss, fuel generator cost, bio stimulation time, turbine damage and wireless loss.
+- Duration and upkeep: Expert slows steam machines, scans, repeated scans, energy data
+  warmup and space elevator work, and raises Space Elevator computation demand.
+- Resource and utility grind: loot, rubber tree chance, bedrock ore distance, quest
+  subsidy, virtual coin cost, Ultimine limit, ME hatch energy, muffler amplifiers, Time
+  Twister energy, fluid pipe throughput (Normal 2), circuit assembly line amount
+  (Normal 3), field generators (16) and fuel cell membrane efficiency.
+- Chores and mechanics: maintenance wear stays 2 rather than 3, auto maintenance limits
+  stay Normal, muffler mechanics stay Normal, `gtm.dual_chamber_mode` stays 1, the tech
+  tree stays Normal, and electric tool energy stays 200%.
+- Fuel waste stays off: `gtm.generate_energy_no_match` is false at Normal, so generators
+  do not burn fuel when their buffer is full.
+
+Of Dev 34's three new rules, `machines.jumbo_furnace_firebricks` is set true above,
+while `resources.ancient_steam_ruins` stays false and `me.capacity_limit` stays true,
+matching Normal. The existing `research.no_space_challenge` also stays false.
+
+## World locks
+
+Rules lock when a world is created and cannot be changed later. The earlier 2026-11-08
+Custom file on dev27 was replaced by Normal during the dev33 rebuild.
 
 ## Sources
 
-- The rule comments in `config/gtocore-rules.txt` from dev27
-- [Rules guide](https://gtodyssey.com/articles/en/cdc6dab6-7923-5774-993d-1e7e9d02c305)
+- `config/gtocore-rules.txt` and `com.gtocore.config.GTORules` in
+  `gtocore-forge-1.20.1-26.12.2.jar`, Dev 34 instance, read 2026-12-17
+- GTOCore-Main `0.6.0` `docs/world-rules.md`, `BaseNodes.java` and `GTOConfig.java`,
+  read 2026-12-17
+- [GTO difficulty guide](https://gtodyssey.com/articles/en/cdc6dab6-7923-5774-993d-1e7e9d02c305?locale=en),
+  dated 2026-11-05, read 2026-12-17

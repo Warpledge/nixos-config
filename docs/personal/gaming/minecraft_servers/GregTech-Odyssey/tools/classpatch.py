@@ -29,6 +29,9 @@ STAMP = "META-INF/warpledge-classpatch.sha256"
 
 # (jar name, source folder under classpatch/)
 PATCHES = [
+    # GTCEu's overvoltage and dry-boiler explosions are hardcoded; the world rules only
+    # cover weather and terrain explosions. Stops GTCEu's IExplosionMachine calls.
+    ("gtceu-1.20.1-forge-1.20.1-26.12.5.jar", "gtceu"),
     # Its brewing recipes share EMI ids in GTO's EMI, which crashes gtolib's bake.
     ("alexsmobs-2.3.0-forge+1.20.1.jar", "alexsmobs"),
     # Its task check posts a chat warning at every login for tasks that can't load.
