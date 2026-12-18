@@ -19,7 +19,8 @@ their notes go in the 2.9.0 files or here when only Omni has them.
   and `betterquesting/` data folders, and the `World`, `New Worldfdhdfghjgf` and `NEI`
   saves.
 - The old `GT_New_Horizons_2.9.2_Omni` instance and its backup zip stay untouched.
-- Not launched yet.
+- Launched into the fresh world on 2026-12-18 and flew around in creative without issues;
+  the copied `World` save is not yet tested on 2.9.3.
 
 ## Mods removed
 

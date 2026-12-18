@@ -1962,7 +1962,8 @@ values, while `rwg2.cfg` and `angelica-options.json` keep their edits. BetterQue
 3.8.96's single `DefaultQuests.json.gz` was rebuilt with the custom Twist, Benzene Fuels
 and Processing Plus lines: 49 lines, 4,202 quests and 4,337 placements; the old editable
 `DefaultQuests/` folder was not copied. The 2.9.2 debug server and legion stay on 2.9.2
-until a separate server move. Not launched yet.
+until a separate server move. Launched into the fresh world on 2026-12-18 and flew
+around in creative without issues; the copied `World` save is not yet tested on 2.9.3.
 
 ## Left out until their author ships a 2.9 build
 
