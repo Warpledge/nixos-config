@@ -54,7 +54,7 @@ These nine rules take the Expert value where Normal differs.
 | `gtm.recipe_progress_low_energy` | Reset Progress on Low Energy | false | false | true |
 | `machines.power_loss_shutdown` | Shut Down on Power Loss | false | false | true |
 
-The safety rows pin Normal's values where needed. GTO comments out the three that equal
+The safety rows pin Normal's values. GTO comments out the three that equal
 Normal when it rewrites the file, so the world creation screen shows 12 changes from
 Normal.
 

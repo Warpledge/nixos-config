@@ -55,7 +55,7 @@ Terralith alone and can seam at the old terrain.
 terrain explosions, make active transformers harmless and stop terrain damage
 ([difficulty-rules.md](./difficulty-rules.md)). GTCEu 26.12.5 still explodes machines on
 overvoltage and dry boilers regardless of its config, and GTO's own Fission Reactor and
-Stellar Forge classes override `doExplosion`; those paths remain. An attempt to
+Stellar Forge classes override `doExplosion`. An attempt to
 classpatch GTCEu's `IExplosionMachine` was reverted the same day because the modified
 GTCEu jar broke client login with `Unexpected custom data from client`; both instances
 and the server use the original jar.

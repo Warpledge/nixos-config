@@ -41,7 +41,7 @@ It writes `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev34-server/`:
 - The zip unpacked, with `mods/` replaced on each run.
 - The pack's server jars, copied from the instance once each hash matches the index.
 - Your 52 non-`clientOnly` jars from [overlay.json](../tools/overlay.json), including
-  Yes Steve Model and Cool Rain; the Dev 34 server has 172 jars in all.
+  Yes Steve Model and Cool Rain; the Dev 34 server has 172 jars.
 - `config/` and `defaultconfigs/` from the instance, so the server gets
   `gtocore-rules.txt`, the worldgen configs and the recipe datapack in
   `config/openloader/data/warpledge-gto/`.
@@ -77,7 +77,7 @@ tar --zstd -cf GregTech.Odyssey-0.6.0-dev34-server.tar.zst \
 A rebuild never touches `world/`. A smoke test from a copy of the Dev 34 archive on
 2026-12-17 loaded 186 mods including Yes Steve Model and Cool Rain, created a fresh
 world and reached `Done (19.210s)!`; the test copy then shut down. The desktop server
-folder itself has no world.
+folder has no world.
 
 ## First start on the laptop
 
@@ -91,7 +91,7 @@ folder itself has no world.
 
 The first start creates the world from the carried rules file, so it locks in the
 Custom set and the in-game View Rules screen shows 12 changes from Normal. The desktop
-client already has the same 15 lines in `config/gtocore-rules.txt`, so it does not need
+client has the same 15 lines in `config/gtocore-rules.txt`, so it does not need
 a new local world to connect.
 
 ## Distant Horizons
@@ -100,8 +100,7 @@ DH 3.4.1 runs on both sides and reads the same `config/DistantHorizons.toml`
 ([mods.md](./mods.md)). In multiplayer the laptop generates distant chunks and sends the
 LODs to the desktop; `limitIfServerUnhealthy` pauses it when ticks fall behind.
 
-The server's copy differs from the desktop client's in six values, kept for the laptop
-server:
+The server's copy differs from the desktop client's in six values:
 
 - `numberOfThreads = 4` (client 16) and `threadRunTimeRatio = "0.5"` (client 1.0),
   leaving CPU for ticks
@@ -138,5 +137,5 @@ After `gto carry` into the new instance, download that release's server zip, run
 `gto server <new instance> --zip <zip> --out <old folder> --tar` and move the archive
 over the laptop's folder. Reapply the YSM clean-up, DH server values and check the
 rules file before repacking. The world stays; back it up first, since dev builds warn
-of corrupted saves. A new Forge version also changes the `unix_args.txt` path in
+of corrupted saves. A new Forge version changes the `unix_args.txt` path in
 `gto-server.nix`.
