@@ -383,10 +383,10 @@ rules, test pack, crash logs: `logs/latest.log` and `crash-reports/`, grep
 `Mixin apply failed`, `NoClassDefFoundError`, `AbstractMethodError` first).
 
 **Minecraft modpacks:** read `docs/CLAUDE.md` before a pack change; it lists each
-pack's files and generators. GTNH default client since 2026-12-11 is the Omni
-instance `GT_New_Horizons_2.9.2_Omni` (plain 2.9.2 deprecated); notes in
-`docs/personal/gaming/minecraft_servers/GTNH/` (`2.9.2-omni/` Omni changes, `2.9.0/`
-base); hand-added/removed mods also change `mod-sources.json`; updates use
+pack's files and generators. GTNH default client since 2026-12-18 is the Omni
+instance `GT_New_Horizons_2.9.3_Omni` (2.9.2 Omni and plain 2.9.2 kept for rollback);
+notes in `docs/personal/gaming/minecraft_servers/GTNH/` (`2.9.3-omni/` Omni changes,
+`2.9.0/` base); hand-added/removed mods also change `mod-sources.json`; updates use
 `gtnh-mod-updates`. GregTech Odyssey notes in
 `docs/personal/gaming/minecraft_servers/GregTech-Odyssey/`: generated recipe JSON
 and maps come from `tools/*.py` (change tables and rerun, never edit generated

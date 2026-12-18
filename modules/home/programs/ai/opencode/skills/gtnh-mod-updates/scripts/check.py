@@ -20,7 +20,7 @@ import urllib.request
 UA = "gtnh-mod-updates (github.com/Warpledge/nixos-config)"
 INSTANCES = "~/.local/share/PrismLauncher/instances/GT_New_Horizons_*"
 # The instance played now; the others are deprecated copies kept for rollback.
-DEFAULT_INSTANCE = "~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Omni"
+DEFAULT_INSTANCE = "~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.3_Omni"
 OMNI_SERVERS = "~/.config/omni-server/servers/gtnh-*.json"
 SERVERS = "~/Documents/Minecraft_Servers/GT_New_Horizons_*_Server_Modified"
 MANIFESTS = "repos/GTNewHorizons/DreamAssemblerXXL/contents/releases/manifests"

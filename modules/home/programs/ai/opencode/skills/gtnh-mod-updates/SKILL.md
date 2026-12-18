@@ -14,7 +14,7 @@ mods that machine runs:
 
 | Role | Machine | Checks | Installs to |
 | --- | --- | --- | --- |
-| `client` | eclipse | The Prism instance (`GT_New_Horizons_2.9.2_Omni`; the deprecated 2.9.2 one only with `--instance`): side `B` and `C` mods | The instance, plus a debug server's `mods/` for side `B` if one is on this machine |
+| `client` | eclipse | The Prism instance (`GT_New_Horizons_2.9.3_Omni`; the 2.9.2 Omni and deprecated 2.9.2 ones only with `--instance`): side `B` and `C` mods | The instance, plus a debug server's `mods/` for side `B` if one is on this machine |
 | `server` | legion | The server folder: side `B` mods only | The server folder |
 
 To check a debug server on the client machine instead of its instance, pass `--role server`.

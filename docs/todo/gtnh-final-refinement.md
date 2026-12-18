@@ -1,7 +1,7 @@
 # GTNH final refinement: testing, quality and performance
 
 **Goal:** after every batch in `omni-utilities-batches.md` is done, one wide pass over
-Omni Crafter, Omni Utilities and the GT New Horizons 2.9.2 pack as a whole: find the
+Omni Crafter, Omni Utilities and the GT New Horizons 2.9.3 pack as a whole: find the
 bugs, rough edges, instability and slow spots, fix them in the two mods, and fix or
 work around the ones in other mods with a patch, a config change or a manual step.
 This is the last step, a final refinement, so it starts once batches 1 to 4 ship.
@@ -18,8 +18,8 @@ Added 2026-12-04. Replaces the Performance item in `quick-todos.md` (noted
 - The pack's notes: `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/` (`mods.md`,
   `config-tweaks.md`, `java-and-launch.md`, `shaders.md`, `mod-sources.json` for
   hand-added mods, which the `gtnh-mod-updates` skill checks).
-- Client instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.2_Omni/`
-  (the default since 2026-12-11; the 2.9.2 one is deprecated), log at
+- Client instance: `~/.local/share/PrismLauncher/instances/GT_New_Horizons_2.9.3_Omni/`
+  (the default since 2026-12-18; 2.9.2 Omni and plain 2.9.2 are kept for rollback), log at
   `.minecraft/logs/fml-client-latest.log`.
 
 ## Scope

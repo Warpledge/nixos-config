@@ -140,7 +140,7 @@ in Omni Utilities instead of installing
 [PickupIntoInventory](https://github.com/mikkerlo/PickupIntoInventory) (a 1.7.10
 Forge/Mixin mod built for GTNH with a per-player toggle). Read that mod's mixin target before
 writing one. It decides on the server, so the toggle has to reach the server. Install new
-builds into the Omni instance (`GT_New_Horizons_2.9.2_Omni`), not 2.9.2.
+builds into the current Omni instance (`GT_New_Horizons_2.9.3_Omni`), not the old 2.9.2 one.
 
 ## Quick-todo 5: pipe and cable drag
 
