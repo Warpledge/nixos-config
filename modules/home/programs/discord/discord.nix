@@ -36,7 +36,6 @@ in {
     enable = true;
     #--- GoofCord asserts nixcord's pinned Node version, which our nixpkgs lacks
     useGlobalPkgs = false;
-    discord.enable = false; # disable default Discord, use GoofCord or Vesktop instead
     #--- arRPC is off by default: the standalone arrpc service owns port 1337
     goofcord.enable = user.discord.goofcord;
     goofcord.package = options.programs.nixcord.goofcord.package.default.overrideAttrs (old: {
