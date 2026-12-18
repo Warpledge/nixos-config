@@ -106,13 +106,14 @@ false, so generation keeps up while flying. `gto server` copies the client's fil
 set all three in the built folder and repack the archive (done for the Dev 33 folder on
 2026-11-20).
 
-The Dev 33 folder (2026-11-20) has no FastChunkGen, Tectonic or Lithostitched; the
-paragraph below is about dev27's.
+The Dev 33 folder (2026-11-20) and Dev 34 have no FastChunkGen, Tectonic or
+Lithostitched; all three are in `overlay.json`'s removed list, so a rebuilt folder leaves
+them out.
 
-FastChunkGen, Tectonic and Lithostitched are in `overlay.json`, so a rebuilt folder has
-them with `config/fastchunkgen.toml` and `config/tectonic.json`. Tectonic only shapes
-chunks generated after it's added: a world started without it shows seams at the edge of
-old terrain, so start the server's world with it in place.
+Dev 27 carried FastChunkGen, Tectonic and Lithostitched with
+`config/fastchunkgen.toml` and `config/tectonic.json`. Tectonic only shaped chunks
+generated after it was added: a world started without it shows seams at the edge of old
+terrain.
 
 ## Client-only jars
 

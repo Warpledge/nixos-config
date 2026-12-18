@@ -533,20 +533,6 @@
       "added": "2026-12-17"
     },
     {
-      "jar": "tectonic-3.0.17-forge-1.20.1.jar",
-      "modId": "tectonic",
-      "name": "Tectonic",
-      "source": "https://modrinth.com/mod/tectonic",
-      "added": "2026-12-17"
-    },
-    {
-      "jar": "lithostitched-forge-1.20.1-1.4.12.jar",
-      "modId": "lithostitched",
-      "name": "Lithostitched",
-      "source": "https://modrinth.com/mod/lithostitched",
-      "added": "2026-12-17"
-    },
-    {
       "jar": "maid_odyssey-1.0.8+mc1.20.1.jar",
       "modId": "maid_odyssey",
       "name": "Maid Odyssey",
@@ -914,6 +900,18 @@
       "name": "Trashslotblacklist",
       "reason": "Depends on TrashSlot; removed with it",
       "removed": "2026-12-17"
+    },
+    {
+      "modId": "tectonic",
+      "name": "Tectonic",
+      "reason": "World generation became laggy and slow after playing with Tectonic 3.0.17",
+      "removed": "2026-12-17"
+    },
+    {
+      "modId": "lithostitched",
+      "name": "Lithostitched",
+      "reason": "Required only by Tectonic; removed with it",
+      "removed": "2026-12-17"
     }
   ],
   "carry": [
@@ -929,7 +927,6 @@
     "config/maid_odyssey-common.toml",
     "config/omniutilities-client.toml",
     "config/omnicrafter-client.toml",
-    "config/tectonic.json",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
     "config/openloader/data/warpledge-gto",
