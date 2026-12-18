@@ -17,17 +17,10 @@
         control=$qml/Modules/ControlCenter/ControlCenterPopout.qml
         chmod u+w $qml/DMSShell.qml $control $qml/Modals
         install -m644 ${./PolkitScreenBlockers.qml} $qml/Modals/PolkitScreenBlockers.qml
+        install -m644 ${./PolkitAuthPrompt.qml} $qml/Modals/PolkitAuthPrompt.qml
         substituteInPlace $qml/DMSShell.qml \
-          --replace-fail \
-            'readonly property PolkitAuthModal loadedModal: item as PolkitAuthModal' \
-            'readonly property PolkitAuthSurfaceModal loadedModal: item as PolkitAuthSurfaceModal' \
-          --replace-fail '        PolkitAuthModal {' '        PolkitAuthSurfaceModal {
-          useOverlayLayer: true
-          closeOnEscapeKey: false
-
-          PolkitScreenBlockers {
-              prompt: polkitAuthModal
-          }' \
+          --replace-fail 'source: "Modals/PolkitAuthModal.qml"' \
+            'source: "Modals/PolkitAuthPrompt.qml"' \
           --replace-fail 'polkitAuthModalLoader.loadedModal.show();' \
             'polkitAuthModalLoader.loadedModal.open();'
         # Escape still cancels: the prompt's own handler cancels the request.
