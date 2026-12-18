@@ -48,7 +48,8 @@ GTCEu ore blocks across 98 ore types, 18 indicator types (460 blocks), 9 vanilla
 ore blocks inside structures, and Terralith, Ad Astra, Dungeons Enhanced and other
 structure starts. There were no Tectonic mixin errors, far-chunk errors or GTO stall
 watchdog warnings, and main-menu to in-game took 22.6 s. `config/tectonic.json` keeps
-its defaults and is in `overlay.json`'s carry list; both jars are on Dev 34 and staging.
+its defaults and is in `overlay.json`'s carry list; the jar and config are on Dev 34 and
+staging.
 
 **Omni Crafter and Omni Utilities (2026-12-17).** `omnicrafter-1.20.1-0.1.0.jar`
 and `omniutilities-1.20.1-0.1.0.jar` are the 1.20.1 Forge builds from
