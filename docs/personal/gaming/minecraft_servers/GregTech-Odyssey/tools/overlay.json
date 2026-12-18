@@ -1,7 +1,7 @@
 {
   "mods": [
     {
-      "jar": "DistantHorizons-3.3.3-1.20.1-fabric-forge.jar",
+      "jar": "DistantHorizons-3.4.1-1.20.1-fabric-forge.jar",
       "modId": "distanthorizons",
       "name": "Distant Horizons",
       "source": "https://modrinth.com/mod/distanthorizons",
