@@ -531,6 +531,13 @@
       "name": "Omni Utilities",
       "source": "own build: ~/Projects/omniutilities-modern",
       "added": "2026-12-17"
+    },
+    {
+      "jar": "tectonic-forge-1.20.1-2.4.1.jar",
+      "modId": "tectonic",
+      "name": "Tectonic",
+      "source": "https://modrinth.com/mod/tectonic",
+      "added": "2026-12-17"
     }
   ],
   "removed": [
@@ -627,12 +634,6 @@
     {
       "modId": "fastchunkgen",
       "name": "FastChunkGen",
-      "reason": "Worldgen speed-ups and Tectonic dropped in the Dev 33 remake",
-      "removed": "2026-11-20"
-    },
-    {
-      "modId": "tectonic",
-      "name": "Tectonic",
       "reason": "Worldgen speed-ups and Tectonic dropped in the Dev 33 remake",
       "removed": "2026-11-20"
     },
@@ -919,6 +920,7 @@
     "config/gtomaid-mixin.properties",
     "config/omniutilities-client.toml",
     "config/omnicrafter-client.toml",
+    "config/tectonic.json",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
     "config/openloader/data/warpledge-gto",

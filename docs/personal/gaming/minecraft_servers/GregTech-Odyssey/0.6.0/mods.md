@@ -41,6 +41,15 @@ false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corn
 false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
 features.
 
+**Tectonic 2.4.1 (2026-12-17).** `tectonic-forge-1.20.1-2.4.1.jar` is the latest v2
+Forge 1.20.1 build (no Lithostitched dependency; no v3 continents). Staging world
+`New Worlddfgghdf` loaded Terralith with 1,705 biomes; 560 full chunks had 131,441
+GTCEu ore blocks across 98 ore types, 18 indicator types (460 blocks), 9 vanilla iron
+ore blocks inside structures, and Terralith, Ad Astra, Dungeons Enhanced and other
+structure starts. There were no Tectonic mixin errors, far-chunk errors or GTO stall
+watchdog warnings, and main-menu to in-game took 22.6 s. `config/tectonic.json` keeps
+its defaults and is in `overlay.json`'s carry list; both jars are on Dev 34 and staging.
+
 **Omni Crafter and Omni Utilities (2026-12-17).** `omnicrafter-1.20.1-0.1.0.jar`
 and `omniutilities-1.20.1-0.1.0.jar` are the 1.20.1 Forge builds from
 `~/Projects/omnicrafter-1201` and `~/Projects/omniutilities-modern`. Omni Utilities
