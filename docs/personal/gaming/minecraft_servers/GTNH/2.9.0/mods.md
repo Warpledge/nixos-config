@@ -1935,6 +1935,16 @@ left in the backlog. Old jars are in `backups/replaced-mods/2026-12-18/` on the 
 and the debug server. Legion still needs Core, Blueprint, Steam-Reborn, Wireless,
 AE2Things and Neo ECO; back up the world before the server loads them.
 
+**2026-12-18, later: Photonics NH 0.1.0 removed after the first launch.** Angelica 2.2.56
+crashed loading a fresh world: `JcppProcessorMixin from mod photonicsgtnh` failed to
+inject into `JcppProcessor.glslPreprocessSource([B, Supplier, Iterable])`, which Angelica
+2.2.54 changed to take a fourth `RealtimeSettings` parameter, so `JcppProcessor` threw
+`NoClassDefFoundError` as the shader pipeline started. BetterCrashes blamed NotFine,
+Angelica's bundled HUD tweak inside `angelica-2.2.56.jar`, not the cause. Photonics NH
+has no release past 0.1.0, so the jar is in `backups/removed-mods/2026-12-18/`; Eclipse
+loses its Photonics screen until a Photonics release supports Angelica 2.2.54+ or
+Angelica returns to 2.2.53 or older. The official `photonics/Photonics-0.3.4.jar` stays.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
