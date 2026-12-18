@@ -92,9 +92,7 @@ python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Ody
 [tools/classpatch.py](../tools/classpatch.py) compiles replacement classes from
 `tools/classpatch/<mod>/` against the instance's Forge and SRG Minecraft jars (from
 Prism's libraries, so launch the instance once first) and swaps them into the jar. It
-patches GTCEu 26.12.5's `IExplosionMachine` so overvoltage and dry-boiler explosions do
-nothing ([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)), Alex's Mobs Continued's
-brewing, without which EMI's reload fails
+patches Alex's Mobs Continued's brewing, without which EMI's reload fails
 ([mods.md](./mods.md#alexs-mobs-continued-2026-11-12)), and Maidsoul Kitchen's login
 warning ([mods.md](./mods.md#maid-addons-and-youkais-homecoming-2026-11-12)). A fresh
 download or pack build needs it:

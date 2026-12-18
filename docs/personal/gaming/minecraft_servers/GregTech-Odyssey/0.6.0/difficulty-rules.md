@@ -1,14 +1,13 @@
 # GTO 0.6.0 Difficulty Rules
 
 Goal: GTNH-style recipe, processing and logistics difficulty on a Normal base, without
-the grind and failure penalties. No weather, terrain, transformer, overvoltage or dry
-boiler explosions, no progress or item loss on power failure, and no shutdown on power
-loss. The world rules cover weather, terrain and transformer explosions;
-[classpatch.py](../tools/classpatch.py) also turns GTCEu's hardcoded overvoltage and
-boiler explosions into no-ops ([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)).
-GTO's own Fission Reactor meltdown and Stellar Forge failure override `doExplosion`
-directly, so those two endgame paths are not covered by the rule file or the GTCEu
-patch.
+the grind and failure penalties. Weather and terrain explosions, terrain damage, active
+transformer explosions and tool damage RNG are off; low-energy progress loss and
+shutdown stay false. The rules cannot turn off GTCEu's hardcoded overvoltage and dry
+boiler explosions or GTO's own Fission Reactor and Stellar Forge explosion overrides.
+A 2026-12-17 attempt to classpatch GTCEu was reverted after it broke client login with
+`Unexpected custom data from client`
+([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)).
 
 ## How rules work
 
@@ -55,8 +54,9 @@ These nine rules take the Expert value where Normal differs.
 | `gtm.recipe_progress_low_energy` | Reset Progress on Low Energy | false | false | true |
 | `machines.power_loss_shutdown` | Shut Down on Power Loss | false | false | true |
 
-The safety rows are written out even where they match Normal, so the file itself states
-the no-explosion and no-wipe choices.
+The safety rows pin Normal's values where needed. GTO comments out the three that equal
+Normal when it rewrites the file, so the world creation screen shows 12 changes from
+Normal.
 
 ## Left at Normal
 

@@ -51,15 +51,14 @@ tick 0 plus three Can't keep up warnings. `config/tectonic.json` is no longer ca
 Terralith remains. Worlds generated with Tectonic keep those chunks; new chunks use
 Terralith alone and can seam at the old terrain.
 
-**No rule or GTCEu machine explosions (2026-12-17).** The custom world rules turn off
-weather and terrain explosions, make active transformers harmless and stop terrain
-damage ([difficulty-rules.md](./difficulty-rules.md)). GTCEu 26.12.5 still explodes
-machines on overvoltage and dry boilers regardless of its config, so
-[classpatch.py](../tools/classpatch.py) replaces its `IExplosionMachine` with a copy
-whose explosion calls do nothing and clear a refilled boiler's dry flag
-(`tools/classpatch/gtceu/`). GTO's own Fission Reactor and Stellar Forge classes
-override `doExplosion` with their own effects, so those two are not covered. The
-patched GTCEu jar is in both Dev 34 instances; rerun classpatch after a pack update.
+**Difficulty and explosions (2026-12-17).** The custom world rules turn off weather and
+terrain explosions, make active transformers harmless and stop terrain damage
+([difficulty-rules.md](./difficulty-rules.md)). GTCEu 26.12.5 still explodes machines on
+overvoltage and dry boilers regardless of its config, and GTO's own Fission Reactor and
+Stellar Forge classes override `doExplosion`; those paths remain. An attempt to
+classpatch GTCEu's `IExplosionMachine` was reverted the same day because the modified
+GTCEu jar broke client login with `Unexpected custom data from client`; both instances
+and the server use the original jar.
 
 **Omni Crafter and Omni Utilities (2026-12-17).** `omnicrafter-1.20.1-0.1.0.jar`
 and `omniutilities-1.20.1-0.1.0.jar` are the 1.20.1 Forge builds from
