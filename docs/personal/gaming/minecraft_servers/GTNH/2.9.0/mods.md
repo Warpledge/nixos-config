@@ -1945,6 +1945,25 @@ has no release past 0.1.0, so the jar is in `backups/removed-mods/2026-12-18/`; 
 loses its Photonics screen until a Photonics release supports Angelica 2.2.54+ or
 Angelica returns to 2.2.53 or older. The official `photonics/Photonics-0.3.4.jar` stays.
 
+**2026-12-18, later: moved the client to GTNH 2.9.3 Omni.** Built
+`GT_New_Horizons_2.9.3_Omni` from `GT_New_Horizons_2.9.3_Java_17-26.zip`; the 2.9.2 Omni
+instance, its saves and the 12 GB world zip stay untouched. Pack 2.9.3 updates 73 mods
+and adds sparkNH, with GT 5.09.54.279, coremod 2.9.108, AE2FC 1.6.3, BetterQuesting
+3.8.96, GTNHLib 0.11.60 and NEI 2.8.178. Carried the Omni cuts, hand-added mods,
+`scripts/`, resource and shader packs, `eclipse-tuning/`, `photonics/`, options, config,
+server utilities, mod data and the World, fresh world and NEI saves. Kept Angelica 2.2.56
+and RWG2 2.1.3 over the pack's 2.2.53 and 2.0.10, GTNHLib 0.12.14 over 0.11.60 for
+Dashboard 1.0.33, and BetterSprinting 1.1.3; replaced pack jars are in
+`backups/replaced-mods/2026-12-18-pack/`. Removed the pack's JourneyMap and InGameInfoXML
+into `backups/removed-mods/2026-12-18/`; Photonics NH stays out. Three-way merged the
+2.9.2/2.9.3 config: `AppliedEnergistics2/Facades.cfg`, `DreamCoreMod.properties`,
+`GTNewHorizons/dreamcraft.cfg`, `OpenBlocks.cfg` and `modpack-update` took the 2.9.3
+values, while `rwg2.cfg` and `angelica-options.json` keep their edits. BetterQuesting
+3.8.96's single `DefaultQuests.json.gz` was rebuilt with the custom Twist, Benzene Fuels
+and Processing Plus lines: 49 lines, 4,202 quests and 4,337 placements; the old editable
+`DefaultQuests/` folder was not copied. The 2.9.2 debug server and legion stay on 2.9.2
+until a separate server move. Not launched yet.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
@@ -1956,9 +1975,10 @@ Check it again after its next release; it has no 2.9 build.
 
 These are in the 2.9 instance but have no explicit 2.9 release, so a launch is the proof.
 
-- **GTNHLib 0.12.14** (2026-12-03, client and this machine's debug server): overrides the
-  pack's 0.11.58 so Dashboard 1.0.33 can load. The jar adds 3 classes and removes none,
-  but it is the 2.10 nightly line; the launch is the test. Legion needs the same jar.
+- **GTNHLib 0.12.14** (2026-12-03, client and this machine's debug server; carried to
+  2.9.3 Omni): overrides the pack's 0.11.58 on 2.9.2 and 0.11.60 on 2.9.3 so Dashboard
+  1.0.33 can load. The jar adds 3 classes and removes none, but it is the 2.10 nightly
+  line; the launch is the test. Legion needs the same jar.
 - **Wayfarer's Map 0.0.28** (2026-12-18; 0.0.27 was added on 2026-12-03, client only;
   optional on the server): replaces Xaero's Minimap 21.10.44 and World Map 1.14.1.33,
   whose jars are in `backups/removed-mods/2026-11-25/`. 0.0.27 adds waypoint
