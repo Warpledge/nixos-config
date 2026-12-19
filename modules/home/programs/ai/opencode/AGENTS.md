@@ -65,7 +65,10 @@ location's plugin instance.
 Kokoro daemon (`../shared/voice/`, see `../AGENTS.md`). Its server part subscribes to text,
 tool failure and execution events for its own `ctx.location` only, so open projects don't
 echo each other's speech, and posts each finished reply to the daemon, which speaks its
-closing `🔊` line. It exposes the `speak` tool and `/voice` command. Voice, speed,
+closing `🔊` line, which the instruction puts in a final Markdown blockquote. The desktop
+part draws that enclosing text part's final blockquote as an accent box in the theme's
+primary colour with a click-to-replay `▶` badge. It exposes the `speak` tool and `/voice`
+command. Voice, speed,
 volume and mute live in the daemon (shared with Claude Code; defaults from `ai.voice.*`);
 `opencode.voice.mode` (`summary` or `on-demand`) and `opencode.voice.status` (finish and
 failure lines, off by default) stay in the plugin. The desktop Settings page and `/voice`

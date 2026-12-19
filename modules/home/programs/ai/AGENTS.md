@@ -48,14 +48,18 @@ voice, speed and volume changed from either app in `settings.json` beside it (`a
 are the defaults).
 
 Endpoints, JSON over HTTP: `GET /state`; `POST /speak {text, kind, force}`, where kind
-`reply` speaks the reply's last line starting `🔊` (a visible line: Claude Desktop shows
-HTML comments as text), or its first paragraph cleaned of Markdown when there is none, and `status`/`manual` speak the text as given; `POST /stop`;
-`POST /replay`; `POST /settings {voice, speed, volume, muted}`. `speak-instruction.md` is
+`reply` speaks the reply's last line starting `🔊`, written as a `> 🔊` blockquote
+(a visible line: Claude Desktop shows HTML comments as text), or its first paragraph
+cleaned of Markdown when there is none, and `status`/`manual` speak the text as given;
+`POST /stop`; `POST /replay`; `POST /settings {voice, speed, volume, muted}`.
+`speak-instruction.md` is
 the instruction that makes agents write the speak line: opencode appends it to its global
 instructions, and the Claude mod (`claude/mods/voice/`) adds it with `prompt.compose`, then
 posts each main-loop answer from `turn.complete`. Claude's GUI controls are a row in the
-usage band (`claude/mods/usage-band/`), and the voice mod boxes each reply's 🔊 line; opencode's are the voice Settings page, its pill
-and the session rail's Voice card. The voice list sits in `voice.nix`,
+usage band (`claude/mods/usage-band/`), and the voice mod boxes each reply's 🔊 line;
+opencode's desktop part also boxes that final blockquote in the theme's primary colour
+with a click-to-replay `▶` badge. Opencode's other controls are the voice Settings page,
+its pill and the session rail's Voice card. The voice list sits in `voice.nix`,
 `lib/settings.nix`, Omni Settings' `descriptions.json` and the opencode plugin's
 `gui-experimental.cjs`; change them together (the band reads it from `/state`). The speed
 and volume steps sit in `server.py`, that `gui-experimental.cjs` and the band's

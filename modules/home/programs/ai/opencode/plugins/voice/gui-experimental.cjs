@@ -5,7 +5,7 @@
 // Settings page, composer pill and palette commands for the shared Kokoro
 // voice daemon. Playback lives there, reached through the server part; this
 // only reads and changes its settings.
-const {Command, ComposerPill, Plugin, SettingsPage} = require("@opencode/plugin/gui");
+const {Command, ComposerPill, Plugin, SettingsPage, Style} = require("@opencode/plugin/gui");
 const {createSignal} = require("solid-js");
 
 const ACCENT = "var(--color-v2-icon-icon-accent)";
@@ -18,6 +18,47 @@ const FAINT = "var(--color-v2-text-text-faint)";
 const TRACK = "var(--color-v2-background-bg-layer-02)";
 const BORDER = "var(--color-v2-border-border-muted)";
 const TEXT = "var(--color-v2-text-text-base)";
+
+// The closing spoken-summary blockquote: an accent box with a right-side replay badge.
+const VOICE_BOX = 'html body [data-component="text-part"] [data-component="markdown"] > [data-markdown-block]:last-child > blockquote:last-child';
+const CSS = `
+${VOICE_BOX} {
+  position: relative !important;
+  margin: 14px 0 0 !important;
+  padding: 10px 42px 10px 14px !important;
+  border: 1px solid color-mix(in srgb, ${ACCENT} 62%, transparent) !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, ${ACCENT} 8%, var(--color-v2-background-bg-layer-01)) !important;
+  color: ${ACCENT} !important;
+  font-style: italic !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, ${ACCENT} 8%, transparent), 0 0 16px color-mix(in srgb, ${ACCENT} 12%, transparent) !important;
+  cursor: pointer;
+}
+${VOICE_BOX} > p {
+  margin: 0 !important;
+  color: inherit !important;
+}
+${VOICE_BOX}::after {
+  content: "▶";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: color-mix(in srgb, ${ACCENT} 16%, transparent);
+  color: ${ACCENT};
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+  opacity: .85;
+}
+${VOICE_BOX}:hover::after { opacity: 1; }
+`;
 
 // Matches rpc.ts. The desktop only reads ids, method names and events.
 const Voice = {
@@ -111,6 +152,23 @@ module.exports = Plugin.define({
     };
     let activeDirectory = targetDirectory();
     const optionsFor = (directory) => (directory ? {location: {directory}} : undefined);
+
+    if (Style) ctx.add(Style, CSS);
+
+    // Clicking the boxed spoken summary replays it; a text selection still copies normally.
+    const onVoiceClick =
+      typeof document === "undefined"
+        ? null
+        : (event) => {
+            const target = event.target instanceof Element ? event.target : null;
+            const box = target?.closest("blockquote");
+            if (!box || !box.matches(VOICE_BOX)) return;
+            const first = box.querySelector(":scope > p:first-child") ?? box;
+            if (!(first.textContent ?? "").trimStart().startsWith("🔊")) return;
+            if (typeof window !== "undefined" && window.getSelection?.()?.toString()) return;
+            void voice.replay({}, optionsFor(targetDirectory())).catch(() => {});
+          };
+    if (onVoiceClick) document.addEventListener("click", onVoiceClick);
 
     const paint = () => {
       for (const painter of [...painters]) {
@@ -361,6 +419,7 @@ module.exports = Plugin.define({
       stopped = true;
       clearInterval(timer);
       unsubscribe();
+      if (onVoiceClick) document.removeEventListener("click", onVoiceClick);
     };
   },
 });

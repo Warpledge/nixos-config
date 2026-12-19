@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 const REPLY = 'The band is built.\n\n🔊 The voice controls are in the band. Rebuild to try them.'
+const QUOTED_REPLY = 'The band is built.\n\n> 🔊 The voice controls are in the band. Rebuild to try them.'
 const LINE = 'The voice controls are in the band. Rebuild to try them.'
 const SURFACES = ['terminal', 'desktop'] as const
 
@@ -32,6 +33,23 @@ test('the 🔊 line leaves the reply and gets its own box', async ($, on) => {
     expect(await msg.find({ text: LINE })).toBeDefined()
     expect(await msg.find({ key: 'replay' })).toBeDefined()
     expect(JSON.stringify(await msg.find({ key: 'spoken' }))).toContain('round')
+    await msg.unmount()
+  }
+})
+
+test('a blockquoted 🔊 line leaves the reply and gets its own box', async ($, on) => {
+  const w: World = { state: { voice: 'af_heart', speed: 1, volume: 1, muted: false, voices: [], speaking: false, last: '' }, calls: [] }
+  world(on, w)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  for (const surface of SURFACES) {
+    const msg = await $.ui.mount({
+      plugin: 'voice',
+      surface,
+      component: 'AssistantMessage',
+      props: props(QUOTED_REPLY),
+    })
+    expect(await msg.find({ text: LINE })).toBeDefined()
+    expect(await msg.find({ key: 'replay' })).toBeDefined()
     await msg.unmount()
   }
 })
