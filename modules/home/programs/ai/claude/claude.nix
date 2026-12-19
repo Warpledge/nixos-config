@@ -22,6 +22,16 @@
       else "0"
     }
   '';
+  #--- The voice mod's store copy, with the shared daemon's socket and speak-line text
+  voiceMod = pkgs.runCommandLocal "claude-voice" {} ''
+    cp -r ${./mods/voice} $out
+    chmod -R u+w $out
+    substituteInPlace $out/hooks/register.ts \
+      --replace-fail __VOICE_SOCKET__ ${lib.escapeShellArg config.ai.voice.socketPath} \
+      --replace-fail __SPEAK_INSTRUCTION__ ${
+      lib.escapeShellArg (builtins.toJSON (builtins.readFile config.ai.voice.instruction))
+    }
+  '';
   #--- Anthropic's sample mods (Blast Radius, Replay Theater) share one repo
   playground = pkgs.fetchFromGitHub {
     owner = "anthropics";
@@ -232,6 +242,10 @@ in {
     #--- programs.claude-code.plugins: its per-file links fail the hooks path check
     home.file.".claude/skills/usage-band" = lib.mkIf c.mods.usageBand {
       source = usageBand;
+    };
+    #--- Speaks reply summaries through the shared Kokoro daemon (ai/shared/voice/)
+    home.file.".claude/skills/voice" = lib.mkIf c.mods.voice {
+      source = voiceMod;
     };
     #--- The patch adds the matugen skin and drops the daily update check
     home.file.".claude/skills/skins" = lib.mkIf c.mods.skins {

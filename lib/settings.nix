@@ -115,24 +115,24 @@
     then ["`keybinds` should be a set of sets, e.g. {terminal = {key = \"Mod+Alt+T\";};}"]
     else
       lib.concatLists (lib.mapAttrsToList (id: b: let
-        at = "`keybinds.${id}`";
-        custom = lib.hasPrefix "custom-" id;
-        allowed =
-          if custom
-          then lib.attrNames keybindFields
-          else ["key" "title" "enable"];
-      in
-        map (k: "${at} can't set ${k} (use ${lib.concatStringsSep ", " allowed})")
-        (lib.filter (k: !(lib.elem k allowed)) (lib.attrNames b))
-        ++ map (k: "`keybinds.${id}.${k}` has the wrong kind of value")
-        (lib.filter (k: lib.elem k allowed && !(keybindFields.${k} b.${k})) (lib.attrNames b))
-        ++ lib.optional (custom && !(b ? key && b ? title))
-        "${at} needs a key and a title"
-        ++ lib.optional (custom && (b ? spawn) == (b ? action))
-        "${at} needs one of spawn or action"
-        ++ lib.optional (b ? argument && !(b ? action))
-        "${at} has an argument but no action")
-      value);
+          at = "`keybinds.${id}`";
+          custom = lib.hasPrefix "custom-" id;
+          allowed =
+            if custom
+            then lib.attrNames keybindFields
+            else ["key" "title" "enable"];
+        in
+          map (k: "${at} can't set ${k} (use ${lib.concatStringsSep ", " allowed})")
+          (lib.filter (k: !(lib.elem k allowed)) (lib.attrNames b))
+          ++ map (k: "`keybinds.${id}.${k}` has the wrong kind of value")
+          (lib.filter (k: lib.elem k allowed && !(keybindFields.${k} b.${k})) (lib.attrNames b))
+          ++ lib.optional (custom && !(b ? key && b ? title))
+          "${at} needs a key and a title"
+          ++ lib.optional (custom && (b ? spawn) == (b ? action))
+          "${at} needs one of spawn or action"
+          ++ lib.optional (b ? argument && !(b ? action))
+          "${at} has an argument but no action")
+        value);
   #--- Changes to niri window rules by id (wm/niri/home/core/window-rules.nix):
   #--- {enable = false;} or a whole rule; replaced whole by a users.<name> block
   windowRuleProblems = value: let
@@ -142,19 +142,19 @@
     then ["`windowRules` should be a set of sets, e.g. {minecraft-fullscreen = {enable = false;};}"]
     else
       lib.concatLists (lib.mapAttrsToList (id: r: let
-        at = "`windowRules.${id}`";
-      in
-        lib.optional (lib.hasPrefix "custom-" id && !(r ? matches))
-        "${at} needs matches, a list of windows like [{app-id = \"^mpv$\";}]"
-        ++ lib.optional (r ? matches && !(matchList r.matches))
-        "${at}.matches should be a list of sets"
-        ++ lib.optional (r ? excludes && !(matchList r.excludes))
-        "${at}.excludes should be a list of sets"
-        ++ map (k: "${at}.${k} should be true or false")
-        (lib.filter (k: r ? ${k} && !(lib.isBool r.${k})) ["enable" "translucent"])
-        ++ map (k: "${at}.${k} should be text in quotes")
-        (lib.filter (k: r ? ${k} && !(lib.isString r.${k})) ["name" "note" "category"]))
-      value);
+          at = "`windowRules.${id}`";
+        in
+          lib.optional (lib.hasPrefix "custom-" id && !(r ? matches))
+          "${at} needs matches, a list of windows like [{app-id = \"^mpv$\";}]"
+          ++ lib.optional (r ? matches && !(matchList r.matches))
+          "${at}.matches should be a list of sets"
+          ++ lib.optional (r ? excludes && !(matchList r.excludes))
+          "${at}.excludes should be a list of sets"
+          ++ map (k: "${at}.${k} should be true or false")
+          (lib.filter (k: r ? ${k} && !(lib.isBool r.${k})) ["enable" "translucent"])
+          ++ map (k: "${at}.${k} should be text in quotes")
+          (lib.filter (k: r ? ${k} && !(lib.isString r.${k})) ["name" "note" "category"]))
+        value);
   #--- Changes to the Mod+A side rail's apps by id (dms/plugins/side-rail/apps.nix);
   #--- replaced whole by a users.<name> block
   sideRailFields = {
@@ -174,24 +174,24 @@
     then ["`sideRail` should be a set of sets, e.g. {brave-ai = {enable = false;};}"]
     else
       lib.concatLists (lib.mapAttrsToList (id: e: let
-        at = "`sideRail.${id}`";
-        custom = lib.hasPrefix "custom-" id;
-        allowed =
-          if custom
-          then lib.attrNames sideRailFields
-          else ["enable" "order" "width" "keepRunning" "unloadAfter"];
-      in
-        map (k: "${at} can't set ${k} (use ${lib.concatStringsSep ", " allowed})")
-        (lib.filter (k: !(lib.elem k allowed)) (lib.attrNames e))
-        ++ map (k: "`sideRail.${id}.${k}` has the wrong kind of value")
-        (lib.filter (k: lib.elem k allowed && !(sideRailFields.${k} e.${k})) (lib.attrNames e))
-        ++ lib.optional (custom && !(e ? name))
-        "${at} needs a name"
-        ++ lib.optional (custom && e ? command && !(e ? appId))
-        "${at} needs the appId its command's window opens with"
-        ++ lib.optional (custom && (e ? url) == (e ? command))
-        "${at} needs one of url or command")
-      value);
+          at = "`sideRail.${id}`";
+          custom = lib.hasPrefix "custom-" id;
+          allowed =
+            if custom
+            then lib.attrNames sideRailFields
+            else ["enable" "order" "width" "keepRunning" "unloadAfter"];
+        in
+          map (k: "${at} can't set ${k} (use ${lib.concatStringsSep ", " allowed})")
+          (lib.filter (k: !(lib.elem k allowed)) (lib.attrNames e))
+          ++ map (k: "`sideRail.${id}.${k}` has the wrong kind of value")
+          (lib.filter (k: lib.elem k allowed && !(sideRailFields.${k} e.${k})) (lib.attrNames e))
+          ++ lib.optional (custom && !(e ? name))
+          "${at} needs a name"
+          ++ lib.optional (custom && e ? command && !(e ? appId))
+          "${at} needs the appId its command's window opens with"
+          ++ lib.optional (custom && (e ? url) == (e ? command))
+          "${at} needs one of url or command")
+        value);
   #--- Launch options and Proton build per Steam app id (gaming/steam-games.nix);
   #--- replaced whole by a users.<name> block
   steamGameProblems = value:
@@ -199,13 +199,13 @@
     then ["`steamGames` should be a set of sets, e.g. {\"1245620\" = {launchOptions = \"%command%\";};}"]
     else
       lib.concatLists (lib.mapAttrsToList (id: g:
-        lib.optional (builtins.match "[0-9]+" id == null)
-        "`steamGames.${id}` should be a Steam app id, a number in quotes"
-        ++ map (k: "`steamGames.${id}` can't set ${k} (use launchOptions, proton)")
-        (lib.filter (k: !(lib.elem k ["launchOptions" "proton"])) (lib.attrNames g))
-        ++ map (k: "`steamGames.${id}.${k}` should be text in quotes")
-        (lib.filter (k: g ? ${k} && !(lib.isString g.${k})) ["launchOptions" "proton"]))
-      value);
+          lib.optional (builtins.match "[0-9]+" id == null)
+          "`steamGames.${id}` should be a Steam app id, a number in quotes"
+          ++ map (k: "`steamGames.${id}` can't set ${k} (use launchOptions, proton)")
+          (lib.filter (k: !(lib.elem k ["launchOptions" "proton"])) (lib.attrNames g))
+          ++ map (k: "`steamGames.${id}.${k}` should be text in quotes")
+          (lib.filter (k: g ? ${k} && !(lib.isString g.${k})) ["launchOptions" "proton"]))
+        value);
   #--- A machine's localModels.models (lib/local-ai.nix): tuning for a catalog
   #--- model, or a whole new one; tuning fields kept in step with local-ai.nix
   catalog = import ./local-models.nix;
@@ -239,20 +239,20 @@
     then ["`localModels.models` should be a set of sets, e.g. {\"my-model\" = {context = 65536;};}"]
     else
       lib.concatLists (lib.mapAttrsToList (id: m: let
-        at = "`localModels.models.${id}`";
-        known = catalog.models ? ${id};
-        fields =
-          if known
-          then tuningFields
-          else addedFields;
-      in
-        map (k: "${at} can't set ${k} (use ${lib.concatStringsSep ", " (lib.attrNames fields)})")
-        (lib.filter (k: !(fields ? ${k})) (lib.attrNames m))
-        ++ map (k: "`localModels.models.${id}.${k}` has the wrong kind of value")
-        (lib.filter (k: fields ? ${k} && !(fields.${k} m.${k})) (lib.attrNames m))
-        ++ lib.optional (!known && !(m ? name && m ? dir && m ? match))
-        "${at} isn't a catalog model, so it needs name, dir and match")
-      value);
+          at = "`localModels.models.${id}`";
+          known = catalog.models ? ${id};
+          fields =
+            if known
+            then tuningFields
+            else addedFields;
+        in
+          map (k: "${at} can't set ${k} (use ${lib.concatStringsSep ", " (lib.attrNames fields)})")
+          (lib.filter (k: !(fields ? ${k})) (lib.attrNames m))
+          ++ map (k: "`localModels.models.${id}.${k}` has the wrong kind of value")
+          (lib.filter (k: fields ? ${k} && !(fields.${k} m.${k})) (lib.attrNames m))
+          ++ lib.optional (!known && !(m ? name && m ? dir && m ? match))
+          "${at} isn't a catalog model, so it needs name, dir and match")
+        value);
   userChoices =
     {
       wallpaper = ["carousel" "engine"];
@@ -271,10 +271,11 @@
       "claude.effort" = [null "low" "medium" "high" "xhigh" "max"];
       "claude.outputStyle" = [null "default" "Explanatory" "Learning" "Concise"];
       "claude.builtins.agentsMdFiles" = ["claude-md" "claude-md-or-agents-md" "claude-md-and-agents-md"];
-      "opencode.voice.mode" = ["stream" "after-turn" "key-points" "on-demand"];
-      "opencode.voice.voice" = ["amy" "lessac" "ryan"];
-      "opencode.voice.speed" = ["0.8" "1.0" "1.2" "1.5"];
-      "opencode.voice.volume" = ["0.5" "0.75" "1.0"];
+      "opencode.voice.mode" = ["summary" "on-demand"];
+      # Keep in step with voices in modules/home/programs/ai/shared/voice/voice.nix
+      "ai.voice.voice" = ["af_heart" "af_bella" "af_sarah" "af_aoede" "bf_emma"];
+      "ai.voice.speed" = ["0.8" "1.0" "1.2" "1.5"];
+      "ai.voice.volume" = ["0.5" "0.75" "1.0"];
     }
     #--- opencode.skills: each name the template lists, on or off
     // lib.mapAttrs' (name: _: lib.nameValuePair "opencode.skills.${name}" ["on" "off"]) userDefaults.opencode.skills
@@ -326,71 +327,71 @@
     then ["`${name}` should be a set of text, e.g. {EDITOR = \"zeditor\";}"]
     else
       lib.concatLists (lib.mapAttrsToList (key: item: let
-        at = "`${name}.${key}`";
-        shape =
-          builtins.match (
+          at = "`${name}.${key}`";
+          shape =
+            builtins.match (
+              if name == "env"
+              then "[A-Za-z_][A-Za-z0-9_]*"
+              else "[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+"
+            )
+            key;
+        in
+          lib.optional (shape == null)
+          (
             if name == "env"
-            then "[A-Za-z_][A-Za-z0-9_]*"
-            else "[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+"
+            then "${at} isn't a variable name (letters, digits and _ only)"
+            else "${at} isn't a MIME type, e.g. application/x-cbz"
           )
-          key;
-      in
-        lib.optional (shape == null)
-        (
-          if name == "env"
-          then "${at} isn't a variable name (letters, digits and _ only)"
-          else "${at} isn't a MIME type, e.g. application/x-cbz"
-        )
-        ++ lib.optional (!(lib.isString item)) "${at} should be text in quotes")
-      value);
+          ++ lib.optional (!(lib.isString item)) "${at} should be text in quotes")
+        value);
 
   #--- One line for each setting in `set` that `defaults` lacks or types differently
   problems = defaults: set: path:
     lib.concatLists (lib.mapAttrsToList (key: value: let
-      at = path ++ [key];
-      name = "`${lib.concatStringsSep "." at}`";
-      dotted = lib.concatStringsSep "." at;
-    in
-      if !(defaults ? ${key})
-      then ["${name} is not a setting (check the spelling against the _template file)"]
-      else if defaults.${key} == null
-      then []
-      else if at == ["keybinds"]
-      then keybindProblems value
-      else if at == ["windowRules"]
-      then windowRuleProblems value
-      else if at == ["sideRail"]
-      then sideRailProblems value
-      else if at == ["steamGames"]
-      then steamGameProblems value
-      else if at == ["localModels" "models"]
-      then localModelProblems value
-      else if at == ["drives" "mounts"]
-      then driveMountProblems value
-      else if at == ["backups" "folder"]
-      then
-        lib.optional (!(lib.isString value && builtins.match "(/|~/).*" value != null))
-        "${name} should be a folder in quotes starting with / or ~/"
-      else if lib.elem dotted textSets
-      then textSetProblems dotted value
-      else if lib.elem dotted grouped
-      then
-        lib.optional (!(lib.isAttrs value && lib.all (l: lib.isList l && lib.all lib.isString l) (lib.attrValues value)))
-        "${name} should be a set of lists of names in quotes, e.g. {Media = [\"vlc\"];}"
-      else if lib.isAttrs defaults.${key} && lib.isAttrs value
-      then problems defaults.${key} value at
-      else if builtins.typeOf value != builtins.typeOf defaults.${key}
-      then ["${name} should be ${describe defaults.${key}}"]
-      else [])
-    set);
+        at = path ++ [key];
+        name = "`${lib.concatStringsSep "." at}`";
+        dotted = lib.concatStringsSep "." at;
+      in
+        if !(defaults ? ${key})
+        then ["${name} is not a setting (check the spelling against the _template file)"]
+        else if defaults.${key} == null
+        then []
+        else if at == ["keybinds"]
+        then keybindProblems value
+        else if at == ["windowRules"]
+        then windowRuleProblems value
+        else if at == ["sideRail"]
+        then sideRailProblems value
+        else if at == ["steamGames"]
+        then steamGameProblems value
+        else if at == ["localModels" "models"]
+        then localModelProblems value
+        else if at == ["drives" "mounts"]
+        then driveMountProblems value
+        else if at == ["backups" "folder"]
+        then
+          lib.optional (!(lib.isString value && builtins.match "(/|~/).*" value != null))
+          "${name} should be a folder in quotes starting with / or ~/"
+        else if lib.elem dotted textSets
+        then textSetProblems dotted value
+        else if lib.elem dotted grouped
+        then
+          lib.optional (!(lib.isAttrs value && lib.all (l: lib.isList l && lib.all lib.isString l) (lib.attrValues value)))
+          "${name} should be a set of lists of names in quotes, e.g. {Media = [\"vlc\"];}"
+        else if lib.isAttrs defaults.${key} && lib.isAttrs value
+        then problems defaults.${key} value at
+        else if builtins.typeOf value != builtins.typeOf defaults.${key}
+        then ["${name} should be ${describe defaults.${key}}"]
+        else [])
+      set);
 
   badChoices = choices: set:
     lib.concatLists (lib.mapAttrsToList (path: allowed: let
-      value = lib.attrByPath (lib.splitString "." path) null set;
-      show = lib.concatMapStringsSep ", " builtins.toJSON allowed;
-    in
-      lib.optional (!(lib.elem value allowed)) "`${path}` is ${builtins.toJSON value}; use one of ${show}")
-    choices);
+        value = lib.attrByPath (lib.splitString "." path) null set;
+        show = lib.concatMapStringsSep ", " builtins.toJSON allowed;
+      in
+        lib.optional (!(lib.elem value allowed)) "`${path}` is ${builtins.toJSON value}; use one of ${show}")
+      choices);
 
   #--- One line per list setting holding an item it can't take
   listAt = path: set: let
@@ -402,11 +403,11 @@
   #--- `lists`: listChoices with the machine's own models (forSettings)
   badLists = lists: set:
     lib.concatLists (lib.mapAttrsToList (path: allowed: let
-      wrong = lib.filter (v: !(lib.elem v allowed)) (listAt path set);
-    in
-      lib.optional (wrong != [])
-      "`${path}` has ${builtins.toJSON wrong}; use only ${lib.concatMapStringsSep ", " builtins.toJSON allowed}")
-    lists)
+        wrong = lib.filter (v: !(lib.elem v allowed)) (listAt path set);
+      in
+        lib.optional (wrong != [])
+        "`${path}` has ${builtins.toJSON wrong}; use only ${lib.concatMapStringsSep ", " builtins.toJSON allowed}")
+      lists)
     ++ lib.concatMap (path: let
       wrong = lib.filter (v: !(lib.isInt v && v >= 1 && v <= 65535)) (listAt path set);
     in
@@ -419,13 +420,13 @@
       lib.optional (wrong != []) "`${path}` has ${builtins.toJSON wrong}; use domain names like \"example.com\"")
     domainLists
     ++ lib.concatLists (lib.mapAttrsToList (path: range: let
-      value = lib.attrByPath (lib.splitString "." path) null set;
-      low = builtins.elemAt range 0;
-      high = builtins.elemAt range 1;
-    in
-      lib.optional (lib.isInt value && (value < low || value > high))
-      "`${path}` is ${toString value}; use a number from ${toString low} to ${toString high}")
-    numberRanges);
+        value = lib.attrByPath (lib.splitString "." path) null set;
+        low = builtins.elemAt range 0;
+        high = builtins.elemAt range 1;
+      in
+        lib.optional (lib.isInt value && (value < low || value > high))
+        "`${path}` is ${toString value}; use a number from ${toString low} to ${toString high}")
+      numberRanges);
 
   #--- Stops evaluation with every problem found in `file`
   report = file: lines:

@@ -126,6 +126,10 @@
         };
         "3469850" = {launchOptions = "nix-rpgm %command%";};
         "4256180" = {launchOptions = "nix-vn-768p %command%";};
+        "4570720" = {
+          launchOptions = "STEAMDECK=1 SteamOS=1 nix-performance %command%";
+          proton = "Proton-GE Latest";
+        };
         "4732690" = {launchOptions = "PROTON_LOG=1 ENABLE_LAYER_MESA_ANTI_LAG=1 nix-performance %command%";};
       };
       claude.mods.usageBand = true;

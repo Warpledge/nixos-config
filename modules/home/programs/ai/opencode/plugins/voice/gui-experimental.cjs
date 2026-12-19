@@ -2,9 +2,9 @@
 //=====================================================================#
 // OPENCODE VOICE - DESKTOP CONTROLS
 //=====================================================================#
-// Settings page, composer pill and palette commands for the local Piper
-// voice server. Playback lives in the server part; this only reads and
-// changes its settings.
+// Settings page, composer pill and palette commands for the shared Kokoro
+// voice daemon. Playback lives there, reached through the server part; this
+// only reads and changes its settings.
 const {Command, ComposerPill, Plugin, SettingsPage} = require("@opencode/plugin/gui");
 const {createSignal} = require("solid-js");
 
@@ -54,16 +54,17 @@ const Voice = {
   },
 };
 
+// Keep in sync with server.ts MODES and voices in ai/shared/voice/voice.nix
 const MODES = [
-  ["stream", "Stream replies", "Speak sentences as they arrive; skip code blocks."],
-  ["after-turn", "After the turn", "Wait for the full answer, then read it once."],
-  ["key-points", "Key points", "Headings and first sentences only."],
+  ["summary", "Spoken summary", "The short line the agent ends each reply with."],
   ["on-demand", "On demand", "Only the speak tool or /voice speak."],
 ];
 const VOICES = [
-  ["amy", "Amy", "US female, medium"],
-  ["lessac", "Lessac", "US female, medium"],
-  ["ryan", "Ryan", "US male, medium"],
+  ["af_heart", "Heart", "US female, warm"],
+  ["af_bella", "Bella", "US female, bright"],
+  ["af_sarah", "Sarah", "US female"],
+  ["af_aoede", "Aoede", "US female, soft"],
+  ["bf_emma", "Emma", "UK female"],
 ];
 const SPEEDS = ["0.8", "1.0", "1.2", "1.5"];
 const VOLUMES = ["0.5", "0.75", "1.0"];
@@ -222,7 +223,7 @@ module.exports = Plugin.define({
     ctx.add(Command, () => ({
       id: "voice.settings",
       title: "Open voice settings",
-      keywords: "voice settings piper speech",
+      keywords: "voice settings kokoro speech",
       section: "general",
       run: () => ctx.layout.settings("voice"),
     }));
@@ -231,8 +232,8 @@ module.exports = Plugin.define({
       id: "voice",
       title: "Voice",
       entries: [
-        {id: "voice-mode", title: "Voice mode", description: "Stream replies, after the turn, key points or on demand", keywords: "voice speech mode"},
-        {id: "voice-pick", title: "Voice", description: "Piper voice", keywords: "voice piper amy lessac ryan"},
+        {id: "voice-mode", title: "Voice mode", description: "Spoken summary or on demand", keywords: "voice speech mode summary"},
+        {id: "voice-pick", title: "Voice", description: "Kokoro voice", keywords: "voice kokoro heart bella sarah aoede emma"},
         {id: "voice-speed", title: "Speed", description: "How fast the voice speaks", keywords: "voice speed rate"},
         {id: "voice-volume", title: "Volume", description: "Playback volume", keywords: "voice volume loudness"},
       ],
@@ -267,19 +268,19 @@ module.exports = Plugin.define({
 
         choiceGroup(
           "Voice mode",
-          "What gets spoken during a turn. Stream speaks sentences as they arrive; key points reads headings and first sentences; on demand only uses the speak tool or /voice speak.",
+          "What gets spoken. Spoken summary reads the short line the agent ends each reply with; on demand only uses the speak tool or /voice speak.",
           "voice-mode",
           MODES.map(([value, label]) => [value, label]),
           "mode",
         );
         choiceGroup(
           "Voice",
-          "Local Piper voice. All three run offline on the CPU; changes apply to the next sentence.",
+          "Local Kokoro voice, shared with Claude Code. Runs offline on the CPU; changes apply to the next sentence.",
           "voice-pick",
           VOICES.map(([value, label]) => [value, label]),
           "voice",
         );
-        choiceGroup("Speed", "Piper's length scale.", "voice-speed", SPEEDS.map((value) => [value, `${value}×`]), "speed");
+        choiceGroup("Speed", "Speaking rate.", "voice-speed", SPEEDS.map((value) => [value, `${value}×`]), "speed");
         choiceGroup("Volume", "Playback volume for PipeWire.", "voice-volume", VOLUMES.map((value) => [value, `${Math.round(Number(value) * 100)}%`]), "volume");
 
         const behavior = section("Behavior", "Mute stops the current sentence and queues nothing new; status lines speak short finish and failure updates only.");
@@ -325,7 +326,7 @@ module.exports = Plugin.define({
         const sync = () => {
           const value = current;
           if (!value) {
-            status.textContent = "Voice server is not responding.";
+            status.textContent = "Voice daemon is not responding (systemctl --user status kokoro-voice).";
             status.style.color = WARNING;
             return;
           }

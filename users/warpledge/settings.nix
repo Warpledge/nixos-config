@@ -201,6 +201,11 @@
     grep = true;
     screen = true;
   };
+  ai.voice = {
+    voice = "af_heart";
+    speed = "1.0";
+    volume = "1.0";
+  };
   claude = {
     enable = true;
     mods.usageBand = true;
@@ -210,6 +215,7 @@
     mods.savvyProgress = true;
     mods.blastRadius = true;
     mods.replayTheater = true;
+    mods.voice = true;
     statusLine = true;
     impeccable = true;
     builtins.youShouldKnow = true;
@@ -255,10 +261,7 @@
       desktopTheme = true;
     };
     voice = {
-      mode = "stream";
-      voice = "amy";
-      speed = "1.0";
-      volume = "1.0";
+      mode = "summary";
       status = false;
     };
     gui = {

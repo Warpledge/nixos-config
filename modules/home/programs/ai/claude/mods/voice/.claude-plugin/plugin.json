@@ -1,0 +1,6 @@
+{
+  "name": "voice",
+  "version": "0.1.0",
+  "description": "Speaks the short summary line Claude ends each reply with, through the shared local Kokoro voice daemon.",
+  "license": "MIT"
+}

@@ -127,6 +127,7 @@ user: {lib, ...}: {
     ++ lib.optionals user.lmstudio.enable [./ai/local/lmstudio.nix]
     ++ lib.optionals user.llamaSwap.enable [./ai/local/llama-swap.nix]
     ++ lib.optionals (user.claude.enable || user.opencode.enable || user.pi.enable) [./ai/shared/mcp.nix]
+    ++ lib.optionals ((user.opencode.enable && user.opencode.plugins.voice) || (user.claude.enable && user.claude.mods.voice)) [./ai/shared/voice/voice.nix]
     ++ lib.optionals ((user.claude.enable && user.claude.impeccable) || (user.opencode.enable && user.opencode.impeccable)) [./ai/shared/impeccable.nix]
     ++ lib.optionals (user.opencode.enable || (user.editors.zed && (user.llamaSwap.enable || user.claude.enable))) [./ai/opencode/skills.nix]
     #--- Discord (controlled by user settings)

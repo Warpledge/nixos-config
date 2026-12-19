@@ -21,8 +21,11 @@ Progress, and Blast Radius and Replay Theater from one `claude-code-playground` 
 each linked whole into `~/.claude/skills/` with `home.file` behind `claude.mods.<name>`;
 `mods/` holds patches (Skins': the `matugen` skin read from `~/.config/claude-skins/matugen.json`,
 rendered by `theme/matugen/claude-skins.json`, and no update check) and the repo's own
-`usage-band` mod (`programs.claude-code.plugins` links file by file, and Claude Code
-refuses a hooks module that resolves outside the plugin folder).
+`usage-band` and `voice` mods (`programs.claude-code.plugins` links file by file, and
+Claude Code refuses a hooks module that resolves outside the plugin folder). `mods/voice/`
+is a client of the shared Kokoro daemon (`../AGENTS.md`, Shared voice): `claude.nix` fills
+`__VOICE_SOCKET__` and `__SPEAK_INSTRUCTION__`, and its command is `/speech`, since
+`/voice` is Claude Code's own.
 
 `mods/usage-band/` replaces Ribbon, whose drawings and layout it keeps (MIT, `LICENSE`),
 and draws in the terminal and the desktop app's Code tab: 5-hour and 7-day percent used

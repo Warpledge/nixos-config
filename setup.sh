@@ -856,6 +856,7 @@ apps=(
   "AI tools|claude.mods.savvyProgress|Savvy Progress: progress bar and subagents panel in Claude Code"
   "AI tools|claude.mods.blastRadius|Blast Radius: shows what a risky rm or git command would change"
   "AI tools|claude.mods.replayTheater|Replay Theater: /replay steps through Claude Code's last edits"
+  "AI tools|claude.mods.voice|Voice: speaks each Claude Code reply's summary through local Kokoro"
   "AI tools|claude.impeccable|Impeccable: /impeccable frontend design skill in Claude Code"
   "AI tools|claude.statusLine|Status line under Claude Code's prompt: context used"
   "AI tools|claude.builtins.youShouldKnow|Claude Code's built-in plugin: you should know"

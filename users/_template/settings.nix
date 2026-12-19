@@ -251,6 +251,7 @@
   claude.mods.savvyProgress = false; # Progress bar and a live panel of subagents
   claude.mods.blastRadius = false; # Shows what a risky rm or git command would change
   claude.mods.replayTheater = false; # /replay steps through the last turn's edits
+  claude.mods.voice = false; # Speaks each reply's short summary through local Kokoro
   claude.statusLine = false; # Status line under Claude Code's prompt: context used
   claude.impeccable = false; # Impeccable: /impeccable design skill and subagents
   claude.builtins.youShouldKnow = false; # Built-in "you should know" plugin
@@ -266,12 +267,9 @@
   opencode.plugins.desktopBar = true; # Usage bar across the desktop app's bottom
   opencode.plugins.rebuildBadge = true; # Desktop badge to rebuild when changes aren't built
   opencode.plugins.sessionRail = false; # Desktop cockpit: context, PR and CI, changes, tasks
-  opencode.plugins.voice = false; # Spoken replies and status through local Piper
+  opencode.plugins.voice = false; # Speaks each reply's summary through local Kokoro
   opencode.plugins.desktopTheme = false; # Desktop theme colours from matugen
-  opencode.voice.mode = "stream"; # stream replies, after-turn, key-points or on-demand
-  opencode.voice.voice = "amy"; # amy, lessac or ryan
-  opencode.voice.speed = "1.0"; # 0.8, 1.0, 1.2 or 1.5
-  opencode.voice.volume = "1.0"; # 0.5, 0.75 or 1.0
+  opencode.voice.mode = "summary"; # summary or on-demand
   opencode.voice.status = false; # Speak short finish and failure status lines
   opencode.gui.aurora = true; # Soft matugen washes behind OpenCode Desktop panes
   opencode.gui.accentChrome = true; # Tint active tab, header rule and context ring
@@ -332,6 +330,10 @@
   ai.mcp.deepwiki = true;
   ai.mcp.grep = true;
   ai.mcp.screen = false; # Desktop screenshots and input for UI testing
+  #--- Voice (opencode's voice plugin and Claude's voice mod share it)
+  ai.voice.voice = "af_heart"; # af_heart, af_bella, af_sarah, af_aoede or bf_emma
+  ai.voice.speed = "1.0"; # 0.8, 1.0, 1.2 or 1.5
+  ai.voice.volume = "1.0"; # 0.5, 0.75 or 1.0
   #--- claude.ai Connectors
   claude.connectors.gmail = true;
   claude.connectors.googleCalendar = true;

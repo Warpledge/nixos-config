@@ -10,7 +10,7 @@ export default Plugin.define({
   id: "voice-tui",
   async setup(context) {
     const [state, setState] = context.storage.memory("voice-tui", {
-      initial: {ok: false, muted: false, speaking: false, current: "", voice: "amy", mode: "stream"},
+      initial: {ok: false, muted: false, speaking: false, current: "", voice: "af_heart", mode: "summary"},
     });
 
     let stopped = false;
