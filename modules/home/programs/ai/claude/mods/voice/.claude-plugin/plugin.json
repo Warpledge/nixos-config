@@ -1,6 +1,7 @@
 {
   "name": "voice",
-  "version": "0.1.0",
-  "description": "Speaks the short summary line Claude ends each reply with, through the shared local Kokoro voice daemon.",
-  "license": "MIT"
+  "version": "0.2.0",
+  "description": "Speaks the short summary line Claude ends each reply with, through the shared local Kokoro voice daemon, and draws that line in its own box with a replay button.",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
 }

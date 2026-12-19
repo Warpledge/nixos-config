@@ -48,7 +48,8 @@ MAX_QUEUE = 8
 #-- Text: the speak marker and a fallback cleanup
 #----------------------------------------------------------------------#
 
-# A line starting 🔊, allowing list, quote or bold markup before it
+# A line starting 🔊, allowing list, quote or bold markup before it.
+# Kept in step with the Claude voice mod's hooks/spoken.ts.
 MARKER = re.compile(r"^[\s>*_-]*🔊️?[*_\s:]*(.+?)[*_\s]*$", re.M)
 
 

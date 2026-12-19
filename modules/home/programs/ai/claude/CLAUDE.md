@@ -25,7 +25,10 @@ rendered by `theme/matugen/claude-skins.json`, and no update check) and the repo
 Claude Code refuses a hooks module that resolves outside the plugin folder). `mods/voice/`
 is a client of the shared Kokoro daemon (`../AGENTS.md`, Shared voice): `claude.nix` fills
 `__VOICE_SOCKET__` and `__SPEAK_INSTRUCTION__`, and its command is `/speech`, since
-`/voice` is Claude Code's own.
+`/voice` is Claude Code's own. Its `AssistantMessage` render hook draws a reply's closing
+🔊 line in an outlined box (italic, accent colour) with a ▶ that speaks that line again;
+the stored reply is unchanged. The 🔊 pulses while the daemon speaks that line, which the
+mod polls like the band does. `hooks/spoken.ts` copies the daemon's `MARKER` regex.
 
 `mods/usage-band/` replaces Ribbon, whose drawings and layout it keeps (MIT, `LICENSE`),
 and draws in the terminal and the desktop app's Code tab: 5-hour and 7-day percent used

@@ -54,7 +54,7 @@ HTML comments as text), or its first paragraph cleaned of Markdown when there is
 the instruction that makes agents write the speak line: opencode appends it to its global
 instructions, and the Claude mod (`claude/mods/voice/`) adds it with `prompt.compose`, then
 posts each main-loop answer from `turn.complete`. Claude's GUI controls are a row in the
-usage band (`claude/mods/usage-band/`); opencode's are the voice Settings page, its pill
+usage band (`claude/mods/usage-band/`), and the voice mod boxes each reply's 🔊 line; opencode's are the voice Settings page, its pill
 and the session rail's Voice card. The voice list sits in `voice.nix`,
 `lib/settings.nix`, Omni Settings' `descriptions.json` and the opencode plugin's
 `gui-experimental.cjs`; change them together (the band reads it from `/state`). The speed

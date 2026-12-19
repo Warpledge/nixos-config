@@ -32,7 +32,7 @@
   voiceMod = pkgs.runCommandLocal "claude-voice" {} ''
     cp -r ${./mods/voice} $out
     chmod -R u+w $out
-    substituteInPlace $out/hooks/register.ts \
+    substituteInPlace $out/hooks/register.tsx \
       --replace-fail __VOICE_SOCKET__ ${lib.escapeShellArg config.ai.voice.socketPath} \
       --replace-fail __SPEAK_INSTRUCTION__ ${
       lib.escapeShellArg (builtins.toJSON (builtins.readFile config.ai.voice.instruction))
