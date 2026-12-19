@@ -62,7 +62,10 @@ TOOLS = [
                 "x": {"type": "integer"},
                 "y": {"type": "integer"},
                 "button": {"type": "string", "enum": ["left", "right", "middle"], "default": "left"},
-                "key": {"type": "integer", "description": "Linux evdev key code, e.g. 28 Enter"},
+                "key": {
+                    "type": ["integer", "string"],
+                    "description": "evdev key code (28 Enter) or a name like esc, enter, e",
+                },
                 "text": {"type": "string"},
                 "window": {
                     "type": "string",
@@ -143,7 +146,97 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "run",
+        "description": (
+            "Run a whole input/check sequence locally in one call and return a timed text log; "
+            "images only for steps with shot=true (or do=shot) and the frame where a step "
+            "failed. Use it instead of many act calls. Steps (field 'do'): click x,y "
+            "[button, mods]; rawclick [button, mods]; move x,y; key key [mods] (key is an "
+            "evdev code or a name like esc, enter, e, shift, f3); type text; hold key ms; "
+            "drag x,y,to_x,to_y [button, mods]; sleep ms; wait_change [region, timeout_ms]; "
+            "wait_text pattern [region, timeout_ms]; expect_text pattern [region, absent]; "
+            "shot [region]. mods is a list of key names held during the step, e.g. "
+            "['shift']. Input refuses to continue if focus leaves the target window. Stops "
+            "at the first failed step unless stop_on_fail=false. Only send input when the "
+            "user says the desktop is free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "maxItems": 60,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "do": {
+                                "type": "string",
+                                "enum": [
+                                    "click", "rawclick", "move", "key", "type", "hold",
+                                    "drag", "sleep", "wait_change", "wait_text",
+                                    "expect_text", "shot",
+                                ],
+                            },
+                            "x": {"type": "integer"},
+                            "y": {"type": "integer"},
+                            "to_x": {"type": "integer"},
+                            "to_y": {"type": "integer"},
+                            "button": {"type": "string", "enum": ["left", "right", "middle"]},
+                            "key": {"type": ["integer", "string"]},
+                            "mods": {"type": "array", "items": {"type": "string"}},
+                            "text": {"type": "string"},
+                            "ms": {"type": "integer", "minimum": 0, "maximum": 30000},
+                            "pattern": {"type": "string", "description": "regex, case-insensitive"},
+                            "absent": {"type": "boolean", "description": "expect_text: pass if NOT found"},
+                            "region": {"type": "string", "description": "grim region 'x,y WxH'"},
+                            "timeout_ms": {"type": "integer", "minimum": 100, "maximum": 60000},
+                            "shot": {"type": "boolean", "description": "attach a frame after this step"},
+                            "note": {"type": "string", "description": "label shown in the log"},
+                        },
+                        "required": ["do"],
+                        "additionalProperties": False,
+                    },
+                },
+                "window": {
+                    "type": "string",
+                    "description": "title substring of target window; focused once at the start",
+                },
+                "region": {"type": "string", "description": "default crop for checks and shots"},
+                "output": {
+                    "type": "string",
+                    "description": "Niri output name or 'all'; defaults to main monitor",
+                },
+                "gap_ms": {
+                    "type": "integer", "minimum": 0, "maximum": 5000, "default": 120,
+                    "description": "pause after each input step",
+                },
+                "stop_on_fail": {"type": "boolean", "default": True},
+            },
+            "required": ["steps"],
+            "additionalProperties": False,
+        },
+    },
 ]
+
+# Linux evdev codes for run/act key names (input-event-codes.h)
+KEY_CODES = {
+    "esc": 1, "escape": 1, "minus": 12, "equal": 13, "backspace": 14, "tab": 15,
+    "enter": 28, "return": 28, "ctrl": 29, "lctrl": 29, "semicolon": 39,
+    "apostrophe": 40, "grave": 41, "shift": 42, "lshift": 42, "backslash": 43,
+    "comma": 51, "dot": 52, "period": 52, "slash": 53, "rshift": 54, "alt": 56,
+    "lalt": 56, "space": 57, "capslock": 58, "f11": 87, "f12": 88, "rctrl": 97,
+    "ralt": 100, "home": 102, "up": 103, "pageup": 104, "left": 105, "right": 106,
+    "end": 107, "down": 108, "pagedown": 109, "insert": 110, "delete": 111,
+    "super": 125, "leftbrace": 26, "rightbrace": 27,
+}
+KEY_CODES.update({c: 16 + i for i, c in enumerate("qwertyuiop")})
+KEY_CODES.update({c: 30 + i for i, c in enumerate("asdfghjkl")})
+KEY_CODES.update({c: 44 + i for i, c in enumerate("zxcvbnm")})
+KEY_CODES.update({str(d): 2 + i for i, d in enumerate("1234567890")})
+KEY_CODES.update({f"f{n}": 58 + n for n in range(1, 11)})
+RUN_MAX_IMAGES = 8
+RUN_MAX_SECONDS = 120
 
 
 class ToolError(Exception):
@@ -385,6 +478,15 @@ def button_code(button):
     return codes[button]
 
 
+def key_code(key):
+    if isinstance(key, int) or str(key).isdigit() and len(str(key)) > 1:
+        return int(key)
+    name = str(key).strip().lower()
+    if name not in KEY_CODES:
+        raise ToolError(f"unknown key name: {key!r}; pass an evdev code instead")
+    return KEY_CODES[name]
+
+
 def move_to(x, y):
     ydo(["mousemove", "-a", "--", str(x), str(y)])
     time.sleep(0.05)
@@ -408,7 +510,7 @@ def do_action(action, args):
     elif action == "key":
         if "key" not in args:
             raise ToolError("key needs an evdev key code")
-        code = int(args["key"])
+        code = key_code(args["key"])
         ydo(["key", "-d", "100", f"{code}:1", f"{code}:0"])
     elif action == "type":
         if "text" not in args:
@@ -605,6 +707,198 @@ def tool_burst(args):
     return {"content": blocks}
 
 
+def ocr_text(region, output):
+    frame = out_path("ocr")
+    try:
+        capture(region, output, frame, scale=2)
+        res = subprocess.run(
+            [tesseract_path(), str(frame), "stdout", "--psm", "6"],
+            capture_output=True, text=True, timeout=10,
+        )
+        return res.stdout or ""
+    finally:
+        try:
+            frame.unlink()
+        except OSError:
+            pass
+
+
+def press_mods(mods, down):
+    codes = [key_code(m) for m in mods or []]
+    if codes:
+        state = "1" if down else "0"
+        ydo(["key", *[f"{c}:{state}" for c in (codes if down else reversed(codes))]])
+        time.sleep(0.05)
+
+
+def run_input(step):
+    """Input steps for run; mods stay held only for this step and are always released."""
+    kind = step["do"]
+    button = step.get("button", "left")
+    mods = step.get("mods") or []
+    if kind == "hold":
+        if "key" not in step:
+            raise ToolError("hold needs key")
+        code = key_code(step["key"])
+        ydo(["key", f"{code}:1"])
+        try:
+            time.sleep(int(step.get("ms", 500)) / 1000.0)
+        finally:
+            ydo(["key", f"{code}:0"])
+        return
+    if kind == "drag":
+        for field in ("x", "y", "to_x", "to_y"):
+            if field not in step:
+                raise ToolError("drag needs x, y, to_x and to_y")
+    if kind in ("click", "move") and ("x" not in step or "y" not in step):
+        raise ToolError(f"{kind} needs x and y")
+    press_mods(mods, True)
+    try:
+        if kind == "drag":
+            # ydotool click bits: 0x40 press, 0x80 release; low bits pick the button.
+            low = int(button_code(button), 16) & 0x0F
+            x0, y0, x1, y1 = (int(step[k]) for k in ("x", "y", "to_x", "to_y"))
+            move_to(x0, y0)
+            ydo(["click", hex(0x40 | low)])
+            try:
+                # Intermediate moves so games register the drag, not a jump.
+                for i in range(1, 9):
+                    ydo(["mousemove", "-a", "--",
+                         str(x0 + (x1 - x0) * i // 8), str(y0 + (y1 - y0) * i // 8)])
+                    time.sleep(0.02)
+                time.sleep(0.05)
+            finally:
+                ydo(["click", hex(0x80 | low)])
+        else:
+            do_action(kind, step)
+    finally:
+        press_mods(mods, False)
+
+
+def step_label(i, step):
+    kind = step["do"]
+    bits = [f"{i + 1}. {kind}"]
+    if kind in ("click", "move", "drag") and "x" in step:
+        bits.append(f"{step.get('x')},{step.get('y')}")
+    if kind == "drag":
+        bits.append(f"-> {step.get('to_x')},{step.get('to_y')}")
+    if kind in ("key", "hold"):
+        bits.append(str(step.get("key")))
+    if kind == "type":
+        bits.append(repr(str(step.get("text", ""))[:30]))
+    if kind in ("wait_text", "expect_text"):
+        bits.append(f"/{step.get('pattern')}/" + (" absent" if step.get("absent") else ""))
+    if step.get("mods"):
+        bits.append("+" + "+".join(step["mods"]))
+    if step.get("note"):
+        bits.append(f"({step['note']})")
+    return " ".join(bits)
+
+
+def tool_run(args):
+    t0 = time.monotonic()
+    steps = args.get("steps") or []
+    if not steps:
+        raise ToolError("run needs at least one step")
+    if len(steps) > 60:
+        raise ToolError("run takes at most 60 steps")
+    output = args.get("output") or None
+    default_region = args.get("region") or None
+    gap = int(args.get("gap_ms", 120)) / 1000.0
+    stop_on_fail = args.get("stop_on_fail", True)
+    expected = args.get("window")
+    needs_input = any(s.get("do") in INPUT_STEPS for s in steps)
+    win, focused = ensure_window(expected) if needs_input else (focused_window(), False)
+    target_id = (win or {}).get("id") if expected else None
+    if needs_input:
+        ensure_daemon()
+    lines = [window_text(win) + ("; focused matching window" if focused else "")]
+    images = []
+    failed = 0
+
+    def attach(region, label):
+        if len(images) >= RUN_MAX_IMAGES:
+            lines.append(f"   (image cap {RUN_MAX_IMAGES} reached, {label} not attached)")
+            return
+        images.append((label, capture(region, output)))
+
+    for i, step in enumerate(steps):
+        if time.monotonic() - t0 > RUN_MAX_SECONDS:
+            lines.append(f"stopped: run exceeded {RUN_MAX_SECONDS} s")
+            failed += 1
+            break
+        kind = step.get("do")
+        region = step.get("region") or default_region
+        label = step_label(i, step)
+        s0 = time.monotonic()
+        ok, detail = True, ""
+        try:
+            if kind in INPUT_STEPS:
+                if target_id is not None:
+                    now = focused_window()
+                    if not now or now.get("id") != target_id:
+                        raise ToolError(f"focus left the target window; {window_text(now)}")
+                run_input(step)
+                time.sleep(gap)
+            elif kind == "sleep":
+                time.sleep(int(step.get("ms", 250)) / 1000.0)
+            elif kind == "wait_change":
+                baseline = capture(region, output, out_path("before"))
+                ok, _ = wait_for_change(
+                    region, output, baseline, int(step.get("timeout_ms", 3000)), 80, 100
+                )
+                detail = "changed" if ok else "no change before timeout"
+            elif kind in ("wait_text", "expect_text"):
+                if not step.get("pattern"):
+                    raise ToolError(f"{kind} needs pattern")
+                try:
+                    rx = re.compile(step["pattern"], re.I)
+                except re.error as e:
+                    raise ToolError(f"bad regex: {e}")
+                absent = bool(step.get("absent"))
+                deadline = s0 + (
+                    int(step.get("timeout_ms", 5000)) / 1000.0 if kind == "wait_text" else 0
+                )
+                while True:
+                    text = ocr_text(region, output)
+                    hits = [ln.strip() for ln in text.splitlines() if rx.search(ln)]
+                    ok = not hits if absent else bool(hits)
+                    if ok or time.monotonic() >= deadline:
+                        break
+                    time.sleep(0.2)
+                if hits:
+                    detail = "found: " + " | ".join(hits[:3])
+                else:
+                    tail = " | ".join(ln.strip() for ln in text.splitlines() if ln.strip())
+                    detail = "not found; OCR: " + (tail[:160] or "(no text)")
+            elif kind == "shot":
+                pass
+            else:
+                raise ToolError(f"unknown step: {kind}")
+        except ToolError as e:
+            ok, detail = False, str(e)
+        ms = (time.monotonic() - s0) * 1000
+        lines.append(f"{'ok ' if ok else 'FAIL'} {label}: {ms:.0f} ms" + (f" - {detail}" if detail else ""))
+        if kind == "shot" or (step.get("shot") and ok):
+            attach(region, f"after step {i + 1}")
+        if not ok:
+            failed += 1
+            attach(region, f"step {i + 1} failed")
+            if stop_on_fail:
+                lines.append(f"stopped at step {i + 1}; {len(steps) - i - 1} steps not run")
+                break
+    total = (time.monotonic() - t0) * 1000
+    lines.append(f"{'FAILED' if failed else 'passed'}: {failed} failed, {total:.0f} ms total")
+    blocks = [text_block("\n".join(lines))]
+    for label, path in images:
+        blocks.append(text_block(label))
+        blocks.append(image_block(path))
+    return {"content": blocks}
+
+
+INPUT_STEPS = ("click", "rawclick", "move", "key", "type", "hold", "drag")
+
+
 def call_tool(name, args):
     args = args or {}
     t0 = time.monotonic()
@@ -617,6 +911,8 @@ def call_tool(name, args):
         result = tool_wait(args)
     elif name == "burst":
         result = tool_burst(args)
+    elif name == "run":
+        result = tool_run(args)
     else:
         raise ToolError(f"unknown tool: {name}")
     log(f"done {name} {((time.monotonic() - t0) * 1000):.0f} ms")
@@ -639,7 +935,8 @@ def handle_message(msg):
                 "instructions": (
                     "Desktop screen tools for Niri/Wayland. Tools return PNG images directly. "
                     "Captures default to the main output at logical 0,0; pass output='all' for "
-                    "every monitor. Prefer small region crops. act sends real mouse/keyboard "
+                    "every monitor. Prefer small region crops, and run for any sequence of "
+                    "more than one or two inputs. act and run send real mouse/keyboard "
                     "input; pass window as a title substring to focus and target a matching "
                     "window, and only act when the user says the desktop is free."
                 ),

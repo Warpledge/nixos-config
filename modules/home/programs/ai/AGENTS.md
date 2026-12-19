@@ -10,7 +10,7 @@ from Claude:
 - `local/` — Pi (`pi.nix`), llama-swap (`llama-swap.nix`) and LM Studio (`lmstudio.nix`).
 - `shared/` — `mcp.nix` (MCP servers and key files behind `ai.mcp.*`, shared by Claude,
   opencode and Pi), `screen_mcp.py` and `screen-mcp.nix` (the `screen` MCP server
-  behind `ai.mcp.screen`: `shot`, `act`, `wait` text/change, and `burst`), `voice/` (the
+  behind `ai.mcp.screen`: `shot`, `act`, `wait` text/change, `burst`, and `run` for step sequences), `voice/` (the
   shared Kokoro speech daemon, below) and `skills/` (neutral skills used by both opencode
   and Claude).
 - `claude/` — Claude Code, Claude Desktop, hooks, mods, plugins, Claude agents and

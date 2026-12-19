@@ -97,12 +97,15 @@ check keeps more reasoning than the others without inheriting the parent's `max`
 `~/.config/opencode/service.json`); shell is not sandboxed because skills such as
 `moku-bump` read their own tokens through it. `settings.mcp.servers.screen` adds the
 shared `screen_mcp.py` server as direct tools (`protocol = "legacy"`, `codemode = false`)
-behind `ai.mcp.screen`, default off in the template: `shot`, `act`, `wait` and `burst`,
-returning PNG images for GUI testing on Niri/Wayland. It uses `grim`, `ydotool` and
+behind `ai.mcp.screen`, default off in the template: `shot`, `act`, `wait`, `burst` and
+`run`, returning PNG images for GUI testing on Niri/Wayland. It uses `grim`, `ydotool` and
 `tesseract` from `screen-mcp.nix`. Captures default to the main output at logical `0,0`
-(`SCREEN_MCP_OUTPUT` overrides it; `output="all"` captures every monitor). `act` and
-`burst` take `window` as a title substring and focus the matching Niri window first when
-another window has focus, refusing if none or several match.
+(`SCREEN_MCP_OUTPUT` overrides it; `output="all"` captures every monitor). `act`, `burst`
+and `run` take `window` as a title substring and focus the matching Niri window first when
+another window has focus, refusing if none or several match. `run` plays up to 60 steps
+(clicks with held modifiers, named keys, key holds, drags, waits, OCR checks) in one call
+and returns a text log plus images only for `shot` steps and the failed step; it stops if
+focus leaves the target window.
 `settings.references.nixos-config` exposes
 `machine.flakePath` as a reference from other projects. The zsh completion is built from
 `opencode --completions zsh` and loaded after Carapace so it replaces Carapace's spec.
