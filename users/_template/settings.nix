@@ -252,12 +252,14 @@
   claude.mods.blastRadius = false; # Shows what a risky rm or git command would change
   claude.mods.replayTheater = false; # /replay steps through the last turn's edits
   claude.statusLine = false; # Status line under Claude Code's prompt: context used
+  claude.impeccable = false; # Impeccable: /impeccable design skill and subagents
   claude.builtins.youShouldKnow = false; # Built-in "you should know" plugin
   claude.builtins.agentsMd = true; # Built-in plugin that reads AGENTS.md files
   claude.builtins.agentsMdFiles = "claude-md-or-agents-md"; # Files it loads
   claudeDesktop.enable = false; # Claude desktop app: chat and Claude Code
   claudeDesktop.matugen = false; # Claude desktop app in your wallpaper's colours
   opencode.enable = false;
+  opencode.impeccable = false; # Impeccable: /impeccable frontend design skill
   opencodeDesktop.enable = false; # OpenCode's desktop app: a Claude Desktop-style GUI
   #--- OpenCode Plugins
   opencode.plugins.usageBar = true; # Bars in the terminal's prompt and home footers

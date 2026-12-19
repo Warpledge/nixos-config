@@ -200,7 +200,8 @@ PAGES = {
     "Tools": ("cloudai", "application-x-addon-symbolic",
               "Plugins and claude.ai connectors Claude Code loads.",
               [("Plugins", "", [f"claude.plugins.{n}" for n in (
-                  "claudeMdManagement", "skillCreator", "claudeCodeSetup", "claudeSecurity")]),
+                  "claudeMdManagement", "skillCreator", "claudeCodeSetup", "claudeSecurity")]
+                + ["claude.impeccable"]),
                ("claude.ai Connectors", "One turned off is blocked by name.", [f"claude.connectors.{n}" for n in (
                     "gmail", "googleCalendar", "googleDrive", "claudeDocs")]),
                ("Claude Desktop", "", ["claude.desktopPlanList"])]),
@@ -226,7 +227,8 @@ PAGES = {
                             "addApp", "androidDebloatRedo", "apparmorCheck", "commit", "designPicks",
                             "disablePackage", "flakeUpdate", "freetubeSync", "gameTroubleshooting",
                             "gtnhModUpdates", "handoff", "mokuBump", "onboard", "prReview",
-                            "rpgmSetup", "todo", "upstream", "vnSetup")])]),
+                            "rpgmSetup", "todo", "upstream", "vnSetup")]),
+                         ("Upstream", "", ["opencode.impeccable"])]),
     "Plugins": ("opencode", "application-x-addon-symbolic",
                 "OpenCode's plugins, desktop theme and voice.",
                 [("", "", ["opencode.plugins.usageBar", "opencode.plugins.desktopBar",

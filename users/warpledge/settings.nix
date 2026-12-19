@@ -211,6 +211,7 @@
     mods.blastRadius = true;
     mods.replayTheater = true;
     statusLine = true;
+    impeccable = true;
     builtins.youShouldKnow = true;
     builtins.agentsMd = false;
     plugins = {
@@ -244,6 +245,7 @@
   };
   opencode = {
     enable = true;
+    impeccable = true;
     plugins = {
       usageBar = true;
       desktopBar = true;

@@ -229,8 +229,11 @@ in {
       #--- OpenCode's V2 agent prompts
       agents = ./agents;
 
-      #--- Slash commands in ~/.config/opencode/commands
-      commands = ./commands;
+      #--- Slash commands in ~/.config/opencode/commands, one link per file so
+      #--- other modules can add theirs (shared/impeccable.nix)
+      commands =
+        lib.mapAttrs' (f: _: lib.nameValuePair (lib.removeSuffix ".md" f) (./commands + "/${f}"))
+        (builtins.readDir ./commands);
 
       #--- Usage bars in the footer, from the Console session /connect created,
       #--- the desktop app's rebuild badge, the Session Cockpit, the Dank theme

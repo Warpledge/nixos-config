@@ -12,7 +12,8 @@ frontmatter (`context: fork`, `agent:`, `model:`, `disable-model-invocation`) is
 from `skillMeta`, and `claude.skillModels`/`agentModels` rewrites `model:` at build time. A
 Claude skill or subagent also needs its line in `users/_template/settings.nix`, Omni
 Settings' Claude Skills page and `descriptions.json`; opencode-only skills live in
-`../opencode/skills/`. Plugins (`claude.plugins.*`) are store-managed; MCP servers come
+`../opencode/skills/`. Plugins (`claude.plugins.*`) are store-managed; Impeccable's skill
+and subagents (not its hooks) come from `../shared/impeccable.nix`; MCP servers come
 from `../shared/mcp.nix` behind `ai.mcp.*`, shared with opencode and Pi. Claude Desktop's
 Code tab loads them from `~/.claude/` like the CLI, and Chat gets none. Claude Code mods
 (hooks modules, the `plugin-authoring` skill) are fetched pinned (Skins, File Tree, Savvy

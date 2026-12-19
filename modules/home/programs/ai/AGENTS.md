@@ -26,6 +26,9 @@ add `opencode.skills.<camelName> = "on"` to `users/_template/settings.nix`, and 
 to `schema.py`'s OpenCode Skills page and `descriptions.json`; a shared skill also needs
 the `claude.skills`/`claude.skillModels` pair and the Claude Skills page. Claude-only
 fork/model/argument metadata lives in `claude/claude.nix`'s `skillMeta` and `skillAppend`.
+Impeccable (`shared/impeccable.nix`, behind `claude.impeccable` and `opencode.impeccable`)
+is pinned from upstream rather than kept in the repo: its skill, opencode command, Claude
+subagents and engine binary, which `IMPECCABLE_BIN` points the launcher at.
 
 `shared/mcp.nix` creates the server definitions and token files in `~/.nixos-config-mcp/`
 for all three clients; its `ai.mcp.*` toggles replace the old `claude.mcp.*` names
