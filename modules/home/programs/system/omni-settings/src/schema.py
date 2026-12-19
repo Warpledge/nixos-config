@@ -209,8 +209,8 @@ PAGES = {
     "Claude Skills": ("cloudai", "view-list-symbolic",
                       "What Claude sees of its shared repo skills and subagents, and the model they run on.",
                       [("Repo Skills", "", [f"claude.skills.{n}" for n in (
-                          "addApp", "apparmorCheck", "commit", "flakeUpdate", "handoff", "mokuBump",
-                          "onboard", "prReview", "upstream")]),
+                          "addApp", "apparmorCheck", "commit", "designPicks", "flakeUpdate", "handoff",
+                          "mokuBump", "onboard", "prReview", "upstream")]),
                        ("Subagents", "", [f"claude.agents.{n}" for n in (
                            "buildTriager", "docsDriftAuditor", "proseReviewer", "publicRepoAuditor")]),
                        ("Account Skills", "Synced from your claude.ai account.",

@@ -69,6 +69,7 @@
       claude.skills.addApp = "on";
       claude.skills.apparmorCheck = "on";
       claude.skills.commit = "on";
+      claude.skills.designPicks = "on";
       claude.skills.flakeUpdate = "on";
       claude.skills.handoff = "on";
       claude.skills.mokuBump = "on";
@@ -78,6 +79,7 @@
       claude.skillModels.addApp = null;
       claude.skillModels.apparmorCheck = null;
       claude.skillModels.commit = null;
+      claude.skillModels.designPicks = null;
       claude.skillModels.flakeUpdate = null;
       claude.skillModels.handoff = null;
       claude.skillModels.mokuBump = null;

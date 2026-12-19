@@ -298,7 +298,7 @@ full trace; `journalctl -xeu <service>` or `journalctl -b -p err` for logs.
 ## Skills and subagents
 
 Load the matching skill with `skill` before starting and follow it; descriptions say
-when. `design-picks` is opencode-only and needs the conversation, browser and user's
+when. `design-picks` (shared with Claude) needs the conversation, browser and user's
 picks. Skill dirs: `modules/home/programs/ai/opencode/skills/` and
 `modules/home/programs/ai/shared/skills/`. `handoff` writes `.claude/handoffs/`;
 `flake-update` runs only when the user runs `/flake-update`.
@@ -416,7 +416,7 @@ workaround. No explanations.
 - Desktop app chat: markdown links in table cells show raw; link outside tables.
 - The Console API is `console.opencode.ai`; `opencode.ai/api` serves the app.
 - Usage divides by each model's monthly limit, not the plan's cap.
-- Picks pages: copy `design-picks/TEMPLATE.html`; do not start from a blank page.
+- Picks pages: copy `design-picks/TEMPLATE.html` and serve it with its `serve.py`; never a blank page.
 - claude.ai artifact links may not open here; use local `design/` picks pages.
 - Picks pages stay out of the repo; serve `/tmp` pages over localhost.
 - Embedded browser blocks clipboard writes; use the textarea execCommand fallback.

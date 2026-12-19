@@ -1,0 +1,552 @@
+<title>Sketch Palette Picks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  design-picks template. No doctype or <head>: the Artifact tool adds them, and
+  serve.py adds them for opencode. Copy this file, then replace three blocks in
+  the script (each starts with a REPLACE comment):
+    1. CONFIG  - title, lede, views, parts and their questions, fixed notes.
+    2. MINI    - the small SVG mockup for each radio option's `mini` key.
+    3. SUBJECT - the live mock: palette, state, draw(), interactions, status.
+  Keep the layout (sticky live preview left, scrolling questions right, picks
+  bar), Compare, notes, Copy/Send picks, localStorage and Reset.
+-->
+<style>
+/* Layout: sticky live preview left, the questions scroll on the right, picks bar
+   sticky at the bottom of the right column; one column under 1060px. */
+:root {
+  --bg: #eaefef; --surface: #ffffff; --ink: #142020; --muted: #566665; --line: #cfd9d9;
+  --accent: #0a7778; --accent-ink: #ffffff; --chip: #e1e9e9; --chip-on: #d2ecec;
+  --rec: #8a5a00; --rec-bg: #fbecc8;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1415; --surface: #162021; --ink: #e2eded; --muted: #8ea2a1; --line: #283536;
+  --accent: #55dfde; --accent-ink: #052020; --chip: #1d2a2b; --chip-on: #173d3e;
+  --rec: #f3c76a; --rec-bg: #3a2e12; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1415; --surface: #162021; --ink: #e2eded; --muted: #8ea2a1; --line: #283536;
+  --accent: #55dfde; --accent-ink: #052020; --chip: #1d2a2b; --chip-on: #173d3e;
+  --rec: #f3c76a; --rec-bg: #3a2e12; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px }
+.wrap { max-width: 1520px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between }
+header .text { min-width: 0; max-width: 92ch }
+.kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 4px }
+header h1 { font-size: 30px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em }
+header p { margin: 0 0 6px; color: var(--muted) }
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: start }
+@media (max-width: 1060px) { .grid { grid-template-columns: minmax(0, 1fr) } .previews { position: static !important; max-height: none !important; overflow: visible !important } }
+.previews { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; padding-right: 4px }
+.previews > * { flex-shrink: 0 }
+.cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.cap h2 { font-size: 17px; margin: 0 }
+.cap span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
+.stage { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) }
+.stage.cmp { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) }
+.screen { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #15171d }
+.screen svg { display: block; width: 100%; height: auto; user-select: none; outline: none }
+.screen svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.screen .tag { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); cursor: pointer }
+.screen .tag[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.toolbar .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px }
+.toolbar .gap { flex: 1 }
+button, select { font: inherit; font-size: 13px; color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer }
+button:hover, select:hover { border-color: var(--accent) }
+button[aria-pressed="true"] { background: var(--chip-on); border-color: var(--accent); font-weight: 600 }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600 }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.picks { display: flex; flex-direction: column; gap: 18px; min-width: 0 }
+.part { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 16px }
+.part > h2 { font-size: 19px; margin: 0 }
+.part > p { margin: -10px 0 0; color: var(--muted); font-size: 13.5px }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 2px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; width: 100% }
+legend .qid { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-weight: 400 }
+.qdesc { margin: 0; color: var(--muted); font-size: 13px }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
+.card { position: relative; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; cursor: pointer; background: var(--bg); min-width: 0 }
+.card:hover { border-color: var(--accent) }
+.card input { position: absolute; opacity: 0; pointer-events: none }
+.card:has(input:checked) { border-color: var(--accent); background: var(--chip-on); box-shadow: inset 0 0 0 1px var(--accent) }
+.card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.card .top { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap }
+.card b { font-size: 14px }
+.card .why { font-size: 12.5px; color: var(--muted); line-height: 1.35 }
+.card svg { width: 100%; height: auto; display: block; border-radius: 4px; background: #15171d }
+.badge { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; background: var(--rec-bg); color: var(--rec) }
+.badge.idea { background: var(--chip-on); color: var(--accent) }
+.slider { display: flex; gap: 12px; align-items: center }
+.slider input { flex: 1; accent-color: var(--accent); min-width: 0 }
+.slider output { font-family: var(--f-mono); font-size: 13px; min-width: 6ch; text-align: right; font-variant-numeric: tabular-nums }
+.slider .rec { font-size: 12px; color: var(--muted) }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px }
+.checks label { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; padding: 3px 0; cursor: pointer }
+.checks input { margin-top: 3px; accent-color: var(--accent) }
+.checks small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3 }
+.optgroup { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px }
+.optgroup h3 { font-size: 14px; margin: 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.optgroup h3 small { font-weight: 400; color: var(--muted); font-size: 12.5px }
+.note summary { font-size: 12.5px; color: var(--muted); cursor: pointer; width: fit-content }
+.note[data-filled] summary { color: var(--accent); font-weight: 600 }
+.note textarea { width: 100%; margin-top: 6px; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; min-height: 2.6em }
+.settled { font-size: 13.5px; color: var(--muted); margin: 0; padding-left: 18px }
+.settled li { margin: 3px 0 }
+.out { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18) }
+.out code { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.45; word-break: break-word; color: var(--muted); max-height: 6.5em; overflow: auto; display: block }
+.out .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.out .btns { display: flex; gap: 8px }
+.hint { font-size: 13px; color: var(--muted); margin: 0 }
+#said { font-size: 12px; color: var(--accent) }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="text">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p id="lede"></p>
+      <p id="howto"></p>
+    </div>
+    <button type="button" id="resetAll">Reset all picks</button>
+  </header>
+
+  <div class="grid">
+    <section class="previews" aria-label="Live preview">
+      <div class="cap"><h2 id="viewTitle"></h2><span id="status" aria-live="polite"></span></div>
+      <div class="stage" id="stage"></div>
+      <div class="toolbar" id="viewBar"></div>
+      <div class="toolbar">
+        <label class="lbl" for="compare">Compare</label>
+        <select id="compare"></select>
+        <span class="gap"></span>
+        <button type="button" id="replay">Replay</button>
+        <button type="button" id="resetView">Reset preview</button>
+      </div>
+      <p class="hint" id="viewCaption"></p>
+    </section>
+
+    <section class="picks" aria-label="Questions">
+      <div id="parts" class="picks"></div>
+      <div class="part" id="fixedPart">
+        <h2>Already settled</h2>
+        <ul class="settled" id="fixed"></ul>
+      </div>
+      <div class="out">
+        <div class="row"><b>Picks line</b><span id="said" aria-live="polite"></span></div>
+        <code id="line"></code>
+        <div class="row">
+          <span class="hint" id="outHint">Copy it into the chat.</span>
+          <span class="btns">
+            <button type="button" id="send" class="primary" hidden>Send picks</button>
+            <button type="button" id="copy">Copy picks</button>
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const now = () => performance.now();
+const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+/* ======== REPLACE 1: CONFIG ========
+   Question kinds:
+     radio  { id, kind, title, desc, pick?, options: [{ value, label, why, mini, rec?, idea? }] }
+     slider { id, kind, title, desc, min, max, step, unit, rec, pick? }
+     checks { id, kind, title, desc, report: 'on' | 'off', groups: [{ title, note?, items: [[value, label, hint?, on?]] }] }
+   `pick` holds an earlier round's answer and wins over `rec`; mark that option idea: true.
+   report 'on' lists ticked items in the line, 'off' lists the unticked ones. */
+const CONFIG = {
+  key: 'picks-sketch-palette-r1',
+  kicker: 'Sketch · round 1',
+  title: 'Tool palette',
+  lede: 'How the tool palette switches tools and how much it shows. The preview is the real palette at 1x on a 960 x 540 canvas.',
+  howto: 'Try it: click a tool, scroll over the palette to cycle, use the arrow keys once it has focus, and click a setting value on the Settings view to change it.',
+  views: [
+    { id: 'menu', label: 'Palette', caption: 'The palette over the canvas, with the picked tool working.' },
+    { id: 'panel', label: 'Settings', caption: 'The picked tool\'s settings panel. Click a value to cycle it.' },
+  ],
+  parts: [
+    { title: 'Switcher', desc: 'Where the tools sit and how the current one is marked.', questions: [
+      { id: 'Q1', kind: 'radio', title: 'Layout', desc: 'Rail suits long names; tabs keep the canvas tall.', options: [
+        { value: 'A', label: 'Side rail', why: 'Names and keys fit; costs 200 px of width.', mini: 'rail', rec: true },
+        { value: 'B', label: 'Top tabs', why: 'Keeps width; long tool lists scroll.', mini: 'tabs' },
+        { value: 'C', label: 'Tile grid', why: 'Big targets for touch; least text.', mini: 'grid' },
+      ] },
+      { id: 'Q2', kind: 'radio', title: 'Current tool marker', desc: 'Must read at a glance against the canvas.', options: [
+        { value: 'A', label: 'Filled pill', why: 'Loudest; tints the whole row.', mini: 'pill', rec: true },
+        { value: 'B', label: 'Accent bar', why: 'Quiet; a 3 px bar on the edge.', mini: 'bar' },
+        { value: 'C', label: 'Outline', why: 'Clear on busy canvases; thinner.', mini: 'outline' },
+      ] },
+      { id: 'size', kind: 'slider', title: 'Row size', desc: 'Height of one tool row or tab.', min: 24, max: 44, step: 2, unit: 'px', rec: 32 },
+    ] },
+    { title: 'Details', desc: 'Extras on each tool. These combine freely.', questions: [
+      { id: 'extras', kind: 'checks', title: 'Show on each tool', report: 'on', groups: [
+        { title: 'Labels', items: [['icons', 'Icons', 'Drawn from the tool\'s own icon', true], ['keys', 'Key hints', 'The shortcut letter', true], ['badges', 'Badges', 'Counts such as queued exports']] },
+        { title: 'Groups', items: [['headers', 'Group headers', 'Edit, Make, Check', true]] },
+      ] },
+      { id: 'settings', kind: 'checks', title: 'Settings the palette could have', desc: 'Untick what you do not want.', report: 'off', groups: [
+        { title: 'Palette', note: 'for the whole palette', items: [['side', 'Left or right edge', '', true], ['opacity', 'Opacity', '', true], ['autohide', 'Hide while drawing', '', true]] },
+        { title: 'Tools', items: [['cycle', 'Scroll cycles tools', '', true], ['recent', 'Recent tools first', '', true]] },
+      ] },
+    ] },
+  ],
+  fixed: ['Shortcuts stay as they are (V, B, G, M, E, X).', 'The palette keeps the app\'s dark theme.'],
+};
+
+/* ======== REPLACE 2: MINI ========
+   One SVG body per `mini` key, drawn in a 120 x 64 box with the subject's palette. */
+const MINI = {
+  rail: '<rect x="6" y="6" width="34" height="52" rx="3" fill="#232733"/><rect x="10" y="12" width="26" height="7" rx="2" fill="#e0a84a"/><rect x="10" y="23" width="26" height="5" rx="2" fill="#3a404d"/><rect x="10" y="32" width="26" height="5" rx="2" fill="#3a404d"/><rect x="10" y="41" width="26" height="5" rx="2" fill="#3a404d"/>',
+  tabs: '<rect x="6" y="6" width="108" height="14" rx="3" fill="#232733"/><rect x="10" y="9" width="20" height="8" rx="2" fill="#e0a84a"/><rect x="34" y="10" width="16" height="6" rx="2" fill="#3a404d"/><rect x="54" y="10" width="16" height="6" rx="2" fill="#3a404d"/><rect x="74" y="10" width="16" height="6" rx="2" fill="#3a404d"/>',
+  grid: '<rect x="6" y="6" width="50" height="52" rx="3" fill="#232733"/><rect x="10" y="10" width="13" height="13" rx="2" fill="#e0a84a"/><rect x="25" y="10" width="13" height="13" rx="2" fill="#3a404d"/><rect x="40" y="10" width="13" height="13" rx="2" fill="#3a404d"/><rect x="10" y="25" width="13" height="13" rx="2" fill="#3a404d"/><rect x="25" y="25" width="13" height="13" rx="2" fill="#3a404d"/>',
+  pill: '<rect x="10" y="14" width="100" height="16" rx="8" fill="#e0a84a" fill-opacity=".3"/><rect x="18" y="19" width="40" height="6" rx="2" fill="#e8eaf0"/><rect x="18" y="39" width="40" height="6" rx="2" fill="#5a6070"/>',
+  bar: '<rect x="10" y="14" width="4" height="16" fill="#e0a84a"/><rect x="20" y="19" width="40" height="6" rx="2" fill="#e8eaf0"/><rect x="20" y="39" width="40" height="6" rx="2" fill="#5a6070"/>',
+  outline: '<rect x="10" y="14" width="100" height="16" rx="4" fill="none" stroke="#e0a84a" stroke-width="2"/><rect x="18" y="19" width="40" height="6" rx="2" fill="#e8eaf0"/><rect x="18" y="39" width="40" height="6" rx="2" fill="#5a6070"/>',
+};
+
+/* ======== REPLACE 3: SUBJECT ========
+   The live mock. Keep its state (G) apart from the picks (P).
+   draw(p, g, view, t, anim) returns the SVG body for a 960 x 540 viewBox and is
+   pure: Compare calls it once per option with that option swapped into p.
+   Elements with data-act="<name>" plus data-* get clicks routed to act().
+   hover(id) gets data-hover ids; wheel(dir) and key(k) cycle; status() is the caption. */
+const SUBJECT = (() => {
+  const C = { canvas: '#15171d', grid: '#1d2028', panel: 'rgba(28,31,39,.94)', line: '#2c313c', row: '#232733',
+    text: '#e8eaf0', muted: '#8a909c', accent: '#e0a84a', shape: '#3a404d' };
+  const TOOLS = [
+    { id: 'select', name: 'Select', key: 'V', group: 'Edit', d: 'M3 2L3 13L6 10L8.5 14.5L10.5 13.5L8 9L12 9Z', rows: [['Mode', ['Box', 'Lasso'], 0], ['Snap', ['Off', 'On'], 1]] },
+    { id: 'erase', name: 'Erase', key: 'E', group: 'Edit', d: 'M2 11L8 5L13 10L9 14H4ZM6 8L11 13', rows: [['Size', ['8', '16', '32'], 1], ['Whole shapes', ['Off', 'On'], 0]] },
+    { id: 'draw', name: 'Draw', key: 'B', group: 'Make', d: 'M2 14L4 9L11 2L14 5L7 12ZM4 9L7 12', rows: [['Brush', ['2', '4', '8'], 1], ['Smoothing', ['Off', 'Low', 'High'], 1]] },
+    { id: 'fill', name: 'Fill', key: 'G', group: 'Make', d: 'M3 8L8 3L13 8L8 13ZM13 10Q15 13 13 14Q11 13 13 10', rows: [['Tolerance', ['0', '16', '32'], 1], ['Gaps', ['Leave', 'Close'], 1]], badge: 0 },
+    { id: 'measure', name: 'Measure', key: 'M', group: 'Check', d: 'M1 11L11 1L15 5L5 15ZM4 8L6 10M6 6L8 8M8 4L10 6', rows: [['Units', ['px', 'mm'], 0], ['Angles', ['Off', 'On'], 1]] },
+    { id: 'export', name: 'Export', key: 'X', group: 'Check', d: 'M8 2V10M5 7L8 10L11 7M3 12V14H13V12', rows: [['Format', ['PNG', 'SVG'], 0], ['Scale', ['1x', '2x'], 1]], badge: 2 },
+  ];
+  const LOOP = 2.4, ACT = 1.6;
+  const tw = (s, f) => s.length * f * .56;
+  const icon = (x, y, k, d, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+  const txt = (x, y, s, c, f, a = 'start', w = 400) => `<text x="${x}" y="${y}" fill="${c}" font-size="${f}" font-weight="${w}" text-anchor="${a}" font-family="system-ui, sans-serif">${esc(s)}</text>`;
+
+  function init() { return { tool: 'draw', hover: '', val: {}, t0: now(), from: null, markAt: 0 }; }
+  const tool = g => TOOLS.find(t => t.id === g.tool) || TOOLS[0];
+  const rowVal = (g, t, r) => t.rows[r][1][g.val[t.id + ':' + r] ?? t.rows[r][2]];
+
+  /* Item rectangles for each layout, so the marker can slide between them. */
+  function layout(p) {
+    const S = p.size, ex = p.extras, items = [];
+    if (p.Q1 === 'B') {
+      let x = 36;
+      for (const t of TOOLS) { const w = (ex.has('icons') ? S * .6 + 8 : 0) + tw(t.name, 14) + (ex.has('keys') ? 22 : 0) + 24; items.push({ t, x, y: 30, w, h: S }); x += w + 4; }
+      return { panel: [24, 22, x - 4 + 12 - 24, S + 16], items, heads: [] };
+    }
+    if (p.Q1 === 'C') {
+      const T = Math.round(S * 1.9), heads = []; let i = 0;
+      for (const t of TOOLS) { items.push({ t, x: 36 + (i % 3) * (T + 6), y: 34 + Math.floor(i / 3) * (T + 6), w: T, h: T }); i++; }
+      return { panel: [24, 22, 3 * T + 12 + 24, 2 * T + 6 + 24], items, heads };
+    }
+    let y = 34; const heads = []; let last = '';
+    for (const t of TOOLS) {
+      if (ex.has('headers') && t.group !== last) { heads.push({ y: y + 12, name: t.group }); y += 20; last = t.group; }
+      items.push({ t, x: 34, y, w: 180, h: S }); y += S + 4;
+    }
+    return { panel: [24, 22, 200, y - 22 + 8], items, heads };
+  }
+
+  function demo(t, f, X, Y, W, H) {
+    const c = C.accent; let o = '';
+    o += `<rect x="${X + 60}" y="${Y + 80}" width="140" height="110" rx="10" fill="${C.shape}"/><circle cx="${X + 380}" cy="${Y + 150}" r="70" fill="${C.shape}"/>`;
+    switch (t.id) {
+      case 'select': { const w = 420 * f, h = 210 * f; o += `<rect x="${X + 40}" y="${Y + 60}" width="${w}" height="${h}" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-dasharray="6 4"/>`; break; }
+      case 'erase': { const ex = X + 40 + 440 * f; o += `<rect x="${X + 40}" y="${Y + 60}" width="${Math.max(0, ex - X - 40)}" height="230" fill="${C.canvas}" fill-opacity=".78"/><circle cx="${ex}" cy="${Y + 150}" r="18" fill="none" stroke="${c}" stroke-width="2"/>`; break; }
+      case 'draw': o += `<path d="M${X + 40} ${Y + 260} C ${X + 140} ${Y + 120}, ${X + 260} ${Y + 320}, ${X + 480} ${Y + 90}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - f}"/>`; break;
+      case 'fill': { const h = 110 * f; o += `<rect x="${X + 60}" y="${Y + 190 - h}" width="140" height="${h}" rx="10" fill="${c}" fill-opacity=".85"/>`; break; }
+      case 'measure': { const x2 = X + 60 + 390 * f; o += `<line x1="${X + 60}" y1="${Y + 230}" x2="${x2}" y2="${Y + 230}" stroke="${c}" stroke-width="3"/>`;
+        for (let x = X + 60; x <= x2; x += 39) o += `<line x1="${x}" y1="${Y + 222}" x2="${x}" y2="${Y + 238}" stroke="${c}" stroke-width="2"/>`;
+        if (f >= 1) o += txt(X + 255, Y + 262, '390 px', c, 18, 'middle', 600); break; }
+      case 'export': { const y = Y + 60 + 200 * f; o += `<rect x="${X + 230}" y="${y}" width="60" height="76" rx="4" fill="${C.text}" opacity="${1 - f * .6}"/><rect x="${X + 200}" y="${Y + 290}" width="120" height="14" rx="4" fill="${c}"/>`; break; }
+    }
+    return o;
+  }
+
+  function draw(p, g, view, t, anim) {
+    const L = layout(p), cur = tool(g), ex = p.extras, S = p.size;
+    let o = `<rect width="960" height="540" fill="${C.canvas}"/>`;
+    for (let x = 0; x <= 960; x += 40) o += `<line x1="${x}" y1="0" x2="${x}" y2="540" stroke="${C.grid}"/>`;
+    for (let y = 0; y <= 540; y += 40) o += `<line x1="0" y1="${y}" x2="960" y2="${y}" stroke="${C.grid}"/>`;
+    const f = Math.min(1, t / ACT);
+    if (view === 'menu') o += demo(cur, f, 330, 150, 600, 360);
+    const [px, py, pw, ph] = L.panel;
+    o += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="8" fill="${C.panel}" stroke="${C.line}"/>`;
+    for (const h of L.heads) o += txt(px + 12, h.y, h.name.toUpperCase(), C.muted, 11, 'start', 600);
+    const it = L.items.find(i => i.t.id === g.tool);
+    if (it) {
+      let r = [it.x, it.y, it.w, it.h];
+      const k = anim && g.from ? Math.min(1, (now() - g.markAt) / 160) : 1;
+      if (k < 1) r = r.map((v, i) => g.from[i] + (v - g.from[i]) * (1 - Math.pow(1 - k, 3)));
+      const [x, y, w, h] = r;
+      if (p.Q2 === 'B') o += p.Q1 === 'B' ? `<rect x="${x}" y="${y + h - 3}" width="${w}" height="3" fill="${C.accent}"/>` : `<rect x="${x}" y="${y}" width="3" height="${h}" fill="${C.accent}"/>`;
+      else if (p.Q2 === 'C') o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${C.accent}" stroke-width="2"/>`;
+      else o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${p.Q1 === 'C' ? 8 : h / 2}" fill="${C.accent}" fill-opacity=".28"/>`;
+    }
+    for (const i of L.items) {
+      const on = i.t.id === g.tool, hov = g.hover === i.t.id, col = on ? C.text : hov ? C.text : C.muted;
+      o += `<g data-act="pick" data-id="${i.t.id}" data-hover="${i.t.id}" style="cursor:pointer">`;
+      o += `<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="6" fill="${hov && !on ? C.row : 'transparent'}"/>`;
+      const fs = Math.max(12, Math.min(16, S * .42)), ik = S * .6 / 16;
+      if (p.Q1 === 'C') {
+        if (ex.has('icons')) o += icon(i.x + i.w / 2 - 8 * ik * 1.3, i.y + i.h * .2, ik * 1.3, i.t.d, on ? C.accent : col);
+        o += txt(i.x + i.w / 2, i.y + i.h - 10, i.t.name, col, fs * .85, 'middle', on ? 600 : 400);
+        if (ex.has('keys')) o += txt(i.x + i.w - 6, i.y + 14, i.t.key, C.muted, 11, 'end');
+      } else {
+        let x = i.x + 10;
+        if (ex.has('icons')) { o += icon(x, i.y + (i.h - 16 * ik) / 2, ik, i.t.d, on ? C.accent : col); x += S * .6 + 8; }
+        o += txt(x, i.y + i.h / 2 + fs * .36, i.t.name, col, fs, 'start', on ? 600 : 400);
+        if (ex.has('keys')) o += txt(i.x + i.w - 10, i.y + i.h / 2 + 4, i.t.key, C.muted, 12, 'end');
+      }
+      if (ex.has('badges') && i.t.badge) o += `<circle cx="${i.x + i.w - (p.Q1 === 'A' ? 34 : 6)}" cy="${i.y + 6}" r="8" fill="${C.accent}"/>` + txt(i.x + i.w - (p.Q1 === 'A' ? 34 : 6), i.y + 10, String(i.t.badge), '#15171d', 11, 'middle', 700);
+      o += '</g>';
+    }
+    if (view === 'panel') {
+      const X = 600, Y = 110, W = 330, rh = 44;
+      o += `<rect x="${X}" y="${Y}" width="${W}" height="${70 + cur.rows.length * rh}" rx="8" fill="${C.panel}" stroke="${C.line}"/>`;
+      o += icon(X + 18, Y + 20, 1.3, cur.d, C.accent) + txt(X + 50, Y + 38, cur.name, C.text, 20, 'start', 600);
+      cur.rows.forEach((r, k) => {
+        const y = Y + 60 + k * rh, v = rowVal(g, cur, k), hv = g.hover === 'row' + k;
+        o += `<g data-act="cycle" data-row="${k}" data-hover="row${k}" style="cursor:pointer"><rect x="${X + 10}" y="${y}" width="${W - 20}" height="${rh - 6}" rx="6" fill="${hv ? C.row : 'transparent'}"/>`;
+        o += txt(X + 22, y + 25, r[0], C.muted, 15) + txt(X + W - 22, y + 25, v, C.text, 15, 'end', 600) + '</g>';
+      });
+    }
+    return o;
+  }
+
+  function act(g, name, data, p) {
+    if (name === 'pick') pick(g, data.id, p);
+    if (name === 'cycle') { const t = tool(g), k = +data.row, key = t.id + ':' + k; g.val[key] = ((g.val[key] ?? t.rows[k][2]) + 1) % t.rows[k][1].length; }
+  }
+  function pick(g, id, p) {
+    const L = layout(p), a = L.items.find(i => i.t.id === g.tool);
+    g.from = a ? [a.x, a.y, a.w, a.h] : null; g.markAt = now(); g.tool = id; g.t0 = now();
+  }
+  function wheel(g, dir, p) { const i = TOOLS.findIndex(t => t.id === g.tool); pick(g, TOOLS[(i + dir + TOOLS.length) % TOOLS.length].id, p); }
+  function key(g, k, p) { if (k === 'ArrowDown' || k === 'ArrowRight') { wheel(g, 1, p); return true; } if (k === 'ArrowUp' || k === 'ArrowLeft') { wheel(g, -1, p); return true; } const t = TOOLS.find(t => t.key.toLowerCase() === k.toLowerCase()); if (t) { pick(g, t.id, p); return true; } return false; }
+  function status(g) { const t = tool(g); return `${t.name} · ${t.key} · ${t.rows.map((r, k) => r[0] + ' ' + rowVal(g, t, k)).join(' · ')}`; }
+  const time = g => reduce ? LOOP : ((now() - g.t0) / 1000) % LOOP;
+  return { init, draw, act, wheel, key, status, time, viewBox: '0 0 960 540', label: 'Preview of the tool palette with the current picks' };
+})();
+
+/* ======== Picks engine: no project content below this line ======== */
+const QS = CONFIG.parts.flatMap(p => p.questions);
+const defaults = () => {
+  const P = {};
+  for (const q of QS) {
+    if (q.kind === 'radio') P[q.id] = q.pick || (q.options.find(o => o.rec) || q.options[0]).value;
+    else if (q.kind === 'slider') P[q.id] = q.pick ?? q.rec ?? q.min;
+    else P[q.id] = new Set(q.pick || q.groups.flatMap(g => g.items.filter(i => i[3]).map(i => i[0])));
+  }
+  return P;
+};
+let P = defaults(), N = {}, view = CONFIG.views[0].id, cmp = '', G = SUBJECT.init();
+try {
+  const s = JSON.parse(localStorage.getItem(CONFIG.key) || 'null');
+  if (s) {
+    for (const q of QS) if (q.id in (s.P || {})) P[q.id] = q.kind === 'checks' ? new Set(s.P[q.id]) : s.P[q.id];
+    N = s.N || {}; if (CONFIG.views.some(v => v.id === s.view)) view = s.view; if (QS.some(q => q.id === s.cmp)) cmp = s.cmp;
+  }
+} catch (e) {}
+const save = () => { try { const o = {}; for (const k in P) o[k] = P[k] instanceof Set ? [...P[k]] : P[k]; localStorage.setItem(CONFIG.key, JSON.stringify({ P: o, N, view, cmp })); } catch (e) {} };
+
+function line() {
+  const head = [], tail = [];
+  for (const q of QS) {
+    if (q.kind === 'radio') head.push(q.id + P[q.id]);
+    else if (q.kind === 'slider') head.push(`${q.id}=${P[q.id]}${q.unit || ''}`);
+    else {
+      const all = q.groups.flatMap(g => g.items.map(i => i[0]));
+      const list = q.report === 'off' ? all.filter(v => !P[q.id].has(v)) : all.filter(v => P[q.id].has(v));
+      tail.push(`${q.id}${q.report === 'off' ? ' off' : ''}: ${list.join(', ') || 'none'}`);
+    }
+  }
+  const notes = QS.filter(q => (N[q.id] || '').trim()).map(q => `${q.id}: ${N[q.id].trim().replace(/\s+/g, ' ')}`);
+  if (notes.length) tail.push('notes: ' + notes.join('; '));
+  return [head.join(' ')].concat(tail).join(' | ');
+}
+
+/* ---- right column ---- */
+const noteHtml = q => `<details class="note"${N[q.id] ? ' data-filled open' : ''}><summary>${N[q.id] ? 'Note' : 'Add a note'}</summary><textarea id="note-${q.id}" data-note="${q.id}" rows="2" aria-label="Note on ${esc(q.title)}">${esc(N[q.id] || '')}</textarea></details>`;
+function qHtml(q) {
+  let h = `<fieldset><legend>${esc(q.title)} <span class="qid">${esc(q.id)}</span></legend>`;
+  if (q.desc) h += `<p class="qdesc">${esc(q.desc)}</p>`;
+  if (q.kind === 'radio') {
+    h += '<div class="opts">';
+    for (const o of q.options) h += `<label class="card"><input type="radio" id="${q.id}-${o.value}" name="${q.id}" value="${esc(o.value)}"${P[q.id] === o.value ? ' checked' : ''}>`
+      + (MINI[o.mini] ? `<svg viewBox="0 0 120 64" aria-hidden="true">${MINI[o.mini]}</svg>` : '')
+      + `<span class="top"><b>${esc(o.value)} · ${esc(o.label)}</b>${o.rec ? '<span class="badge">Rec</span>' : ''}${o.idea ? '<span class="badge idea">Your idea</span>' : ''}</span>`
+      + `<span class="why">${esc(o.why || '')}</span></label>`;
+    h += '</div>';
+  } else if (q.kind === 'slider') {
+    h += `<div class="slider"><input type="range" id="${q.id}" name="${q.id}" min="${q.min}" max="${q.max}" step="${q.step || 1}" value="${P[q.id]}"><output id="${q.id}-out" for="${q.id}">${P[q.id]}${esc(q.unit || '')}</output></div>`;
+    if (q.rec != null) h += `<span class="slider"><span class="rec">Recommended ${q.rec}${esc(q.unit || '')}</span></span>`;
+  } else {
+    for (const g of q.groups) {
+      h += `<div class="optgroup"><h3>${esc(g.title)}${g.note ? ` <small>${esc(g.note)}</small>` : ''}</h3><div class="checks">`;
+      for (const i of g.items) h += `<label><input type="checkbox" id="${q.id}-${esc(i[0])}" data-q="${q.id}" value="${esc(i[0])}"${P[q.id].has(i[0]) ? ' checked' : ''}><span>${esc(i[1])}${i[2] ? `<small>${esc(i[2])}</small>` : ''}</span></label>`;
+      h += '</div></div>';
+    }
+  }
+  return h + noteHtml(q) + '</fieldset>';
+}
+function renderParts() {
+  $('#parts').innerHTML = CONFIG.parts.map(p => `<div class="part"><h2>${esc(p.title)}</h2>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}${p.questions.map(qHtml).join('')}</div>`).join('');
+  $('#fixed').innerHTML = CONFIG.fixed.map(f => `<li>${esc(f)}</li>`).join('');
+  $('#fixedPart').hidden = !CONFIG.fixed.length;
+}
+
+/* ---- left column ---- */
+const pressed = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
+function renderChrome() {
+  $('#kicker').textContent = CONFIG.kicker; $('#title').textContent = CONFIG.title;
+  $('#lede').textContent = CONFIG.lede; $('#howto').textContent = CONFIG.howto;
+  $('#viewBar').innerHTML = CONFIG.views.length > 1 ? '<span class="lbl">View</span>' + CONFIG.views.map(v => `<button type="button" data-view="${v.id}">${esc(v.label)}</button>`).join('') : '';
+  $('#compare').innerHTML = '<option value="">Off</option>' + QS.filter(q => q.kind === 'radio').map(q => `<option value="${q.id}">${esc(q.id)} · ${esc(q.title)}</option>`).join('');
+}
+function renderStage() {
+  const st = $('#stage'), v = CONFIG.views.find(x => x.id === view);
+  const q = QS.find(x => x.id === cmp);
+  st.classList.toggle('cmp', !!q);
+  if (q) st.innerHTML = q.options.map(o => `<div class="screen"><svg viewBox="${SUBJECT.viewBox}" data-p="${o.value}" role="img" aria-label="${esc(q.title)} ${esc(o.label)}"></svg><button type="button" class="tag" data-pickq="${q.id}" data-pickv="${esc(o.value)}">${esc(o.value)} · ${esc(o.label)}</button></div>`).join('');
+  else st.innerHTML = `<div class="screen"><svg viewBox="${SUBJECT.viewBox}" tabindex="0" role="img" aria-label="${esc(SUBJECT.label)}"></svg></div>`;
+  $('#viewTitle').textContent = v.label; $('#viewCaption').textContent = v.caption || '';
+  document.querySelectorAll('[data-view]').forEach(b => pressed(b, b.dataset.view === view));
+  $('#compare').value = cmp;
+  draw();
+}
+function draw() {
+  const t = SUBJECT.time(G);
+  document.querySelectorAll('#stage svg').forEach(svg => {
+    const alt = svg.dataset.p, p = alt ? Object.assign({}, P, { [cmp]: alt }) : P;
+    svg.innerHTML = SUBJECT.draw(p, G, view, t, !alt);
+  });
+  document.querySelectorAll('#stage .tag').forEach(b => pressed(b, P[b.dataset.pickq] === b.dataset.pickv));
+  $('#status').textContent = SUBJECT.status(G);
+}
+function sync() { $('#line').textContent = line(); save(); draw(); }
+
+/* ---- animation: one loop while the page is visible ---- */
+let raf = 0;
+const loop = () => { raf = 0; if (document.hidden) return; draw(); if (!reduce) raf = requestAnimationFrame(loop); };
+const kick = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); else if (reduce) draw(); };
+document.addEventListener('visibilitychange', kick);
+
+/* ---- events ---- */
+$('#parts').addEventListener('change', e => {
+  const el = e.target;
+  if (el.type === 'radio') P[el.name] = el.value;
+  else if (el.type === 'checkbox') { const s = P[el.dataset.q]; el.checked ? s.add(el.value) : s.delete(el.value); }
+  else return;
+  sync();
+});
+$('#parts').addEventListener('input', e => {
+  const el = e.target;
+  if (el.type === 'range') { const q = QS.find(x => x.id === el.id); P[q.id] = +el.value; $(`#${q.id}-out`).textContent = el.value + (q.unit || ''); sync(); }
+  if (el.dataset.note) { N[el.dataset.note] = el.value; const d = el.closest('details'); d.toggleAttribute('data-filled', !!el.value.trim()); d.querySelector('summary').textContent = el.value.trim() ? 'Note' : 'Add a note'; $('#line').textContent = line(); save(); }
+});
+const stage = $('#stage');
+stage.addEventListener('click', e => {
+  const tag = e.target.closest('[data-pickq]');
+  if (tag) { P[tag.dataset.pickq] = tag.dataset.pickv; const r = document.getElementById(`${tag.dataset.pickq}-${tag.dataset.pickv}`); if (r) r.checked = true; sync(); }
+});
+// pointerdown, not click: the animation loop replaces the SVG body between
+// press and release, which would swallow the click.
+stage.addEventListener('pointerdown', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && e.button === 0) { SUBJECT.act(G, a.dataset.act, a.dataset, P); draw(); }
+});
+stage.addEventListener('pointermove', e => { const h = e.target.closest('[data-hover]'); const id = h ? h.dataset.hover : ''; if (id !== G.hover) { G.hover = id; draw(); } });
+stage.addEventListener('pointerleave', () => { G.hover = ''; draw(); });
+stage.addEventListener('wheel', e => { if (!e.target.closest('svg')) return; e.preventDefault(); SUBJECT.wheel(G, e.deltaY > 0 ? 1 : -1, P); draw(); }, { passive: false });
+stage.addEventListener('keydown', e => { if (SUBJECT.key(G, e.key, P)) { e.preventDefault(); draw(); } });
+$('#viewBar').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { view = b.dataset.view; save(); renderStage(); } });
+$('#viewBar').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const i = CONFIG.views.findIndex(v => v.id === view), n = CONFIG.views.length;
+  view = CONFIG.views[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id; save(); renderStage();
+  const b = document.querySelector(`[data-view="${view}"]`); if (b) b.focus();
+});
+$('#compare').addEventListener('change', e => { cmp = e.target.value; save(); renderStage(); });
+$('#replay').addEventListener('click', () => { G.t0 = now(); kick(); draw(); });
+$('#resetView').addEventListener('click', () => { G = SUBJECT.init(); draw(); });
+$('#resetAll').addEventListener('click', () => {
+  P = defaults(); N = {}; view = CONFIG.views[0].id; cmp = ''; G = SUBJECT.init();
+  try { localStorage.removeItem(CONFIG.key); } catch (e) {}
+  renderParts(); renderStage(); sync(); say('Picks reset to the recommended defaults.');
+});
+
+/* ---- Copy and Send ---- */
+let sayTimer = 0;
+function say(msg) { $('#said').textContent = msg; clearTimeout(sayTimer); sayTimer = setTimeout(() => { $('#said').textContent = ''; }, 6000); }
+$('#copy').addEventListener('click', () => {
+  const text = line();
+  const manual = () => { const r = document.createRange(); r.selectNodeContents($('#line')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Selected. Press Ctrl+C.'); };
+  const area = document.createElement('textarea');
+  area.value = text; area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+  document.body.appendChild(area); area.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  area.remove();
+  if (ok) { say('Copied.'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => say('Copied.'), manual);
+  else manual();
+});
+
+/* Send: on claude.ai the room capability hands the picks to the viewer's own
+   Claude; served by serve.py on localhost it POSTs them to a file opencode reads. */
+const LOCAL = location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+const OK = ['available', 'available_if_summoned', 'available_if_opened'];
+let room = null, sendState = LOCAL ? 'local' : 'none';
+function paintSend() {
+  const on = sendState === 'local' || OK.includes(sendState);
+  $('#send').hidden = !on;
+  $('#outHint').textContent = on ? 'Send it, or copy it into the chat.' : 'Copy it into the chat.';
+}
+async function checkSend() {
+  if (LOCAL || !room) return paintSend();
+  try { sendState = await room.canSendToClaudeSession(); } catch (e) { sendState = 'none'; }
+  paintSend();
+}
+const payload = () => {
+  const picks = {}; for (const k in P) picks[k] = P[k] instanceof Set ? [...P[k]] : P[k];
+  const notes = {}; for (const k in N) if ((N[k] || '').trim()) notes[k] = N[k].trim();
+  return { label: `${CONFIG.title} picks`, key: CONFIG.key, line: line(), picks, notes };
+};
+$('#send').addEventListener('click', () => {
+  if (sendState === 'local') {
+    fetch('/picks?page=' + encodeURIComponent(location.pathname), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload()) })
+      .then(r => { if (!r.ok) throw new Error(r.status); say('Saved for the agent. Tell it "sent".'); })
+      .catch(() => say('Send failed. Copy the picks instead.'));
+    return;
+  }
+  if (!room) return;
+  // Called straight from the click: the platform needs the viewer's gesture.
+  room.sendToClaudeSession(payload(), { deliver: sendState === 'available_if_summoned' ? 'send' : 'stage', attachPresence: false })
+    .then(r => say(r && r.to === 'pane' ? 'In your chat. Press send when ready.' : 'Sent to Claude.'))
+    .catch(e => { say(e && e.code === 'rate_limited' ? 'Wait a moment, then send again.' : 'Could not send. Copy the picks instead.'); checkSend(); });
+});
+window.addEventListener('focus', checkSend);
+if (!LOCAL && window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('room').then(r => { room = r; checkSend(); }).catch(() => {});
+}
+
+renderChrome(); renderParts(); renderStage(); sync(); paintSend(); kick();
+})();
+</script>
