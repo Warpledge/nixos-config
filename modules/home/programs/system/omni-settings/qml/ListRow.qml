@@ -34,7 +34,7 @@ Rectangle {
     color: selected ? Theme.selected
          : tone ? Theme.toneFill(tone, hover.hovered ? Theme.hover : Theme.card)
          : compact ? (hover.hovered ? Theme.hover : "transparent")
-         : hover.hovered && !expanded ? Theme.hover : Qt.alpha(Theme.bg, 0.55)
+         : hover.hovered && !expanded ? Theme.hover : Theme.inset
     border.width: plainCard ? 1 : 0
     border.color: expanded ? Qt.alpha(accent, 0.35) : Theme.rule
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }

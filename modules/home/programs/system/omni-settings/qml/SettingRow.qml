@@ -28,7 +28,9 @@ Rectangle {
 
     // A row in its group's card (SettingsPage.qml); the card draws the rules between rows
     Layout.fillWidth: true
-    implicitHeight: col.implicitHeight + 20
+    // At least 44 px tall (less under Compact), the header centred in that
+    readonly property real vpad: Math.max(Theme.pad(10), (Theme.pad(44) - rowHead.implicitHeight) / 2)
+    implicitHeight: col.implicitHeight + 2 * vpad
     color: Qt.alpha(accent, open ? 0.05 : hover.hovered && expandable ? 0.04 : 0)
     opacity: locked ? 0.6 : 1
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
@@ -63,7 +65,7 @@ Rectangle {
     ColumnLayout {
         id: col
         anchors.top: parent.top
-        anchors.topMargin: 10
+        anchors.topMargin: row.vpad
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: 14
@@ -72,6 +74,7 @@ Rectangle {
 
         //--- Header: tapping it opens the description and editor
         RowLayout {
+            id: rowHead
             Layout.fillWidth: true
             spacing: 12
             // Only a setting with an icon of its own, such as an app

@@ -4,7 +4,7 @@
 
 ## Finding Your Way Around
 
-The icons across the top are tabs. Each tab is one long page you scroll through, with a divider naming each of its pages; the icons down the right edge jump to them:
+The icons down the left edge are tabs; hover one for its name. Each tab is one long page you scroll through, every page open to begin with. The chips over it name the tab's pages and jump to them, and the one you're reading stays lit. Click a page's name to fold it away, and the button at the end of the chips folds or opens them all. While you scroll through a long page its name stays pinned at the top:
 
 - **Maintenance**: updates, pinned versions, freeing space and versions, then Git, Flatpaks and Backups
 - **System**: Users, and the computer and personal setting pages
@@ -15,11 +15,13 @@ The icons across the top are tabs. Each tab is one long page you scroll through,
 - **AI**: Claude and the local AI models
 - **Docs**: these guides and the game notes
 
-Start typing anywhere outside a text field to search every page and setting, including the shell's own settings.
+Start typing anywhere outside a text field, or click the magnifier at the foot of the tabs, to search every page and setting, including the shell's own settings.
+
+The bar along the bottom says how many changes wait, with Discard and Review. With nothing waiting it shows the running version and a Rebuild button.
 
 ## Making a Change
 
-1. Change a switch, dropdown or text field. Nothing happens to the system yet: the row is marked as changed, and the Apply button lights up.
+1. Change a switch, dropdown or text field. Nothing happens to the system yet: the row is marked as changed, and the bottom bar counts it.
 2. Make as many changes as you like across any pages.
 3. **Review** shows every pending change and the lines it will change in each file.
 4. **Discard** throws them all away.

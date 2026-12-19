@@ -727,7 +727,7 @@ Sheet {
         Layout.fillWidth: true
         implicitHeight: liveCol.implicitHeight + 24
         radius: 14
-        color: Qt.alpha(Theme.bg, 0.55)
+        color: Theme.inset
         border.width: 1
         border.color: Theme.rule
         // A quality check's passes, or a test's steps (Auto-Tune runs one, then the other)

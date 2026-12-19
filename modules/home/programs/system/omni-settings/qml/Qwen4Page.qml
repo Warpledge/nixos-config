@@ -144,7 +144,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 260
         radius: Theme.r(14)
-        color: Qt.alpha(Theme.bg, 0.55)
+        color: Theme.inset
         border.width: 1
         border.color: Theme.rule
         Flickable {

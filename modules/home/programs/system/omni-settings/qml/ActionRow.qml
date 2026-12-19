@@ -13,7 +13,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: rowLayout.implicitHeight + 22
     radius: 14
-    color: Qt.alpha(Theme.bg, 0.55)
+    color: Theme.inset
     border.width: 1
     border.color: Theme.rule
     opacity: enabled ? 1 : 0.6

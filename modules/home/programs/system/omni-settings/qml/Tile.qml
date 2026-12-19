@@ -14,7 +14,7 @@ Rectangle {
     Layout.preferredWidth: 1
     implicitHeight: col.implicitHeight + Theme.pad(20)
     radius: Theme.r(12)
-    color: tappable && hover.hovered ? Theme.hover : Qt.alpha(Theme.bg, 0.55)
+    color: tappable && hover.hovered ? Theme.hover : Theme.inset
     border.width: 1
     border.color: tappable && hover.hovered ? Qt.alpha(Theme.primary, 0.4) : Theme.rule
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }

@@ -31,7 +31,7 @@ ColumnLayout {
                 enabled: !!modelData
                 implicitHeight: 96
                 radius: 14
-                color: tileHover.hovered ? Theme.hover : Qt.alpha(Theme.bg, 0.55)
+                color: tileHover.hovered ? Theme.hover : Theme.inset
                 border.width: 1
                 border.color: Theme.rule
                 Behavior on color { ColorAnimation { duration: Theme.ms(120) } }

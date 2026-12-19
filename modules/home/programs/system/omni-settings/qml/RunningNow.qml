@@ -65,7 +65,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: unitCol.implicitHeight + 22
         radius: 14
-        color: Qt.alpha(Theme.bg, 0.55)
+        color: Theme.inset
         border.width: 1
         border.color: Theme.rule
         readonly property color ink: unitRow.look[1] ? Theme.toneColor(unitRow.look[1]) : Theme.dim

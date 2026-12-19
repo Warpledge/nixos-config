@@ -150,7 +150,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: gameLayout.implicitHeight + 16
             radius: 14
-            color: rowHover.hovered ? Theme.hover : Qt.alpha(Theme.bg, 0.55)
+            color: rowHover.hovered ? Theme.hover : Theme.inset
             border.width: 1
             border.color: Theme.rule
             HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }

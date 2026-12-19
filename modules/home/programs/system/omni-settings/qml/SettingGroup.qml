@@ -12,10 +12,10 @@ Rectangle {
     property string pageGlyph: "settings"
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight
-    radius: Theme.r(14)
-    color: Qt.alpha(Theme.bg, 0.55)
-    border.width: 1
-    border.color: Theme.rule
+    radius: Theme.r(16)
+    color: Theme.inset
+    border.width: Theme.cardEdged ? 1 : 0
+    border.color: Theme.cardEdge("transparent")
 
     ColumnLayout {
         id: col

@@ -43,6 +43,9 @@ Singleton {
             : Prefs.cards === "translucent" ? rule : (edge || "transparent")
     }
     readonly property bool cardEdged: !!Prefs.cards && Prefs.cards !== "solid"
+    //--- Rows, tiles and groups sitting straight on the panel (Omni Settings has no
+    //--- page cards under them); inside one of these, a nested inset stays bg at 55%
+    readonly property color inset: cardFill(card)
 
     readonly property color bg: col("surface_container")
     readonly property color card: col("surface_container_high")

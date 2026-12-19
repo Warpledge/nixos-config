@@ -9,7 +9,7 @@ ColumnLayout {
     required property var view
     property var ov: null
     property bool versionsOpen: false  // whether the older generations are listed
-    readonly property bool scheduleOpen: !!view.openCards["overview:schedule"]
+    readonly property bool scheduleOpen: view.cardOpen("overview:schedule")
     readonly property var scheduleGroups: ov && view.info.pages["overview"]
         ? view.info.pages["overview"].groups : []
     readonly property var versions: ov ? ov.generations : []

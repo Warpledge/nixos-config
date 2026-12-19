@@ -757,8 +757,8 @@ def cmd_save(cfg, args):
 
 
 def cmd_saveUi(_cfg, args):
-    """Keeps the open pages and open cards (args.openPages, args.open)."""
-    data = {k: sorted(set(args.get(k) or [])) for k in ("openPages", "open")}
+    """Keeps the pages and cards shut (args.closedPages, args.closed); both start open."""
+    data = {k: sorted(set(args.get(k) or [])) for k in ("closedPages", "closed")}
     os.makedirs(STATE_DIR, exist_ok=True)
     with open(UI_STATE, "w") as f:
         json.dump(data, f)

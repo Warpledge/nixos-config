@@ -1,4 +1,4 @@
-// Omni Settings' own look (Prefs.qml), opened from the gear under the page rail
+// Omni Settings' own look (Prefs.qml), opened from the palette at the tab rail's foot
 import QtQuick
 import QtQuick.Layouts
 
@@ -13,7 +13,7 @@ Sheet {
         Layout.fillWidth: true
         implicitHeight: prefs.implicitHeight + Theme.pad(24)
         radius: Theme.r(14)
-        color: Qt.alpha(Theme.bg, 0.55)
+        color: Theme.inset
         border.width: 1
         border.color: Theme.rule
         AppearancePrefs {

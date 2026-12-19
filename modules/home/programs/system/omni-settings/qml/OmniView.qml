@@ -1,7 +1,6 @@
 // Omni Settings' content, the same in the window and (later) DMS's slideout.
 // Pending changes live here until Review hands them to api.py and the job service.
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 
@@ -10,11 +9,10 @@ Item {
 
     signal closeRequested
 
-    property int edge: 6  // gap between the view and the window's edges, as the page frame's
-    property int gutter: 8  // the part of `edge` left of the pages that holds their band
-    property int frameInset: 6  // the page body inside its frame; clears the frame's corners
-    readonly property int railGap: 30  // above each later group on the rail, room for its name
-    readonly property int railItem: 38  // each page's icon on the rail, and its name's row
+    property int edge: 6  // gap between the view and the window's edges
+    readonly property int gap: 8  // between the header, tab rail, pages and bottom bar
+    readonly property int railWidth: 56  // the tab rail down the left edge
+    readonly property int railItem: 46  // each tab's row on the rail
     property var info: null
     property string loadError: ""
     property var stale: null  // api.py's `stale`, when the settings files don't evaluate
@@ -134,6 +132,11 @@ Item {
         return out
     }
     readonly property var current: navItems.find(i => i.id === page) || null
+    readonly property string tabTitle: info ? (info.tabs.find(t => t.id === tab) || { title: "" }).title : ""
+    //--- "› This Computer › Devices" after the tab's name, each part once
+    readonly property string crumb: !current ? ""
+        : [current.group, current.title].filter((v, i, a) => v && v !== tabTitle && a.indexOf(v) === i)
+              .map(v => `›  ${v}`).join("   ")
     //--- The current tab's pages, in its scroll order. Search sits pinned above the
     //--- Packages scroll, and All user packages shows only while there's no category
     readonly property var tabPages: navItems.filter(i => i.tab === tab && i.id !== "packages"
@@ -161,8 +164,8 @@ Item {
                 scope = info.machine
                 const ui = info.ui || {}
                 const set = keys => (keys || []).reduce((o, k) => (o[k] = true, o), {})
-                openPages = set(ui.openPages)
-                openCards = set(ui.open)
+                closedPages = set(ui.closedPages)
+                closedCards = set(ui.closed)
             }
             // Keep changes that still differ from what the files now hold
             const kept = {}
@@ -544,8 +547,20 @@ Item {
     }
 
     //--- Scrolls the tab bar so the current tab shows whole
-    function showTab(item) {
-        const f = tabsFlick
+    //--- Opens or closes settings search (the tab rail's button; typing opens it too)
+    function openSearch(open) {
+        picking = open
+        if (open)
+            search.input.forceActiveFocus()
+        else {
+            search.text = ""
+            omni.forceActiveFocus()
+        }
+    }
+
+    //--- Scrolls the page chips so the current one shows
+    function showChip(item) {
+        const f = chipsFlick
         if (f.contentWidth <= f.width)
             return
         const left = item.x - 24, right = item.x + item.width + 24
@@ -581,7 +596,6 @@ Item {
     //--- A tab is one scroll of its pages: go() to another tab builds its pages out
     //--- of sight, to a page in this tab scrolls there
     //--- Shows a tab, and scrolls to one of its pages, opening it unless `keepShut`
-    //--- (the rail jumps to a page as it is)
     function go(tabId, pageId, keepShut) {
         picking = false
         search.text = ""
@@ -592,11 +606,7 @@ Item {
             packageSearch.focusField()
             return
         }
-        if (keepShut)
-            ;
-        else if (pageId && pageId.startsWith("doc:"))
-            openNote(pageId, true)
-        else if (pageId && !openPages[pageId])
+        if (pageId && !keepShut && !pageOpen(pageId))
             setPageOpen(pageId, true)
         if (tabId === tab) {
             if (pageId)
@@ -687,6 +697,13 @@ Item {
         anchorPage = top.pid
         anchorOffset = bodyFlick.contentY - top.y
     }
+    //--- The page whose header has scrolled out above the view while its body still
+    //--- fills the top, which the pinned header stands in for
+    property var pinned: null
+    function updatePin() {
+        const s = topSection(), y = bodyFlick.contentY
+        pinned = s && s.open && y > s.headBottom - 4 && y < s.y + s.height - 56 ? s : null
+    }
     //--- The section under the view's top edge
     function topSection() {
         const y = bodyFlick.contentY
@@ -741,30 +758,31 @@ Item {
         onFinished: omni.anchorTop()
     }
 
-    //--- Open pages and open group cards, kept in api.py's UI_STATE; both start shut
-    property var openPages: ({})
-    property var openCards: ({})
-    function setCardOpen(key, open) {
-        const c = Object.assign({}, openCards)
+    //--- Pages (Docs notes too) and group cards start open; the ones shut are kept in
+    //--- api.py's UI_STATE
+    property var closedPages: ({})
+    property var closedCards: ({})
+    function pageOpen(pid) { return !closedPages[pid] }
+    function cardOpen(key) { return !closedCards[key] }
+    function shut(set, key, open) {
+        const c = Object.assign({}, set)
         if (open)
-            c[key] = true
-        else
             delete c[key]
-        openCards = c
+        else
+            c[key] = true
+        return c
+    }
+    function setCardOpen(key, open) {
+        closedCards = shut(closedCards, key, open)
         saveUi()
     }
     function setPageOpen(pid, open) {
-        const c = Object.assign({}, openPages)
-        if (open)
-            c[pid] = true
-        else
-            delete c[pid]
-        openPages = c
+        closedPages = shut(closedPages, pid, open)
         saveUi()
     }
+    function openNote(pid, open) { setPageOpen(pid, open) }
     //--- The current tab's pages: any open, and opening or closing them all at once
-    readonly property bool anyOpen: tabPages.some(i => i.id.startsWith("doc:") ? !!openNotes[i.id]
-                                                                               : !!openPages[i.id])
+    readonly property bool anyOpen: tabPages.some(i => !closedPages[i.id])
     //--- A section holding one page of its own name (PageSection's soleNamed)
     function soleNamed(n) {
         const p = tabPages[n], prev = tabPages[n - 1], next = tabPages[n + 1]
@@ -772,32 +790,18 @@ Item {
             && (!next || next.group !== p.group)
     }
     function setAllOpen(open) {
-        const pages = Object.assign({}, openPages)
-        const notes = Object.assign({}, openNotes)
+        const c = Object.assign({}, closedPages)
         for (const i of tabPages) {
-            const set = i.id.startsWith("doc:") ? notes : pages
             if (open)
-                set[i.id] = true
+                delete c[i.id]
             else
-                delete set[i.id]
+                c[i.id] = true
         }
-        openPages = pages
-        openNotes = notes
+        closedPages = c
         saveUi()
     }
     function saveUi() {
-        Backend.call("saveUi", { openPages: Object.keys(openPages), open: Object.keys(openCards) }, () => {})
-    }
-
-    //--- Notes on the Docs tab show only their title until opened
-    property var openNotes: ({})
-    function openNote(pid, open) {
-        const n = Object.assign({}, openNotes)
-        if (open)
-            n[pid] = true
-        else
-            delete n[pid]
-        openNotes = n
+        Backend.call("saveUi", { closedPages: Object.keys(closedPages), closed: Object.keys(closedCards) }, () => {})
     }
 
     //--- A new tab fades in and rises into place once its pages have their data
@@ -901,21 +905,7 @@ Item {
     //--------------------------------------------------------------------//
     //-- Layout
     //--------------------------------------------------------------------//
-    //--- The border the page scrolls under, drawn round the body Flickable
-    Rectangle {
-        id: bodyFrame
-        visible: mainCol.visible && bodyFlick.visible
-        x: mainCol.x + bodyFlick.x - omni.frameInset
-        y: mainCol.y + bodyFlick.y - omni.frameInset
-        width: bodyFlick.width + 2 * omni.frameInset
-        height: bodyFlick.height + 2 * omni.frameInset
-        radius: 20
-        color: "transparent"
-        border.width: 1
-        border.color: Qt.alpha(Theme.primary, 0.22)
-    }
-
-    //--- Across the whole width, over the rail too
+    //--- One strip across the whole width
     StatusHeader {
         id: statusHeader
         view: omni
@@ -927,16 +917,92 @@ Item {
         anchors.margins: omni.edge
     }
 
+    //--- The tabs down the left edge, then search and Preferences at its foot
+    Rectangle {
+        id: tabRail
+        visible: mainCol.visible
+        anchors.top: statusHeader.bottom
+        anchors.topMargin: omni.gap
+        anchors.left: parent.left
+        anchors.leftMargin: omni.edge
+        anchors.bottom: bottomBar.top
+        anchors.bottomMargin: omni.gap
+        width: omni.railWidth
+        radius: Theme.r(16)
+        color: Theme.inset
+        border.width: Theme.cardEdged ? 1 : 0
+        border.color: Theme.cardEdge("transparent")
+
+        Flickable {
+            anchors.top: parent.top
+            anchors.bottom: railFoot.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 5
+            contentHeight: tabsCol.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: tabsCol
+                width: parent.width
+                spacing: 2
+                Repeater {
+                    model: omni.info ? omni.info.tabs : []
+                    RailButton {
+                        required property var modelData
+                        width: tabsCol.width
+                        icon: Theme.glyph(modelData.icon)
+                        tip: modelData.title
+                        active: omni.tab === modelData.id
+                        // Something waiting on one of the tab's pages
+                        alert: !!omni.tabAlerts[modelData.id]
+                        onClicked: omni.go(modelData.id)
+                    }
+                }
+            }
+        }
+        Column {
+            id: railFoot
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 5
+            spacing: 2
+            Item {
+                width: parent.width
+                height: 9
+                Rectangle { anchors.centerIn: parent; width: 26; height: 1; color: Theme.rule }
+            }
+            RailButton {
+                width: parent.width
+                icon: "search"
+                tip: "Search settings (or just start typing)"
+                active: omni.picking
+                onClicked: omni.openSearch(!omni.picking)
+            }
+            // The app's own look (PrefsSheet.qml); not a gear, as pages already use one
+            RailButton {
+                width: parent.width
+                icon: "palette"
+                tip: "Preferences"
+                spin: true
+                onClicked: omni.sheet = prefsSheet
+            }
+        }
+        Component { id: prefsSheet; PrefsSheet { view: omni } }
+    }
+
     ColumnLayout {
         id: mainCol
         anchors.top: statusHeader.bottom
-        anchors.left: parent.left
+        anchors.topMargin: omni.gap
+        anchors.left: tabRail.right
+        anchors.leftMargin: omni.gap
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: omni.edge
-        anchors.topMargin: 10
-        anchors.rightMargin: omni.edge + rail.width + 6
-        spacing: 10
+        anchors.rightMargin: omni.edge
+        anchors.bottom: bottomBar.top
+        anchors.bottomMargin: omni.gap
+        spacing: 8
         visible: !omni.reviewing && !omni.running && omni.sheet === null
 
         Text {
@@ -949,19 +1015,38 @@ Item {
             Layout.leftMargin: 6
         }
 
-        //--- Top tabs: icons, the current one a filled pill with its name. Spread across
-        //--- the width when they fit, else scrolled sideways with faded edges
-        Rectangle {
-            id: tabsBar
+        //--- The tab's name, then the section and page at the top of the view
+        RowLayout {
             Layout.fillWidth: true
-            implicitHeight: omni.railItem + 8  // the rail's width, so Rebuild beside it is square
-            radius: 14
-            color: Theme.card
+            Layout.leftMargin: 4
+            spacing: 10
+            Text {
+                text: omni.tabTitle
+                color: Theme.text
+                font.pixelSize: 20
+                font.weight: Font.Bold
+            }
+            Text {
+                Layout.fillWidth: true
+                text: omni.crumb
+                color: Theme.dim
+                font.pixelSize: 13
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+        }
+
+        //--- The tab's pages as chips, a line between rail groups; the current one is
+        //--- the page at the top of the view (spy), kept in sight (showChip)
+        RowLayout {
+            visible: omni.tabPages.length > 1
+            Layout.fillWidth: true
+            spacing: 6
             Flickable {
-                id: tabsFlick
-                anchors.fill: parent
-                anchors.margins: 4
-                contentWidth: tabsRow.width
+                id: chipsFlick
+                Layout.fillWidth: true
+                implicitHeight: 32
+                contentWidth: chipsRow.width
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
@@ -970,87 +1055,100 @@ Item {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     onWheel: event => {
                         const d = event.angleDelta.y || event.angleDelta.x
-                        tabsFlick.contentX = Math.max(0, Math.min(tabsFlick.contentWidth - tabsFlick.width,
-                                                                  tabsFlick.contentX - d))
+                        chipsFlick.contentX = Math.max(0, Math.min(chipsFlick.contentWidth - chipsFlick.width,
+                                                                   chipsFlick.contentX - d))
                     }
                 }
                 Row {
-                    id: tabsRow
-                    readonly property real cells: {
-                        let w = 0
-                        for (let i = 0; i < children.length; i++)
-                            if (children[i].visible)
-                                w += children[i].width
-                        return w
-                    }
-                    readonly property int n: omni.info ? omni.info.tabs.length : 1
-                    height: tabsFlick.height
-                    spacing: Math.max(2, (tabsFlick.width - cells) / Math.max(1, n - 1))
+                    id: chipsRow
+                    height: chipsFlick.height
+                    spacing: 6
                     Repeater {
-                        model: omni.info ? omni.info.tabs : []
-                        Rectangle {
-                            id: tab
+                        model: omni.tabPages
+                        Row {
+                            id: chipItem
                             required property var modelData
-                            readonly property bool active: omni.tab === modelData.id
-                            onActiveChanged: if (active) omni.showTab(tab)
-                            width: active ? tabLabel.x + tabLabel.implicitWidth + 14 : 38
-                            height: 38
-                            anchors.verticalCenter: parent.verticalCenter
-                            Behavior on width { NumberAnimation { duration: Theme.ms(200); easing.type: Easing.OutCubic } }
-                            radius: 11
-                            clip: true
-                            color: active ? Qt.alpha(Theme.primary, 0.28) : tabHover.hovered ? Theme.hover : "transparent"
-                            Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
-                            Icon {
-                                id: tabIcon
-                                x: tab.active ? 10 : 8
+                            required property int index
+                            readonly property var prev: index > 0 ? omni.tabPages[index - 1] : null
+                            readonly property bool active: omni.page === modelData.id
+                            onActiveChanged: if (active) omni.showChip(chipItem)
+                            height: chipsRow.height
+                            spacing: 6
+                            Rectangle {
+                                visible: !!chipItem.prev && chipItem.prev.group !== chipItem.modelData.group
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: Theme.glyph(tab.modelData.icon)
-                                size: 22
-                                fill: tab.active
-                                color: tab.active ? Theme.primary : tabHover.hovered ? Theme.text : Theme.dim
-                                // Something waiting on one of the tab's pages
+                                width: 1
+                                height: 18
+                                color: Theme.rule
+                            }
+                            Rectangle {
+                                width: chipText.implicitWidth + 26
+                                height: chipsRow.height
+                                radius: height / 2
+                                color: chipItem.active ? Qt.alpha(Theme.primary, 0.28)
+                                    : chipHover.hovered ? Theme.hover : "transparent"
+                                border.width: chipItem.active ? 0 : 1
+                                border.color: Theme.rule
+                                Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
+                                Text {
+                                    id: chipText
+                                    anchors.centerIn: parent
+                                    text: chipItem.modelData.title
+                                    color: chipItem.active ? Theme.primary : chipHover.hovered ? Theme.text : Theme.dim
+                                    font.pixelSize: 13
+                                    font.weight: chipItem.active ? Font.Bold : Font.Medium
+                                }
+                                // Something waiting on the page (pageAlerts)
                                 Rectangle {
-                                    visible: !!omni.tabAlerts[tab.modelData.id]
-                                    x: parent.width - 5
-                                    y: -1
+                                    visible: omni.pageAlerts(chipItem.modelData.id).length > 0
+                                    x: parent.width - 10
+                                    y: 2
                                     width: 8; height: 8; radius: 4
                                     color: Theme.caution
-                                    border.width: 1.5
-                                    border.color: Theme.card
+                                }
+                                HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
+                                TapHandler {
+                                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                                    onTapped: omni.go(omni.tab, chipItem.modelData.id)
                                 }
                             }
-                            Text {
-                                id: tabLabel
-                                x: 38
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: tab.modelData.title
-                                font.pixelSize: 14
-                                font.weight: Font.Bold
-                                color: Theme.primary
-                                opacity: tab.active ? 1 : 0
-                                Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
-                            }
-                            readonly property point cursor: tabHover.point.scenePosition
-                            onCursorChanged: Tip.move(tab, cursor)
-                            HoverHandler {
-                                id: tabHover
-                                cursorShape: Qt.PointingHandCursor
-                                onHoveredChanged: hovered && !tab.active
-                                    ? Tip.request(tab, tab.modelData.title, point.scenePosition) : Tip.cancel(tab)
-                            }
-                            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: omni.go(tab.modelData.id) }
                         }
                     }
                 }
             }
-            //--- Where more tabs are scrolled out of sight: a fade and an arrow that pans
-            //--- that way, each only while there's more that way
-            TabArrow { toLeft: true; shown: tabsFlick.contentX > 1 }
-            TabArrow { toLeft: false; shown: tabsFlick.contentX + tabsFlick.width < tabsFlick.contentWidth - 1 }
+            //--- Closes every page in the tab while any is open, else opens them all
+            Rectangle {
+                id: allToggle
+                implicitWidth: 32
+                implicitHeight: 32
+                radius: 16
+                color: allHover.hovered ? Theme.hover : "transparent"
+                border.width: 1
+                border.color: Theme.rule
+                Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+                Icon {
+                    anchors.centerIn: parent
+                    icon: omni.anyOpen ? "collapse_all" : "expand_all"
+                    size: 18
+                    color: allHover.hovered ? Theme.primary : Theme.dim
+                }
+                readonly property point cursor: allHover.point.scenePosition
+                onCursorChanged: Tip.move(allToggle, cursor)
+                HoverHandler {
+                    id: allHover
+                    cursorShape: Qt.PointingHandCursor
+                    onHoveredChanged: hovered
+                        ? Tip.request(allToggle, omni.anyOpen ? "Close every page" : "Open every page", point.scenePosition)
+                        : Tip.cancel(allToggle)
+                }
+                TapHandler {
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: omni.setAllOpen(!omni.anyOpen)
+                }
+            }
         }
 
-        //--- Search, opened from the header, pushing the dimmed page down
+        //--- Search, opened from the tab rail or by typing, pushing the dimmed page down
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: omni.picking ? Math.min(pickerCol.implicitHeight, omni.height * 0.72) : 0
@@ -1097,9 +1195,9 @@ Item {
                             Quickshell.execDetached(["dms", "ipc", "call", "settings", "openWith", r.tab])
                         } else {
                             // A setting in a card or a collapsed page shows open
-                            if (!omni.openPages[r.page])
+                            if (!omni.pageOpen(r.page))
                                 omni.setPageOpen(r.page, true)
-                            if (r.card && !omni.openCards[r.card])
+                            if (r.card && !omni.cardOpen(r.card))
                                 omni.setCardOpen(r.card, true)
                             omni.go(r.tab, r.page)
                         }
@@ -1151,10 +1249,6 @@ Item {
             id: bodyFlick
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: omni.frameInset  // the frame lines up with the header and tabs
-            Layout.rightMargin: omni.frameInset
-            Layout.topMargin: omni.frameInset
-            Layout.bottomMargin: omni.frameInset
             contentHeight: body.implicitHeight + 16
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -1162,7 +1256,10 @@ Item {
             // A page that got shorter, or came back from a run, keeps no blank space
             onContentHeightChanged: omni.setY(contentY)
             onVisibleChanged: if (visible) omni.setY(contentY)
-            onContentYChanged: omni.spy()
+            onContentYChanged: {
+                omni.spy()
+                omni.updatePin()
+            }
             opacity: omni.picking || packageSearch.open ? 0.35 : 1
             Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
 
@@ -1180,10 +1277,19 @@ Item {
                 }
             }
 
+            //--- The page being read keeps its header pinned at the top (updatePin)
+            PageHead {
+                parent: bodyFlick
+                z: 2
+                width: bodyFlick.width
+                visible: !!omni.pinned
+                sec: omni.pinned
+                pinnedCopy: true
+            }
+
             ColumnLayout {
                 id: body
-                x: omni.gutter
-                width: parent.width - omni.gutter
+                width: parent.width
                 spacing: 6
                 opacity: omni.reveal
                 transform: Translate { y: omni.rise }
@@ -1251,8 +1357,8 @@ Item {
                     color: Theme.toneFill("", Theme.card)
                     ColumnLayout {
                         id: whatsNew
-                        // Collapsing keeps the header; kept in ui.json with the open cards
-                        readonly property bool open: !omni.openCards["whatsnew:collapsed"]
+                        // Collapsing keeps the header; kept with the shut cards
+                        readonly property bool open: omni.cardOpen("whatsnew")
                         anchors.fill: parent
                         anchors.margins: 12
                         spacing: 8
@@ -1271,7 +1377,7 @@ Item {
                             HoverHandler { id: whatsNewHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler {
                                 gesturePolicy: TapHandler.ReleaseWithinBounds
-                                onTapped: omni.setCardOpen("whatsnew:collapsed", whatsNew.open)
+                                onTapped: omni.setCardOpen("whatsnew", !whatsNew.open)
                             }
                         }
                         RowLayout {
@@ -1299,369 +1405,80 @@ Item {
             }
         }
 
-        //--- A job running while its page is closed
-        ListRow {
-            visible: !!Jobs.job && !omni.running
-            icon: Jobs.running ? "progress_activity" : Jobs.job && Jobs.job.outcome === "failed" ? "error" : "check_circle"
-            title: Jobs.job ? Jobs.job.title : ""
-            subtitle: !Jobs.job ? "" : Jobs.running ? "Running" : (Jobs.job.heading || Jobs.job.done)
-            tone: !Jobs.job || Jobs.running ? "" : Jobs.job.outcome === "failed" ? "error"
-                : Jobs.job.outcome === "ok" ? "success" : ""
-            chevron: true
-            onClicked: omni.running = true
-        }
-
-        //--- Pending changes
-        Rectangle {
-            visible: omni.pendingCount > 0
-            Layout.fillWidth: true
-            implicitHeight: 54
-            radius: 27
-            color: Theme.card
-            border.width: 1
-            border.color: Theme.line
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 18
-                anchors.rightMargin: 10
-                spacing: 8
-                Text {
-                    text: `${omni.pendingCount} change${omni.pendingCount === 1 ? "" : "s"}`
-                    color: Theme.text
-                    font.weight: Font.DemiBold
-                    Layout.fillWidth: true
-                }
-                Pill { quiet: true; text: "Discard"; onClicked: omni.discard() }
-                Pill {
-                    text: "Review"
-                    enabled: !!omni.info && omni.info.canApply && !Jobs.running
-                    onClicked: omni.startReview()
-                }
-            }
-        }
     }
 
-    //--- Page rail: the current tab's pages as icons down the right edge
+    //--- Always along the bottom: a job running or done while its page is closed, the
+    //--- changes waiting, else the running version and Rebuild (admins)
     Rectangle {
-        id: rail
-        visible: mainCol.visible
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: omni.edge
-        anchors.topMargin: mainCol.y + tabsBar.y + tabsBar.height + 6  // under Rebuild
-        // As tall as its icons, up to the window's bottom margin
-        height: Math.min(railList.contentHeight + allToggle.height + prefsButton.height + 26,
-                         parent.height - anchors.topMargin - omni.edge)
-        width: omni.railItem + 8
-        radius: width / 2
-        color: Theme.card
-        HoverHandler { id: railArea }
-
-        //--- Closes every page in the tab while any is open, else opens them all
-        Rectangle {
-            id: allToggle
-            anchors.top: parent.top
-            anchors.topMargin: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: omni.railItem - 6
-            height: 22
-            radius: 8
-            color: allHover.hovered ? Theme.hover : Qt.alpha(Theme.bg, 0.55)
-            border.width: 1
-            border.color: Theme.rule
-            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-            Icon {
-                anchors.centerIn: parent
-                icon: omni.anyOpen ? "collapse_all" : "expand_all"
-                size: 18
-                color: allHover.hovered ? Theme.primary : Theme.dim
-            }
-            readonly property point cursor: allHover.point.scenePosition
-            onCursorChanged: Tip.move(allToggle, cursor)
-            HoverHandler {
-                id: allHover
-                cursorShape: Qt.PointingHandCursor
-                onHoveredChanged: hovered
-                    ? Tip.request(allToggle, omni.anyOpen ? "Close every page" : "Open every page", point.scenePosition)
-                    : Tip.cancel(allToggle)
-            }
-            TapHandler {
-                gesturePolicy: TapHandler.ReleaseWithinBounds
-                onTapped: omni.setAllOpen(!omni.anyOpen)
-            }
-        }
-
-        //--- The app's own look (PrefsSheet.qml), pinned under the page icons
-        Rectangle {
-            id: prefsButton
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: omni.railItem - 6
-            height: width
-            radius: width / 2
-            color: prefsHover.hovered ? Theme.hover : Qt.alpha(Theme.bg, 0.55)
-            border.width: 1
-            border.color: Theme.rule
-            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-            Icon {
-                anchors.centerIn: parent
-                icon: "palette"  // not a gear: pages on the rail already use one
-                size: 19
-                color: prefsHover.hovered ? Theme.primary : Theme.dim
-                // A quarter turn under the cursor
-                rotation: prefsHover.hovered ? 90 : 0
-                Behavior on rotation { NumberAnimation { duration: Theme.ms(320); easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-            }
-            readonly property point cursor: prefsHover.point.scenePosition
-            onCursorChanged: Tip.move(prefsButton, cursor)
-            HoverHandler {
-                id: prefsHover
-                cursorShape: Qt.PointingHandCursor
-                onHoveredChanged: hovered ? Tip.request(prefsButton, "Preferences", point.scenePosition)
-                                          : Tip.cancel(prefsButton)
-            }
-            TapHandler {
-                gesturePolicy: TapHandler.ReleaseWithinBounds
-                onTapped: {
-                    Tip.cancel(prefsButton)
-                    omni.sheet = prefsSheet
-                }
-            }
-        }
-        Component { id: prefsSheet; PrefsSheet { view: omni } }
-
-        ListView {
-            id: railList
-            anchors.top: allToggle.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: prefsButton.top
-            anchors.margins: 4
-            anchors.topMargin: 8
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            model: omni.tabPages
-
-            delegate: Column {
-                id: railItem
-                required property var modelData
-                required property int index
-                readonly property var prev: index > 0 ? railList.model[index - 1] : null
-                readonly property bool active: omni.page === modelData.id
-                width: railList.width
-                //--- A line where the page list starts a new group; its name shows here
-                //--- with the page names (railNames)
-                Item {
-                    visible: !!railItem.prev && railItem.prev.group !== railItem.modelData.group
-                    width: parent.width
-                    height: omni.railGap
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 26
-                        height: 1
-                        color: Qt.alpha(Theme.primary, 0.35)
-                    }
-                }
-                Rectangle {
-                    width: parent.width
-                    height: omni.railItem
-                    radius: 11  // as the tabs'
-                    color: railItem.active ? Qt.alpha(Theme.primary, 0.28) : railHover.hovered ? Theme.hover : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                    Icon {
-                        anchors.centerIn: parent
-                        icon: Theme.glyph(railItem.modelData.icon)
-                        size: 20
-                        fill: railItem.active
-                        color: railItem.active ? Theme.primary : railHover.hovered ? Theme.text : Theme.dim
-                    }
-                    HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler {
-                        gesturePolicy: TapHandler.ReleaseWithinBounds
-                        onTapped: omni.go(omni.tab, railItem.modelData.id, true)
-                    }
-                }
-            }
-        }
-    }
-
-    //--- Rebuild, right of the tabs and over the rail (admins). With changes waiting it
-    //--- carries their count and opens Review, which applies them
-    Rectangle {
-        id: rebuildBtn
+        id: bottomBar
+        readonly property bool jobShown: !!Jobs.job && !omni.running
+        readonly property bool failed: !!Jobs.job && Jobs.job.outcome === "failed"
         readonly property int waiting: omni.pendingCount
-        visible: mainCol.visible && !!omni.info && omni.info.admin && omni.info.canApply
+        readonly property int generation: statusHeader.status ? statusHeader.status.generation : 0
+        visible: mainCol.visible
+        anchors.left: parent.left
         anchors.right: parent.right
-        anchors.rightMargin: omni.edge
-        y: mainCol.y + tabsBar.y
-        width: rail.width
-        height: width  // square; the tab bar is as tall as the rail is wide
-        radius: tabsBar.radius
-        readonly property bool lit: rebuildHover.hovered && !Jobs.running
-        opacity: Jobs.running ? 0.45 : 1
-        color: lit ? Qt.lighter(Theme.primary, 1.12) : Theme.primary
-        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-        Icon {
-            anchors.centerIn: parent
-            icon: Jobs.running ? "progress_activity" : "autorenew"
-            size: 24
-            color: Theme.inkPrimary
-        }
-        Rectangle {
-            visible: rebuildBtn.waiting > 0
-            x: parent.width - width + 5
-            y: -5
-            width: Math.max(18, badgeText.implicitWidth + 8)
-            height: 18
-            radius: 9
-            color: Theme.caution
-            border.width: 2
-            border.color: Theme.bg
-            Text {
-                id: badgeText
-                anchors.centerIn: parent
-                text: rebuildBtn.waiting
-                color: Theme.bg
-                font.pixelSize: 11
-                font.weight: Font.ExtraBold
-            }
-        }
-        readonly property point cursor: rebuildHover.point.scenePosition
-        onCursorChanged: Tip.move(rebuildBtn, cursor)
-        HoverHandler {
-            id: rebuildHover
-            cursorShape: Jobs.running ? Qt.ArrowCursor : Qt.PointingHandCursor
-            onHoveredChanged: hovered
-                ? Tip.request(rebuildBtn, rebuildBtn.waiting ? "Review and apply your changes" : "Rebuild",
-                              point.scenePosition)
-                : Tip.cancel(rebuildBtn)
-        }
-        TapHandler {
-            gesturePolicy: TapHandler.ReleaseWithinBounds
-            onTapped: rebuildBtn.waiting ? omni.startReview() : omni.rebuild()
-        }
-    }
+        anchors.bottom: parent.bottom
+        anchors.margins: omni.edge
+        height: 52
+        radius: Theme.r(16)
+        color: Theme.inset
+        border.width: Theme.cardEdged ? 1 : 0
+        border.color: Theme.cardEdge("transparent")
 
-    //--- Hides the page behind the rail's names so they read on any page; it reaches
-    //--- vfade past the names' top and bottom and fades out there
-    Item {
-        id: namesBackdrop
-        visible: railNames.visible
-        z: 4
-        x: railNames.x
-        y: railNames.y - railNames.vfade
-        width: railNames.width
-        height: railNames.height + 2 * railNames.vfade
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: namesMask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-        }
-        Rectangle {
+        RowLayout {
             anchors.fill: parent
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: railNames.fade / railNames.width; color: Qt.alpha(Theme.bg, 0.96) }
-                GradientStop { position: 1; color: Theme.bg }
-            }
-        }
-    }
-    Rectangle {
-        id: namesMask
-        anchors.fill: namesBackdrop
-        visible: false
-        layer.enabled: true
-        readonly property real edge: railNames.vfade / Math.max(1, height)
-        gradient: Gradient {
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: namesMask.edge; color: "black" }
-            GradientStop { position: 1 - namesMask.edge; color: "black" }
-            GradientStop { position: 1; color: "transparent" }
-        }
-    }
-
-    //--- Every page's name, left of its icon, while the cursor is on the rail or the names
-    Item {
-        id: railNames
-        visible: rail.visible && (railArea.hovered || namesArea.hovered)
-        z: 4
-        anchors.right: rail.left
-        y: rail.y + railList.y
-        height: railList.height
-        // The gap to the rail counts as hovering the names; the fade sits left of them
-        width: namesCol.implicitWidth + 8 + fade
-        readonly property real fade: 20
-        readonly property real vfade: 24
-        clip: true
-        HoverHandler { id: namesArea }
-        // Laid out like the rail's list and scrolled with it
-        Column {
-            id: namesCol
-            x: railNames.fade
-            y: -railList.contentY
-            Repeater {
-                model: railList.model
-                Column {
-                    id: nameItem
-                    required property var modelData
-                    required property int index
-                    readonly property var prev: index > 0 ? railList.model[index - 1] : null
-                    readonly property bool active: omni.page === modelData.id
-                    x: namesCol.width - width
-                    //--- The group's name over the rail's line
-                    // Each part right-aligned, so a wide caption doesn't push its name left
-                    Item {
-                        visible: !!nameItem.prev && nameItem.prev.group !== nameItem.modelData.group
-                        x: nameItem.width - width
-                        width: groupCaption.implicitWidth + 8
-                        height: omni.railGap
-                        Text {
-                            id: groupCaption
-                            anchors.right: parent.right
-                            anchors.rightMargin: 4
-                            anchors.verticalCenter: parent.verticalCenter  // level with the rail's line
-                            text: nameItem.modelData.group
-                            color: Theme.dim
-                            font.pixelSize: 11
-                            font.weight: Font.Bold
-                            font.capitalization: Font.AllUppercase
-                            font.letterSpacing: 0.6
-                        }
-                    }
-                    Item {
-                        x: nameItem.width - width
-                        width: namePill.width
-                        height: omni.railItem
-                        Rectangle {
-                            id: namePill
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: nameText.implicitWidth + 24
-                            height: 28
-                            radius: 14
-                            color: nameItem.active ? Theme.primary : Theme.toast
-                            border.width: 1
-                            border.color: Theme.line
-                            Text {
-                                id: nameText
-                                anchors.centerIn: parent
-                                text: nameItem.modelData.title
-                                color: nameItem.active ? Theme.inkPrimary : Theme.inkToast
-                                font.pixelSize: 13
-                                font.weight: Font.DemiBold
-                            }
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
-                            TapHandler {
-                                gesturePolicy: TapHandler.ReleaseWithinBounds
-                                onTapped: omni.go(omni.tab, nameItem.modelData.id, true)
-                            }
-                        }
-                    }
+            anchors.leftMargin: 16
+            anchors.rightMargin: 9
+            spacing: 8
+            Icon {
+                readonly property color tint: bottomBar.jobShown
+                    ? (Jobs.running ? Theme.primary : bottomBar.failed ? Theme.error : Theme.success)
+                    : bottomBar.waiting ? Theme.caution : Theme.success
+                icon: bottomBar.jobShown
+                    ? (Jobs.running ? "progress_activity" : bottomBar.failed ? "error" : "check_circle")
+                    : bottomBar.waiting ? "pending" : "check_circle"
+                size: 20
+                fill: true
+                color: tint
+                RotationAnimator on rotation {
+                    running: bottomBar.jobShown && Jobs.running
+                    from: 0; to: 360
+                    duration: 1000
+                    loops: Animation.Infinite
+                    onRunningChanged: if (!running) parent.rotation = 0
                 }
+            }
+            Text {
+                Layout.fillWidth: true
+                text: bottomBar.jobShown
+                    ? `${Jobs.job.title} · ${Jobs.running ? "running" : (Jobs.job.heading || Jobs.job.done)}`
+                    : bottomBar.waiting ? `${bottomBar.waiting} change${bottomBar.waiting === 1 ? "" : "s"} waiting`
+                    : bottomBar.generation > 0 ? `Generation ${bottomBar.generation}` : "Nothing waiting"
+                color: !bottomBar.jobShown && bottomBar.waiting ? Theme.caution : Theme.text
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+                TitleTip {
+                    tip: !bottomBar.jobShown && !bottomBar.waiting && bottomBar.generation > 0
+                        ? "The running system version" : ""
+                }
+            }
+            Pill { visible: bottomBar.jobShown; quiet: true; text: "Show"; onClicked: omni.running = true }
+            Pill { visible: bottomBar.waiting > 0; quiet: true; text: "Discard"; onClicked: omni.discard() }
+            Pill {
+                visible: bottomBar.waiting > 0
+                text: "Review"
+                enabled: !!omni.info && omni.info.canApply && !Jobs.running
+                onClicked: omni.startReview()
+            }
+            Pill {
+                visible: !bottomBar.waiting && !bottomBar.jobShown && !!omni.info && omni.info.admin
+                         && omni.info.canApply
+                quiet: true
+                text: "Rebuild"
+                enabled: !Jobs.running
+                onClicked: omni.rebuild()
             }
         }
     }
@@ -1740,44 +1557,154 @@ Item {
     Component { id: protonVersionsPage; ProtonVersionsPage { view: omni } }
     Component { id: gamesPage; GamesPage { view: omni } }
     Component { id: mangoHudPage; MangoHudPage { view: omni } }
-    component TabArrow: Rectangle {
-        id: arrow
-        property bool toLeft
-        property bool shown
-        visible: opacity > 0
-        opacity: shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
-        anchors.left: toLeft ? tabsFlick.left : undefined
-        anchors.right: toLeft ? undefined : tabsFlick.right
-        anchors.top: tabsFlick.top
-        anchors.bottom: tabsFlick.bottom
-        width: 34
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: arrow.toLeft ? Theme.card : Qt.alpha(Theme.card, 0) }
-            GradientStop { position: arrow.toLeft ? 0.6 : 0.4; color: Theme.card }
-            GradientStop { position: 1; color: arrow.toLeft ? Qt.alpha(Theme.card, 0) : Theme.card }
-        }
+    //--- A button on the tab rail: an icon, its name in a tip, tinted while current
+    component RailButton: Rectangle {
+        id: rb
+        property string icon
+        property string tip
+        property bool active: false
+        property bool alert: false
+        property bool spin: false  // a quarter turn under the cursor
+        signal clicked
+        height: omni.railItem
+        radius: Theme.r(12)
+        color: active ? Qt.alpha(Theme.primary, 0.28) : rbHover.hovered ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
         Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            x: arrow.toLeft ? 0 : parent.width - width
-            icon: arrow.toLeft ? "chevron_left" : "chevron_right"
-            size: 20
-            color: arrowHover.hovered ? Theme.primary : Theme.dim
+            anchors.centerIn: parent
+            icon: rb.icon
+            size: 22
+            fill: rb.active
+            color: rb.active ? Theme.primary : rbHover.hovered ? Theme.text : Theme.dim
+            rotation: rb.spin && rbHover.hovered ? 90 : 0
+            Behavior on rotation { NumberAnimation { duration: Theme.ms(320); easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+            Rectangle {
+                visible: rb.alert
+                x: parent.width - 5
+                y: -1
+                width: 8; height: 8; radius: 4
+                color: Theme.caution
+                border.width: 1.5
+                border.color: Theme.card
+            }
         }
-        HoverHandler { id: arrowHover; cursorShape: Qt.PointingHandCursor }
+        readonly property point cursor: rbHover.point.scenePosition
+        onCursorChanged: Tip.move(rb, cursor)
+        HoverHandler {
+            id: rbHover
+            cursorShape: Qt.PointingHandCursor
+            onHoveredChanged: hovered ? Tip.request(rb, rb.tip, point.scenePosition) : Tip.cancel(rb)
+        }
         TapHandler {
             gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: {
-                const f = tabsFlick
-                f.contentX = Math.max(0, Math.min(f.contentWidth - f.width,
-                                                  f.contentX + (arrow.toLeft ? -1 : 1) * f.width * 0.6))
+                Tip.cancel(rb)
+                rb.clicked()
+            }
+        }
+    }
+
+    //--- A page's header: icon, name, what waits while it's shut, and the chevron;
+    //--- tapping it opens or shuts the page. The pinned copy also scrolls back to it
+    component PageHead: Rectangle {
+        id: ph
+        property var sec: null  // the PageSection it heads
+        property bool pinnedCopy: false
+        readonly property bool open: !!sec && sec.open
+        implicitHeight: 50
+        radius: Theme.r(14)
+        color: phHover.hovered ? Theme.hover : pinnedCopy ? Theme.card : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 10
+            spacing: 12
+            Rectangle {
+                implicitWidth: 34
+                implicitHeight: 34
+                radius: 17
+                color: ph.open ? Theme.primary : Theme.cardHover
+                Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
+                Icon {
+                    anchors.centerIn: parent
+                    icon: ph.sec ? Theme.glyph(ph.sec.modelData.icon, "description") : ""
+                    size: 19
+                    fill: ph.open
+                    color: ph.open ? Theme.inkPrimary : Theme.primary
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                text: ph.sec ? ph.sec.modelData.title : ""
+                color: Theme.text
+                font.pixelSize: 17
+                font.weight: Font.Bold
+                elide: Text.ElideRight
+                // What it's for, then while shut what's inside
+                TitleTip {
+                    readonly property var sum: !ph.sec || ph.open ? null : ph.sec.summary
+                    readonly property string about: !ph.sec ? ""
+                        : ph.sec.modelData.subtitle || (ph.sec.model ? ph.sec.model.description : "")
+                    tip: about + (sum ? (about ? "\n" : "") + (sum.alert ? `!!${sum.text}!!` : sum.text) : "")
+                }
+            }
+            Repeater {
+                model: !ph.sec || ph.open ? [] : omni.pageAlerts(ph.sec.pid)
+                Rectangle {
+                    id: alertBadge
+                    required property var modelData
+                    implicitWidth: alertRow.implicitWidth + 14
+                    implicitHeight: 24
+                    radius: 12
+                    color: Qt.alpha(Theme.caution, 0.16)
+                    Row {
+                        id: alertRow
+                        anchors.centerIn: parent
+                        spacing: 3
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: alertBadge.modelData.icon
+                            size: 15
+                            color: Theme.caution
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: alertBadge.modelData.n
+                            color: Theme.caution
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    readonly property point cursor: badgeHover.point.scenePosition
+                    onCursorChanged: Tip.move(alertBadge, cursor)
+                    HoverHandler {
+                        id: badgeHover
+                        onHoveredChanged: hovered
+                            ? Tip.request(alertBadge, alertBadge.modelData.tip, point.scenePosition)
+                            : Tip.cancel(alertBadge)
+                    }
+                }
+            }
+            Chevron { open: ph.open; lit: phHover.hovered }
+        }
+        HoverHandler { id: phHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: {
+                const s = ph.sec
+                if (!s)
+                    return
+                s.toggle()
+                if (ph.pinnedCopy)
+                    omni.scrollTo(s.pid)
             }
         }
     }
 
     //--- One page in the tab's scroll: its section's divider when it starts one, then
-    //--- the page in a card whose header collapses it; a note starts collapsed
+    //--- its header and body. Pages start open; the ones shut are kept (closedPages)
     component PageSection: ColumnLayout {
         id: section
         required property var modelData
@@ -1785,194 +1712,77 @@ Item {
         readonly property string pid: modelData.id
         readonly property bool note: pid.startsWith("doc:")
         readonly property bool userPkgs: pid.startsWith("userpackages:")
-        readonly property bool open: note ? !!omni.openNotes[pid] : !!omni.openPages[pid]
+        readonly property bool open: omni.pageOpen(pid)
         readonly property var model: omni.info.pages[pid] || null
         readonly property var comp: note ? notePage : userPkgs ? userPkgsPage
             : omni.custom[pid] || (model ? settingsPage : null)
         readonly property bool ready: !loader.item || loader.item.ready !== false
         readonly property var summary: omni.pageSummary(pid, model)
+        // Where the header ends, in the scroll's coordinates (OmniView's updatePin)
+        readonly property real headBottom: y + head.y + head.height
         onReadyChanged: {
             if (ready && loader.item && !omni.waiting)
                 arrived.restart()
             omni.showPage()
         }
         onYChanged: omni.sectionMoved(section)
-        function toggle() {
-            if (note)
-                omni.openNote(pid, !open)
-            else
-                omni.setPageOpen(pid, !open)
-        }
-        // The rail's group this page starts; the untitled first group takes the tab's name
+        function toggle() { omni.setPageOpen(pid, !open) }
+        // The group this page starts; the untitled first group goes without, as the
+        // title row over the chips already names the tab
         readonly property var prev: index > 0 ? omni.tabPages[index - 1] : null
         readonly property bool divided: !prev || prev.group !== modelData.group
         readonly property string sectionTitle: modelData.group
-            || (omni.info.tabs.find(t => t.id === omni.tab) || { title: "" }).title
         // A section holding one page of its own name shows only the page's header
         readonly property bool soleNamed: omni.soleNamed(index)
         visible: !!comp
         Layout.fillWidth: true
-        Layout.topMargin: index === 0 ? 0 : divided ? 8 : 4
-        spacing: 6
+        Layout.topMargin: index === 0 ? 0 : divided ? 14 : 6
+        spacing: 4
 
         //--- The section's name, then a rule to the edge
         RowLayout {
             visible: section.divided && section.sectionTitle !== "" && !section.soleNamed
             Layout.fillWidth: true
             Layout.leftMargin: 4
-            Layout.bottomMargin: 6
+            Layout.bottomMargin: 4
             spacing: 10
             Text {
                 text: section.sectionTitle
-                color: Theme.text
-                font.pixelSize: 15
+                color: Theme.dim
+                font.pixelSize: 12
                 font.weight: Font.Bold
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
             }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.rule }
         }
 
-        //--- The page's card, reaching into the gutter; every other card a shade lighter
-        Rectangle {
-            id: card
+        PageHead { id: head; sec: section; Layout.fillWidth: true }
+
+        // Height from the page itself, as a layout-set one would loop with wrapped
+        // text; it slides open and shut (Reveal.qml does the same for smaller content)
+        Item {
+            id: body
+            property bool armed: false
+            Connections { target: section; function onOpenChanged() { body.armed = true } }
             Layout.fillWidth: true
-            Layout.leftMargin: -omni.gutter
-            implicitHeight: frameCol.implicitHeight
-            radius: Theme.r(20)
-            // The Cards preference thins the wash: translucent to 60%, outlined to a trace
-            readonly property real wash: Prefs.cards === "outlined" ? 0.25 : Prefs.cards === "translucent" ? 0.6 : 1
-            color: Qt.alpha(Theme.text, ((section.index % 2 ? 0.075 : 0.035)
-                                         + (headHover.hovered && !section.open ? 0.03 : 0)) * wash)
-            // An open page is edged in primary; the one under the cursor gets a firmer
-            // ring like niri's focus ring, so the page being read is easy to find
-            border.width: 1
-            border.color: cardHover.hovered ? Theme.primary
-                : section.open ? Qt.alpha(Theme.primary, 0.3) : Theme.cardEdge(Theme.rule)
-            Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
-            Behavior on border.color { ColorAnimation { duration: Theme.ms(150) } }
-            HoverHandler { id: cardHover }
-
-            ColumnLayout {
-                id: frameCol
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                spacing: 0
-
-                //--- Header: icon, name, one line under it, then what's changed and the
-                //--- chevron; tapping it collapses
-                RowLayout {
-                    id: head
-                    Layout.fillWidth: true
-                    Layout.margins: Theme.pad(12)
-                    spacing: 12
-                    Rectangle {
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        radius: 17
-                        color: section.open ? Theme.primary : Theme.cardHover
-                        Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
-                        Icon {
-                            anchors.centerIn: parent
-                            icon: Theme.glyph(section.modelData.icon, "description")
-                            size: 19
-                            fill: section.open
-                            color: section.open ? Theme.inkPrimary : Theme.primary
-                        }
-                    }
-                    Text {
-                        id: pageTitle
-                        Layout.fillWidth: true
-                        text: section.modelData.title
-                        color: Theme.text
-                        font.pixelSize: section.open ? 17 : 15
-                        font.weight: Font.Bold
-                        elide: Text.ElideRight
-                        // What it's for, then while collapsed what's inside
-                        TitleTip {
-                            readonly property var sum: section.open ? null : section.summary
-                            readonly property string about: section.modelData.subtitle
-                                || (section.model ? section.model.description : "")
-                            tip: about + (sum ? (about ? "\n" : "")
-                                + (sum.alert ? `!!${sum.text}!!` : sum.text) : "")
-                        }
-                    }
-                    Repeater {
-                        model: section.open ? [] : omni.pageAlerts(section.pid)
-                        Rectangle {
-                            id: alertBadge
-                            required property var modelData
-                            implicitWidth: alertRow.implicitWidth + 14
-                            implicitHeight: 24
-                            radius: 12
-                            color: Qt.alpha(Theme.caution, 0.16)
-                            Row {
-                                id: alertRow
-                                anchors.centerIn: parent
-                                spacing: 3
-                                Icon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    icon: alertBadge.modelData.icon
-                                    size: 15
-                                    color: Theme.caution
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: alertBadge.modelData.n
-                                    color: Theme.caution
-                                    font.pixelSize: 12
-                                    font.weight: Font.DemiBold
-                                }
-                            }
-                            readonly property point cursor: badgeHover.point.scenePosition
-                            onCursorChanged: Tip.move(alertBadge, cursor)
-                            HoverHandler {
-                                id: badgeHover
-                                onHoveredChanged: hovered
-                                    ? Tip.request(alertBadge, alertBadge.modelData.tip, point.scenePosition)
-                                    : Tip.cancel(alertBadge)
-                            }
-                        }
-                    }
-                    Chevron { open: section.open; lit: headHover.hovered }
-                    HoverHandler { id: headHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: section.toggle() }
-                }
-                Rectangle {
-                    visible: body.height > 0
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    opacity: body.opacity
-                    color: Theme.rule
-                }
-
-                // Height from the page itself, as a layout-set one would loop with wrapped
-                // text; it slides open and shut (Reveal.qml does the same for smaller content)
-                Item {
-                    id: body
-                    property bool armed: false
-                    Connections { target: section; function onOpenChanged() { body.armed = true } }
-                    Layout.fillWidth: true
-                    Layout.leftMargin: omni.gutter
-                    Layout.rightMargin: omni.gutter
-                    Layout.topMargin: section.open ? 8 : 0
-                    Layout.bottomMargin: section.open ? 10 : 0
-                    Layout.preferredHeight: loader.item && section.open ? loader.item.implicitHeight : 0
-                    clip: true
-                    opacity: section.open ? 1 : 0
-                    Behavior on Layout.preferredHeight {
-                        enabled: body.armed
-                        NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic }
-                    }
-                    Behavior on opacity { enabled: body.armed; NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutQuad } }
-                    Loader {
-                        id: loader
-                        width: parent.width
-                        active: (section.open || body.height > 0) && !!section.comp
-                        sourceComponent: section.comp
-                        // Data that came after the tab showed eases in
-                        NumberAnimation on opacity { id: arrived; running: false; from: 0.3; to: 1; duration: Theme.ms(260) }
-                    }
-                }
+            Layout.topMargin: section.open ? 4 : 0
+            Layout.bottomMargin: section.open ? 6 : 0
+            Layout.preferredHeight: loader.item && section.open ? loader.item.implicitHeight : 0
+            clip: true
+            opacity: section.open ? 1 : 0
+            Behavior on Layout.preferredHeight {
+                enabled: body.armed
+                NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic }
+            }
+            Behavior on opacity { enabled: body.armed; NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutQuad } }
+            Loader {
+                id: loader
+                width: parent.width
+                active: (section.open || body.height > 0) && !!section.comp
+                sourceComponent: section.comp
+                // Data that came after the tab showed eases in
+                NumberAnimation on opacity { id: arrived; running: false; from: 0.3; to: 1; duration: Theme.ms(260) }
             }
         }
 

@@ -49,9 +49,9 @@ ColumnLayout {
         ColumnLayout {
             id: group
             required property var modelData
-            // Open cards are kept across launches (OmniView's openCards)
+            // Cards start open; shut ones are kept (OmniView's cardOpen)
             readonly property string cardKey: modelData.card || `${page.model.id}|${modelData.title}`
-            readonly property bool open: !!page.view.openCards[cardKey]
+            readonly property bool open: page.view.cardOpen(cardKey)
             readonly property bool collapsed: modelData.collapsed
             readonly property var bools: modelData.settings.filter(s => s.kind === "bool")
             readonly property var chipList: modelData.chipSettings || []
@@ -76,10 +76,10 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
                 implicitHeight: cardCol.implicitHeight + 12
-                radius: 20
-                color: Qt.alpha(accent, cardHover.hovered && !group.open ? 0.13 : 0.07)
-                border.width: 1
-                border.color: Qt.alpha(accent, group.open ? 0.35 : 0.2)
+                radius: Theme.r(16)
+                color: cardHover.hovered && !group.open ? Theme.hover : Theme.inset
+                border.width: Theme.cardEdged ? 1 : 0
+                border.color: Theme.cardEdge("transparent")
                 Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
                 Behavior on border.color { ColorAnimation { duration: Theme.ms(150) } }
                 ColumnLayout {

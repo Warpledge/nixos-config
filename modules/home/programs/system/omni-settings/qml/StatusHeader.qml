@@ -1,10 +1,10 @@
-// Above the tabs: this computer and who's logged in, its version and Rebuild, a row of
-// facts, then CPU and memory over the last 5 minutes (api.py's `status` and `usage`)
+// Above everything, one strip: this computer, who's logged in and a row of facts as
+// pills, then CPU and memory over the last 5 minutes (api.py's `status` and `usage`)
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-ColumnLayout {
+Rectangle {
     id: header
     required property var view
     property var status: null
@@ -15,9 +15,12 @@ ColumnLayout {
     readonly property int samples: 150  // 5 minutes
     readonly property real cpu: cpuHistory.length ? cpuHistory[cpuHistory.length - 1] : -1
     readonly property real mem: memHistory.length ? memHistory[memHistory.length - 1] : -1
-    readonly property int waiting: view.pendingCount
     property bool barOnly: false  // just the graphs, as over the run page
-    spacing: 8
+    implicitHeight: 40
+    radius: Theme.r(16)
+    color: Theme.inset
+    border.width: Theme.cardEdged ? 1 : 0
+    border.color: Theme.cardEdge("transparent")
 
     function refresh() {
         Backend.call("status", {}, reply => { if (reply.ok) header.status = reply.data })
@@ -57,19 +60,27 @@ ColumnLayout {
         const v = (/(\d+\.\d+)/.exec(release || "") || ["", ""])[1]
         Qt.openUrlExternally(`https://nixos.org/manual/nixos/unstable/release-notes#sec-release-${v}`)
     }
-    //--- Each fact's `act` opens what it describes
+    //--- Each pill's `act` opens what it describes. The generation and whether changes
+    //--- wait live in OmniView's bottom bar instead
     readonly property var facts: {
         const out = []
         const info = view.info
         const st = status
         const git = view.gitCounts
+        if (st)
+            out.push({ icon: "computer", text: st.hostname, tone: "primary", tip: "This computer",
+                       act: () => view.go("system", "page:System") })
+        if (info)
+            out.push({ icon: "person", text: info.user, tone: "primary", tip: "Who's logged in",
+                       act: () => view.go("system", "people") })
+        if (st)
+            out.push({ icon: "", text: st.release, tone: "info", act: () => releaseNotes(st.release) })
         if (info && info.wm)
             out.push({ icon: "view_column", text: info.wm, tone: "primary",
                        act: () => view.focusOn("system", "page:System", "machine:windowManager") })
         if (st)
             out.push({ icon: "memory", text: kernelName(st.kernel), tone: "primary",
-                       act: () => view.focusOn("system", "page:System", "machine:kernel") },
-                     { icon: "", text: st.release, tone: "info", act: () => releaseNotes(st.release) })
+                       act: () => view.focusOn("system", "page:System", "machine:kernel") })
         if (usage)
             out.push({ icon: "hard_drive", text: `${Fmt.size(usage.diskFree)} free`, tone: "primary",
                        act: () => view.focusOn("main", "overview", "overview:space") })
@@ -81,155 +92,77 @@ ColumnLayout {
                                                                  tip: a.tip, tone: "caution", act: toGit })))
         return out
     }
+    //--- How many pills fit before the graphs, leaving room for the "+N" one
+    readonly property int fit: {
+        const room = pillArea.width
+        let w = 0, n = 0
+        for (let i = 0; i < measure.count; i++) {
+            const item = measure.itemAt(i)
+            if (!item)
+                break
+            const next = w + item.implicitWidth + (n ? 6 : 0)
+            const more = i < measure.count - 1 ? 44 : 0
+            if (next + more > room)
+                break
+            w = next
+            n++
+        }
+        return n
+    }
 
-    //--- The computer and the person, the version and its state, and the facts under them
-    RowLayout {
-        visible: !header.barOnly
-        Layout.fillWidth: true
-        spacing: 8
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            GridLayout {
-                Layout.fillWidth: true
-                readonly property bool stacked: header.width < 420
-                columns: stacked ? 1 : 3
-                columnSpacing: 8
-                rowSpacing: 8
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    implicitHeight: 46
-                    radius: 12
-                    color: Theme.card
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        spacing: 8
-                        Tag {
-                            icon: "computer"
-                            text: header.status ? header.status.hostname : ""
-                            big: true
-                            fill: Qt.alpha(Theme.primary, 0.2)
-                            ink: Theme.primary
-                            tip: "This computer"
-                            act: () => header.view.go("system", "page:System")
-                        }
-                        Item { Layout.fillWidth: true }
-                        // Opens Users
-                        Tag {
-                            icon: "person"
-                            text: header.view.info ? header.view.info.user : ""
-                            big: true
-                            fill: Qt.alpha(Theme.primary, userHover.hovered ? 0.34 : 0.2)
-                            ink: Theme.primary
-                            HoverHandler { id: userHover; cursorShape: Qt.PointingHandCursor }
-                            TapHandler {
-                                gesturePolicy: TapHandler.ReleaseWithinBounds
-                                onTapped: header.view.go("system", "people")
-                            }
-                        }
-                    }
-                }
-
-                // The NixOS logo between the two cards (nixos-icons, beside the QML)
-                Image {
-                    visible: !parent.stacked
-                    Layout.preferredWidth: 34
-                    Layout.preferredHeight: 34
-                    Layout.alignment: Qt.AlignCenter
-                    sourceSize: Qt.size(68, 68)
-                    source: Qt.resolvedUrl("nix-snowflake.png")
-                    smooth: true
-                    mipmap: true
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    implicitHeight: 46
-                    radius: 12
-                    color: Theme.card
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        spacing: 8
-                        Tag {
-                            visible: !!header.status && header.status.generation > 0
-                            icon: "history"
-                            text: header.status ? `v. ${header.status.generation}` : ""
-                            big: true
-                            fill: Theme.cardHover
-                            ink: Theme.text
-                            tip: "The running system version (generation)"
-                            act: () => header.view.focusOn("main", "overview", "overview:versions")
-                        }
-                        Item { Layout.fillWidth: true }
-                        // Changes not yet applied open Review; up to date, the update check
-                        Tag {
-                            readonly property bool pending: header.waiting > 0
-                            icon: ""
-                            dot: true
-                            big: true
-                            text: pending ? `${header.waiting} change${header.waiting === 1 ? "" : "s"}` : "Up to date"
-                            fill: Qt.alpha(pending ? Theme.caution : Theme.success, 0.14)
-                            ink: pending ? Theme.caution : Theme.success
-                            act: () => pending ? header.view.startReview()
-                                : header.view.focusOn("main", "overview", "overview:sources")
-                        }
-                    }
-                }
-            }
-
-            //--- Facts as pills, centred; a line that runs out wraps
-            Rectangle {
-                visible: header.facts.length > 0
-                Layout.fillWidth: true
-                implicitHeight: factFlow.implicitHeight + 8
-                radius: 10
-                color: Theme.card
-                Flow {
-                    id: factFlow
-                    // As wide as the pills when they fit on one line, so they centre
-                    readonly property real natural: {
-                        let w = -6
-                        for (let i = 0; i < children.length; i++)
-                            if (children[i].visible)
-                                w += children[i].implicitWidth + 6
-                        return w
-                    }
-                    width: Math.min(parent.width - 12, natural)
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    Repeater {
-                        model: header.facts
-                        Tag {
-                            required property var modelData
-                            icon: modelData.icon
-                            text: modelData.text
-                            tip: modelData.tip || ""
-                            act: modelData.act || null
-                            fill: modelData.tone ? Qt.alpha(Theme.toneColor(modelData.tone), 0.16) : Theme.cardHover
-                            ink: modelData.tone ? Theme.toneColor(modelData.tone) : Theme.dim
-                        }
-                    }
-                }
-            }
+    //--- Off screen, to measure each pill (`fit`)
+    Row {
+        visible: false
+        Repeater {
+            id: measure
+            model: header.facts
+            Tag { required property var modelData; icon: modelData.icon; text: modelData.text }
         }
     }
 
-    //--- CPU and memory, each a value and its last 5 minutes; both open Resources
-    readonly property var openMonitor: status && status.monitor
-        ? () => Quickshell.execDetached(["resources"]) : null
     RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-        Graph { label: "CPU"; values: header.cpuHistory; value: header.cpu; act: header.openMonitor }
+        anchors.fill: parent
+        anchors.leftMargin: 7
+        anchors.rightMargin: 10
+        spacing: 12
+
+        Item {
+            id: pillArea
+            visible: !header.barOnly
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                Repeater {
+                    model: header.facts.slice(0, header.fit)
+                    Tag {
+                        required property var modelData
+                        icon: modelData.icon
+                        text: modelData.text
+                        tip: modelData.tip || ""
+                        act: modelData.act || null
+                        fill: modelData.tone ? Qt.alpha(Theme.toneColor(modelData.tone), 0.16) : Theme.cardHover
+                        ink: modelData.tone ? Theme.toneColor(modelData.tone) : Theme.dim
+                    }
+                }
+                // The pills that didn't fit, named in its tip
+                Tag {
+                    readonly property var rest: header.facts.slice(header.fit)
+                    visible: rest.length > 0
+                    text: `+${rest.length}`
+                    tip: rest.map(f => f.text || f.tip).join(" · ")
+                }
+            }
+        }
+
+        //--- CPU and memory, each a value and its last 5 minutes; both open Resources
+        Graph {
+            label: "CPU"
+            values: header.cpuHistory
+            value: header.cpu
+            act: header.openMonitor
+        }
         Graph {
             label: "RAM"
             act: header.openMonitor
@@ -238,21 +171,21 @@ ColumnLayout {
             tip: header.usage ? `${Fmt.size(header.usage.memUsed)} of ${Fmt.size(header.usage.memTotal)}` : ""
         }
     }
+    readonly property var openMonitor: status && status.monitor
+        ? () => Quickshell.execDetached(["resources"]) : null
 
     component Tag: Rectangle {
         id: pill
         property string icon: ""
         property string text: ""
-        property bool dot: false
-        property bool big: false  // the larger pills in the header's top cards
         property string tip: ""
         property color fill: Theme.cardHover
         property color ink: Theme.dim
         property var act: null  // run on a click, when set
-        implicitWidth: pillRow.implicitWidth + (big ? 20 : 16)
-        implicitHeight: big ? 26 : 22
+        implicitWidth: pillRow.implicitWidth + 20
+        implicitHeight: 26
         radius: height / 2
-        color: fill
+        color: act && tapHover.hovered ? Qt.alpha(ink, 0.28) : fill
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         readonly property point cursor: tipHover.point.scenePosition
         onCursorChanged: Tip.move(pill, cursor)
@@ -260,7 +193,7 @@ ColumnLayout {
             id: tipHover
             onHoveredChanged: hovered && pill.tip ? Tip.request(pill, pill.tip, point.scenePosition) : Tip.cancel(pill)
         }
-        HoverHandler { enabled: !!pill.act; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { id: tapHover; enabled: !!pill.act; cursorShape: Qt.PointingHandCursor }
         TapHandler {
             enabled: !!pill.act
             gesturePolicy: TapHandler.ReleaseWithinBounds
@@ -270,17 +203,12 @@ ColumnLayout {
             id: pillRow
             anchors.centerIn: parent
             spacing: 5
-            Rectangle {
-                visible: pill.dot
-                anchors.verticalCenter: parent.verticalCenter
-                width: 6; height: 6; radius: 3
-                color: pill.ink
-            }
             Icon {
                 visible: pill.icon !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 icon: pill.icon
-                size: pill.big ? 15 : 13
+                size: 15
+                fill: true
                 color: pill.ink
             }
             Text {
@@ -288,13 +216,13 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pill.text
                 color: pill.ink
-                font.pixelSize: pill.big ? 13 : 11
-                font.weight: pill.big ? Font.Bold : Font.DemiBold
+                font.pixelSize: 13
+                font.weight: Font.Bold
             }
         }
     }
 
-    component Graph: Rectangle {
+    component Graph: Item {
         id: graph
         property string label
         property var values: []
@@ -302,21 +230,29 @@ ColumnLayout {
         property string tip: ""
         property var act: null  // run on a click, when set
         readonly property color tint: value < 0 ? Theme.dim : Theme.loadColor(value)
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1  // equal halves
-        implicitHeight: 34
-        radius: 10
-        color: Theme.card
+        // Shares the strip with the pills; over the run page the two split it
+        Layout.preferredWidth: header.barOnly ? -1 : 104
+        Layout.fillWidth: header.barOnly
+        Layout.fillHeight: true
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 8
+            spacing: 6
             Text {
                 text: graph.label
                 color: Theme.dim
                 font.pixelSize: 10
                 font.weight: Font.DemiBold
+            }
+            // In an Item: a RowLayout sizes a bare LineGraph by its own path and loops
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 18
+                LineGraph {
+                    anchors.fill: parent
+                    values: graph.values
+                    count: header.samples
+                    color: graph.tint
+                }
             }
             Text {
                 text: graph.value < 0 ? "–" : `${Math.round(graph.value * 100)}%`
@@ -324,14 +260,8 @@ ColumnLayout {
                 font.pixelSize: 13
                 font.weight: Font.Bold
                 font.features: { "tnum": 1 }
-                Layout.preferredWidth: 32
-            }
-            LineGraph {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 14
-                values: graph.values
-                count: header.samples
-                color: graph.tint
+                horizontalAlignment: Text.AlignRight
+                Layout.preferredWidth: 30
             }
         }
         readonly property point cursor: hover.point.scenePosition
