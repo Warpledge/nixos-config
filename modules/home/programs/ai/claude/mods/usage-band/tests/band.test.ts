@@ -13,6 +13,7 @@ const PROPS = {
   bodyColumns: 100,
   scroll: { offset: 0, bodyRows: 6 },
   view: {},
+  isCollapsed: false,
 } as const
 // Hex values stand for what matugen renders; none of them ships in the mod.
 const PALETTE = JSON.stringify({
@@ -20,7 +21,13 @@ const PALETTE = JSON.stringify({
   seven: '#a0ffa0', warm: '#ffa0a0', cold: '#a0ffff', ink: '#000001', err: '#ff0001', ok: '#00ff01',
 })
 
-type Facts = { windows?: SessionRateLimit[]; palette?: string; status?: string; committed?: string; built?: string; exe?: string; path?: string }
+type Facts = {
+  windows?: SessionRateLimit[]; palette?: string; status?: string; committed?: string; built?: string; exe?: string; path?: string
+  /** The voice daemon's /state body; absent, the daemon is offline. */
+  voice?: Record<string, unknown>
+  /** Each daemon request, as `METHOD path body`. */
+  calls?: string[]
+}
 
 // Answers the mod's file and process reads from `facts`, and records each argv run.
 const world = (on: Parameters<typeof mock.store>[0], facts: Facts, runs: string[][] = []) => {
@@ -29,12 +36,22 @@ const world = (on: Parameters<typeof mock.store>[0], facts: Facts, runs: string[
   mock.env(on, { HOME: '/home/t' })
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 1000000 }, rateLimits: facts.windows ?? WINDOWS } }))
+  on('session.model', () => ({ value: 'claude-opus-5-5' }))
   on('classic.SessionStart', () => ({}))
   on('turn.complete', () => ({ text: '' }))
   on('fs.read', ($, e) => {
     if (facts.palette === undefined) throw new Error('no such file')
     expect(e.path).toBe('/home/t/.config/claude-usage-band/matugen.json')
     return { value: facts.palette }
+  })
+  on('http.fetch', ($, e) => {
+    if (!facts.voice) throw new Error('connect ENOENT')
+    const path = e.url.replace('http://kokoro', '')
+    const body = e.init?.body ? String(e.init.body) : ''
+    facts.calls?.push(`${e.init?.method ?? 'GET'} ${path} ${body}`.trim())
+    if (path === '/settings' && body) facts.voice = { ...facts.voice, ...JSON.parse(body) }
+    const text = path === '/stop' || path === '/replay' ? '{"ok":true}' : JSON.stringify(facts.voice)
+    return { value: { status: 200, ok: true, headers: {}, text } }
   })
   on('process.run', ($, e) => {
     const argv = [...e.argv]
@@ -191,5 +208,57 @@ test('a stale DMS offers a restart and toasts once per build', async ($, on) => 
   const band = await $.ui.mount({ plugin: 'usage-band', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
   await band.press({ key: 'restart-dms' })
   expect(runs).toContainEqual(['systemctl', '--user', 'restart', 'dms.service'])
+  await band.unmount()
+})
+
+const VOICE_STATE = {
+  voice: 'af_heart', speed: 1, volume: 0.75, muted: false, voices: ['af_heart', 'bf_emma'],
+  speaking: true, pending: 0, last: 'The band now carries the voice controls.',
+}
+
+test('the voice row shows the spoken line and its controls', async ($, on) => {
+  world(on, { palette: PALETTE, voice: { ...VOICE_STATE } })
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  for (const surface of SURFACES) {
+    const band = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: PROPS })
+    expect(await band.find({ text: 'VOICE' })).toBeDefined()
+    expect(await band.find({ text: 'The band now carries the voice controls.' })).toBeDefined()
+    expect(await band.find({ key: 'v-voice' })).toBeDefined()
+    expect(await band.find({ key: 'v-try' })).toBeDefined()
+    await band.unmount()
+  }
+  // Speaking: the desktop's dot is drawn with its pulse
+  const desk = await $.ui.mount({ plugin: 'usage-band', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
+  expect(JSON.stringify(await desk.findAll({ type: 'Svg' }))).toContain('keyframes')
+  await desk.unmount()
+})
+
+test('voice presses and picks reach the daemon', async ($, on) => {
+  const calls: string[] = []
+  const facts: Facts = { palette: PALETTE, voice: { ...VOICE_STATE }, calls }
+  world(on, facts)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  for (const surface of SURFACES) {
+    calls.length = 0
+    // The first surface mutes; the second, seeing the shared state, unmutes.
+    const muting = surface === SURFACES[0]
+    const band = await $.ui.mount({ plugin: 'usage-band', surface, component: 'AbovePrompt', props: PROPS })
+    await band.press({ key: 'v-mute' })
+    expect(calls).toContain(`POST /settings {"muted":${muting}}`)
+    expect(await band.find({ text: muting ? ' Muted' : ' Speaking' })).toBeDefined()
+    await band.press({ key: 'v-replay' })
+    expect(calls).toContain('POST /replay {}')
+    await band.select({ key: 'v-speed', value: '1.5' })
+    expect(calls).toContain('POST /settings {"speed":1.5}')
+    await band.unmount()
+  }
+})
+
+test('an offline daemon leaves a hint, not controls', async ($, on) => {
+  world(on, { palette: PALETTE })
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  const band = await $.ui.mount({ plugin: 'usage-band', surface: 'desktop', component: 'AbovePrompt', props: PROPS })
+  expect(await band.find({ text: 'daemon not running (systemctl --user status kokoro-voice)' })).toBeDefined()
+  expect(await band.find({ key: 'v-mute' })).toBeUndefined()
   await band.unmount()
 })

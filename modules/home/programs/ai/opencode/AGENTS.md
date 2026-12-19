@@ -56,7 +56,7 @@ header and orders the cards Voice, Session, Context, Todo, Background tasks, Cha
 Pull request and CI, Connectors, each with an icon, soft accent border and corner glow.
 Every card header folds it with a chevron or click, remembers folded keys in
 localStorage, and shows a summary line when folded. The Voice card shows the current or
-last spoken text, and Session shows tokens and speed without a price. The Cockpit and
+last spoken text with a dot that pulses while speaking, and Session shows tokens and speed without a price. The Cockpit and
 pill RPC calls pass the session directory location, so they reach the right
 location's plugin instance.
 `opencode.plugins.sessionRail` adds it to `settings.plugins`.

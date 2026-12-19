@@ -31,7 +31,11 @@ is a client of the shared Kokoro daemon (`../AGENTS.md`, Shared voice): `claude.
 and draws in the terminal and the desktop app's Code tab: 5-hour and 7-day percent used
 from `$.session.usage()`, each bar with a tick at how far through its window you are
 (fill past the tick is ahead of an even pace), and on the row below the prompt cache's
-warm or cold state. Its colours come from `~/.config/claude-usage-band/matugen.json`
+warm or cold state. With `claude.mods.voice` on, a voice row sits under the bars: the
+daemon's status (the dot pulses while speaking), the spoken line cut to one row, replay,
+stop and mute buttons, voice, speed and volume dropdowns and a Try sample. It polls
+`/state` every 10 seconds, each second while speaking or for 20 seconds after a reply or
+press; an empty `__VOICE_SOCKET__` (voice mod off) hides it. Its colours come from `~/.config/claude-usage-band/matugen.json`
 (`theme/matugen/claude-usage-band.json`), re-read every 30 seconds; until DMS's matugen
 has rendered it, the band uses theme keys and drops the art, so no colour lives in the
 mod. Its per-model cache prices sit in `mods/usage-band/hooks/cache-art.ts`. It shows no
@@ -40,8 +44,8 @@ peak hours: Anthropic removed Claude Code's peak-hour limit cut for Pro and Max 
 buttons reading the same facts as the opencode badge (`../opencode/plugins/usage-bar/`):
 Rebuild runs `dms ipc call omniSettings rebuild`, which only opens the Rebuild dialog,
 and Restart DMS shows, with one toast per build, when `dms.service` runs a store path
-other than the one on PATH. `claude.nix` fills `__FLAKE_PATH__` and `__REBUILD_PROMPT__`
-in the store copy, so to check the mod, fill them in a copy first. The engine refuses `$`
+other than the one on PATH. `claude.nix` fills `__FLAKE_PATH__`, `__REBUILD_PROMPT__`
+and `__VOICE_SOCKET__` in the store copy, so to check the mod, fill them in a copy first. The engine refuses `$`
 passed into a function from another file, though `claude plugin test` can let it through,
 so helpers in `hooks/` take plain values or callbacks. Everything else (built-in plugins,
 `skillOverrides`, blocked claude.ai connectors in `deniedMcpServers`, plus Claude Desktop's

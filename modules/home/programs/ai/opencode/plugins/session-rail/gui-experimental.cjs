@@ -194,6 +194,8 @@ const CSS = `
 .sr-dot.bad {background:var(--color-v2-state-fg-danger);}
 .sr-dot.info {background:var(--color-v2-state-fg-info);}
 .sr-dot.accent {background:var(--color-v2-icon-icon-accent);}
+@keyframes sr-dot-pulse {50% {opacity:.35;transform:scale(.7);}}
+@media (prefers-reduced-motion: no-preference) {.sr-dot.sr-pulse {animation:sr-dot-pulse 1.2s ease-in-out infinite;}}
 .sr-badge {display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:600;border:1px solid var(--color-v2-border-border-muted);color:var(--color-v2-text-text-base);background:color-mix(in srgb,var(--color-v2-background-bg-layer-02) 65%,transparent);}
 .sr-badge.ok {color:var(--color-v2-state-fg-success);border-color:color-mix(in srgb,var(--color-v2-state-fg-success) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-success) 12%,transparent);}
 .sr-badge.warn {color:var(--color-v2-state-fg-warning);border-color:color-mix(in srgb,var(--color-v2-state-fg-warning) 45%,transparent);background:color-mix(in srgb,var(--color-v2-state-fg-warning) 12%,transparent);}
@@ -1506,7 +1508,7 @@ function panel(ctx, props, changes) {
     }
     const status = node("div", "sr-between");
     const left = node("div", "sr-row");
-    const tone = voiceState.muted ? "" : voiceState.speaking ? "ok" : "accent";
+    const tone = voiceState.muted ? "" : voiceState.speaking ? "ok sr-pulse" : "accent";
     left.append(dot(tone));
     left.append(
       node(

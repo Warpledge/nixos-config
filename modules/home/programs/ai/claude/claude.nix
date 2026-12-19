@@ -10,7 +10,8 @@
   ...
 }: let
   c = user.claude;
-  #--- The band's store copy, with the repo a rebuild builds and its prompts' switch
+  #--- The band's store copy, with the repo a rebuild builds, its prompts' switch and
+  #--- the voice socket (empty hides the voice row)
   usageBand = pkgs.runCommandLocal "claude-usage-band" {} ''
     cp -r ${./mods/usage-band} $out
     chmod -R u+w $out
@@ -20,7 +21,12 @@
       if c.mods.rebuildPrompt
       then "1"
       else "0"
-    }
+    } \
+      --replace-fail __VOICE_SOCKET__ ${lib.escapeShellArg (
+      if c.mods.voice
+      then config.ai.voice.socketPath
+      else ""
+    )}
   '';
   #--- The voice mod's store copy, with the shared daemon's socket and speak-line text
   voiceMod = pkgs.runCommandLocal "claude-voice" {} ''

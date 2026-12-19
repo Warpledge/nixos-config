@@ -35,6 +35,18 @@ export type RepoState = {
   staleDms: string | null
 }
 
+/** The shared Kokoro daemon's settings and what it is saying (GET /state). */
+export type VoiceState = {
+  voice: string
+  speed: number
+  volume: number
+  muted: boolean
+  voices: string[]
+  speaking: boolean
+  /** The line it is speaking, or spoke last. */
+  last: string
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'usage-band': {
@@ -43,6 +55,7 @@ declare module 'claude-code' {
       fold: Fold | null
       palette: Palette | null
       repo: RepoState | null
+      voice: VoiceState | null
     }
   }
 }

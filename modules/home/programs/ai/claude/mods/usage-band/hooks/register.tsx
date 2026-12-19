@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { CacheFacts, Fold, Palette, RepoState, Window } from '../types'
+import type { CacheFacts, Fold, Palette, RepoState, VoiceState, Window } from '../types'
 import {
   BAR_BOX_H, ROBO_SIZE, TTL_MIN, TTL_MS, WORD,
   bandPx, barSvg, cardSvg, chipSvg, costOf, familyOf, fmtIdle, hueOf, kindOf, mineModel, roboSvg, usd,
@@ -9,15 +9,27 @@ import {
 import type { CacheView } from './cache-art'
 import { parsePalette } from './palette'
 import { snapshot } from './repo-state'
+import {
+  DOT_PX, SPEEDS, VOLUMES,
+  dotSvg, nearest, parseVoice, sampleLine, speedLabel, statusWord, volumeLabel,
+} from './voice'
 
 // A band above the prompt, on Ribbon's layout (see LICENSE): how much of each usage
 // window is used, the prompt cache's warm or cold state with Robo and the cost card,
-// and buttons when the running build is behind the repo. Colours come from matugen.
+// buttons when the running build is behind the repo, and the shared voice's controls.
+// Colours come from matugen.
 
 // Nix fills these in from the repo's settings (claude.nix)
 const flake: string = '__FLAKE_PATH__'
 const promptFlag: string = '__REBUILD_PROMPT__'
 const PROMPTS = promptFlag === '1'
+// The Kokoro daemon's socket; empty when claude.mods.voice is off, which hides the row
+const voiceSocket: string = '__VOICE_SOCKET__'
+const VOICE = voiceSocket !== ''
+/** The voice row polls each second while speech is likely, else every VOICE_IDLE ticks. */
+const VOICE_TICK_MS = 1_000
+const VOICE_IDLE = 10
+const VOICE_BUSY_MS = 20_000
 
 const CELLS = 10
 const HIGH_AT = 90
@@ -35,6 +47,7 @@ const cache = atom({ plugin: 'usage-band', key: 'cache' } as const, null as Cach
 const fold = atom({ plugin: 'usage-band', key: 'fold' } as const, null as Fold | null)
 const palette = atom({ plugin: 'usage-band', key: 'palette' } as const, null as Palette | null)
 const repo = atom({ plugin: 'usage-band', key: 'repo' } as const, null as RepoState | null)
+const voice = atom({ plugin: 'usage-band', key: 'voice' } as const, null as VoiceState | null)
 
 const NAMES: Record<string, string> = { five_hour: '5H', seven_day: '7D', spend_limit: 'SPEND' }
 /** How long each timed window runs; the pace tick marks how much of it has passed. */
@@ -129,6 +142,35 @@ const runButton = async ($: EngineInterface, argv: string[], timeoutMs: number):
   }
 }
 
+/** Until when the voice row polls every second: after a reply or a press. */
+let voiceBusyUntil = 0
+
+/** One request to the voice daemon; it stores the state it answers, or null when offline. */
+async function voiceCall($: EngineInterface, path: string, body?: Record<string, unknown>): Promise<void> {
+  let next: VoiceState | null = null
+  try {
+    const res = await $.http.fetch(`http://kokoro${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      socketPath: voiceSocket,
+    })
+    // /stop and /replay answer {ok}, so read the state after them
+    next = res.ok ? parseVoice(res.text) : null
+    if (res.ok && !next && path !== '/state') return voiceCall($, '/state')
+  } catch {
+    next = null
+  }
+  const now = await read($, voice)
+  if (JSON.stringify(next) !== JSON.stringify(now)) await update($, voice, () => next)
+}
+
+/** A press: send it, then poll each second for a while to follow the speech. */
+async function voicePress($: EngineInterface, path: string, body: Record<string, unknown>): Promise<void> {
+  voiceBusyUntil = (await $.clock.now()) + VOICE_BUSY_MS
+  await voiceCall($, path, body)
+}
+
 /** Fresh context figures from the engine onto the cache facts, when it has them. */
 const measure = async ($: EngineInterface, lastAt: number | null, model: string | null): Promise<void> => {
   const u = await $.session.usage()
@@ -153,6 +195,16 @@ export const register: Register = on => {
       // Off the start's path: slow shell calls must not hold the session up.
       void pullRepo($).catch(() => undefined)
       $.clock.every(REPO_MS, () => void pullRepo($).catch(() => undefined))
+    }
+    if (VOICE) {
+      void voiceCall($, '/state')
+      let tick = 0
+      $.clock.every(VOICE_TICK_MS, async () => {
+        tick += 1
+        const s = await read($, voice)
+        const busy = s?.speaking || (await $.clock.now()) < voiceBusyUntil
+        if (busy || tick % VOICE_IDLE === 0) await voiceCall($, '/state')
+      })
     }
     return next(e)
   })
@@ -198,6 +250,8 @@ export const register: Register = on => {
     const r = await next(e)
     if (e.agentId) return r
     const now = await $.clock.now()
+    // The voice mod has just sent the reply to the daemon; follow it as it speaks.
+    if (VOICE) voiceBusyUntil = now + VOICE_BUSY_MS
     const c = await read($, cache)
     // turn.step stamps the exact request time; when no step of this turn did, the turn's end is the floor.
     const lastAt = !c || now - c.lastAt > e.durationMs ? now : c.lastAt
@@ -257,12 +311,72 @@ export const register: Register = on => {
       </Box>
     ) : null
 
+    // The voice row: status, the spoken line on one row, the buttons and the settings.
+    const vs = VOICE ? await read($, voice) : null
+    let voiceRow = null
+    if (VOICE) {
+      const icons = e.surface !== 'terminal'
+      const vLabel = <Box key="v-label" flexShrink={0} marginRight={1}><Text color={TEXT} bold>VOICE</Text></Box>
+      if (!vs) {
+        voiceRow = (
+          <Box key="voice" flexDirection="row" paddingX={1} marginTop={1}>
+            {vLabel}
+            <Text color={MUTED}>daemon not running (systemctl --user status kokoro-voice)</Text>
+          </Box>
+        )
+      } else {
+        const dotColor = vs.muted ? MUTED : vs.speaking ? OK : (p?.seven ?? 'claude')
+        const dot = Svg && p
+          ? <Svg key="v-dot" source={dotSvg(dotColor, vs.speaking && !vs.muted)} alt={statusWord(vs)} width={DOT_PX} height={DOT_PX} isInteractive />
+          : <Text key="v-dot" color={dotColor}>●</Text>
+        const Select = 'Select' in ui ? ui.Select : null
+        const press = (path: string, body: Record<string, unknown> = {}) => () => voicePress($, path, body)
+        const btn = (key: string, icon: string, word: string, onPress: () => Promise<void>) => (
+          <Box key={key} flexShrink={0} marginLeft={1}>
+            <Button key={key} label={icons ? icon : word} onPress={onPress} />
+          </Box>
+        )
+        const pick = (key: string, value: string, options: { value: string; label?: string }[], set: (v: string) => Record<string, unknown>) =>
+          Select ? (
+            <Box key={key} flexShrink={0} marginLeft={1}>
+              <Select key={key} value={value} options={options} onSelect={v => void voicePress($, '/settings', set(v))} />
+            </Box>
+          ) : null
+        voiceRow = (
+          <Box key="voice" flexDirection="row" paddingX={1} marginTop={1} alignItems="center" flexWrap="wrap">
+            {vLabel}
+            <Box key="v-state" flexDirection="row" flexShrink={0} alignItems="center" marginRight={1}>
+              {dot}
+              <Text key="v-word" color={vs.speaking ? OK : MUTED}> {statusWord(vs)}</Text>
+            </Box>
+            <Box key="v-line" flexGrow={1} flexShrink={1} minWidth={12} overflow="hidden">
+              <Text color={TEXT} wrap="truncate-end">{vs.last || 'Nothing spoken yet'}</Text>
+            </Box>
+            {btn('v-replay', '▶', 'Replay', press('/replay'))}
+            {btn('v-stop', '■', 'Stop', press('/stop'))}
+            {btn('v-mute', vs.muted ? '\u{1F507}' : '\u{1F508}', vs.muted ? 'Unmute' : 'Mute', press('/settings', { muted: !vs.muted }))}
+            {pick('v-voice', vs.voice, vs.voices.map(v => ({ value: v })), v => ({ voice: v }))}
+            {pick('v-speed', nearest(SPEEDS, vs.speed), SPEEDS.map(v => ({ value: v, label: speedLabel(v) })), v => ({ speed: Number(v) }))}
+            {pick('v-volume', nearest(VOLUMES, vs.volume), VOLUMES.map(v => ({ value: v, label: volumeLabel(v) })), v => ({ volume: Number(v) }))}
+            {btn('v-try', 'Try', 'Try', async () => {
+              if (vs.muted) {
+                $.ui.toast('Voice is muted; unmute to try it.')
+                return
+              }
+              await voicePress($, '/speak', { text: sampleLine(vs), kind: 'manual' })
+            })}
+          </Box>
+        )
+      }
+    }
+
     if (list.length === 0 && !view) {
       return (
         <Box flexDirection="column" {...bg}>
           <Box key="wait" paddingX={1}>
             <Text color={MUTED}>USAGE · waiting for the first reply</Text>
           </Box>
+          {voiceRow}
           {prompts ? <Box key="status" flexDirection="row" paddingX={1} marginTop={1}>{prompts}</Box> : null}
         </Box>
       )
@@ -352,6 +466,7 @@ export const register: Register = on => {
             {label}
             {usage}
           </Box>
+          {voiceRow}
           {prompts ? <Box key="status" flexDirection="row" paddingX={1} marginTop={1}>{prompts}</Box> : null}
         </Box>
       )
@@ -427,6 +542,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column" {...bg}>
         {rows}
+        {voiceRow}
         {status}
         {card}
       </Box>
