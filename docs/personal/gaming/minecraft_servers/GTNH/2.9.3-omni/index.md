@@ -55,6 +55,8 @@ the same authors.
   `ComplementaryUnbound_r5.10.1.zip` in `shaderpacks/`, for ChromaPatch 1.2.0's Unbound
   GTNH patch. It generated `Unbound GTNH [OBS07-Chroma Patch].zip`, which was selected
   and worked in game on 2026-12-19.
+- CropsNH Analyzer 1.1.4 and SlotLock 1.1.0 joined `mods/` on 2026-12-20 as client-only
+  addons; see [mods.md](../2.9.0/mods.md).
 - Realistic World Gen 2 2.1.3 overrides the pack's 2.0.10; `rwg2.cfg` keeps `Biome Size
   Multiplier` at 1.7.
 - GTNHLib 0.12.14 overrides the pack's 0.11.60 so Dashboard 1.0.33 can load.

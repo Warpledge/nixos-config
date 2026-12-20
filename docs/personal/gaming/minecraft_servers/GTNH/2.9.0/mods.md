@@ -2008,6 +2008,14 @@ server loads them.
 GTNH patch. ChromaPatch generated `Unbound GTNH [OBS07-Chroma Patch].zip` and selected
 it on 2026-12-19; it worked in game.
 
+**2026-12-20: CropsNH Analyzer 1.1.4 and SlotLock 1.1.0, client only.** Both JARs went
+into the 2.9.3 Omni instance's `mods/`, sha256 checked. CropsNH Analyzer adds crop totals,
+upgrade comparison, maturity time, weed warnings and breeding prediction to Waila on top
+of CropsNH's own Stats and Soil lines; OmniOcular has no CropsNH provider, so it does not
+overlap. It was built for 2.9.2 and needs a launch here. SlotLock locks the hotbar and
+offhand slots against drops, clicks, swaps and InventoryBogoSorter moves; it was tested
+on 2.9.3.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
