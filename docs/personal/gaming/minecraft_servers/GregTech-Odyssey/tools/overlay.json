@@ -218,13 +218,6 @@
       "added": "2026-11-12"
     },
     {
-      "jar": "Delightful-1.20.1-3.8.1.jar",
-      "modId": "delightful",
-      "name": "Delightful",
-      "source": "https://modrinth.com/mod/delightful",
-      "added": "2026-11-12"
-    },
-    {
       "jar": "1.20.1-maid_useful_task-1.4.2.jar",
       "modId": "maid_useful_task",
       "name": "Maid Useful Task",
@@ -968,6 +961,12 @@
       "name": "Terralith",
       "reason": "Disabled for Biomes O' Plenty and Dreamwoods in the 2026-12-19 world",
       "removed": "2026-12-17"
+    },
+    {
+      "modId": "delightful",
+      "name": "Delightful",
+      "reason": "Calls BotaniaAPI.getManasteelItemTier(), removed in Botania GTO Edition 500.2611.7",
+      "removed": "2026-12-20"
     }
   ],
   "carry": [
