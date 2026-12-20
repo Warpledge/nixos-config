@@ -18,7 +18,8 @@ Iron's Spells its mithril ore off, two loot tables fixed for 1.20.1 and a Reliab
 Remover rule in ../reliable/ hiding its own mithril.
 
 The datapack also carries the hand-written Maid Spell structure gate in
-data/touhou_little_maid_spell/worldgen; gregify leaves that path alone.
+data/touhou_little_maid_spell/worldgen, Luki's empty outpost points pool and its two
+unused 1.20.1 equipment loot tables; gregify leaves those paths alone.
 """
 
 import json
@@ -354,10 +355,15 @@ def main():
               {"replace": False, "values": values}, written)
 
     (OUT / "pack.mcmeta").write_text(json.dumps(PACK, indent=2) + "\n")
+    static = (
+        "worldgen/structure_set/",
+        "data/strongholds/loot_tables/stronghold_equipment",
+        "data/revampedvillages/worldgen/template_pool/outpost/points.json",
+    )
     stale = sorted(
         str(p.relative_to(OUT)) for p in OUT.glob("data/**/*.json")
         if str(p.relative_to(OUT)) not in written
-        and "worldgen/structure_set/" not in str(p)
+        and not any(s in str(p.relative_to(OUT)) for s in static)
     )
     print(f"wrote {len(written)} overrides to {OUT}")
     for p in stale:

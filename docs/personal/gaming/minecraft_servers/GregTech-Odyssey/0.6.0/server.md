@@ -7,7 +7,7 @@ The desktop instance stays the source of mods and configs.
   the laptop, built 2026-12-20 for Dev 36; its world is created on the first start
   there. The Dev 34 folder stays with its world until it is backed up and replaced
 - **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.zst` beside the folder in
-  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 628 MB. It
+  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 634 MB. It
   leaves out `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
   updated 2026-12-20 to the Dev 36 folder): persistent tmux session
@@ -44,10 +44,11 @@ It writes `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/`:
 - The zip unpacked, with `mods/` replaced on each run.
 - The pack's server jars, copied from the instance once each hash matches the index.
 - Your non-`clientOnly` jars from [overlay.json](../tools/overlay.json), including
-  Yes Steve Model and Cool Rain; the Dev 36 server has 166 jars.
+  Yes Steve Model and Cool Rain; the Dev 36 server has 170 jars.
 - `config/` and `defaultconfigs/` from the instance, so the server gets
-  `gtocore-rules.txt`, the worldgen configs and the recipe and terrain datapacks in
-  `config/openloader/data/warpledge-gto/` and `warpledge-gto-terrain/`.
+  `gtocore-rules.txt`, the worldgen and Structurify configs and the recipe and terrain
+  datapacks in `config/openloader/data/warpledge-gto/` and
+  `warpledge-gto-terrain/`.
 - Forge 1.20.1-47.4.29, installed with the zip's installer.
 - `server.properties` when missing: port 25566, `online-mode=true`, whitelist on,
   2 players; the Dev 36 copy has `motd=GregTech Odyssey 0.6.0-dev36`.
@@ -65,6 +66,14 @@ After the build, the folder was adjusted before archiving:
   `config/openloader/data/warpledge-gto-terrain/` keeps common mountains while
   smoothing slopes and widens Dreamwoods climate zones; see
   [mods.md](./mods.md#dev-36-worldgen-2026-12-20).
+- **Structure mods and spacing:** Luki's Grand Capitals 1.1.3, Luki's Strongholds
+  v1.0, Sunken Spires 1.0, Structurify 2.0.43 and YACL 3.6.6 run on both sides.
+  YUNG's Better Witch Huts 3.0.3 is disabled on the client and absent from the server,
+  so Luki's rebuilt swamp hut generates; a stale `config/betterwitchhuts-forge-1_20.toml`
+  remains. `config/structurify.json` has 34 sets respaced, overlap prevention and clean
+  ground checks only on Luki's five village structures and pillager outpost;
+  [mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20) and
+  [structure-spacing.md](./structure-spacing.md) have the details.
 - **Yes Steve Model:** kept `config/yes_steve_model/custom/` (45 `.ysm` models) and
   `blacklist.txt`. Removed the client-only `cache/`, `builtin/`, `auth/`, `export/`,
   `custom/starred.txt` and `yes_steve_model-client.toml`. The server config
@@ -91,11 +100,14 @@ tar --zstd -cf GregTech.Odyssey-0.6.0-dev36-server.tar.zst \
   -C ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server .
 ```
 
-A rebuild never touches `world/`. The final BWG-off Dev 36 server with the terrain
-datapack was tested in `GTO-terrain-test` on 2026-12-20: it loaded 178 mods including
+A rebuild never touches `world/`. The final Dev 36 server with the structure mods and
+datapack was tested in `GTO-structure-test` on 2026-12-20: it loaded 182 mods including
 Yes Steve Model and Cool Rain, created a fresh world for seed `-4538764873519285624`
-and reached `Done (15.228s)!`; the copy was stopped afterward. The desktop server
-folder has no world.
+and reached `Done (13.887s)!`. `config/structurify_dump.json` confirmed the respaced
+sets and clean ground checks, `locate` found Luki's village, outpost, swamp hut and
+stronghold and Sunken Spires' structures, and the generated stronghold portal room had
+12 vanilla End Portal Frame blocks for End Remastered. The copy was stopped afterward.
+The desktop server folder has no world.
 
 ## First start on the laptop
 
@@ -169,6 +181,14 @@ and rebuild if the faster pregen is worth losing them. These timings were measur
 the earlier Dev 36 folder before the worldgen mod changes and terrain datapack; those
 change world content, not FastChunkGen's relative speedup.
 
+A later pair of staging runs on 2026-12-20 compared the rebuilt Dev 36 server with the
+five structure mods and Structurify (170 jars) against the previous BWG-off server
+folder (166 jars), both with seed `-4538764873519285624`, under heavy shared host load
+(load average around 12 to 51 from another build): 72.98 s against 84.56 s for the same
+`dh pregen start minecraft:overworld 0 0 48` task. That shows the new mods and spacing
+config did not slow pregen; the absolute times are not comparable to the idle 47.8 s
+baseline above.
+
 ## Backups (2026-12-20)
 
 Advanced Backups 3.7.1 reads `config/AdvancedBackups.properties`. The pack default is
@@ -209,7 +229,7 @@ covers hand-added ones: AmbientSounds, Better Controls, Cave Dust, Chroma Patch,
 Durability Tooltip, EMF, ETF, Entity Culling, Fusion, Highlighter, Iceberg, Keep
 Stepping, More Overlays Updated, Ok Zoomer, Omni Crafter, Presence Footsteps,
 Resourcify, Shoulder Surfing Reloaded, Smooth Swapping, Sound Physics Remastered,
-Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 166 jars; the Dev 34
+Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 170 jars; the Dev 34
 server had 172. Cool Rain and Yes Steve Model run on the server too. A hand-added mod
 that crashes the server names a client class (`net.minecraft.client...`) in the crash
 report; add its modId and rebuild the folder. The client keeps every jar, so the list

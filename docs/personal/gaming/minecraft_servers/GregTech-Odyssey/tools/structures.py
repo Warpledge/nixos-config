@@ -39,46 +39,32 @@ SPREAD = {
 # How many times rarer a set gets than its own spread, by set id first, then by mod
 # namespace; 1 keeps it. These win over the tiers.
 RARITY = {
+    # End Remastered's Old and Rogue eyes come from these temples' chest loot
+    "betterdeserttemples:desert_temples": 1,
+    "betterjungletemples:jungle_temples": 1,
     # Bosses and progression: findable at their own spread
-    "mowziesmobs": 1, "bosses_of_mass_destruction": 1, "cataclysm": 1,
-    "legendary_monsters": 1,
-    "dungeons_arise:major_structures": 1, "idas:idas_rare": 1,
-    # YUNG's replacements for vanilla's biome-locked structures: the temples hold End
-    # Remastered's Old and Rogue eyes
-    "betterdeserttemples:desert_temples": 1, "betterjungletemples:jungle_temples": 1,
-    "betterwitchhuts:witch_hut": 1,
-    # Villages
-    "integrated_villages:regular_villages": 5, "biomeswevegone:villages": 5,
-    "terralith:rare_village": 5,
+    "dungeons_arise:major_structures": 1,
     # Filler that crowded biomes
-    "idas:idas_common": 6, "idas:idas_small": 6, "dungeons_arise:minor_structures": 6,
-    "apotheosis": 6, "illagerinvasion:firecaller_hut": 6,
-    "illagerinvasion:sorcerer_hut": 6, "terralith:regular": 6,
+    "dungeons_arise:minor_structures": 6,
+    # Sunken Spires already spaces its ocean sets 64 to 250 chunks apart
+    "joshie": 1,
 }
 # Tiers for every unlisted set by its own spacing: (below this spacing, rarity). 40
-# and up stay.
+# and up stay. Dungeons Enhanced's grid sets use spacing with their offset as
+# separation, so the low-spacing grids thin here too.
 TIERS = [(30, 6), (40, 3)]
 # Chunks a structure must keep from another before overlap prevention drops it
 OVERLAP_PADDING = 1
-# Sets that keep their own spread: terrain decor (BWG, Terralith rubble and
-# underground rooms, MES pillars and spikes), small
-# dungeons, mineshafts, way signs, the Nether fortress
+# Sets that keep their own spread: small dungeons, mineshafts, the Nether fortress
 # (blaze rods), and Ad Astra's planets (prefix).
 KEEP = {
-    "biomeswevegone:dripstone_arches", "biomeswevegone:lush_arch",
-    "biomeswevegone:red_rock_arches", "biomeswevegone:sharpened_rocks",
-    "biomeswevegone:rugged_fossils", "biomeswevegone:ironwood_gour_plateau",
-    "biomeswevegone:large_cold_lake",
-    "terralith:rubble", "terralith:underground", "terralith:underground_dungeon",
     "betterdungeons:small_dungeons", "betterdungeons:small_nether_dungeons",
-    "bettermineshafts:mineshafts", "supplementaries:way_signs",
-    "legendary_monsters:warped_fungussus_nest", "betterfortresses:fortress",
-    "mes:ruined_pillar", "mes:enderpin_spikes",
+    "bettermineshafts:mineshafts", "betterfortresses:fortress",
 }
 KEEP_PREFIX = ("ad_astra:",)
 # Small or common structures left out of overlap prevention so they never cancel a
-# large or rare one: everything in the decor sets above plus these vanilla ones. The
-# stronghold is here so Eyes of Ender always resolve.
+# large or rare one: everything in the KEEP sets above except the fortress, plus
+# these vanilla ones. The stronghold is here so Eyes of Ender always resolve.
 NO_OVERLAP_SETS = KEEP - {"betterfortresses:fortress"}
 NO_OVERLAP = [
     "minecraft:mineshaft", "minecraft:mineshaft_mesa", "minecraft:stronghold",
@@ -88,6 +74,15 @@ NO_OVERLAP = [
 # Mods whose structures never generate. Maid Spell's loot and mobs name Iron's Spells
 # items, so they're off whenever Iron's isn't installed.
 DISABLED_NAMESPACES = ["touhou_little_maid_spell"]
+# Luki's Grand Capitals replaces the vanilla village and pillager outpost structures
+# with land jigsaw builds. Enable Structurify's flatness check only for these, with
+# AUTO tolerance; oceans, swamp huts, underground, ships, airships, spires and the
+# rest stay exempt. A global check would cancel intended water and floating builds.
+CLEAN_GROUND = {
+    "minecraft:village_desert", "minecraft:village_plains",
+    "minecraft:village_savanna", "minecraft:village_snowy",
+    "minecraft:village_taiga", "minecraft:pillager_outpost",
+}
 
 #-- Scan
 
@@ -127,9 +122,12 @@ def sets(mc):
     out = []
     for k, (d, src) in sorted(scan(mc, SET_RX).items()):
         pl = d.get("placement", {})
+        raw_sep = pl.get("separation")
+        if raw_sep is None and str(pl.get("type", "")).endswith("grid_placement"):
+            raw_sep = pl.get("offset", 0)
         out.append({
             "set": k, "src": src, "type": pl.get("type", "?").split(":")[-1],
-            "spacing": pl.get("spacing"), "separation": pl.get("separation"),
+            "spacing": pl.get("spacing"), "separation": raw_sep,
             "frequency": pl.get("frequency"),
             "structures": [s.get("structure") if isinstance(s, dict) else s
                            for s in d.get("structures", [])],
@@ -153,7 +151,8 @@ def spread(s):
     k, sp, se = s["set"], s["spacing"], s["separation"]
     if k in SPREAD:
         return SPREAD[k]
-    if k in KEEP or k.startswith(KEEP_PREFIX) or not sp or s["type"] == "concentric_rings":
+    if (k in KEEP or k.startswith(KEEP_PREFIX) or not sp
+            or s["type"] == "concentric_rings"):
         return None
     r = rarity(k, sp)
     if r == 1:
@@ -161,7 +160,7 @@ def spread(s):
     # Rarity goes with spacing squared, so 6x rarer is x2.45 and 3x is x1.73.
     f = r ** 0.5
     new = round(sp * f)
-    return new, min(round(se * f), new - 1)
+    return new, min(round((se or 0) * f), new - 1)
 
 
 def config(all_sets):
@@ -176,14 +175,31 @@ def config(all_sets):
         no_overlap.update(by[k]["structures"])
     spreads = [(s["set"], r) for s in all_sets
                if s["set"].split(":")[0] not in DISABLED_NAMESPACES and (r := spread(s))]
+    per_structure = {}
+    for n in sorted(no_overlap):
+        entry = per_structure.setdefault(n, {"name": n})
+        entry["exclude_from_overlap_prevention"] = True
+    for n in sorted(CLEAN_GROUND):
+        entry = per_structure.setdefault(n, {"name": n})
+        entry["override_global_flatness_check"] = True
+        entry["enable_flatness_check"] = True
     return {
-        "general": {"prevent_structure_overlap": True, "overlap_padding": OVERLAP_PADDING},
+        "general": {
+            "prevent_structure_overlap": True,
+            "overlap_padding": OVERLAP_PADDING,
+        },
         "structure_namespaces": [{"name": n, "is_disabled": True}
                                  for n in DISABLED_NAMESPACES],
-        "structures": [{"name": n, "exclude_from_overlap_prevention": True}
-                       for n in sorted(no_overlap)],
-        "structure_sets": [{"name": k, "override_global_spacing_and_separation_modifier": True,
-                            "spacing": sp, "separation": se} for k, (sp, se) in spreads],
+        "structures": [per_structure[n] for n in sorted(per_structure)],
+        "structure_sets": [
+            {
+                "name": k,
+                "override_global_spacing_and_separation_modifier": True,
+                "spacing": sp,
+                "separation": se,
+            }
+            for k, (sp, se) in spreads
+        ],
         "structure_template_pools": [],
     }
 
@@ -205,8 +221,10 @@ def cmd_structures(mc):
         adapt = d.get("terrain_adaptation", "none")
         # No terrain adaptation on a surface structure is what can leave it floating;
         # Integrated API types check terrain height themselves.
-        flag = ("  <- no terrain fit" if adapt == "none" and d.get("step") == "surface_structures"
-                and not d.get("type", "").startswith("integrated_api:") else "")
+        no_fit = (adapt == "none" and d.get("step") == "surface_structures"
+                  and not d.get("type", "").startswith("integrated_api:"))
+        flag = "  <- no terrain fit" if no_fit else ""
+        flag += "  <- clean ground check" if k in CLEAN_GROUND else ""
         print(f'{k[:50]:50} {d.get("type", "").split(":")[-1][:18]:18} '
               f'{d.get("step", "")[:22]:22} {adapt[:10]:10} {b[:50]}{flag}')
 
@@ -216,7 +234,8 @@ def cmd_write(mc):
     out = mc / "config" / "structurify.json"
     out.write_text(json.dumps(cfg, indent=2) + "\n")
     print(f"wrote {out}: {len(cfg['structure_sets'])} sets respaced, "
-          f"{len(cfg['structures'])} structures out of overlap prevention")
+          f"{len(cfg['structures'])} structures configured, "
+          f"{len(CLEAN_GROUND)} with clean ground checks")
 
 
 def main():

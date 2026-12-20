@@ -176,13 +176,6 @@
       "added": "2026-11-08"
     },
     {
-      "jar": "YungsBetterWitchHuts-1.20-Forge-3.0.3.jar",
-      "modId": "betterwitchhuts",
-      "name": "YUNG's Better Witch Huts",
-      "source": "https://modrinth.com/mod/yungs-better-witch-huts",
-      "added": "2026-11-08"
-    },
-    {
       "jar": "bettercombat-forge-1.9.0+1.20.1.jar",
       "modId": "bettercombat",
       "name": "Better Combat",
@@ -559,6 +552,41 @@
       "name": "Supplemental Patches",
       "source": "https://supplemental-patches.pages.dev",
       "added": "2026-12-19"
+    },
+    {
+      "jar": "structurify-forge-2.0.43+mc1.20.1.jar",
+      "modId": "structurify",
+      "name": "Structurify",
+      "source": "https://modrinth.com/mod/structurify",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar",
+      "modId": "yet_another_config_lib_v3",
+      "name": "YetAnotherConfigLib (YACL)",
+      "source": "https://modrinth.com/mod/yacl",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "lukis-grand-capitals-1.1.3.jar",
+      "modId": "mr_lukis_grandcapitals",
+      "name": "Luki's Grand Capitals",
+      "source": "https://modrinth.com/mod/lukis-grand-capitals",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "lukis-strongholds-v1.0.jar",
+      "modId": "mr_lukis_strongholds",
+      "name": "Luki's Strongholds",
+      "source": "https://modrinth.com/mod/lukis-strongholds",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "sunken-spires-1.0.jar",
+      "modId": "mr_sunken_spires",
+      "name": "Sunken Spires",
+      "source": "https://modrinth.com/mod/sunken-spires",
+      "added": "2026-12-20"
     }
   ],
   "removed": [
@@ -633,12 +661,6 @@
       "name": "Elysium API",
       "reason": "Removed with Jaden's Nether Expansion",
       "removed": "2026-11-15"
-    },
-    {
-      "modId": "yet_another_config_lib_v3",
-      "name": "YetAnotherConfigLib (YACL)",
-      "reason": "Dropped in the Dev 33 remake",
-      "removed": "2026-11-20"
     },
     {
       "modId": "illagerinvasion",
@@ -794,12 +816,6 @@
       "modId": "legendary_monsters",
       "name": "Legendary Monsters",
       "reason": "Combat and exploration mods trimmed in the Dev 33 remake",
-      "removed": "2026-11-20"
-    },
-    {
-      "modId": "structurify",
-      "name": "Structurify",
-      "reason": "Integrated structures and their dependencies dropped in the Dev 33 remake",
       "removed": "2026-11-20"
     },
     {
@@ -981,6 +997,12 @@
       "name": "TerraBlender",
       "reason": "Used only by the disabled biome mods; TerraBlender 3.0.1.11 disabled with BWG",
       "removed": "2026-12-20"
+    },
+    {
+      "modId": "betterwitchhuts",
+      "name": "YUNG's Better Witch Huts",
+      "reason": "Replaced by Luki's Grand Capitals swamp hut; YUNG's witch circles dropped",
+      "removed": "2026-12-20"
     }
   ],
   "carry": [
@@ -998,6 +1020,7 @@
     "config/omnicrafter-client.toml",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
+    "config/structurify.json",
     "config/openloader/data/warpledge-gto",
     "config/openloader/data/warpledge-gto-terrain",
     "defaultconfigs/toms_storage-server.toml",

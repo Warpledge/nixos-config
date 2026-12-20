@@ -140,8 +140,9 @@ The Dev 36 client first switched from Biomes O' Plenty 19.0.0.96 (with GlitchCor
 and its dependencies on 2026-12-20 after broken floating structure pieces appeared and
 stopped with them off. Those seven biome jars are `.disabled`; Biomes O' Plenty, GlitchCore, BWG,
 CorgiLib, Oh The Trees You'll Grow and TerraBlender are in `overlay.json`'s `removed`
-list, and `config/biomeswevegone` is no longer carried. The Dev 36 server was rebuilt from that
-client and has 166 jars. Dreamwoods 2.3b and Dreamwoods: Grand Terrain 1.0.0 remain;
+list, and `config/biomeswevegone` is no longer carried. The Dev 36 server was rebuilt
+from that client with 166 jars at that point, then reached 170 jars after the structure
+update below. Dreamwoods 2.3b and Dreamwoods: Grand Terrain 1.0.0 remain;
 Grand Terrain's BWG support is optional.
 
 Grand Terrain is data-only with no config file, so `datapack/warpledge-gto-terrain/`
@@ -157,6 +158,43 @@ throwaway BWG-off server copy, sampled land reached mean y 179.0 with percentile
 99 of 131, 163, 183, 208, 216, 220 and 224 (max 231), 54% above y 180, mean local slope
 0.34 and curvature 0.52; 34% of sampled land chunks vary by 4 blocks or less. Only new
 chunks and worlds get the new terrain; existing chunks keep the old shape.
+
+## Dev 36 structure and exploration mods (2026-12-20)
+
+Five jars were added to `overlay.json`'s `mods` list and both the client and server:
+
+| Jar | Mod | What it does |
+| --- | --- | --- |
+| `lukis-grand-capitals-1.1.3.jar` | Luki's Grand Capitals | Data-only Forge pack that rebuilds vanilla villages and pillager outposts, adds a rebuilt swamp hut, sets `minecraft:villages` to 50/35 chunks and gives village chests richer loot (10 to 15 rolls). Its 1.1.3 jar and datapack both omit the `revampedvillages:outpost/points` template pool that `outpost/skirts/target_road` targets; `warpledge-gto` supplies it as an `empty_pool_element`, which keeps the layout and stops the JigsawPlacement warning |
+| `lukis-strongholds-v1.0.jar` | Luki's Strongholds | Data-only pack that replaces the stronghold with a jigsaw layout. Its `portal_room` template has 12 vanilla End Portal Frame blocks, which End Remastered's custom eyes need; a staged world generated all 12. Its two `strongholds:stronghold_equipment*` loot tables use 1.20.3 inline tables that fail to parse on Forge 1.20.1 and are referenced nowhere; `warpledge-gto` overrides them with empty pools to clear the startup errors |
+| `sunken-spires-1.0.jar` | Sunken Spires | Data-only ocean pack with 10 structure sets: conduit ruins, ocean forge, spires, sunken city, temple, colosseum, trident shrine, fossils and floating spikes. It uses vanilla blocks and loot and keeps its own 64/16 to 250/30 spacing with overlap checking |
+| `structurify-forge-2.0.43+mc1.20.1.jar` | Structurify | Stops structures overlapping, thins common sets and enables the selective flatness check; see [structure-spacing.md](./structure-spacing.md) |
+| `yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar` | YACL | Configuration library Structurify requires on the client |
+
+YUNG's Better Witch Huts 3.0.3 is `.jar.disabled`, moved to `overlay.json`'s `removed`
+list, so Luki's rebuilt swamp hut generates instead of staying dormant behind YUNG's
+mixin that disables vanilla swamp huts. YUNG's witch circles are gone; its stale
+`config/betterwitchhuts-forge-1_20.toml` remains. The other YUNG mods stay:
+Better Desert Temples and Better Jungle Temples still use the vanilla `desert_pyramid`
+and `jungle_temple` chest tables that inject End Remastered's Old and Rogue eyes, and
+the rest were already in the pack.
+
+Moog's structure mods were not installed. MVS 5.2.0, MOS 1.2.0, MTR 2.1.0,
+MMV 2.3.0 and MNS 3.2.0 require Moog's Structure Lib 4.1.0 or newer, and 4.1.2 still
+has the `TagLoaderMixin` that conflicts with GTO's priority 2000 overwrite in gtocore
+and gtceu. MVS also adds 116 structure sets, and Moog's Bountiful Structures requires
+Biomes O' Plenty, which is disabled. MTR brings its own stronghold and temple sets
+with custom loot tables, so it would need an End Remastered check too.
+
+[structures.py](../tools/structures.py) writes `config/structurify.json` with 34
+structure sets respaced, 27 structures kept out of overlap prevention and 6 clean
+ground checks on Luki's five village structures and pillager outpost only. Overlap
+padding is 1 chunk and the `touhou_little_maid_spell` namespace is disabled.
+Structurify's flatness check stays off by default; water, swamp, underground, ships,
+airships, spires and Sunken Spires' ocean sets stay exempt. The client has 219 enabled
+jars and 12 disabled, and the rebuilt Dev 36 server has 170 jars. The server test,
+locate checks and pregen timings are in [structure-spacing.md](./structure-spacing.md)
+and [server.md](./server.md).
 
 ## Dev 33 remake (2026-11-20)
 
@@ -318,8 +356,9 @@ instance at the same versions. dev27 ships Embeddium, Oculus and Xaero's maps it
 
 ## From Cosmic Frontiers (2026-11-07)
 
-**Removed 2026-11-20** ([Dev 33 remake](#dev-33-remake-2026-11-20)): YACL. Presence
-Footsteps is now the 1.9.1 build from CurseForge.
+**Removed 2026-11-20** ([Dev 33 remake](#dev-33-remake-2026-11-20)): YACL, then back
+on 2026-12-20 for Structurify. Presence Footsteps is now the 1.9.1 build from
+CurseForge.
 
 Passed a staging trial in a new world on 2026-11-07, then copied to main. The Diagonal
 mods from the same batch crashed on tag reload and were dropped
@@ -338,7 +377,7 @@ mods from the same batch crashed on tag reload and were dropped
 | `creeperoverhaul-3.0.2-forge.jar` | Creeper Overhaul | Biome-specific creepers |
 | `endermanoverhaul-forge-1.20.1-1.0.4.jar` | Enderman Overhaul | Biome-specific endermen |
 | `fzzy_config-0.7.7+1.20.1+forge.jar` | Fzzy Config | Library; Simply Swords needs it |
-| `yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar` | YACL | Library added for Sounds and MRU, which called it without declaring it; no remaining mod declares it |
+| `yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar` | YACL | Library added for Sounds and MRU, which called it without declaring it; back on 2026-12-20 for Structurify |
 
 Kotlin for Forge, which Fzzy Config needs, already ships in dev27. Sounds, MRU,
 Particular and Particle Core were removed on 2026-11-08
@@ -623,7 +662,9 @@ in this batch, showed an empty screen and was removed on 2026-11-12.
 ## Structure spacing (2026-11-12)
 
 **Removed 2026-11-20** ([Dev 33 remake](#dev-33-remake-2026-11-20)): Structurify;
-nothing in dev33 stops structures overlapping.
+nothing in dev33 stopped structures overlapping. **Back on 2026-12-20** with the Dev
+36 tables and selective clean ground check
+([structure-spacing.md](./structure-spacing.md#staging-check-2026-12-20)).
 
 | Jar | Mod | What it does |
 | --- | --- | --- |
