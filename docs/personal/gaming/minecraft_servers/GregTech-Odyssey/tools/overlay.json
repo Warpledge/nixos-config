@@ -228,7 +228,7 @@
       "jar": "1.20.1-maid_storage_manager-1.15.6.jar",
       "modId": "maid_storage_manager",
       "name": "Maid Storage Manager",
-      "source": "https://modrinth.com/mod/maid-storage-manager (patched by mixinpatch.py)",
+      "source": "https://modrinth.com/mod/maid-storage-manager (patched by mixinpatch.py and classpatch.py)",
       "added": "2026-11-12"
     },
     {

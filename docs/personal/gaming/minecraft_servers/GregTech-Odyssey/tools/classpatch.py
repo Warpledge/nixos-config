@@ -33,6 +33,9 @@ PATCHES = [
     ("alexsmobs-2.3.0-forge+1.20.1.jar", "alexsmobs"),
     # Its task check posts a chat warning at every login for tasks that can't load.
     ("maidsoulkitchen-1.20.1-alpha-v0.3.0.9-all.jar", "maidsoulkitchen"),
+    # Botania 500.2611.7 removed the recipe classes its six Botania generator
+    # types reference; skip the integration so Maid Storage Manager loads.
+    ("1.20.1-maid_storage_manager-1.15.6.jar", "maid_storage_manager"),
 ]
 
 
@@ -52,7 +55,11 @@ def classpath(mods):
     fdir = LIBS / f"net/minecraftforge/forge/{mc}-{forge}"
     jars = [fdir / f"forge-{mc}-{forge}-client.jar",
             fdir / f"forge-{mc}-{forge}-universal.jar"]
+    jars += sorted((LIBS / f"net/minecraftforge/fmlcore/{mc}-{forge}").glob("*.jar"))
+    jars += sorted((LIBS / f"net/minecraftforge/fmlloader/{mc}-{forge}").glob("*.jar"))
+    jars += sorted((LIBS / "net/minecraftforge/forgespi").glob("*/*.jar"))
     jars += sorted((LIBS / "net/minecraft/client").glob(f"{mc}-*/client-{mc}-*-srg.jar"))
+    jars += sorted((LIBS / "org/apache/maven/maven-artifact").glob("*/*.jar"))
     missing = [str(j) for j in jars if not j.exists()]
     if missing or len(jars) < 3:
         sys.exit("missing compile jars (launch the instance once):\n" + "\n".join(missing))

@@ -91,12 +91,15 @@ python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Ody
 ```
 
 [tools/classpatch.py](../tools/classpatch.py) compiles replacement classes from
-`tools/classpatch/<mod>/` against the instance's Forge and SRG Minecraft jars (from
+`tools/classpatch/<mod>/` against the instance's Forge, FML and SRG Minecraft jars (from
 Prism's libraries, so launch the instance once first) and swaps them into the jar. It
 patches Alex's Mobs Continued's brewing, without which EMI's reload fails
-([mods.md](./mods.md#alexs-mobs-continued-2026-11-12)), and Maidsoul Kitchen's login
-warning ([mods.md](./mods.md#maid-addons-and-youkais-homecoming-2026-11-12)). A fresh
-download or pack build needs it:
+([mods.md](./mods.md#alexs-mobs-continued-2026-11-12)), Maidsoul Kitchen's login warning
+([mods.md](./mods.md#maid-addons-and-youkais-homecoming-2026-11-12)), and Maid Storage
+Manager 1.15.6's Botania generator integration, whose six generators reference Botania
+recipe classes removed in 500.2611.7
+([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)). A fresh download or pack build
+needs it:
 
 ```bash
 python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Odyssey/tools/classpatch.py ~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev27-staging/minecraft/mods

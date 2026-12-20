@@ -98,12 +98,16 @@ and the `gto_i18n` Open Loader en/ja/ru language pack is added. Dev 36's changel
 retiers the Advanced Hyper Reactor coolants (Tier 2 Starlight, Tier 3 Cosmic Essence, all
 4 mB/s) and fixes crashes loading mana machines from old dev saves, the Sophisticated
 Backpack Magnet Upgrade with Mana Pool, an EMI disconnect crash and the Building Wand.
-`mixinpatch.py` and `classpatch.py` were rerun (the carried jars were already patched);
-`pbrpack.py --replace` regenerated `Warpledge GT PBR.zip`. The FTB quest fixes from
-[quests.md](./quests.md) were reapplied to the fresh dev36 files. Delightful 3.8.1 was
-disabled after its first launch crashed on a missing `BotaniaAPI.getManasteelItemTier()`
-(Modular Routers then failed to register its creative tab as a cascade); its overlay
-entry moved to `removed`. `gto check` and the test checklist remain.
+`mixinpatch.py` and `classpatch.py` were rerun; `pbrpack.py --replace` regenerated
+`Warpledge GT PBR.zip`. The FTB quest fixes from [quests.md](./quests.md) were reapplied
+to the fresh dev36 files. Delightful 3.8.1 was disabled after its first launch crashed on
+a missing `BotaniaAPI.getManasteelItemTier()` (Modular Routers then failed to register
+its creative tab as a cascade); its overlay entry moved to `removed`. Maid Storage
+Manager 1.15.6 then stopped the next launch in the deferred work queue: its six Botania
+auto-craft generators reference `RunicAltarRecipe`, `ManaInfusionRecipe` and other
+recipe classes Botania 500 removed. `classpatch.py` now replaces its `Integrations`
+class so `botania()` returns false, skipping those six generator types while the rest of
+the mod and its add-ons load. `gto check` and the test checklist remain.
 
 **Worldgen and shader mods added on Dev 34 (2026-12-19).** `New Worldfgdfhdfrfhg` was
 created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlender
