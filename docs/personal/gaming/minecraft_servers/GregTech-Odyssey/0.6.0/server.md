@@ -7,7 +7,7 @@ The desktop instance stays the source of mods and configs.
   the laptop, built 2026-12-20 for Dev 36; its world is created on the first start
   there. The Dev 34 folder stays with its world until it is backed up and replaced
 - **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.zst` beside the folder in
-  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 648 MB. It
+  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 645 MB. It
   leaves out `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
   updated 2026-12-20 to the Dev 36 folder): persistent tmux session
@@ -44,10 +44,10 @@ It writes `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/`:
 - The zip unpacked, with `mods/` replaced on each run.
 - The pack's server jars, copied from the instance once each hash matches the index.
 - Your non-`clientOnly` jars from [overlay.json](../tools/overlay.json), including
-  Yes Steve Model and Cool Rain; the Dev 36 server has 169 jars.
+  Yes Steve Model and Cool Rain; the Dev 36 server has 170 jars.
 - `config/` and `defaultconfigs/` from the instance, so the server gets
-  `gtocore-rules.txt`, the worldgen configs and the recipe datapack in
-  `config/openloader/data/warpledge-gto/`.
+  `gtocore-rules.txt`, the worldgen configs and the recipe and terrain datapacks in
+  `config/openloader/data/warpledge-gto/` and `warpledge-gto-terrain/`.
 - Forge 1.20.1-47.4.29, installed with the zip's installer.
 - `server.properties` when missing: port 25566, `online-mode=true`, whitelist on,
   2 players; the Dev 36 copy has `motd=GregTech Odyssey 0.6.0-dev36`.
@@ -57,6 +57,13 @@ After the build, the folder was adjusted before archiving:
 - **YUNG's Better Caves:** absent from the Dev 36 server. Its carver caves overlap the
   noise caves and underground rivers from Dreamwoods: Grand Terrain; only the pack's
   stale `config/bettercaves/` files remain.
+- **Worldgen:** Oh The Biomes We've Gone 1.8.3 with CorgiLib 4.0.3.6, Oh The Trees
+  You'll Grow 1.7.4, Dreamwoods 2.3b and Dreamwoods: Grand Terrain 1.0.0. Biomes O'
+  Plenty, GlitchCore and TerraBlender 3.0.1.10 are disabled on the client and absent
+  from the server. The terrain datapack in `config/openloader/data/warpledge-gto-terrain/`
+  lowers and smooths Grand Terrain and widens Dreamwoods climate zones; see
+  [mods.md](./mods.md#dev-36-worldgen-2026-12-20). TerraBlender's
+  `overworld_region_size` stays at 3.
 - **Yes Steve Model:** kept `config/yes_steve_model/custom/` (45 `.ysm` models) and
   `blacklist.txt`. Removed the client-only `cache/`, `builtin/`, `auth/`, `export/`,
   `custom/starred.txt` and `yes_steve_model-client.toml`. The server config
@@ -83,10 +90,11 @@ tar --zstd -cf GregTech.Odyssey-0.6.0-dev36-server.tar.zst \
   -C ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server .
 ```
 
-A rebuild never touches `world/`. A copy of the Dev 36 folder was smoke-tested and used
-for the pregen benchmark on 2026-12-20: it loaded 180 mods including Yes Steve Model and
-Cool Rain, created a fresh world and reached `Done (17.842s)!`; the copy was stopped
-afterward. The desktop server folder has no world.
+A rebuild never touches `world/`. The rebuilt Dev 36 server with BWG and the terrain
+datapack was tested in `GTO-terrain-test` on 2026-12-20: it loaded 181 mods including
+Yes Steve Model and Cool Rain, created fresh worlds for seeds `246813579` and
+`-4538764873519285624`, and reached `Done (15.255s)!`; the copy was stopped afterward.
+The desktop server folder has no world.
 
 ## First start on the laptop
 
@@ -117,17 +125,16 @@ DH 3.4.1 runs on both sides and reads the same `config/DistantHorizons.toml`
 LODs to the desktop.
 
 The server's copy is edited after `gto server` and differs from the desktop client in
-seven values:
+six values:
 
-- `numberOfThreads = 14` (client 4) with `threadRunTimeRatio = "1.0"`, giving
+- `numberOfThreads = 14` (client 16) with `threadRunTimeRatio = "1.0"`, giving
   pregeneration most of the CPU threads; lower it if ticks need more room.
 - `limitIfServerUnhealthy = false` (client true): pregen runs at full speed and can let
   ticks fall behind while playing. Set it to true to pause generation when ticks lag.
 - `pauseIfMovingQuickly = false` (client true), so generation continues while flying.
-- `chunkGeneratorMode = "INTERNAL_SERVER"` (client FEATURES), so generated chunks use
-  the real generator and save to the region files.
-- `generatorPlan = "SURFACE_THEN_CHUNKS"` (client DISABLED), so a rough surface appears
-  before full chunks.
+- `chunkGeneratorMode = "INTERNAL_SERVER"` (client FEATURES) with
+  `generatorPlan = "SURFACE_THEN_CHUNKS"`, so generated chunks use the real generator,
+  save to the region files and fill the horizon with a rough surface first.
 - `playerBandwidthLimit = 0` (client 500) and `enableAdaptiveTransferSpeed = true`
   (client false), no LAN cap and adaptive pacing.
 
@@ -157,7 +164,9 @@ FastChunkGen accounts for most of the speed: without it the same pregen took 7m 
 Disabling StreamsReflowing cut the
 FastChunkGen pregen time by 20%; disabling the YUNG structure set cut it by 12%. The
 server archive keeps both, since they change world content; remove them from the client
-and rebuild if the faster pregen is worth losing them.
+and rebuild if the faster pregen is worth losing them. These timings were measured on
+the earlier Dev 36 folder with Biomes O' Plenty, before the BWG swap and terrain
+datapack; those change world content, not FastChunkGen's relative speedup.
 
 ## Backups (2026-12-20)
 
@@ -199,7 +208,7 @@ covers hand-added ones: AmbientSounds, Better Controls, Cave Dust, Chroma Patch,
 Durability Tooltip, EMF, ETF, Entity Culling, Fusion, Highlighter, Iceberg, Keep
 Stepping, More Overlays Updated, Ok Zoomer, Omni Crafter, Presence Footsteps,
 Resourcify, Shoulder Surfing Reloaded, Smooth Swapping, Sound Physics Remastered,
-Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 169 jars; the Dev 34
+Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 170 jars; the Dev 34
 server had 172. Cool Rain and Yes Steve Model run on the server too. A hand-added mod
 that crashes the server names a client class (`net.minecraft.client...`) in the crash
 report; add its modId and rebuild the folder. The client keeps every jar, so the list
@@ -212,5 +221,5 @@ After `gto carry` into the new instance, download that release's server zip, run
 over the laptop's folder. Back up the laptop's `world/` and `backups/` first and stop
 `gtoserver`; the world stays, since dev builds warn of corrupted saves. Reapply the YSM
 clean-up, DH server values, backup settings, Better Caves removal if the pack brings it
-back, and check the rules file before repacking. A new Forge version changes the
-`unix_args.txt` path in `gto-server.nix`.
+back, run `gto.py datapack` for the terrain pack, and check the rules file before
+repacking. A new Forge version changes the `unix_args.txt` path in `gto-server.nix`.

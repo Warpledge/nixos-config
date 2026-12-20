@@ -526,21 +526,28 @@
       "added": "2026-12-19"
     },
     {
-      "jar": "BiomesOPlenty-forge-1.20.1-19.0.0.96.jar",
-      "modId": "biomesoplenty",
-      "name": "Biomes O' Plenty",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/biomes-o-plenty",
-      "added": "2026-12-19"
+      "jar": "Oh-The-Biomes-Weve-Gone-Forge-1.8.3.jar",
+      "modId": "biomeswevegone",
+      "name": "Oh The Biomes We've Gone",
+      "source": "https://potionstudios.net/",
+      "added": "2026-12-20"
     },
     {
-      "jar": "GlitchCore-forge-1.20.1-0.0.1.1.jar",
-      "modId": "glitchcore",
-      "name": "GlitchCore",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/glitchcore",
-      "added": "2026-12-19"
+      "jar": "Corgilib-Forge-1.20.1-4.0.3.6.jar",
+      "modId": "corgilib",
+      "name": "CorgiLib",
+      "source": "https://github.com/CorgiTaco/CorgiLib",
+      "added": "2026-12-20"
     },
     {
-      "jar": "TerraBlender-forge-1.20.1-3.0.1.10.jar",
+      "jar": "Oh-The-Trees-Youll-Grow-forge-1.20.1-1.7.4.jar",
+      "modId": "ohthetreesyoullgrow",
+      "name": "Oh The Trees You'll Grow",
+      "source": "https://curseforge.com/minecraft/mc-mods/oh-the-trees-youll-grow",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "TerraBlender-forge-1.20.1-3.0.1.11.jar",
       "modId": "terrablender",
       "name": "TerraBlender",
       "source": "https://www.curseforge.com/minecraft/mc-mods/terrablender",
@@ -966,6 +973,18 @@
       "name": "YUNG's Better Caves",
       "reason": "Carver caves overlap Dreamwoods: Grand Terrain's own noise caves and underground rivers",
       "removed": "2026-12-20"
+    },
+    {
+      "modId": "biomesoplenty",
+      "name": "Biomes O' Plenty",
+      "reason": "Replaced by Oh The Biomes We've Gone on Dev 36 for Dreamwoods: Grand Terrain support",
+      "removed": "2026-12-20"
+    },
+    {
+      "modId": "glitchcore",
+      "name": "GlitchCore",
+      "reason": "Required only by Biomes O' Plenty; removed with it",
+      "removed": "2026-12-20"
     }
   ],
   "carry": [
@@ -984,6 +1003,7 @@
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
     "config/openloader/data/warpledge-gto",
+    "config/openloader/data/warpledge-gto-terrain",
     "defaultconfigs/toms_storage-server.toml",
     "defaultconfigs/maid_always_follow-server.toml",
     "config/tlm_senju/task_filter.json",
@@ -1001,7 +1021,7 @@
     "config/euphoria_patcher/settings.toml",
     "config/fastchunkgen.toml",
     "config/terrablender.toml",
-    "config/biomesoplenty",
+    "config/biomeswevegone",
     "config/dreamwoods",
     "config/xaero",
     "config/xaerohud.txt",

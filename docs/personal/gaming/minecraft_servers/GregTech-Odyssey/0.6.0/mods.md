@@ -120,7 +120,9 @@ disabled. FastChunkGen 0.51 was re-added after its Dev 33 removal, so its `remov
 entry is gone. Euphoria Patcher 1.11.7-r5.10.1 and Supplemental Patches 1.0.2 (both
 client only) drive the Complementary/TerraFirmaGreg shaders; the instance's Oculus config
 selects `TerraFirmaGreg-Shaders-Complementary-3.1.6.zip`. All eight jars are in
-`overlay.json`'s `mods` list. `carry` now also copies `config/yes_steve_model/custom/`
+`overlay.json`'s `mods` list. Of those eight, Biomes O' Plenty, GlitchCore and
+TerraBlender 3.0.1.10 were disabled in the Dev 36 worldgen switch below. `carry` now
+also copies `config/yes_steve_model/custom/`
 (45 `.ysm` models and `starred.txt`), `config/oculus.properties`,
 `config/euphoria_patcher/settings.toml`, `config/BetterControls.json`,
 `config/chloride-client.toml`, the Biomes O' Plenty, Dreamwoods, FastChunkGen and
@@ -128,6 +130,31 @@ TerraBlender configs, the Xaero minimap config and map data, `servers.dat`, and 
 ComplementaryUnbound and TerraFirmaGreg shader zips and settings. MoreMoreLang was
 enabled on Dev 34 despite the `removed` entry; `gto carry` disabled it on Dev 36, with
 Terralith.
+
+## Dev 36 worldgen (2026-12-20)
+
+The Dev 36 client switched from Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and
+TerraBlender 3.0.1.10) to Oh The Biomes We've Gone 1.8.3 with CorgiLib 4.0.3.6, Oh The
+Trees You'll Grow 1.7.4 and TerraBlender 3.0.1.11. The old jars are `.disabled`, Biomes
+O' Plenty and GlitchCore moved to `overlay.json`'s `removed` list, and the four new jars
+are in `mods`. The Dev 36 server was rebuilt from that client and has 170 jars. BWG's
+`config/biomeswevegone/world_generation.json` is the 1.8.3 default: 53 of 54 biomes on
+(`eroded_borealis` off) with region weights 8 for its three regions;
+`config/biomeswevegone` replaces `config/biomesoplenty` in `carry`.
+
+Grand Terrain is data-only with no config file, so `datapack/warpledge-gto-terrain/`
+(installed by `gto datapack` and carried as `config/openloader/data/warpledge-gto-terrain`)
+overrides its density functions: `vertical_scale` 1.125 to 0.45, `max_offset` 1.872 to
+0.65, `rolling_hills` 1.0 to 0.25, `terrain_spline/roughness` 0.4/1.0 to 0.06/0.12 and
+`terrain_spline/jaggedness/continents` 0.65 to 0.08 to lower and smooth mountains. It
+also lowers the temperature and vegetation noise `xz_scale` from 0.25 to 0.12 to widen
+Dreamwoods climate zones and enlarge biomes. On seed `-4538764873519285624` in a
+throwaway server copy, sampled land moved from mean y 172.6 and max 319 to mean y 112.7
+and max 228, mean local slope 0.92 to 0.49 and curvature 1.32 to 0.87; on 9,726
+overlapping chunks biome components fell from 252 (median 2) to 93 (median 20). Only new
+chunks and worlds get the new terrain; existing chunks keep the old shape. TerraBlender
+`overworld_region_size` stays at 3 because 4 and 6 left BWG biomes almost absent from
+that test area.
 
 ## Dev 33 remake (2026-11-20)
 
@@ -410,10 +437,11 @@ All of these are carried by `gto carry`, along with these configs:
 | File | Setting | Why |
 | --- | --- | --- |
 | `config/tectonic.json` | Tectonic 3.0.17's defaults in dev27; not carried after Tectonic was removed (2026-12-17) | The Cosmic Frontiers-style tweaks first used here (`ultrasmooth`, height -128 to 544, fewer oceans, no islands) were dropped; terrain stays at vanilla height, so GT's ore layers sit where the pack expects |
-| `config/terrablender.toml` | `overworld_region_size` 4 | Smaller biome-mod regions, so they swap more often |
-| `config/biomeswevegone/world_generation.json` | 51 of dev27's 54 BWG biomes on; off: crimson_tundra, eroded_borealis, pumpkin_valley. Allium Shrubland, Amaranth Grassland and Rainbow Beach came back on 2026-11-12 (giant alliums give the petal blocks GTO turns into purple, pink and white wool; red wool's rose petal blocks are on Forgotten Forest's Florus trees). Eroded Borealis, off by BWG's default, was tried the same day and turned off again. Region weights 8 to 2 | At 8, BWG's 3 regions outweighed the vanilla region (10, where Terralith's biomes live) and the world was mostly BWG. At 1, BWG showed up in about 1% of 3,510 visited chunks (2026-11-08) |
+| `config/terrablender.toml` | `overworld_region_size` 3 | Keep the pack default 3; raising it to 4 or 6 with the terrain pack left BWG biomes almost absent from the test area. Larger biomes come from the terrain pack's climate noise scale instead |
+| `config/biomeswevegone/world_generation.json` | 53 of 54 biomes on; off: eroded_borealis. Region weights 8 for all three regions (BWG 1.8.3 defaults, 2026-12-20) | BWG returned on Dev 36 in place of Biomes O' Plenty; the old dev27 tuning was for BWG's older 54-biome list and weights 2 |
 | `config/bettermineshafts-forge-1_20.toml` | `Enable Ore Deposits` false | Its deposits are vanilla ores outside GT's veins |
-| `config/DistantHorizons.toml` | Desktop client: `numberOfThreads` 4, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `FEATURES`, `generatorPlan` `DISABLED`, `limitIfServerUnhealthy` true, `pauseIfMovingQuickly` true, `playerBandwidthLimit` 500, `enableAdaptiveTransferSpeed` false, `lodChunkRenderDistanceRadius` 256, `MEDIUM` quality, `enableCaveCulling` true. Server copy: `numberOfThreads` 14, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` false, `pauseIfMovingQuickly` false, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true (2026-12-20) | The server's `INTERNAL_SERVER` mode saves generated chunks to the region files; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. The desktop client builds LODs from what the server sends, and `MEDIUM` quality with cave culling cut LOD build work and VRAM. `gto server` copies the client's file, so the server values above are reapplied after each build; `limitIfServerUnhealthy = false` lets pregen use the full CPU and can let ticks lag while playing. [server.md](./server.md#pregeneration-speed-2026-12-20) has the pregen timings. |
+| `config/DistantHorizons.toml` | Desktop client: `numberOfThreads` 16, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `FEATURES`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` true, `pauseIfMovingQuickly` true, `playerBandwidthLimit` 500, `enableAdaptiveTransferSpeed` false, `lodChunkRenderDistanceRadius` 256, `MEDIUM` quality, `enableCaveCulling` true. Server copy: `numberOfThreads` 14, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` false, `pauseIfMovingQuickly` false, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true (2026-12-20) | The server's `INTERNAL_SERVER` mode saves generated chunks to the region files; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. The desktop client builds LODs from what the server sends, and `MEDIUM` quality with cave culling cut LOD build work and VRAM. `gto server` copies the client's file, so the server values above are reapplied after each build; `limitIfServerUnhealthy = false` lets pregen use the full CPU and can let ticks lag while playing. [server.md](./server.md#pregeneration-speed-2026-12-20) has the pregen timings. |
+| `config/openloader/data/warpledge-gto-terrain` | Values under [Dev 36 worldgen](#dev-36-worldgen-2026-12-20) | Source is `datapack/warpledge-gto-terrain/`; `gto datapack` installs it and `gto server` copies it. Only new chunks and worlds get the new terrain |
 
 ## FastChunkGen (2026-11-08)
 

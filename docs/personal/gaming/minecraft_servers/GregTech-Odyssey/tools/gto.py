@@ -37,6 +37,7 @@ PRISM = Path.home() / ".local/share/PrismLauncher"
 BACKUPS = Path.home() / "Documents/Minecraft_Servers/GTO-backups"
 OVERLAY = Path(__file__).resolve().with_name("overlay.json")
 DATAPACK = Path(__file__).resolve().parent.parent / "datapack" / "warpledge-gto"
+TERRAIN = DATAPACK.with_name("warpledge-gto-terrain")
 RELIABLE = Path(__file__).resolve().parent.parent / "reliable"
 INTEGRATED = DATAPACK.with_name("warpledge-gto-integrated")
 BASELINE = "gto-baseline.txt"
@@ -359,6 +360,8 @@ def cmd_datapack(a):
     if not (DATAPACK / "pack.mcmeta").is_file():
         sys.exit(f"no datapack at {DATAPACK}; run gregify.py first")
     pairs = [(DATAPACK, gdir / "config/openloader/data" / DATAPACK.name)]
+    if (TERRAIN / "pack.mcmeta").is_file():
+        pairs.append((TERRAIN, gdir / "config/openloader/data" / TERRAIN.name))
     # Names the Integrated mods' structures; without them a new world won't load.
     if INTEGRATED.is_dir():
         if any((gdir / "mods").glob("integrated_api-*.jar")):
