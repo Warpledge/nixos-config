@@ -45,8 +45,8 @@ with Biomes O' Plenty and Dreamwoods instead; Dev 36 carries that removal.
 
 **YUNG's ores.** `config/bettermineshafts-forge-1_20.toml` keeps `Enable Ore Deposits`
 false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corners` to
-false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 adds no ore
-features.
+false, so YUNG's structures place no vanilla ores; Better Caves 2.0.10 added no ore
+features before it was disabled on Dev 36.
 
 **Tectonic removed (2026-12-17).** Tectonic 3.0.17 and its required Lithostitched
 1.4.12 were removed from Dev 34 and staging after its world generation became slow once
@@ -107,7 +107,11 @@ Manager 1.15.6 then stopped the next launch in the deferred work queue: its six 
 auto-craft generators reference `RunicAltarRecipe`, `ManaInfusionRecipe` and other
 recipe classes Botania 500 removed. `classpatch.py` now replaces its `Integrations`
 class so `botania()` returns false, skipping those six generator types while the rest of
-the mod and its add-ons load. `gto check` and the test checklist remain.
+the mod and its add-ons load. YUNG's Better Caves 2.0.10 is disabled on Dev 36
+(2026-12-20): its carver caves overlap the noise caves and underground rivers from
+Dreamwoods: Grand Terrain. The jar is renamed `.jar.disabled`, its `overlay.json` entry moved
+from `mods` to `removed`, and the Dev 36 server build leaves it out. `gto check` and the
+test checklist remain.
 
 **Worldgen and shader mods added on Dev 34 (2026-12-19).** `New Worldfgdfhdfrfhg` was
 created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlender
@@ -409,11 +413,21 @@ All of these are carried by `gto carry`, along with these configs:
 | `config/terrablender.toml` | `overworld_region_size` 4 | Smaller biome-mod regions, so they swap more often |
 | `config/biomeswevegone/world_generation.json` | 51 of dev27's 54 BWG biomes on; off: crimson_tundra, eroded_borealis, pumpkin_valley. Allium Shrubland, Amaranth Grassland and Rainbow Beach came back on 2026-11-12 (giant alliums give the petal blocks GTO turns into purple, pink and white wool; red wool's rose petal blocks are on Forgotten Forest's Florus trees). Eroded Borealis, off by BWG's default, was tried the same day and turned off again. Region weights 8 to 2 | At 8, BWG's 3 regions outweighed the vanilla region (10, where Terralith's biomes live) and the world was mostly BWG. At 1, BWG showed up in about 1% of 3,510 visited chunks (2026-11-08) |
 | `config/bettermineshafts-forge-1_20.toml` | `Enable Ore Deposits` false | Its deposits are vanilla ores outside GT's veins |
-| `config/DistantHorizons.toml` | `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `lodChunkRenderDistanceRadius` 256, `numberOfThreads` 4, `horizontalQuality`/`verticalQuality` `HIGH`, `enableCaveCulling` true, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true (2026-11-08) | DH saves real chunks as it pregenerates, as on the GTNH server. The same file goes to the laptop server, which does the generating, so 4 threads leave its other 12 for ticks; the desktop only builds LODs from what the server sends. HIGH instead of EXTREME and cave culling cut LOD build work and VRAM. `INTERNAL_SERVER` tops out near 8 chunks/s on the laptop whatever the thread count, since each chunk goes through the server's own generation; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. No bandwidth cap on the LAN, with adaptive speed against lag. FastChunkGen (below) is the C2ME-style speedup. The desktop client differs (2026-11-20): 16 threads, and `MEDIUM` quality on Dev 33 (dev27's client was `EXTREME`) |
+| `config/DistantHorizons.toml` | Desktop client: `numberOfThreads` 4, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `FEATURES`, `generatorPlan` `DISABLED`, `limitIfServerUnhealthy` true, `pauseIfMovingQuickly` true, `playerBandwidthLimit` 500, `enableAdaptiveTransferSpeed` false, `lodChunkRenderDistanceRadius` 256, `MEDIUM` quality, `enableCaveCulling` true. Server copy: `numberOfThreads` 14, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` false, `pauseIfMovingQuickly` false, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true (2026-12-20) | The server's `INTERNAL_SERVER` mode saves generated chunks to the region files; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. The desktop client builds LODs from what the server sends, and `MEDIUM` quality with cave culling cut LOD build work and VRAM. `gto server` copies the client's file, so the server values above are reapplied after each build; `limitIfServerUnhealthy = false` lets pregen use the full CPU and can let ticks lag while playing. [server.md](./server.md#pregeneration-speed-2026-12-20) has the pregen timings. |
 
 ## FastChunkGen (2026-11-08)
 
 **Removed 2026-11-20** ([Dev 33 remake](#dev-33-remake-2026-11-20)): FastChunkGen.
+
+**Re-added on Dev 34 (2026-12-19).** FastChunkGen 0.51 (`fastchunkgen-0.51-all.jar`
+from [Linggango/FastChunkGen](https://github.com/Linggango/FastChunkGen)) is back in
+`overlay.json`'s `mods` list and runs on the Dev 36 server. Its
+`config/fastchunkgen.toml` leaves every key at `"default"`; the 0.43 overrides below
+are history. With 12 GB heap and 16 CPUs, startup logs `Default worker threads: 14
+(cpu bound: 14, heap bound: 20, 16 cpus, 12288 MiB heap)` and disables its
+`gcFreeChunkSerializer` and `uncapvd` mixins itself. On the 2026-12-20 Dev 36 pregen
+benchmark, disabling it took radius 48 from 47.8 s to 459.6 s;
+[server.md](./server.md#pregeneration-speed-2026-12-20) has the other variants.
 
 An unofficial Forge 1.20.1 port of C2ME: threaded world generation, async chunk IO and
 threaded lighting. No GTO or GregTech test has been published, and a threading bug can
@@ -435,10 +449,10 @@ Use `build/libs/fastchunkgen-<version>-all.jar`, which bundles its libraries. It
 any Forge 47, though it's built against 47.4.22. Its settings go in
 `config/fastchunkgen.toml`, which `gto carry` copies.
 
-With defaults, creating a world crashed (2026-11-08): its `reduceAllocations` mixin
-`NbtOps$NbtRecordBuilderASM` couldn't inject into `NbtOps$NbtRecordBuilder.build`, which
-dev27's LeanObject (`leanobject`) had already rewritten. `reduceAllocations` is set to
-false, which only drops that module. `disableLoggingShutdownHook` is false too
+With 0.43 defaults, creating a world crashed (2026-11-08): its `reduceAllocations`
+mixin `NbtOps$NbtRecordBuilderASM` couldn't inject into `NbtOps$NbtRecordBuilder.build`,
+which dev27's LeanObject (`leanobject`) had already rewritten. `reduceAllocations` was
+set to false, which only drops that module. `disableLoggingShutdownHook` was false too
 (2026-11-15), since its forced exit hung the dedicated server ([server.md](./server.md)).
 
 With that, a new singleplayer world on the desktop ran DH generation at 68 chunks/s
@@ -449,14 +463,15 @@ On the laptop server, with Tectonic, a new world's DH pregen (radius 256, 14 DH 
 ran at 42 chunks/s with every CPU thread busy (2026-11-08). No broken chunks were seen
 flying over the new terrain that day.
 
-At startup FastChunkGen warns `Could not disable ModernFix
+At startup FastChunkGen 0.43 warned `Could not disable ModernFix
 mixin.perf.release_protochunks` with a `NullPointerException` (`"option" is null`). It
-tries to switch off that ModernFix option, which frees a chunk's in-progress copy early
-and could clash with threaded generation, but dev27's ModernFix 5.26.2 has no such
+tried to switch off that ModernFix option, which frees a chunk's in-progress copy early
+and could clash with threaded generation, but dev27's ModernFix 5.26.2 had no such
 option: the jar has no mixin by that name and `config/modernfix-mixins.properties`
-doesn't list it. Nothing to set; check again if ModernFix is updated.
-`overrideModernFixWorldGenAllocations` in `fastchunkgen.toml` covers the ModernFix
-worldgen mixin that does exist (`perf.worldgen_allocation`).
+doesn't list it. Dev 36's 0.51 startup log has no such warning, and its
+`overrideModernFixWorldGenAllocations` stays at `"default"`; check again if ModernFix is
+updated. That option covers the ModernFix worldgen mixin that exists
+(`perf.worldgen_allocation`).
 
 ## Integrated structures (2026-11-12)
 

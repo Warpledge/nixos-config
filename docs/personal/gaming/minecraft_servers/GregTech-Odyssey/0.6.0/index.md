@@ -13,8 +13,8 @@ instance is kept as
 Minecraft 1.20.1, Forge 47.4.29. The dev36 manifest lists 140 CurseForge files
 (Effortless Building is optional and left out), and the zip's overrides add 5 more jars
 (GTOCore, Botania, ExtendedAE, DataSyncLib and gto-seal-runtime). With the Dev 34
-overlay carried over, the instance has 219 enabled jars and 3 disabled (MoreMoreLang,
-Terralith and Delightful).
+overlay carried over, the instance has 218 enabled jars and 4 disabled (MoreMoreLang,
+Terralith, Delightful and YUNG's Better Caves).
 
 0.6.0 is a development build. The dev27 release notes (read 2026-11-07) warn of
 crashes, corrupted saves and progress blockers, and give no changelog. A world started on

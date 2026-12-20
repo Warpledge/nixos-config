@@ -365,13 +365,6 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "YUNGs-Better-Caves-Forge-1.20.1-2.0.10.jar",
-      "modId": "bettercaves",
-      "name": "YUNG's Better Caves",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/yungs-better-caves",
-      "added": "2026-11-20"
-    },
-    {
       "jar": "YungsBetterEndIsland-1.20-Forge-2.0.6.jar",
       "modId": "betterendisland",
       "name": "YUNG's Better End Island",
@@ -966,6 +959,12 @@
       "modId": "delightful",
       "name": "Delightful",
       "reason": "Calls BotaniaAPI.getManasteelItemTier(), removed in Botania GTO Edition 500.2611.7",
+      "removed": "2026-12-20"
+    },
+    {
+      "modId": "bettercaves",
+      "name": "YUNG's Better Caves",
+      "reason": "Carver caves overlap Dreamwoods: Grand Terrain's own noise caves and underground rivers",
       "removed": "2026-12-20"
     }
   ],
