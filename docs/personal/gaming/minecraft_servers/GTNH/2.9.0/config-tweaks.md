@@ -61,9 +61,8 @@ All seven default to `true`, set to `false`:
 Same keys and defaults as 2.8.4. Each appears once per mob section, so edit the one in
 the named section.
 
-Variant weights are pack defaults except for the fire, lightning and poison variants
-disabled on 2026-12-20. Every special variant was set to `0` from 2026-11-01 to
-2026-11-10 and restored together.
+Variant weights are pack defaults except for the variants disabled on 2026-12-20. Every
+special variant was set to `0` from 2026-11-01 to 2026-11-10 and restored together.
 
 `B:enderman_griefing=false` [true]: endermen never pick up or place blocks. The mod reads
 this switch, so it applies even if `mobGriefing` is on.
@@ -103,8 +102,7 @@ Kept off, each default `true`:
 
 Still on: `MM_Webber`, `MM_Quicksand`, `MM_Wither` and the remaining pack defaults.
 `MM_Webber` returns before placing a cobweb unless `mobGriefing` is on, so it does
-nothing with mob griefing off. The notes on `MM_Storm`, `MM_Ghastly` and `MM_Fiery` above
-still apply if they are re-enabled.
+nothing with mob griefing off.
 
 The laptop's server copy of this file must match the client's, since the server decides
 which modifiers a mob gets; the local debug server's `config/` copies match the client
