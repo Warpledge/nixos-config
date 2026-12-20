@@ -2016,6 +2016,45 @@ or jar. Built for 2.9.2 and needs a launch here. SlotLock locks the hotbar and o
 slots against drops, clicks, swaps and InventoryBogoSorter moves; its README says tested
 on 2.9.3.
 
+**2026-12-20: GTNH Surface Rocks 0.1.0, local side B mod.** warpledge's standalone Forge
+1.7.10 addon at `~/Projects/gtnh-surface-rocks` adds GTO-style surface rock piles over
+the centre chunk of every big GT ore vein in newly generated chunks only. Small ores are
+left unchanged. Breaking a pile drops the vein material's exact GT small-ore loot table,
+fortune and stone dust roll included, and the first break marks the vein in Visual
+Prospector; later breaks do not repeat the notification. Three piles per vein
+(`pilesPerVein=3`) and a prospect radius of 24 (`prospectRadius=24`) in
+`config/gtnhsurfacerocks.cfg`. Piles render as tinted grey stone pebble scatters with
+yaw, scale, mirror, shadows and speckles; the texture was brightened and a LabPBR `_s`
+smoothness map added, not yet checked in game. The block has a
+non-placeable `ItemSurfaceRock` hidden from NEI so WAILA shows "Surface Rock" and does
+not demand a tool (`Material.ground`). Vein materials resolve against `OreMixes` objects
+first, with class and id stored in the tile entity NBT for new piles, because
+`IOreMaterial.findMaterial` returned colliding BartWorks/GT++ materials for names like
+Chalcopyrite and Salt/RockSalt; tile entities sync their material to the client through
+`getDescriptionPacket` and `onDataPacket`. In game: piles render, break and
+mark work, Chalcopyrite and Salt mark, and WAILA shows the name. The 2.9.2 instance, the
+debug server and legion do not have it, so a server needs the same jar on side B.
+
+**2026-12-20: three updates in the Omni instance.** Side B, on the client and the debug
+server: AE2Things 1.4.10 → 1.4.10-hotfix. Side C, client only: Angelica 2.2.56 → 2.2.57
+and Reflex AntiLag 1.2.1 → 2.0.0. AE2Things 1.4.10-hotfix (2026-12-20) fixes the Applied
+Botanics `TileFluixPool` exposing a client-only method on close (#35); it names no 2.9
+version and is the installed 1.4.10 plus that fix. Angelica 2.2.57 (2026-12-20) fixes HUD
+items losing the world lightmap, brings shader pack uniforms in line with modern Iris,
+honors shader pack culling and shadow blend settings, supports `particle.properties` and
+replaces SDL GPU checks with per-feature backend capabilities. It names no 2.9 version,
+is the same 2.2.x line as working 2.2.56, and needs Core 1.0.9, already installed; test
+Eclipse shaders, ChromaPatch, Distant Horizons and Wayfarer's Map after the update.
+Reflex AntiLag 2.0.0 (2026-12-20) is a major bump: the async frame-warp feature is MC
+26.4 Vulkan only, while 1.7.10 gets cross-version GPU timestamp sanity limits, primary
+and secondary vblank detection (Windows DWM/DirectFlip), strict config hot-reload parsing
+and a swapchain deadlock fix on exit or alt-tab. The Modrinth jar is the `+forge-1.7.10`
+build, needs MixinBootstrap (installed) and names no pack version. Not launched yet; a
+launch is the test. Translation diff: AE2Things and Angelica added none; Reflex added 8
+F3 and log strings, left untranslated. Old jars are in `backups/replaced-mods/2026-12-20/`
+on the client and the debug server. Legion still needs AE2Things; back up the world
+before the server loads it.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.

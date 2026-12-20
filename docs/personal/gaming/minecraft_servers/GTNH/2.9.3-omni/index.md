@@ -44,10 +44,11 @@ the same authors.
 
 ## Hand-added overrides
 
-- Angelica 2.2.56 overrides the pack's 2.2.53 since 2026-12-19, paired with Photonics NH
-  0.2.1, which supports Angelica 2.2.54+. It was on 2.2.47 (rolled back from 2.2.56 on
-  2026-12-18 because Photonics 0.1.0 lost world reflections on 2.2.54+) and that jar needs
-  `multi_draw_mode=DIRECT` in `angelica-options.json`. MIAOKATZE Core 1.0.9 stays.
+- Angelica 2.2.57 overrides the pack's 2.2.53 since 2026-12-20, paired with Photonics NH
+  0.2.1, which supports Angelica 2.2.54+. It was on 2.2.56 on 2026-12-19 after 2.2.47
+  (rolled back to 2.2.47 on 2026-12-18 because Photonics 0.1.0 lost world reflections on
+  2.2.54+); 2.2.47 needs `multi_draw_mode=DIRECT` in `angelica-options.json`. MIAOKATZE
+  Core 1.0.9 stays.
 - Photonics NH 0.2.1 (pre-release) is in `mods/` with the official `Photonics-0.3.4.jar`
   in `photonics/`; first load rebuilds its look cache once. Reflections were confirmed on
   0.1.0 on 2026-12-18; 0.2.1 loaded in game on 2026-12-19.
@@ -57,13 +58,16 @@ the same authors.
   and worked in game on 2026-12-19.
 - CropsNH Analyzer 1.1.4 and SlotLock 1.1.0 joined `mods/` on 2026-12-20 as client-only
   addons; see [mods.md](../2.9.0/mods.md).
+- GTNH Surface Rocks 0.1.0 joined `mods/` on 2026-12-20 as a side B addon from
+  `~/Projects/gtnh-surface-rocks`; see [mods.md](../2.9.0/mods.md).
 - Realistic World Gen 2 2.1.3 overrides the pack's 2.0.10; `rwg2.cfg` keeps `Biome Size
   Multiplier` at 1.7.
 - GTNHLib 0.12.14 overrides the pack's 0.11.60 so Dashboard 1.0.33 can load.
 - BetterSprinting 1.1.3 stays; 2.3.0's coremod does not find its insertion point on 2.9.
 - The old pack jars are in `backups/replaced-mods/2026-12-18-pack/`; Angelica 2.2.56 and
   its configs are in `backups/replaced-mods/2026-12-18-angelica-2.2.56/`, and the
-  2026-12-19 update's old jars are in `backups/replaced-mods/2026-12-19/`.
+  2026-12-19 and 2026-12-20 updates' old jars are in `backups/replaced-mods/2026-12-19/`
+  and `backups/replaced-mods/2026-12-20/`.
 
 ## BetterQuesting
 
