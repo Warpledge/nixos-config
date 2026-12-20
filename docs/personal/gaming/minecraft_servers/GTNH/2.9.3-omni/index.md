@@ -50,10 +50,11 @@ the same authors.
   `multi_draw_mode=DIRECT` in `angelica-options.json`. MIAOKATZE Core 1.0.9 stays.
 - Photonics NH 0.2.1 (pre-release) is in `mods/` with the official `Photonics-0.3.4.jar`
   in `photonics/`; first load rebuilds its look cache once. Reflections were confirmed on
-  0.1.0 on 2026-12-18 and are untested on 0.2.1 until the next launch.
+  0.1.0 on 2026-12-18; 0.2.1 loaded in game on 2026-12-19.
 - Euphoria Patcher 1.11.7 is back in `mods/` since 2026-12-19 with
   `ComplementaryUnbound_r5.10.1.zip` in `shaderpacks/`, for ChromaPatch 1.2.0's Unbound
-  GTNH patch; the patched pack is written on the next launch and is untested.
+  GTNH patch. It generated `Unbound GTNH [OBS07-Chroma Patch].zip`, which was selected
+  and worked in game on 2026-12-19.
 - Realistic World Gen 2 2.1.3 overrides the pack's 2.0.10; `rwg2.cfg` keeps `Biome Size
   Multiplier` at 1.7.
 - GTNHLib 0.12.14 overrides the pack's 0.11.60 so Dashboard 1.0.33 can load.

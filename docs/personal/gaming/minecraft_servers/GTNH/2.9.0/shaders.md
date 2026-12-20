@@ -1,9 +1,9 @@
 # GTNH 2.9.0 Shaders
 
-Two setups are installed side by side: [Eclipse with ChromaPatch](#eclipse-with-chromapatch)
-is the active one, and [NeonTech](#neontech) is the one to switch back to. Euphoria Patcher
-1.11.7 and ComplementaryUnbound_r5.10.1.zip are installed for Unbound GTNH since
-2026-12-19, untested.
+Three packs are installed: [Eclipse with ChromaPatch](#eclipse-with-chromapatch),
+[NeonTech](#neontech), and Unbound GTNH from ChromaPatch 1.2.0's Unbound patch. Unbound
+GTNH is selected since 2026-12-19 and worked in game, with Euphoria Patcher 1.11.7 and
+`ComplementaryUnbound_r5.10.1.zip` generating `Unbound GTNH [OBS07-Chroma Patch].zip`.
 
 Eclipse is the pick (2026-12-10). With `GTNH Materials.zip` under both at the same spots,
 Complementary r5.10.1 + Euphoria 1.11.6 fell well short. It had no Photonics path
@@ -25,15 +25,15 @@ on 2026-11-30), with Eclipse still pinned to `e89e6c6` (1.0.3 had replaced 1.0.2
 `3c18afc` on 2026-11-15). It needs GTNH 2.9.0 or newer on Java 25 or newer; the 2.9.3 Omni
 instance runs Java 25.0.5.1, Angelica 2.2.56 and Photonics NH 0.2.1. Euphoria Patcher
 1.11.7 is installed alongside for Unbound GTNH, with Complementary Unbound 5.10.1's zip
-in `shaderpacks/`; ChromaPatch writes `Unbound GTNH [OBS07-Chroma Patch]` on the next
-launch, with the plain Complementary presets and the Low, Medium, High and Ultra
-`+ Photonics` presets (SSR + Raytraced reflections by default, Basic lighting).
+in `shaderpacks/`; ChromaPatch wrote `Unbound GTNH [OBS07-Chroma Patch].zip` on 2026-12-19
+and it worked in game, with the plain Complementary presets and the Low, Medium, High
+and Ultra `+ Photonics` presets (SSR + Raytraced reflections by default, Basic lighting).
 
 | Part | Version | File |
 | --- | --- | --- |
 | ChromaPatch | 1.2.0 | `mods/chromapatch-1.2.0-forge1710-1.7.10.jar` |
 | Eclipse source | `e89e6c6` (2026-10-16) | `shaderpacks/Eclipse-Shader-e89e6c6.zip` |
-| Patched pack | Eclipse GTNH patch 1.1.0, rebuilt to 1.2.0 on the next launch | `shaderpacks/Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip` |
+| Patched pack | Eclipse GTNH patch 1.2.0 (rebuilt 2026-12-19) | `shaderpacks/Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip` |
 | KuramA's config | 2026-11-05 | the patched pack's name plus `.txt` |
 
 Avoid ChromaPatch 1.0.1 on GTNH: its changelog says most lamps gave no light until 1.0.2.
@@ -213,6 +213,10 @@ anchor matched too, and the other three files came out identical to the 2026-11-
 On 2026-11-30 the three shader and block anchors matched ChromaPatch 1.1.0 on the same
 `e89e6c6`; the Atmosphere row is gone, so the menu-row edit skips it. The old zip is in
 `.minecraft/eclipse-tuning/Eclipse-Shader Warpledge Edit.zip.bak-2026-11-30`.
+On 2026-12-19 ChromaPatch 1.2.0 duplicated the TAA clamp in `composite6.fsh` and the GGX
+sample and environment-reflection calls in `specular.glsl`; edits 2 and 6 now apply to
+every branch, and `build.py` reproduced the tested Warpledge Edit zip byte for byte. The
+old zip is in `.minecraft/eclipse-tuning/` as `.bak-2026-12-19-pre-chroma1.2.0`.
 
 #### Settings
 
@@ -227,6 +231,10 @@ that changes a default changes the look. On 2026-11-15 the file gained 1.0.2's v
 the options 1.0.3 changed: `OBS07_LIGHT_FOG` 1.0, `OBS07_LIGHT_FOG_DAY` 0.1,
 `OBS07_FOG_DRIFT` on, `OBS07_GODRAYS` 0.6, `OBS07_DUST` 1.0, `OBS07_LAMP_BEAM` 5.0,
 `TOD_Fog_mult` 1.0 and `moon_illuminance` 600. `LPV_SIZE` was already set to 8.
+ChromaPatch 1.2.0 changed four defaults without a matching `.zip.txt` value: `TONEMAP` is
+ToneMap_AgX_Punchy (was AgX minimal merlin), `TRANSLUCENT_IN_REFLECTIONS` is on in every
+preset, `OBS07_HANDHELD_STRENGTH` 0.4, and `OBS07_PERF_MODE` 0 (Off); Warpledge Edit
+worked in game with them on 2026-12-19.
 
 #### KuramA's settings file
 
@@ -500,8 +508,10 @@ Reimagined 5.7 is not compatible with 2.9; the GTNH wiki gives 5.6.1 for 2.8.x a
 5.8.1 or newer for 2.9.x. On 2026-12-08 the 5.10.1 / 1.11.6 pair worked with the
 standard Neon Horizons and the two `- Complementary` specular packs; keeping the
 `- Eclipse` packs enabled had caused a two-second shader reload loop and an invisible
-world. Euphoria Patcher is now 1.11.7, so the old 1.11.6 config file no longer matches
-its name; copy its values to the 1.11.7 pack's `.txt` when switching back to NeonTech.
+world. Euphoria Patcher is now 1.11.7 and renamed the 1.11.6 config to
+`Outdated ComplementaryUnbound_r5.10.1 + EP_1.11.6.txt`; copy its values to
+`ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.7.txt` (the generated folder's name
+plus `.txt`) when switching back to NeonTech.
 
 ### Install
 
@@ -539,11 +549,12 @@ the 1.9.3 file, so retune the material and reflection settings if the look is of
 
 ### Files kept
 
-Its files stay in place while Eclipse is active: `ComplementaryUnbound_r5.10.1.zip`, the
-patched folder and its `.txt` in `shaderpacks/`, `Neon.Horizons.v1.2.zip`, the
-`- Complementary` addon and CTM speculars, and the Euphoria Patcher jar. The earlier
-5.8.1 / 1.9.3 base and patched folder are kept for rollback. The patches from the earlier
-Eclipse and Photon experiments are in `.minecraft/eclipse-tuning/`.
+Its files stay in place: `ComplementaryUnbound_r5.10.1.zip`, the Euphoria-generated
+`ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.7` folder and its `.txt`,
+`Neon.Horizons.v1.2.zip`, the `- Complementary` addon and CTM speculars, the Euphoria
+Patcher jar, and ChromaPatch's `Unbound GTNH [OBS07-Chroma Patch].zip` and `.txt`. The
+earlier 5.8.1 / 1.9.3 base and patched folder are kept for rollback. The patches from the
+earlier Eclipse and Photon experiments are in `.minecraft/eclipse-tuning/`.
 
 ### Extra mods
 

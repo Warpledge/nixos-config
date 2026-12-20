@@ -130,10 +130,6 @@ def lod_taa(text):
     """composite6.fsh: steadier anti-aliasing on Distant Horizons LOD pixels."""
     lines = text.split("\n")
     lod = "depthCheck && texture(dhVoxyDepthTex, adjTC).x < 1.0"
-    a = line_index(lines, "colMin = 0.5 * (colMin")
-    b = line_index(lines, "colMax = 0.5 * (colMax", a)
-    if b != a + 1:
-        sys.exit("colMin and colMax lines are no longer next to each other")
     before = [
         "\t\t#if defined DISTANT_HORIZONS || defined VOXY",
         "\t\t// Warpledge: LOD pixels keep the full 3x3 range, so thin bright detail keeps"
@@ -143,7 +139,17 @@ def lod_taa(text):
         "\t\t#endif",
     ]
     after = ["\t\t#if defined DISTANT_HORIZONS || defined VOXY", "\t\t}", "\t\t#endif"]
-    lines = lines[:a] + before + lines[a : b + 1] + after + lines[b + 1 :]
+    # ChromaPatch 1.2.0 has the clamp in both the OPT_TAA_FAST and #else branches.
+    starts = [
+        i for i in range(len(lines)) if "colMin = 0.5 * (colMin" in lines[i]
+    ]
+    if not starts:
+        sys.exit("no colMin anchor")
+    for a in reversed(starts):
+        b = a + 1
+        if "colMax = 0.5 * (colMax" not in lines[b]:
+            sys.exit("colMin and colMax lines are no longer next to each other")
+        lines[a : b + 1] = before + lines[a : b + 1] + after
     c = line_index(lines, "blendingFactor = clamp(blendingFactor + luma(")
     blend = [
         "\t#if defined DISTANT_HORIZONS || defined VOXY",
@@ -317,18 +323,35 @@ def denoiser(text):
 def spread_use(text):
     """specular.glsl: aim and blur reflections with the scaled roughness."""
     lines = text.split("\n")
-    i = line_index(lines, "SampleVNDFGGX(viewDir, roughness, noise.xy)")
-    lines[i] = lines[i].replace("roughness", SPREAD_ROUGHNESS)
-    if not lines[i - 1].strip().startswith("#if defined FORWARD_ROUGH_REFLECTION"):
-        sys.exit("the GGX sample is no longer the first line of the rough block")
-    lines[i - 1 : i - 1] = [
+    i = line_index(lines, "bool isMetal = f0 > 229.5/255.0;")
+    lines[i + 1 : i + 1] = [
+        "",
         "\t// Warpledge: the sun highlight and Fresnel keep the full roughness.",
         f"\tfloat {SPREAD_ROUGHNESS} = roughness * (float({SPREAD}) / 100.0);",
     ]
-    j = line_index(lines, "= getEnvironmentReflections(reflectedVector_L,")
-    lines[j] = lines[j].replace("isHand, roughness,", f"isHand, {SPREAD_ROUGHNESS},")
-    if SPREAD_ROUGHNESS not in lines[j]:
-        sys.exit("getEnvironmentReflections no longer takes isHand, roughness")
+    # ChromaPatch 1.2.0 also has the GGX sample in the OPT_DEAD_SPECULAR fallback.
+    hits = [
+        k
+        for k in range(len(lines))
+        if "SampleVNDFGGX(viewDir, roughness, noise.xy)" in lines[k]
+    ]
+    if not hits:
+        sys.exit("no GGX anchor")
+    for k in hits:
+        if not lines[k - 1].strip().startswith("#if defined FORWARD_ROUGH_REFLECTION"):
+            sys.exit("the GGX sample is no longer the first line of the rough block")
+        lines[k] = lines[k].replace("roughness", SPREAD_ROUGHNESS)
+    calls = [
+        k
+        for k in range(len(lines))
+        if "getEnvironmentReflections(reflectedVector_L," in lines[k]
+    ]
+    if not calls:
+        sys.exit("no environment reflection call")
+    for j in calls:
+        lines[j] = lines[j].replace("isHand, roughness,", f"isHand, {SPREAD_ROUGHNESS},")
+        if SPREAD_ROUGHNESS not in lines[j]:
+            sys.exit("getEnvironmentReflections no longer takes isHand, roughness")
     return "\n".join(lines)
 
 

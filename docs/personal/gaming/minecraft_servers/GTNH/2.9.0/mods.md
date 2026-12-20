@@ -1991,8 +1991,10 @@ GT-Simple-Wireless-Network name 2.9.0 to 2.9.3 at their new builds; AE2Things 1.
 builds against the same 2.9.2 libraries as 1.4.9. Photonics NH 0.2.1 fixes the Angelica
 2.2.54+ start crash and restores reflections, so Angelica 2.2.56 and Photonics NH 0.2.1
 went in together; Core 1.0.9 is already installed. ChromaPatch 1.2.0 keeps `base=e89e6c6`,
-adds Performance Mode, AgX Punchy as the default tone map and Unbound GTNH support, so
-its new defaults need checking against Warpledge Edit's settings. Reflex names no pack
+adds Performance Mode, AgX Punchy as the default tone map and Unbound GTNH support; its
+new defaults (AgX Punchy, Translucents in Reflections on, Handheld Light Strength 0.4)
+were checked against Warpledge Edit's settings and both packs worked in game on
+2026-12-19. Reflex names no pack
 version, and Better Foliage still names no performance fix; launches are their tests.
 Translation diff: GT-Steam-Reborn and GT-Simple-Wireless-Network added two version and
 init lines each; the other six added none. Old jars are in
@@ -2003,8 +2005,8 @@ server loads them.
 **2026-12-19, later: Euphoria Patcher 1.11.7 and Complementary Unbound 5.10.1 installed.**
 `EuphoriaPatcher-1.11.7-r5.10.1-forge1.7.10.jar` went into `mods/` and
 `ComplementaryUnbound_r5.10.1.zip` into `shaderpacks/` for ChromaPatch 1.2.0's Unbound
-GTNH patch. ChromaPatch 1.2.0's changelog lists Unbound GTNH support; it is untested in
-game.
+GTNH patch. ChromaPatch generated `Unbound GTNH [OBS07-Chroma Patch].zip` and selected
+it on 2026-12-19; it worked in game.
 
 ## Left out until their author ships a 2.9 build
 
@@ -2137,8 +2139,8 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   AE2 controller give no light yet.
 - **Euphoria Patcher 1.11.7** (2026-12-19; 1.11.6 was updated from 1.9.3 on 2026-12-08):
   installed for ChromaPatch 1.2.0's Unbound GTNH patch, with Complementary Unbound
-  5.10.1's zip in `shaderpacks/`. The active Eclipse setup does not use it, and the
-  NeonTech config still has 1.11.6's name and values to copy by hand.
+  5.10.1's zip in `shaderpacks/`; it generated the pack and worked in game on 2026-12-19.
+  The NeonTech config still has 1.11.6's values and renamed file to copy by hand.
 - **BetterSprinting 1.1.3**: 2.3.0's coremod fails on 2.9 at the
   `EntityPlayerSP.onLivingUpdate` insertion point. 1.1.3 hooks through PlayerAPI 1.5.0
   instead, which the pack ships, and was installed on both sides on 2026-11-03 to test.
