@@ -898,10 +898,10 @@ server, and the server boots with all of them.
 | Mod | Build | Side | Note |
 | --- | --- | --- | --- |
 | Waystones-X | 1.0.18 | B | [JackOfNoneTrades fork](https://github.com/JackOfNoneTrades/WaystonesFork) of BlayTheNinth's mod; 1.0.18 (2026-12-06) fixes a startup crash with Angelica shaders when Supernova is not installed, and 1.0.17 stops disconnects past 128 waystones and adds the `naming` config category; `config/waystones.cfg` sets `xpBaseCost=-1` |
-| MIAOKATZE Core | 1.0.9 | B | required by the Miao mods below, on both sides; 1.0.9 (2026-12-16) names 2.9.0 to 2.9.3, pairs with GTMB 1.0.25, GTIT 2.1.50, GTSR 2.2.47 and GTSWN 2.2.10, adds tooltip controls and machine tooltip tables and charts, and resolves both getLastSubmittedId (Angelica 2.2.53+) and getLastSubmittedFrame; 1.0.3 (2026-12-06) added machine panel skins and seven instrument readout styles, and 1.0.4 shipped only as an asset of the GT-Miao-Blueprint release and was backwards compatible |
+| MIAOKATZE Core | 1.0.9 | B | required by the Miao mods below, on both sides; 1.0.9 (2026-12-16) names 2.9.0 to 2.9.3, pairs with GTMB 1.0.25, GTIT 2.1.50, GTSR 2.2.47 and GTSWN 2.2.10, adds tooltip controls and machine tooltip tables and charts, and resolves both getLastSubmittedId (Angelica 2.2.53+) and getLastSubmittedFrame; 1.0.3 (2026-12-06) added machine panel skins and seven instrument readout styles, and 1.0.4 shipped only as an asset of the GT-Miao-Blueprint release and was backwards compatible; GTSR 2.2.56 and GTSWN 2.2.12 still name 1.0.9 as their required Core |
 | GT-Miao-Blueprint | 1.0.25 | B | Neko Blueprint Hologram Projector: blueprint, cut and demolition modes; 1.0.21 (2026-12-15) is a major update: older blueprint files still import, so keep the originals and back up the world before jumping several versions; construction and demolition and ME construction are reworked, public blueprints scrub owner and network details and block unsafe drops, and LHC previews and Traditional Chinese are added; 1.0.22 (2026-12-16) fixes LHC projection and construction on GT's machine update queue; 1.0.25 (2026-12-16) adds tooltip views and projector and move guides; names 2.9.0 to 2.9.3; needs Core 1.0.9 |
-| GT-Steam-Reborn | 2.2.47 | B | steam industry, hubs and nodes, singularity tech, the Prosperity dimension, portable weapons, a BQ line; 2.2.40 (2026-12-15) is a major update that removes the old Steam-Powered Mineral Processing Logistics Engineering Cluster (empty its items and fluids first; back up the world and upgrade in stages), adds the Integrated Process Center, StructureLib previews and steam and dimension rebalancing; 2.2.42 (2026-12-16) adds 2.9.3 support and fixes pipeless steam vents and Withered Riverbed; 2.2.47 (2026-12-16) fixes steam tooltips, Mega Steam Turbine Array casings and bonuses, and hatch layouts; names 2.9.0 to 2.9.3; needs Core 1.0.9 |
-| GT-Simple-Wireless-Network | 2.2.10 | B | wireless EU link nodes, monitors, ME quantum terminal; 2.2.2 (2026-12-15) stops auto-converting legacy standalone quantum nodes (load their chunks in an older version, check connections and save first; back up the world and upgrade in stages) and cuts idle-network cost; 2.2.3 (2026-12-16) adds 2.9.3 Matter Manipulator support; 2.2.10 (2026-12-16) adds tooltip views, matrix diagnostics and clears empty cached inputs that blocked assembly orders; names 2.9.0 to 2.9.3; needs Core 1.0.9 |
+| GT-Steam-Reborn | 2.2.56 | B | steam industry, hubs and nodes, singularity tech, the Prosperity dimension, portable weapons, a BQ line; 2.2.40 (2026-12-15) is a major update that removes the old Steam-Powered Mineral Processing Logistics Engineering Cluster (empty its items and fluids first; back up the world and upgrade in stages), adds the Integrated Process Center, StructureLib previews and steam and dimension rebalancing; 2.2.42 (2026-12-16) adds 2.9.3 support and fixes pipeless steam vents and Withered Riverbed; 2.2.47 (2026-12-16) fixes steam tooltips, Mega Steam Turbine Array casings and bonuses, and hatch layouts; 2.2.56 (2026-12-18) adds NEI category groups, fuel fluid textures, a Crust Matter Aggregator rebalance and missing English tooltips, and fixes dedicated-server startup crashes, high memory use loading critical machines, a crash unloading linked singularities, structure checks on 24 machines, hatch and pipe layout conflicts, the boiler and entangler checks, shader singularity projections and a Mimetic Loom terminal crash; names 2.9.0 to 2.9.3; needs Core 1.0.9 |
+| GT-Simple-Wireless-Network | 2.2.12 | B | wireless EU link nodes, monitors, ME quantum terminal; 2.2.2 (2026-12-15) stops auto-converting legacy standalone quantum nodes (load their chunks in an older version, check connections and save first; back up the world and upgrade in stages) and cuts idle-network cost; 2.2.3 (2026-12-16) adds 2.9.3 Matter Manipulator support; 2.2.10 (2026-12-16) adds tooltip views, matrix diagnostics and clears empty cached inputs that blocked assembly orders; 2.2.12 (2026-12-18) fixes idle Matrix Grouped Input Buses crashing on world reopen and truncation of the ×10/÷10 monitor labels; names 2.9.0 to 2.9.3; needs Core 1.0.9 |
 
 All but Waystones come from [MIAOKATZE](https://github.com/MIAOKATZE) and are tagged
 "for GTNH 2.9.0 stable". Their `en_US.lang` files are complete, so the in-game text is
@@ -1374,14 +1374,14 @@ restyled. Three layouts are kept, switched with a key.
 
 ## AE2Things, added on 2026-11-17
 
-`ae2thing-1.4.9.jar` (1.4.9, 2026-12-13; 1.3.4 was added on 2026-11-17) is on the client,
-eclipse's debug server and legion. It is side B, so every side needs the same jar.
+`ae2thing-1.4.10.jar` (1.4.10, 2026-12-19; 1.3.4 was added on 2026-11-17) is on the
+client, eclipse's debug server and legion. It is side B, so every side needs the same jar.
 
 - Source: [GTNotLeisure/AE2Things](https://github.com/GTNotLeisure/AE2Things), the
   maintained repo its README names for 2.9.0. It continues asdflj's repo, which stops at
   v1.2.14, the build left out on 2.9.0. The jar's sha256 matches the digest GitHub
   lists.
-- Built against the 2.9.2 libraries at 1.4.9: AE2 `rv3-beta-1104-GTNH`, AE2FluidCraft
+- Built against the 2.9.2 libraries at 1.4.10: AE2 `rv3-beta-1104-GTNH`, AE2FluidCraft
   `1.6.0-gtnh`, GTNHLib 0.11.58 and NEI 2.8.175. 1.3.7 built against AE2
   `rv3-beta-1095-GTNH`, AE2FluidCraft `1.5.116-gtnh`, GTNHLib 0.11.54 and NEI 2.8.171;
   1.2.14 wanted 2.8.4's `rv3-beta-695` and `AE2FluidCraft 1.4.120`, which is why it was
@@ -1400,7 +1400,10 @@ eclipse's debug server and legion. It is side B, so every side needs the same ja
   quick order from baubles slots and external GUIs for EnderIO, Forestry and Thaumcraft;
   1.4.9 fixes #34, Applied Botanics mana input bus extraction, modern-interaction bugs,
   quick-order for non-craftable stacks and the history panel, and enhanced-search
-  indexing for renamed interfaces.
+  indexing for renamed interfaces; 1.4.10 fixes infinity cell ore filters in the cell
+  workbench, terminal output selection and pattern overwrite, 2-in-1 terminal clicking
+  and process-mode craftable display, custom NC suffix search, and pattern modifier
+  support for GT crafting pattern providers.
 - The NEI usage handler in 1.3.4 and 1.3.5 is broken: `InfinityStorageCellUsageHandler` reads
   `this.cell` before assigning it (`InfinityStorageCellUsageHandler.java:80`), so any
   usage lookup can put "There was error during loading recipe" in chat. The handler is
@@ -1456,8 +1459,13 @@ The jar's sha256 matches the digest GitHub lists.
 
 ## Better Foliage, added on 2026-11-17, removed on 2026-11-18, re-added on 2026-11-24
 
-`BetterFoliage-LegacyEdition-2.0.1.jar` (2.0.1, 2026-11-17; 2.0.0 was added first) is on
-the client, side C. The jar's sha512 matches the one Modrinth lists.
+`BetterFoliage-LegacyEdition-2.1.0.jar` (2.1.0, 2026-12-19, enabled; 2.0.1 was 2026-11-17
+as a disabled jar, and 2.0.0 was added first) is on the client, side C. The jar's sha512
+matches the one Modrinth lists.
+
+2.1.0 adds wind for short grass, mycelium and reeds through Angelica or SwanSong shaders,
+fixes a Round Logs crash with IC2 Classic loaded, and fixes short-grass obstruction with
+Witching Gadgets. It still names no performance fix.
 
 **Removed on 2026-11-18 for its FPS cost:** 190 FPS fell to 150-160 at the default
 features and to 120-140 with more on. 2.0.0 also crashed chunk meshing once on an oak
@@ -1974,6 +1982,24 @@ client back to Angelica 2.2.47 from the old 2.9.2 instance with its matching con
 worked. Angelica 2.2.56 and its configs are in
 `backups/replaced-mods/2026-12-18-angelica-2.2.56/`.
 
+**2026-12-19: eight updates in the Omni instance.** Side B, on the client and the debug
+server: GT-Steam-Reborn 2.2.47 → 2.2.56, GT-Simple-Wireless-Network 2.2.10 → 2.2.12 and
+AE2Things 1.4.9 → 1.4.10. Side C, client only: ChromaPatch 1.1.0 → 1.2.0, Angelica 2.2.47
+→ 2.2.56, Photonics NH 0.1.0 → 0.2.1 (pre-release), Reflex AntiLag 1.2.0 → 1.2.1 and
+Better Foliage 2.0.1 → 2.1.0 (re-enabled; it was a `.jar.disabled`). GT-Steam-Reborn and
+GT-Simple-Wireless-Network name 2.9.0 to 2.9.3 at their new builds; AE2Things 1.4.10
+builds against the same 2.9.2 libraries as 1.4.9. Photonics NH 0.2.1 fixes the Angelica
+2.2.54+ start crash and restores reflections, so Angelica 2.2.56 and Photonics NH 0.2.1
+went in together; Core 1.0.9 is already installed. ChromaPatch 1.2.0 keeps `base=e89e6c6`,
+adds Performance Mode, AgX Punchy as the default tone map and Unbound GTNH support, so
+its new defaults need checking against Warpledge Edit's settings. Reflex names no pack
+version, and Better Foliage still names no performance fix; launches are their tests.
+Translation diff: GT-Steam-Reborn and GT-Simple-Wireless-Network added two version and
+init lines each; the other six added none. Old jars are in
+`backups/replaced-mods/2026-12-19/` on the client and the debug server. Legion still needs
+GT-Steam-Reborn, GT-Simple-Wireless-Network and AE2Things; back up the world before the
+server loads them.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
@@ -2039,11 +2065,12 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   is removed. Check ChromaPatch and the shaders, Distant Horizons and Wayfarer's Map at
   launch.
 
-- **Angelica 2.2.56** (2026-12-18, client only): adds blur and dark mode, shader and Iris
-  backports, fluid culling, shadow-pass skipping of hidden blocks and entities,
-  structure-rendering APIs, a noclip occlusion-culling fix, third-person face-culling and
-  remap fixes. 2.9.3 ships 2.2.53; 2.2.56 needs Core 1.0.9. Check ChromaPatch and the
-  shaders, Distant Horizons and Wayfarer's Map at launch.
+- **Angelica 2.2.56** (2026-12-19, client only; first tried 2026-12-18 and rolled back):
+  adds blur and dark mode, shader and Iris backports, fluid culling, shadow-pass skipping
+  of hidden blocks and entities, structure-rendering APIs, a noclip occlusion-culling fix,
+  third-person face-culling and remap fixes. 2.9.3 ships 2.2.53; 2.2.56 needs Core 1.0.9
+  and runs with Photonics NH 0.2.1. Check ChromaPatch and the shaders, Distant Horizons
+  and Wayfarer's Map at launch.
 
 - **Realistic World Gen 2 2.1.2** (2026-11-14, client and legion): keeps one landmark per
   river junction, improves `runPreview`, and renames `rwg_data.dat` so it stops clashing
@@ -2083,11 +2110,25 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   2.8.4 jar's 1.0.7.7; 1.0.10.0 adds Dashboard HUD support, and 1.0.9.0 added Seasonal
   Horizons compatibility.
 - **Sound-Physics 1.1.1** (2026-06-27): the 1.7.10 mixin edition.
-- **ChromaPatch 1.0.3** (2026-11-13, installed 2026-11-15): builds the patched Eclipse
-  shader pack at launch. The asset names 1.7.10, not 2.9, so the launch is the test. 1.0.3
-  brings its own GTNH patch with about 1600 more GTNH blocks lit, tinted or waving, and
-  FSR fixes for GregTech multiblock effects and sign text; see
+- **ChromaPatch 1.2.0** (2026-12-19; 1.0.3 was added on 2026-11-15): builds the patched
+  Eclipse shader pack at launch. The asset names 1.7.10, not 2.9, so the launch is the
+  test. 1.2.0 adds Eclipse GTNH patch 1.2.0 (Performance Mode, AgX Punchy tone mapping by
+  default, held light matching torches with Photonics, Carpenter's partial shapes letting
+  light through, see-through Malisis forcefields, coloured Nether portals, Manglass
+  covers no longer lighting themselves white, Translucents in Reflections on in every
+  preset), plus Photon patch
+  1.2.0 and Unbound GTNH support. The Eclipse base stays `e89e6c6`; see
   [shaders.md](./shaders.md#eclipse-with-chromapatch).
+- **Photonics NH 0.2.1** (2026-12-19, pre-release; 0.1.0 was added 2026-12-01): client
+  only, with the official `Photonics-0.3.4.jar` in `photonics/`. 0.2.1 fixes the startup
+  crash on Angelica 2.2.54+; 0.2.0 restores support for Angelica 2.2.48+ with vertex
+  pulling on, stabilizes lamp light across loads, adds microblock lamps to reflections,
+  fixes dark glass blocking light and reflections and wall-edge lines, speeds loading
+  (cold load 129s to 56s, reload 35s to 12s), and makes the tested defaults the defaults
+  (`preset=photonics` restores the old values). First load rebuilds the look cache once;
+  turns itself off below OpenGL 4.3. Works with Angelica 2.2.54+ and older versions, so
+  it no longer pins Angelica; still alpha, lower FPS in large bases, and GT LEDs and the
+  AE2 controller give no light yet.
 - **Euphoria Patcher 1.11.6** (2026-12-08): updated from 1.9.3 on request. The NeonTech
   fallback's values still need copying by hand; the active Eclipse setup does not use it.
 - **BetterSprinting 1.1.3**: 2.3.0's coremod fails on 2.9 at the

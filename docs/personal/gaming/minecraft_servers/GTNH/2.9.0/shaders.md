@@ -5,9 +5,10 @@ is the active one, and [NeonTech](#neontech) is the one to switch back to.
 
 Eclipse is the pick (2026-12-10). With `GTNH Materials.zip` under both at the same spots,
 Complementary r5.10.1 + Euphoria 1.11.6 fell well short. It has no Photonics path
-(ChromaPatch 1.1.0 patches only Eclipse and Photon), so its SSR and world-space
-reflections smear on modded blocks, and it shows the same CTM POM seams Eclipse had
-before edit 8. Porting Photonics reflections into it was judged not worth the work.
+(ChromaPatch 1.1.0 patched only Eclipse and Photon; 1.2.0 adds Unbound GTNH), so its SSR
+and world-space reflections smeared on modded blocks, and it showed the same CTM POM
+seams Eclipse had before edit 8. Porting Photonics reflections into it was judged not
+worth the work.
 
 ## Eclipse with ChromaPatch
 
@@ -17,16 +18,16 @@ can't be redistributed, so the ChromaPatch mod builds it locally from the Eclips
 
 ### Versions
 
-Installed 2026-11-06; ChromaPatch 1.1.0 replaced 1.0.3 on 2026-11-30, with Eclipse still
-pinned to `e89e6c6` (1.0.3 had replaced 1.0.2 and `3c18afc` on 2026-11-15). It needs GTNH
-2.9.0 or newer on Java 25 or newer; the 2.9.3 Omni instance runs Java 25.0.5.1 and
-Angelica 2.2.47.
+Installed 2026-11-06; ChromaPatch 1.2.0 replaced 1.1.0 on 2026-12-19 (1.1.0 replaced 1.0.3
+on 2026-11-30), with Eclipse still pinned to `e89e6c6` (1.0.3 had replaced 1.0.2 and
+`3c18afc` on 2026-11-15). It needs GTNH 2.9.0 or newer on Java 25 or newer; the 2.9.3 Omni
+instance runs Java 25.0.5.1, Angelica 2.2.56 and Photonics NH 0.2.1.
 
 | Part | Version | File |
 | --- | --- | --- |
-| ChromaPatch | 1.1.0 | `mods/chromapatch-1.1.0-forge1710-1.7.10.jar` |
+| ChromaPatch | 1.2.0 | `mods/chromapatch-1.2.0-forge1710-1.7.10.jar` |
 | Eclipse source | `e89e6c6` (2026-10-16) | `shaderpacks/Eclipse-Shader-e89e6c6.zip` |
-| Patched pack | Eclipse GTNH patch 1.1.0 | `shaderpacks/Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip` |
+| Patched pack | Eclipse GTNH patch 1.1.0, rebuilt to 1.2.0 on the next launch | `shaderpacks/Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip` |
 | KuramA's config | 2026-11-05 | the patched pack's name plus `.txt` |
 
 Avoid ChromaPatch 1.0.1 on GTNH: its changelog says most lamps gave no light until 1.0.2.
@@ -36,7 +37,13 @@ Eclipse is pinned to the commit ChromaPatch's patch profile names as its base (`
 own GTNH patch). 1.0.3 turned the OBS07 fog, godrays, dust and lamp beams off by default,
 raised the moonlight and lowered the fog; 1.1.0 keeps the same base and adds the Color LUT,
 softer night fog, stronger lamp glow and Sharp Bloom, gives Ultimate the 1.0.2 atmosphere
-back and removes the Atmosphere preset. Warpledge Edit's settings pin the 1.0.2 values (see
+back and removes the Atmosphere preset. 1.2.0 keeps `base=Eclipse Unstable e89e6c6`, adds
+Performance Mode (Off, Safe or Full), makes AgX Punchy the default tone map, matches held
+light to placed torches with Photonics, lets Carpenter's slopes, gates, doors and other
+partial shapes let light through, stops glowing Manglass covers lighting themselves
+white, makes Malisis forcefields see-through, colours Nether portals, and turns
+Translucents in Reflections on in every preset; it also adds Photon
+patch 1.2.0 and Unbound GTNH support. Warpledge Edit's settings pin the 1.0.2 values (see
 [Settings](#settings)). The `gtnh-mod-updates` skill reports new commits to
 Eclipse and to the Kura packs against the pins in
 [mod-sources.json](./mod-sources.json); change a `pin` when you move to that commit.
@@ -61,7 +68,7 @@ Close the game first: it rewrites `options.txt` on exit.
    reports the match count, and a failed patch writes a `.log` listing the failed parts.
 
    ```bash
-   java -cp mods/chromapatch-1.0.3-forge1710-1.7.10.jar obs07.chroma.Patcher
+   java -cp mods/chromapatch-1.2.0-forge1710-1.7.10.jar obs07.chroma.Patcher
    ```
 
 5. Select the patched pack under Video Settings, Shader Packs. The same setting is
@@ -535,14 +542,16 @@ Eclipse and Photon experiments are in `.minecraft/eclipse-tuning/`.
 
 - **Distant Horizons** (see [mods.md](./mods.md)): enable Aggressive Chunk Loading under
   Video Settings → Performance to stop transparent chunks.
-- **Photonics NH 0.1.0 alpha** (see [mods.md](./mods.md)): client only,
-  `mods/photonicsgtnh-0.1.0.jar`, with the official `Photonics-0.3.4.jar` in `photonics/`,
-  never `mods/`. It adds traced lamp light, sky light and world
-  reflections to Eclipse through ChromaPatch 1.1.0's Photonics screen; Basic is the default
-  and ReSTIR is optional. Keep Angelica on 2.2.47: 0.1.0's JcppProcessorMixin crashes
-  world load on Angelica 2.2.54+, and a patched mixin loaded on 2.2.56 with no reflections. Expect lower FPS in large bases; GregTech LEDs and the AE2 controller do
-  not give light yet. Settings: `photonics/photonics.properties` and the shader's
-  Photonics screen.
+- **Photonics NH 0.2.1 alpha** (see [mods.md](./mods.md)): client only,
+  `mods/photonicsgtnh-0.2.1.jar`, with the official `Photonics-0.3.4.jar` in `photonics/`,
+  never `mods/`. It adds traced lamp light, sky light and world reflections to Eclipse
+  through ChromaPatch 1.2.0's Photonics screen; Basic is the default and ReSTIR is
+  optional. The 0.2.1 pre-release works with Angelica 2.2.54+ (the 2.2.47 pin is gone),
+  and 0.2.0 restored support for Angelica 2.2.48+ with vertex pulling on. First load
+  rebuilds the look cache once; settings live in `photonics/photonics.properties` and the
+  shader's Photonics screen, and `preset=photonics` restores the pre-0.2.0 defaults.
+  Expect lower FPS in large bases; GregTech LEDs and the AE2 controller still give no
+  light yet.
 - **Living Horizons** (see [mods.md](./mods.md)): built for vanilla looks, not shaders.
   Its `sunShadows` and `contactShadows` capture each entity mid-frame and switch buffers,
   which makes mobs flicker invisible under Eclipse; keep both off. Its fog, sky, colour

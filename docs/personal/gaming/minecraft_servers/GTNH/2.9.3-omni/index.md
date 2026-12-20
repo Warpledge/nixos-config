@@ -27,7 +27,7 @@ their notes go in the 2.9.0 files or here when only Omni has them.
 The content cuts from 2.9.2 Omni are unchanged; those mods were never installed in this
 instance. The 2.9.3 pack ships JourneyMap and InGameInfoXML again, and both were removed
 from `mods/` into `backups/removed-mods/2026-12-18/`, with Omni still using Wayfarer's Map
-and InfoHUD. Photonics NH 0.1.0 stays in `mods/` with Angelica 2.2.47 (see below).
+and InfoHUD. Photonics NH 0.2.1 is in `mods/` with Angelica 2.2.56 (see below).
 
 | Mod | Why |
 | --- | --- |
@@ -44,18 +44,20 @@ the same authors.
 
 ## Hand-added overrides
 
-- Angelica 2.2.47 overrides the pack's 2.2.53. Rolled back from 2.2.56 on 2026-12-18
-  because Photonics NH 0.1.0's world reflections returned nothing on 2.2.54+; 2.2.47 needs
-  `multi_draw_mode=DIRECT` in `angelica-options.json`, carried with its configs from the
-  old 2.9.2 instance. MIAOKATZE Core 1.0.9 stays.
-- Photonics NH 0.1.0 (original release) is back in `mods/`, with the official
-  `Photonics-0.3.4.jar` in `photonics/`; reflections confirmed working on 2026-12-18.
+- Angelica 2.2.56 overrides the pack's 2.2.53 since 2026-12-19, paired with Photonics NH
+  0.2.1, which supports Angelica 2.2.54+. It was on 2.2.47 (rolled back from 2.2.56 on
+  2026-12-18 because Photonics 0.1.0 lost world reflections on 2.2.54+) and that jar needs
+  `multi_draw_mode=DIRECT` in `angelica-options.json`. MIAOKATZE Core 1.0.9 stays.
+- Photonics NH 0.2.1 (pre-release) is in `mods/` with the official `Photonics-0.3.4.jar`
+  in `photonics/`; first load rebuilds its look cache once. Reflections were confirmed on
+  0.1.0 on 2026-12-18 and are untested on 0.2.1 until the next launch.
 - Realistic World Gen 2 2.1.3 overrides the pack's 2.0.10; `rwg2.cfg` keeps `Biome Size
   Multiplier` at 1.7.
 - GTNHLib 0.12.14 overrides the pack's 0.11.60 so Dashboard 1.0.33 can load.
 - BetterSprinting 1.1.3 stays; 2.3.0's coremod does not find its insertion point on 2.9.
 - The old pack jars are in `backups/replaced-mods/2026-12-18-pack/`; Angelica 2.2.56 and
-  its configs are in `backups/replaced-mods/2026-12-18-angelica-2.2.56/`.
+  its configs are in `backups/replaced-mods/2026-12-18-angelica-2.2.56/`, and the
+  2026-12-19 update's old jars are in `backups/replaced-mods/2026-12-19/`.
 
 ## BetterQuesting
 
