@@ -526,34 +526,6 @@
       "added": "2026-12-19"
     },
     {
-      "jar": "Oh-The-Biomes-Weve-Gone-Forge-1.8.3.jar",
-      "modId": "biomeswevegone",
-      "name": "Oh The Biomes We've Gone",
-      "source": "https://potionstudios.net/",
-      "added": "2026-12-20"
-    },
-    {
-      "jar": "Corgilib-Forge-1.20.1-4.0.3.6.jar",
-      "modId": "corgilib",
-      "name": "CorgiLib",
-      "source": "https://github.com/CorgiTaco/CorgiLib",
-      "added": "2026-12-20"
-    },
-    {
-      "jar": "Oh-The-Trees-Youll-Grow-forge-1.20.1-1.7.4.jar",
-      "modId": "ohthetreesyoullgrow",
-      "name": "Oh The Trees You'll Grow",
-      "source": "https://curseforge.com/minecraft/mc-mods/oh-the-trees-youll-grow",
-      "added": "2026-12-20"
-    },
-    {
-      "jar": "TerraBlender-forge-1.20.1-3.0.1.11.jar",
-      "modId": "terrablender",
-      "name": "TerraBlender",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/terrablender",
-      "added": "2026-12-19"
-    },
-    {
       "jar": "dreamwoods-2.3b-forge-1.20.1.jar",
       "modId": "dreamwoods",
       "name": "Dreamwoods",
@@ -985,6 +957,30 @@
       "name": "GlitchCore",
       "reason": "Required only by Biomes O' Plenty; removed with it",
       "removed": "2026-12-20"
+    },
+    {
+      "modId": "biomeswevegone",
+      "name": "Oh The Biomes We've Gone",
+      "reason": "Disabled on Dev 36 after broken structure generation; structures look intact without it",
+      "removed": "2026-12-20"
+    },
+    {
+      "modId": "corgilib",
+      "name": "CorgiLib",
+      "reason": "Required only by Oh The Biomes We've Gone; disabled with it",
+      "removed": "2026-12-20"
+    },
+    {
+      "modId": "ohthetreesyoullgrow",
+      "name": "Oh The Trees You'll Grow",
+      "reason": "Required only by Oh The Biomes We've Gone; disabled with it",
+      "removed": "2026-12-20"
+    },
+    {
+      "modId": "terrablender",
+      "name": "TerraBlender",
+      "reason": "Used only by the disabled biome mods; TerraBlender 3.0.1.11 disabled with BWG",
+      "removed": "2026-12-20"
     }
   ],
   "carry": [
@@ -1021,7 +1017,6 @@
     "config/euphoria_patcher/settings.toml",
     "config/fastchunkgen.toml",
     "config/terrablender.toml",
-    "config/biomeswevegone",
     "config/dreamwoods",
     "config/xaero",
     "config/xaerohud.txt",

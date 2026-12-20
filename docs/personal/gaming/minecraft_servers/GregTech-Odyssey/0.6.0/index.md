@@ -3,10 +3,10 @@
 Client instance: `GregTech.Odyssey-0.6.0-dev36` (Prism Launcher, CurseForge import,
 built 2026-12-20 from the release zip with `gto carry` from Dev 34)
 Path: `~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev36/minecraft/`
-World: `New Worldsdfsdgs`, created on Dev 36 on 2026-12-20 with Oh The Biomes We've
-Gone and Dreamwoods: Grand Terrain, before the terrain datapack was added; new chunks
-use the tuned terrain. The earlier `New Worldfgdfhdfrfhg` was created on Dev 34 with
-Biomes O' Plenty.
+World: `New Worldsdfsfgsg`, created on Dev 36 on 2026-12-20 without BWG, with
+Dreamwoods: Grand Terrain and the first terrain pass; new chunks use the retuned
+terrain. The earlier `New Worldsdfsdgs` also used the first terrain pass, and
+`New Worldfgdfhdfrfhg` was created on Dev 34 with Biomes O' Plenty.
 `GregTech.Odyssey-0.6.0-dev34` stays until Dev 36 has two good sessions; Dev 27's
 instance is kept as
 `GregTech.Odyssey-0.6.0-dev27-old`, and the laptop server has its own world
@@ -15,9 +15,10 @@ instance is kept as
 Minecraft 1.20.1, Forge 47.4.29. The dev36 manifest lists 140 CurseForge files
 (Effortless Building is optional and left out), and the zip's overrides add 5 more jars
 (GTOCore, Botania, ExtendedAE, DataSyncLib and gto-seal-runtime). With the Dev 34
-overlay carried over and the BWG swap, the instance has 219 enabled jars and 7 disabled
-(Biomes O' Plenty, Delightful, GlitchCore, MoreMoreLang, Terralith, TerraBlender
-3.0.1.10 and YUNG's Better Caves).
+overlay carried over, the instance has 215 enabled jars and 11 disabled (Biomes O'
+Plenty, CorgiLib, Delightful, GlitchCore, MoreMoreLang, Oh The Biomes We've Gone, Oh
+The Trees You'll Grow, Terralith, TerraBlender 3.0.1.10, TerraBlender 3.0.1.11 and
+YUNG's Better Caves).
 
 0.6.0 is a development build. The dev27 release notes (read 2026-11-07) warn of
 crashes, corrupted saves and progress blockers, and give no changelog. A world started on
