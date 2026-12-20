@@ -44,11 +44,12 @@ the same authors.
 
 ## Hand-added overrides
 
-- Angelica 2.2.57 overrides the pack's 2.2.53 since 2026-12-20, paired with Photonics NH
-  0.2.1, which supports Angelica 2.2.54+. It was on 2.2.56 on 2026-12-19 after 2.2.47
-  (rolled back to 2.2.47 on 2026-12-18 because Photonics 0.1.0 lost world reflections on
-  2.2.54+); 2.2.47 needs `multi_draw_mode=DIRECT` in `angelica-options.json`. MIAOKATZE
-  Core 1.0.9 stays.
+- Angelica 2.2.56 overrides the pack's 2.2.53 since 2026-12-19, paired with Photonics NH
+  0.2.1, which supports Angelica 2.2.54+. 2.2.57 was tried on 2026-12-20 and rolled back
+  the same day: Photonics NH 0.2.1 calls `RenderBackend.isSDLGPU()`, which 2.2.57
+  removed. It was on 2.2.47 before 2.2.56 (rolled back on 2026-12-18 because Photonics
+  0.1.0 lost world reflections on 2.2.54+); 2.2.47 needs `multi_draw_mode=DIRECT` in
+  `angelica-options.json`. MIAOKATZE Core 1.0.9 stays.
 - Photonics NH 0.2.1 (pre-release) is in `mods/` with the official `Photonics-0.3.4.jar`
   in `photonics/`; first load rebuilds its look cache once. Reflections were confirmed on
   0.1.0 on 2026-12-18; 0.2.1 loaded in game on 2026-12-19.
@@ -67,7 +68,7 @@ the same authors.
 - The old pack jars are in `backups/replaced-mods/2026-12-18-pack/`; Angelica 2.2.56 and
   its configs are in `backups/replaced-mods/2026-12-18-angelica-2.2.56/`, and the
   2026-12-19 and 2026-12-20 updates' old jars are in `backups/replaced-mods/2026-12-19/`
-  and `backups/replaced-mods/2026-12-20/`.
+  and `backups/replaced-mods/2026-12-20/`, with the rolled-back `angelica-2.2.57.jar`.
 
 ## BetterQuesting
 

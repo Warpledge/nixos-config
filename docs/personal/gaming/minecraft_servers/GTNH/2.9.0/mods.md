@@ -2039,21 +2039,22 @@ debug server and legion do not have it, so a server needs the same jar on side B
 server: AE2Things 1.4.10 → 1.4.10-hotfix. Side C, client only: Angelica 2.2.56 → 2.2.57
 and Reflex AntiLag 1.2.1 → 2.0.0. AE2Things 1.4.10-hotfix (2026-12-20) fixes the Applied
 Botanics `TileFluixPool` exposing a client-only method on close (#35); it names no 2.9
-version and is the installed 1.4.10 plus that fix. Angelica 2.2.57 (2026-12-20) fixes HUD
-items losing the world lightmap, brings shader pack uniforms in line with modern Iris,
-honors shader pack culling and shadow blend settings, supports `particle.properties` and
-replaces SDL GPU checks with per-feature backend capabilities. It names no 2.9 version,
-is the same 2.2.x line as working 2.2.56, and needs Core 1.0.9, already installed; test
-Eclipse shaders, ChromaPatch, Distant Horizons and Wayfarer's Map after the update.
-Reflex AntiLag 2.0.0 (2026-12-20) is a major bump: the async frame-warp feature is MC
-26.4 Vulkan only, while 1.7.10 gets cross-version GPU timestamp sanity limits, primary
-and secondary vblank detection (Windows DWM/DirectFlip), strict config hot-reload parsing
+version and is the installed 1.4.10 plus that fix. Angelica 2.2.57 (2026-12-20) aligns
+shader pack uniforms with modern Iris, honors shader pack culling and shadow blend
+settings, supports `particle.properties` and replaces SDL GPU checks with per-feature
+backend checks, but crashes at pre-init: Photonics NH 0.2.1 calls
+`RenderBackend.isSDLGPU()`, which 2.2.57 removed. It went back to 2.2.56 the same day,
+and the 2.2.57 jar is in `backups/replaced-mods/2026-12-20/`; stay on 2.2.56 until
+Photonics updates. Reflex
+AntiLag 2.0.0 (2026-12-20) is a major bump: the async frame-warp feature is MC 26.4
+Vulkan only, while 1.7.10 gets cross-version GPU timestamp sanity limits, primary and
+secondary vblank detection (Windows DWM/DirectFlip), strict config hot-reload parsing
 and a swapchain deadlock fix on exit or alt-tab. The Modrinth jar is the `+forge-1.7.10`
-build, needs MixinBootstrap (installed) and names no pack version. Not launched yet; a
-launch is the test. Translation diff: AE2Things and Angelica added none; Reflex added 8
-F3 and log strings, left untranslated. Old jars are in `backups/replaced-mods/2026-12-20/`
-on the client and the debug server. Legion still needs AE2Things; back up the world
-before the server loads it.
+build, needs MixinBootstrap (installed) and names no pack version. AE2Things and Reflex
+have not been launched yet. Translation diff: AE2Things and Angelica added none; Reflex
+added 8 F3 and log strings, left untranslated. Old jars are in
+`backups/replaced-mods/2026-12-20/` on the client and the debug server. Legion still
+needs AE2Things; back up the world before the server loads it.
 
 ## Left out until their author ships a 2.9 build
 
