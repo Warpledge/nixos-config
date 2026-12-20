@@ -1,6 +1,7 @@
 # GTO's Mixins
 
-0.6.0-dev27, read 2026-11-12. gtocore's jar holds two mixin configs:
+0.6.0-dev27, read 2026-11-12; counts refreshed from 0.6.0-dev36 (`gtocore` 26.12.8)
+on 2026-12-20. gtocore's jar holds two mixin configs:
 `gtocore.mixins.json` (package `com.gtocore.mixin`, source public) and
 `gtolib.mixins.json` (`com.gtolib.mixin`, decompiles but calls sealed code). Both are
 `"required": true`. `gto.py map` prints every target class; this note says what the
@@ -10,20 +11,20 @@ groups do and which matter when adding a mod.
 
 | Target | Mixins | Classes | Of which exclusive |
 | --- | --- | --- | --- |
-| Minecraft | 106 | 84 | 43 |
-| AE2 (fork) | 73 | 70 | 28 |
-| GregTech Modern (fork) | 57 | 56 | 28 |
-| EMI (fork) | 23 | 18 | 10 |
+| Minecraft | 149 | 119 | 48 |
+| GregTech Modern (fork) | 73 | 70 | 30 |
+| AE2 (fork) | 72 | 69 | 27 |
+| EMI (fork) | 24 | 19 | 10 |
 | Ad Astra | 22 | 22 | 16 |
-| LDLib | 15 | 14 | 10 |
+| LDLib | 21 | 20 | 10 |
+| Forge | 14 | 14 | 7 |
 | ExtendedAE (fork) | 12 | 12 | 4 |
-| Forge | 11 | 11 | 7 |
 | Apotheosis | 10 | 10 | 6 |
-| 40 other mods | 1 to 6 each | | |
+| 36 other mods | 1 to 7 each | | |
 
 "Exclusive" counts the mixins using `@Overwrite`, `@Redirect` or `@ModifyConstant`,
-which replace code rather than add to it; the totals come from `gto.py map`. 149 classes GTO patches are also patched by another
-installed mod; `map` lists them.
+which replace code rather than add to it; the totals come from `gto.py map`. 153
+classes GTO patches are also patched by another installed mod; `map` lists them.
 
 ## Config plugins
 
@@ -151,25 +152,25 @@ emptied and its wings and trails managers overwritten. Add-ons for Apotheosis af
 
 ## Other groups
 
-- **AE2 (73):** patterns (10 classes: crafting, processing, smithing and stonecutting
+- **AE2 (72):** patterns (10 classes: crafting, processing, smithing and stonecutting
   patterns and their encoding), the grid and its nodes, crafting CPU and service, cells,
   storage bus, IO port, pattern provider and its terminal, terminals and screens, and
   AE2's EMI module. Add-ons that extend patterns, crafting CPUs or the pattern provider
   touch the most-patched code.
-- **GTM (57):** registration (`GTBlocks`, `GTFluids`, `GTMaterialItems`, `GTOres`,
+- **GTM (73):** registration (`GTBlocks`, `GTFluids`, `GTMaterialItems`, `GTOres`,
   `GTRecipeTypes`, `GTMultiMachines`), `Material` and `TagPrefix`, machine bases, and
   maintenance, energy, muffler and data hatches. GTO's materials and machines are
   registered through these.
-- **LDLib (15), Forge (11):** UI widgets, baked models, fluid stacks and item handlers.
+- **LDLib (21), Forge (14):** UI widgets, baked models, fluid stacks and item handlers.
 - **Quest, map and QoL mods:** FTB Quests, FTB Ultimine, FTB XMod Compat, Xaero's World
-  Map, Inventory Essentials, ME Requester, Building Gadgets 2, Patchouli, Jade, Oculus,
-  ModernFix, FerriteCore, Embeddium, Open Parties and Claims and others, 1 to 6 each.
-- **Drone:** 18 `Drone*` mixins across Minecraft, GTM and Jade for GTO's drone
+  Map, Inventory Essentials, Building Gadgets 2, Patchouli, Jade, Oculus, ModernFix,
+  FerriteCore, Embeddium, Open Parties and Claims and others, 1 to 6 each.
+- **Drone:** 28 `Drone*` mixins across Minecraft, GTM and Jade for GTO's drone
   camera.
 
 ## Sources
 
-- `gto.py map` on the dev27 instance; mixin classes decompiled with CFR 0.152
+- `gto.py map` on the dev27 and dev36 instances; mixin classes decompiled with CFR 0.152
 - GTOCore-Main `0.6.0`: `com/gtocore/config/MixinConfigPlugin.java`,
   `com/gtocore/common/data/GTOLoots.java`, `GTOTags.java`,
   `com/gtocore/integration/emi/GTEMIPlugin.java`,

@@ -1,14 +1,20 @@
 # GTO 0.6.0
 
-Client instance: `GregTech.Odyssey-0.6.0-dev33` (Prism Launcher, CurseForge import,
-rebuilt by hand on 2026-11-20, [mods.md](./mods.md#dev-33-remake-2026-11-20))
-Path: `~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev33/minecraft/`
-World: a new one, not yet created (2026-11-20). The dev27 world stays on the laptop
-server ([server.md](./server.md)), built from `GregTech.Odyssey-0.6.0-dev27-old`
+Client instance: `GregTech.Odyssey-0.6.0-dev36` (Prism Launcher, CurseForge import,
+built 2026-12-20 from the release zip with `gto carry` from Dev 34)
+Path: `~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev36/minecraft/`
+World: `New Worldfgdfhdfrfhg`, created on Dev 34 on 2026-12-19 with Biomes O' Plenty and
+Dreamwoods, copied into Dev 36; not yet launched on Dev 36.
+`GregTech.Odyssey-0.6.0-dev34` stays until Dev 36 has two good sessions; Dev 27's
+instance is kept as
+`GregTech.Odyssey-0.6.0-dev27-old`, and the laptop server has its own world
+([server.md](./server.md)).
 
-Minecraft 1.20.1, Forge 47.4.29. The dev33 manifest lists 148 CurseForge files, and the
-zip's overrides add 4 more jars (GTOCore, gto-seal-runtime, ExtendedAE and DataSyncLib).
-dev27 had 153 files on Forge 47.4.20.
+Minecraft 1.20.1, Forge 47.4.29. The dev36 manifest lists 140 CurseForge files
+(Effortless Building is optional and left out), and the zip's overrides add 5 more jars
+(GTOCore, Botania, ExtendedAE, DataSyncLib and gto-seal-runtime). With the Dev 34
+overlay carried over, the instance has 220 enabled jars and 2 disabled (MoreMoreLang and
+Terralith).
 
 0.6.0 is a development build. The dev27 release notes (read 2026-11-07) warn of
 crashes, corrupted saves and progress blockers, and give no changelog. A world started on

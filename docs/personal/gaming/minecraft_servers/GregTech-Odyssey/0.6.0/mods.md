@@ -36,11 +36,12 @@ pack's `effortlessbuilding-1.20.1-3.11.jar` and the overlay's
 (`.disabled`, matching `overlay.json`'s `removed` list); Effortless Building Expanded
 7.1.0 and Placement Fix stay on.
 
-**Terralith restored on Dev 34 (2026-12-17).** SRTG 1.0.2 with `srtg-gto-compat`
-and UltraTerraForged 1.0.4 were tried in staging and removed. Dev 34 is back on the
-pack's Terralith jar (`Terralith_1.20.x_v2.5.4.jar`, same as Dev 33) and the default
-overworld generator; Terralith is in `overlay.json`'s `mods` list. `SRTG-Test1`
-is a Terralith world and opens cleanly again.
+**Terralith restored on Dev 34 (2026-12-17), then disabled.** SRTG 1.0.2 with
+`srtg-gto-compat` and UltraTerraForged 1.0.4 were tried in staging and removed. Dev 34
+went back on the pack's Terralith jar (`Terralith_1.20.x_v2.5.4.jar`, same as Dev 33)
+and `SRTG-Test1` opened cleanly again, but the jar is `.disabled` on Dev 34 and is now
+in `overlay.json`'s `removed` list. `New Worldfgdfhdfrfhg` was created on 2026-12-19
+with Biomes O' Plenty and Dreamwoods instead; Dev 36 carries that removal.
 
 **YUNG's ores.** `config/bettermineshafts-forge-1_20.toml` keeps `Enable Ore Deposits`
 false and `config/betterdungeons-forge-1_20.toml` sets `Allow Ore Blocks in Corners` to
@@ -85,6 +86,38 @@ while it suspects a leak. The mod cancels those system chat lines through Forge'
 still go to `latest.log`, and other chat is untouched. It's in `overlay.json`'s
 `clientOnly` list, so `gto server` skips it; a future dev build that changes the
 warning wording needs the prefix list in `LeakChatFilter.java` updated.
+
+**Dev 36 update (2026-12-20).** `GregTech.Odyssey-0.6.0-dev36` was built fresh from the
+release zip and received the Dev 34 overlay, configs, YSM models, shaders and world with
+`gto carry --saves`. The pack updates GTO's own jars and forks: `gtocore` 26.12.8,
+`gtceu` 26.12.8, `ae2` 15.2612.8, `emi` 1.26.1201, `ars_nouveau` 4.12.31, `botania`
+500.2611.7, `expatternprovider` 1.2612.6, `gtorenders` 26.12.1, `gtoutils` 26.12.1,
+`datasynclib` 26.11.4 and `gto-seal-runtime` 2.0.0; ExtraBotany, MythicBotany and the
+standalone ME Requester are gone (ME Requester merged into AE2, Botania streamlined),
+and the `gto_i18n` Open Loader en/ja/ru language pack is added. Dev 36's changelog
+retiers the Advanced Hyper Reactor coolants (Tier 2 Starlight, Tier 3 Cosmic Essence, all
+4 mB/s) and fixes crashes loading mana machines from old dev saves, the Sophisticated
+Backpack Magnet Upgrade with Mana Pool, an EMI disconnect crash and the Building Wand.
+`mixinpatch.py` and `classpatch.py` were rerun (the carried jars were already patched);
+`pbrpack.py --replace` regenerated `Warpledge GT PBR.zip`. The FTB quest fixes from
+[quests.md](./quests.md) were reapplied to the fresh dev36 files. `gto check` and the
+test checklist remain.
+
+**Worldgen and shader mods added on Dev 34 (2026-12-19).** `New Worldfgdfhdfrfhg` was
+created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlender
+3.0.1.10) and Dreamwoods 2.3 + Dreamwoods: Grand Terrain 1.0.0, while Terralith was
+disabled. FastChunkGen 0.51 was re-added after its Dev 33 removal, so its `removed`
+entry is gone. Euphoria Patcher 1.11.7-r5.10.1 and Supplemental Patches 1.0.2 (both
+client only) drive the Complementary/TerraFirmaGreg shaders; the instance's Oculus config
+selects `TerraFirmaGreg-Shaders-Complementary-3.1.6.zip`. All eight jars are in
+`overlay.json`'s `mods` list. `carry` now also copies `config/yes_steve_model/custom/`
+(45 `.ysm` models and `starred.txt`), `config/oculus.properties`,
+`config/euphoria_patcher/settings.toml`, `config/BetterControls.json`,
+`config/chloride-client.toml`, the Biomes O' Plenty, Dreamwoods, FastChunkGen and
+TerraBlender configs, the Xaero minimap config and map data, `servers.dat`, and the
+ComplementaryUnbound and TerraFirmaGreg shader zips and settings. MoreMoreLang was
+enabled on Dev 34 despite the `removed` entry; `gto carry` disabled it on Dev 36, with
+Terralith.
 
 ## Dev 33 remake (2026-11-20)
 

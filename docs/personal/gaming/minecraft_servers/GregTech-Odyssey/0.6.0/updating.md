@@ -1,10 +1,11 @@
 # GTO 0.6.0 Updating, Trials and Debugging
 
 Dev builds come out often and can corrupt saves, so nothing new reaches the real world
-(main is `GregTech.Odyssey-0.6.0-dev33` since 2026-11-20; the commands below still show
-dev27's staging name, so swap in the current one) before it has passed in a copy. The
-copy is a staging instance, and [tools/gto.py](../tools/gto.py) does the copying,
-carrying and checking. Run it with the game closed:
+(main is `GregTech.Odyssey-0.6.0-dev36` since 2026-12-20, built from Dev 34 with
+`gto carry`; Dev 34 stays until Dev 36 has two good sessions, and the commands below
+still show dev27's staging name, so swap in the current one) before it has passed in a
+copy. The copy is a staging instance, and [tools/gto.py](../tools/gto.py) does the
+copying, carrying and checking. Run it with the game closed:
 
 ```bash
 alias gto='python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Odyssey/tools/gto.py'
@@ -138,8 +139,9 @@ Correcting` for each server config Forge fills in; that's normal.
 1. `gto backup GregTech.Odyssey-0.6.0-dev27` (use the current main instance's name).
 2. Import the new zip into Prism as a new instance. Never unzip it over the old one.
 3. Close Prism, then `gto carry <main> <new> --saves`. Where the pack's copy of a
-   carried file differs, carry keeps it as `<file>.pack-new`, so a new build's new options
-   in `gtocore-rules.txt` can be read before deleting it.
+   carried file differs, carry keeps it as `<file>.pack-new`, so a new build's new
+   options in `gtocore-rules.txt` can be read before deleting it. The carry list also
+   includes the YSM custom models and the shader/Oculus settings.
 4. `gto diff <main> <new>` and read it. `!` lines are your jars that the pack now ships.
    Take them out of `overlay.json` and [mods.md](./mods.md). If gtceu or gtocore
    changed, rerun `pbrpack.py --replace` on the new instance's `mods/`

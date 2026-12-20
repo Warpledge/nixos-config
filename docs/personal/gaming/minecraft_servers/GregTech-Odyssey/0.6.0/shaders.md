@@ -54,7 +54,9 @@ nix-shell -p 'python3.withPackages(p: [p.pillow])' --run "python3 -I /etc/nixos-
 ```
 
 `-n` counts without writing. The 2026-11-15 run gave 576 emissive, 644 metal and 34
-plastic maps, and skipped 140 blank emissive textures, in about 3 seconds.
+plastic maps, and skipped 140 blank emissive textures, in about 3 seconds. The
+2026-12-20 run after the Dev 36 GTO update gave 575 emissive, 644 metal and 34 plastic
+maps, skipping 140 blank textures.
 
 What gets a map, by path under `textures/block/` (the tables at the top of the script):
 

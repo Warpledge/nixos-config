@@ -23,4 +23,5 @@ reachable.
 `gtmthings:wireless_energy_terminal`), and `ars_nouveau:ritual_flight` in `magic1.snbt`
 and `tips.snbt` (removed from Ars Nouveau; those tasks were removed). The instance's
 `config/ftbquests` files are patched; a fresh pack build needs the same edits until GTO
-fixes them upstream.
+fixes them upstream. Dev 36 still has the same references, so the edits were reapplied
+to the fresh Dev 36 instance on 2026-12-20.
