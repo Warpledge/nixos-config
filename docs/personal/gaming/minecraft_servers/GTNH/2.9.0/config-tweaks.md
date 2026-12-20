@@ -124,6 +124,9 @@ sections:
 - `B:wuss_mode=true` (default: `false`). Warp still accumulates; its side effects stop.
 - `I:biome_taint_spread=0` [200]: no taint when a block updates. Existing tainted land
   stays, and the wiki warns the option may not stop every spread path.
+- `I:research_difficulty=-1` [1]: all research is bought directly with research points,
+  with no research-table minigame. Set on the client and local debug server on
+  2026-12-20.
 
 ## Food & Survival
 
