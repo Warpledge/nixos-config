@@ -49,6 +49,7 @@ ColumnLayout {
         ColumnLayout {
             id: group
             required property var modelData
+            required property int index
             // Cards start open; shut ones are kept (OmniView's cardOpen)
             readonly property string cardKey: modelData.card || `${page.model.id}|${modelData.title}`
             readonly property bool open: page.view.cardOpen(cardKey)
@@ -66,6 +67,7 @@ ColumnLayout {
                 info: group.modelData.description
                 locked: group.modelData.locked
                 pageGlyph: page.glyph
+                index: group.index
             }
 
             //--- schema.py's COLLAPSED groups: a card that opens from its heading

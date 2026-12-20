@@ -1,4 +1,5 @@
-// The round icon at the start of a row: an app's own icon when `app` names one
+// The icon tile at the start of a row, matching the setting rows' tiles: an app's own
+// icon when `app` names one
 import QtQuick
 import Quickshell.Widgets
 
@@ -11,7 +12,7 @@ Rectangle {
     readonly property bool looking: appPath === undefined  // left blank until known
     implicitWidth: 38
     implicitHeight: 38
-    radius: 19
+    radius: Theme.r(Math.round(width * 0.27))
     color: appPath || looking ? "transparent" : tone ? Theme.toneColor(tone) : Theme.accentOf(badge)
     Icon {
         id: glyph

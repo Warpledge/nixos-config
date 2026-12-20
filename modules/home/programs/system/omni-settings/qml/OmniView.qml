@@ -1,6 +1,7 @@
 // Omni Settings' content, the same in the window and (later) DMS's slideout.
 // Pending changes live here until Review hands them to api.py and the job service.
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 
@@ -17,6 +18,12 @@ Item {
     property string loadError: ""
     property var stale: null  // api.py's `stale`, when the settings files don't evaluate
     property string tab: "main"
+    // Accent spread "tabs" colours each tab by its place on the rail
+    Binding {
+        target: Theme
+        property: "tabIndex"
+        value: omni.info ? omni.info.tabs.findIndex(t => t.id === omni.tab) : -1
+    }
     property string page: "overview"
     property bool picking: false
     property bool reviewing: false
@@ -933,6 +940,16 @@ Item {
         border.width: Theme.cardEdged ? 1 : 0
         border.color: Theme.cardEdge("transparent")
 
+        // Fades toward the accent at the foot
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            gradient: Gradient {
+                GradientStop { position: 0.3; color: "transparent" }
+                GradientStop { position: 1; color: Qt.alpha(Theme.primary, Theme.effect * 1.4) }
+            }
+        }
+
         Flickable {
             anchors.top: parent.top
             anchors.bottom: railFoot.top
@@ -950,7 +967,9 @@ Item {
                     model: omni.info ? omni.info.tabs : []
                     RailButton {
                         required property var modelData
+                        required property int index
                         width: tabsCol.width
+                        role: Prefs.accentSpread === "tabs" ? Theme.roleAt(index) : Theme.role
                         icon: Theme.glyph(modelData.icon)
                         tip: modelData.title
                         active: omni.tab === modelData.id
@@ -1099,12 +1118,10 @@ Item {
                                     font.weight: chipItem.active ? Font.Bold : Font.Medium
                                 }
                                 // Something waiting on the page (pageAlerts)
-                                Rectangle {
+                                Dot {
                                     visible: omni.pageAlerts(chipItem.modelData.id).length > 0
                                     x: parent.width - 10
                                     y: 2
-                                    width: 8; height: 8; radius: 4
-                                    color: Theme.caution
                                 }
                                 HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
                                 TapHandler {
@@ -1423,8 +1440,19 @@ Item {
         height: 52
         radius: Theme.r(16)
         color: Theme.inset
-        border.width: Theme.cardEdged ? 1 : 0
-        border.color: Theme.cardEdge("transparent")
+        // Tinted by state: a job running or failed, changes waiting, or up to date
+        readonly property color stateTint: jobShown
+            ? (Jobs.running ? Theme.primary : failed ? Theme.error : Theme.success)
+            : waiting ? Theme.caution : Theme.success
+        border.width: 1
+        border.color: Qt.alpha(stateTint, 0.45)
+        Behavior on border.color { ColorAnimation { duration: Theme.ms(250) } }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Qt.alpha(bottomBar.stateTint, Theme.effect)
+            Behavior on color { ColorAnimation { duration: Theme.ms(250) } }
+        }
 
         RowLayout {
             anchors.fill: parent
@@ -1432,9 +1460,7 @@ Item {
             anchors.rightMargin: 9
             spacing: 8
             Icon {
-                readonly property color tint: bottomBar.jobShown
-                    ? (Jobs.running ? Theme.primary : bottomBar.failed ? Theme.error : Theme.success)
-                    : bottomBar.waiting ? Theme.caution : Theme.success
+                readonly property color tint: bottomBar.stateTint
                 icon: bottomBar.jobShown
                     ? (Jobs.running ? "progress_activity" : bottomBar.failed ? "error" : "check_circle")
                     : bottomBar.waiting ? "pending" : "check_circle"
@@ -1558,6 +1584,19 @@ Item {
     Component { id: gamesPage; GamesPage { view: omni } }
     Component { id: mangoHudPage; MangoHudPage { view: omni } }
     //--- A button on the tab rail: an icon, its name in a tip, tinted while current
+    //--- A section divider's rule, fading out toward the panel's edge
+    component FadeRule: Rectangle {
+        id: fr
+        property bool toRight: false
+        Layout.fillWidth: true
+        implicitHeight: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.alpha(Theme.dim, fr.toRight ? 0.45 : 0) }
+            GradientStop { position: 1; color: Qt.alpha(Theme.dim, fr.toRight ? 0 : 0.45) }
+        }
+    }
+
     component RailButton: Rectangle {
         id: rb
         property string icon
@@ -1566,25 +1605,36 @@ Item {
         property bool alert: false
         property bool spin: false  // a quarter turn under the cursor
         signal clicked
+        property string role: Theme.role  // a tab's own role under Accent spread "tabs"
+        readonly property color tint: Theme.col(role)
         height: omni.railItem
         radius: Theme.r(12)
-        color: active ? Qt.alpha(Theme.primary, 0.28) : rbHover.hovered ? Theme.hover : "transparent"
+        color: active ? tint : rbHover.hovered ? Theme.hover : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
+        // The current tab glows in its colour
+        RectangularShadow {
+            z: -1
+            anchors.fill: parent
+            visible: rb.active
+            radius: rb.radius
+            color: Qt.alpha(rb.tint, 0.55)
+            blur: 14
+            spread: 1
+        }
         Icon {
             anchors.centerIn: parent
             icon: rb.icon
             size: 22
             fill: rb.active
-            color: rb.active ? Theme.primary : rbHover.hovered ? Theme.text : Theme.dim
+            color: rb.active ? Theme.col("on_" + rb.role) : rbHover.hovered ? Theme.text
+                : Prefs.accentSpread === "tabs" ? Qt.alpha(rb.tint, 0.8) : Theme.dim
             rotation: rb.spin && rbHover.hovered ? 90 : 0
             Behavior on rotation { NumberAnimation { duration: Theme.ms(320); easing.type: Easing.OutCubic } }
             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-            Rectangle {
+            Dot {
                 visible: rb.alert
                 x: parent.width - 5
                 y: -1
-                width: 8; height: 8; radius: 4
-                color: Theme.caution
                 border.width: 1.5
                 border.color: Theme.card
             }
@@ -1605,41 +1655,57 @@ Item {
         }
     }
 
-    //--- A page's header: icon, name, what waits while it's shut, and the chevron;
-    //--- tapping it opens or shuts the page. The pinned copy also scrolls back to it
+    //--- A page's header: a banner with its name, its icon large and faint at the
+    //--- right, what waits while it's shut, and the chevron; tapping it opens or shuts
+    //--- the page. The pinned copy also scrolls back to it
     component PageHead: Rectangle {
         id: ph
         property var sec: null  // the PageSection it heads
         property bool pinnedCopy: false
         readonly property bool open: !!sec && sec.open
-        implicitHeight: 50
+        implicitHeight: 58
         radius: Theme.r(14)
-        color: phHover.hovered ? Theme.hover : pinnedCopy ? Theme.card : "transparent"
-        Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
+        clip: true  // the large icon
+        color: pinnedCopy ? Theme.bg : "transparent"
+        // The banner: the highlight fading out to the right, stronger while open
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            opacity: ph.open ? 1 : 0.55
+            Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(Theme.highlight, Theme.effect * 1.9) }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: phHover.hovered ? Qt.alpha(Theme.primary, 0.08) : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
+        }
+        Icon {
+            anchors.right: parent.right
+            anchors.rightMargin: 44
+            anchors.verticalCenter: parent.verticalCenter
+            icon: ph.sec ? Theme.glyph(ph.sec.modelData.icon, "description") : ""
+            size: 56
+            fill: true
+            color: Theme.highlight
+            opacity: ph.open ? 0.2 : 0.1
+            Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
+        }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8
+            anchors.leftMargin: 16
             anchors.rightMargin: 10
             spacing: 12
-            Rectangle {
-                implicitWidth: 34
-                implicitHeight: 34
-                radius: 17
-                color: ph.open ? Theme.primary : Theme.cardHover
-                Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
-                Icon {
-                    anchors.centerIn: parent
-                    icon: ph.sec ? Theme.glyph(ph.sec.modelData.icon, "description") : ""
-                    size: 19
-                    fill: ph.open
-                    color: ph.open ? Theme.inkPrimary : Theme.primary
-                }
-            }
             Text {
                 Layout.fillWidth: true
                 text: ph.sec ? ph.sec.modelData.title : ""
                 color: Theme.text
-                font.pixelSize: 17
+                font.pixelSize: 19
                 font.weight: Font.Bold
                 elide: Text.ElideRight
                 // What it's for, then while shut what's inside
@@ -1739,22 +1805,22 @@ Item {
         Layout.topMargin: index === 0 ? 0 : divided ? 14 : 6
         spacing: 4
 
-        //--- The section's name, then a rule to the edge
+        //--- The section's name centred between two rules that fade toward the edges
         RowLayout {
             visible: section.divided && section.sectionTitle !== "" && !section.soleNamed
             Layout.fillWidth: true
-            Layout.leftMargin: 4
             Layout.bottomMargin: 4
-            spacing: 10
+            spacing: 12
+            FadeRule {}
             Text {
                 text: section.sectionTitle
-                color: Theme.dim
+                color: Prefs.accentSpread === "tertiary" ? Theme.highlight : Theme.dim
                 font.pixelSize: 12
                 font.weight: Font.Bold
                 font.capitalization: Font.AllUppercase
                 font.letterSpacing: 0.8
             }
-            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.rule }
+            FadeRule { toRight: true }
         }
 
         PageHead { id: head; sec: section; Layout.fillWidth: true }

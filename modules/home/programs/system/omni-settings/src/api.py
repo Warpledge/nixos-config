@@ -274,7 +274,8 @@ def loaded(cfg):
 def setting_json(cfg, state, s, multi, modules):
     value = state.value(cfg, s, cfg.machine)
     out = {"key": new_id(s.domain, s.path), "kind": s.kind, "title": s.title, "subtitle": s.subtitle,
-           "note": s.note, "description": s.description, "icon": s.icon, "nullable": s.nullable,
+           "note": s.note, "description": s.description, "icon": s.icon, "glyph": s.glyph,
+           "nullable": s.nullable,
            "value": value, "default": s.default, "shown": shown(s, value),
            "defaultShown": shown(s, s.default)}
     if s.kind == "choice":

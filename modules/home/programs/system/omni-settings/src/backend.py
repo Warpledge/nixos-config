@@ -265,7 +265,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 def describe(setting, entry):
     """Applies a descriptions.json entry: a string is the long text; an object
     may set title, summary (the line under the name), note (a caution), text,
-    icon (names or .desktop ids to try) and choices (value -> label)."""
+    icon (names or .desktop ids to try), glyph (a Material Symbol for the row's
+    tile) and choices (value -> label)."""
     if isinstance(entry, str):
         setting.description = entry
         return
@@ -277,6 +278,7 @@ def describe(setting, entry):
     setting.description = entry.get("text", "")
     icon = entry.get("icon", [])
     setting.icon = [icon] if isinstance(icon, str) else list(icon)
+    setting.glyph = entry.get("glyph", "")
     setting.labels = {str(k): v for k, v in (entry.get("choices") or {}).items()}
 
 

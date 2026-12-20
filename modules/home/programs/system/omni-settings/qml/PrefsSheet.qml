@@ -18,6 +18,7 @@ Sheet {
         border.color: Theme.rule
         AppearancePrefs {
             id: prefs
+            tabAccents: true
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top

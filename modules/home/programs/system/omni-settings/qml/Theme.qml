@@ -22,8 +22,18 @@ Singleton {
     })
     function col(name) { return c[name] || fallback[name] }
 
-    //--- The matugen role Preferences picked as the accent
-    readonly property string role: ["secondary", "tertiary"].includes(Prefs.accent) ? Prefs.accent : "primary"
+    //--- The matugen role Preferences picked as the accent; with Accent spread "tabs"
+    //--- each tab steps on from it (tabIndex is set by Omni Settings' OmniView only)
+    readonly property var roles: ["primary", "secondary", "tertiary"]
+    readonly property string baseRole: roles.includes(Prefs.accent) ? Prefs.accent : "primary"
+    property int tabIndex: -1
+    function roleAt(i) { return roles[(roles.indexOf(baseRole) + Math.max(0, i)) % 3] }
+    readonly property string role: Prefs.accentSpread === "tabs" && tabIndex >= 0 ? roleAt(tabIndex) : baseRole
+    //--- Page banners, section labels and the status strip's name: tertiary under
+    //--- Accent spread "tertiary", else the accent
+    readonly property color highlight: Prefs.accentSpread === "tertiary" ? col("tertiary") : primary
+    //--- How strong tints and gradients are (0.14 picked on the round 2 design page)
+    readonly property real effect: 0.14
 
     //--- Preferences: animation length, corner radius and padding for a base value
     readonly property real motion: Prefs.motion === "off" ? 0 : Prefs.motion === "reduced" ? 0.5 : 1

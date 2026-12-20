@@ -7,6 +7,7 @@ ColumnLayout {
     id: list
     Layout.fillWidth: true
     spacing: 0
+    property bool tabAccents: false  // shows Accent spread, for an app with tabs
 
     component PrefRow: RowLayout {
         id: prefRow
@@ -93,7 +94,7 @@ ColumnLayout {
             Rectangle {
                 id: swatch
                 required property var modelData
-                readonly property bool chosen: Theme.role === modelData.role
+                readonly property bool chosen: Theme.baseRole === modelData.role
                 implicitWidth: 28
                 implicitHeight: 28
                 radius: 14
@@ -123,6 +124,18 @@ ColumnLayout {
                     onTapped: Prefs.accent = swatch.modelData.role
                 }
             }
+        }
+    }
+    Rule { visible: list.tabAccents }
+    PrefRow {
+        visible: list.tabAccents
+        label: "Accent spread"
+        info: "One accent everywhere, a colour of its own for each tab, or tertiary for page headers, section labels and the computer's name."
+        Segmented {
+            options: [{ value: "primary", label: "One" }, { value: "tabs", label: "Per tab" },
+                      { value: "tertiary", label: "+ Tertiary" }]
+            current: Prefs.accentSpread
+            onPicked: value => Prefs.accentSpread = value
         }
     }
     Rule {}

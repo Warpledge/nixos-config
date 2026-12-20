@@ -10,6 +10,7 @@ Singleton {
 
     property alias motion: store.motion  // full, reduced, off
     property alias accent: store.accent  // the matugen role used as primary
+    property alias accentSpread: store.accentSpread  // primary, tabs, tertiary
     property alias cards: store.cards  // solid, translucent, outlined
     property alias graphs: store.graphs  // line, filled
     property alias corners: store.corners  // sharp, default, round
@@ -24,6 +25,7 @@ Singleton {
     function reset() {
         motion = "full"
         accent = "primary"
+        accentSpread = "primary"
         cards = "solid"
         graphs = "filled"
         corners = "default"
@@ -48,6 +50,7 @@ Singleton {
             id: store
             property string motion: "full"
             property string accent: "primary"
+            property string accentSpread: "primary"
             property string cards: "solid"
             property string graphs: "filled"
             property string corners: "default"

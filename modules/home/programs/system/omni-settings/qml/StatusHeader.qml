@@ -67,9 +67,7 @@ Rectangle {
         const info = view.info
         const st = status
         const git = view.gitCounts
-        if (st)
-            out.push({ icon: "computer", text: st.hostname, tone: "primary", tip: "This computer",
-                       act: () => view.go("system", "page:System") })
+        // The hostname leads the strip as its title (nameTag), not as a pill
         if (info)
             out.push({ icon: "person", text: info.user, tone: "primary", tip: "Who's logged in",
                        act: () => view.go("system", "people") })
@@ -125,6 +123,34 @@ Rectangle {
         anchors.leftMargin: 7
         anchors.rightMargin: 10
         spacing: 12
+
+        //--- The NixOS logo (nixos-icons, beside the QML) and this computer's name
+        RowLayout {
+            id: nameTag
+            visible: !header.barOnly && !!header.status
+            Layout.leftMargin: 6
+            spacing: 8
+            Image {
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
+                sourceSize: Qt.size(44, 44)
+                source: Qt.resolvedUrl("nix-snowflake.png")
+                smooth: true
+                mipmap: true
+            }
+            Text {
+                text: header.status ? header.status.hostname : ""
+                color: nameHover.hovered ? Theme.highlight : Theme.text
+                font.pixelSize: 15
+                font.weight: Font.Bold
+                Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+            }
+            HoverHandler { id: nameHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler {
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onTapped: header.view.go("system", "page:System")
+            }
+        }
 
         Item {
             id: pillArea

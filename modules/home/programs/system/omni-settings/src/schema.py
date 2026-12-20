@@ -301,6 +301,7 @@ class Setting:
     description: str = ""  # shown when the row expands
     note: str = ""  # a caution under the summary
     icon: list = field(default_factory=list)  # icon names or .desktop ids to try
+    glyph: str = ""  # the Material Symbol on its row's tile
     labels: dict = field(default_factory=dict)  # choice value -> label
     default: object = None  # the template's value
     pair: object = None  # a second Setting edited in this one's row (PAIRS)

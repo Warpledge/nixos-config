@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 
 Rectangle {
     id: row
@@ -9,6 +10,7 @@ Rectangle {
     required property var view
     property bool locked: false
     property string pageGlyph: "settings"
+    property string tileRole: Theme.role  // the matugen role filling its icon tile
     property bool open: false
 
     readonly property var s: setting
@@ -77,13 +79,32 @@ Rectangle {
             id: rowHead
             Layout.fillWidth: true
             spacing: 12
-            // Only a setting with an icon of its own, such as an app
-            Badge {
-                visible: row.hasIcon
-                icon: Theme.glyph(row.s.icon, row.pageGlyph)
-                app: row.s.icon
-                implicitWidth: 32
-                implicitHeight: 32
+            // The setting's glyph (descriptions.json `glyph`) on a tile in its group's
+            // colour; without one, an app's own icon, else the page's glyph on the tile
+            Item {
+                implicitWidth: 30
+                implicitHeight: 30
+                readonly property var appPath: row.hasIcon && !row.s.glyph ? Theme.appIcon(row.s.icon) : ""
+                IconImage {
+                    visible: !!parent.appPath
+                    anchors.fill: parent
+                    asynchronous: true
+                    source: parent.appPath || ""
+                }
+                Rectangle {
+                    // Blank while an app icon is still being looked up
+                    visible: parent.appPath === ""
+                    anchors.fill: parent
+                    radius: Theme.r(8)
+                    color: Theme.col(row.tileRole)
+                    Icon {
+                        anchors.centerIn: parent
+                        icon: row.s.glyph || Theme.glyph(row.s.icon, row.pageGlyph)
+                        size: 18
+                        fill: true
+                        color: Theme.col("on_" + row.tileRole)
+                    }
+                }
             }
             ColumnLayout {
                 spacing: 1
@@ -119,9 +140,8 @@ Rectangle {
                         tone: ""
                         tip: "Set for this computer only; other computers keep your own setting"
                     }
-                    Rectangle {
+                    Dot {
                         visible: row.pending
-                        width: 8; height: 8; radius: 4
                         color: row.accent
                     }
                     Item { Layout.fillWidth: true }
