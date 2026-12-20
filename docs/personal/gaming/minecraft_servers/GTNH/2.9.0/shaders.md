@@ -1,10 +1,12 @@
 # GTNH 2.9.0 Shaders
 
 Two setups are installed side by side: [Eclipse with ChromaPatch](#eclipse-with-chromapatch)
-is the active one, and [NeonTech](#neontech) is the one to switch back to.
+is the active one, and [NeonTech](#neontech) is the one to switch back to. ChromaPatch 1.2.0
+also patches Complementary Unbound into Unbound GTNH; Euphoria Patcher 1.11.7 and
+ComplementaryUnbound_r5.10.1.zip are installed for it since 2026-12-19, untested.
 
 Eclipse is the pick (2026-12-10). With `GTNH Materials.zip` under both at the same spots,
-Complementary r5.10.1 + Euphoria 1.11.6 fell well short. It has no Photonics path
+Complementary r5.10.1 + Euphoria 1.11.6 fell well short. It had no Photonics path
 (ChromaPatch 1.1.0 patched only Eclipse and Photon; 1.2.0 adds Unbound GTNH), so its SSR
 and world-space reflections smeared on modded blocks, and it showed the same CTM POM
 seams Eclipse had before edit 8. Porting Photonics reflections into it was judged not
@@ -21,7 +23,11 @@ can't be redistributed, so the ChromaPatch mod builds it locally from the Eclips
 Installed 2026-11-06; ChromaPatch 1.2.0 replaced 1.1.0 on 2026-12-19 (1.1.0 replaced 1.0.3
 on 2026-11-30), with Eclipse still pinned to `e89e6c6` (1.0.3 had replaced 1.0.2 and
 `3c18afc` on 2026-11-15). It needs GTNH 2.9.0 or newer on Java 25 or newer; the 2.9.3 Omni
-instance runs Java 25.0.5.1, Angelica 2.2.56 and Photonics NH 0.2.1.
+instance runs Java 25.0.5.1, Angelica 2.2.56 and Photonics NH 0.2.1. Euphoria Patcher
+1.11.7 is installed alongside for Unbound GTNH, with Complementary Unbound 5.10.1's zip
+in `shaderpacks/`; ChromaPatch writes `Unbound GTNH [OBS07-Chroma Patch]` on the next
+launch, with the plain Complementary presets and the Low, Medium, High and Ultra
+`+ Photonics` presets (SSR + Raytraced reflections by default, Basic lighting).
 
 | Part | Version | File |
 | --- | --- | --- |
@@ -494,13 +500,14 @@ Reimagined 5.7 is not compatible with 2.9; the GTNH wiki gives 5.6.1 for 2.8.x a
 5.8.1 or newer for 2.9.x. On 2026-12-08 the 5.10.1 / 1.11.6 pair worked with the
 standard Neon Horizons and the two `- Complementary` specular packs; keeping the
 `- Eclipse` packs enabled had caused a two-second shader reload loop and an invisible
-world.
+world. Euphoria Patcher is now 1.11.7, so the old 1.11.6 config file no longer matches
+its name; copy its values to the 1.11.7 pack's `.txt` when switching back to NeonTech.
 
 ### Install
 
 1. Complementary Unbound 5.10.1 (`ComplementaryUnbound_r5.10.1.zip`) from
    <https://www.complementary.dev/shaders/> into `shaderpacks/`.
-2. Euphoria Patches 1.11.6 for Forge 1.7.10 into `mods/`; it detects Unbound and writes
+2. Euphoria Patches 1.11.7 for Forge 1.7.10 into `mods/`; it detects Unbound and writes
    a patched variant into `shaderpacks/` on first launch.
 3. Neon Horizons v1.2 (`Neon.Horizons.v1.2.zip`) from
    <https://github.com/S4mpsa/NeonHorizons/releases> into `resourcepacks/`.

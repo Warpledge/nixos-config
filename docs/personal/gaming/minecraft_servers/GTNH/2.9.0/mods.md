@@ -2000,6 +2000,12 @@ init lines each; the other six added none. Old jars are in
 GT-Steam-Reborn, GT-Simple-Wireless-Network and AE2Things; back up the world before the
 server loads them.
 
+**2026-12-19, later: Euphoria Patcher 1.11.7 and Complementary Unbound 5.10.1 installed.**
+`EuphoriaPatcher-1.11.7-r5.10.1-forge1.7.10.jar` went into `mods/` and
+`ComplementaryUnbound_r5.10.1.zip` into `shaderpacks/` for ChromaPatch 1.2.0's Unbound
+GTNH patch. The patch self-tests on the next launch (no 2.9 version named); Eclipse stays
+the active pack.
+
 ## Left out until their author ships a 2.9 build
 
 - **BoxPlusPlus 2.1.2**: last release 2025-12-10, built against Galaxy Space 1.1.121.
@@ -2129,8 +2135,10 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   turns itself off below OpenGL 4.3. Works with Angelica 2.2.54+ and older versions, so
   it no longer pins Angelica; still alpha, lower FPS in large bases, and GT LEDs and the
   AE2 controller give no light yet.
-- **Euphoria Patcher 1.11.6** (2026-12-08): updated from 1.9.3 on request. The NeonTech
-  fallback's values still need copying by hand; the active Eclipse setup does not use it.
+- **Euphoria Patcher 1.11.7** (2026-12-19; 1.11.6 was updated from 1.9.3 on 2026-12-08):
+  installed for ChromaPatch 1.2.0's Unbound GTNH patch, with Complementary Unbound
+  5.10.1's zip in `shaderpacks/`. The active Eclipse setup does not use it, and the
+  NeonTech config still has 1.11.6's name and values to copy by hand.
 - **BetterSprinting 1.1.3**: 2.3.0's coremod fails on 2.9 at the
   `EntityPlayerSP.onLivingUpdate` insertion point. 1.1.3 hooks through PlayerAPI 1.5.0
   instead, which the pack ships, and was installed on both sides on 2026-11-03 to test.

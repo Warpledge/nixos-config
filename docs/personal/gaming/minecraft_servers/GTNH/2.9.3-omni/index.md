@@ -37,7 +37,7 @@ and InfoHUD. Photonics NH 0.2.1 is in `mods/` with Angelica 2.2.56 (see below).
 | EZStorage and EZStorage Craft Fix | Not needed with AE2 storage at LV |
 | ThinkTech, WTCT, Wildcard Pattern, Effortless Building Gadgets | Side B content, unused |
 | Patchee | Cross-mod fixes for the cut setup |
-| Better Search, DEConfig Integration, MineMenu, Shoulder Surfing Reloaded, Smooth Swapping, Vintage Resourcify with AngelLib, World Preview NH, FPS Reducer, Euphoria Patcher | Client add-ons, unused; Euphoria only served the NeonTech fallback |
+| Better Search, DEConfig Integration, MineMenu, Shoulder Surfing Reloaded, Smooth Swapping, Vintage Resourcify with AngelLib, World Preview NH, FPS Reducer | Client add-ons, unused |
 
 GTNLLib stays: World Tooltips, NEI Guess, MyCTMLib, AE2Things and DiskTerminal come from
 the same authors.
@@ -51,6 +51,9 @@ the same authors.
 - Photonics NH 0.2.1 (pre-release) is in `mods/` with the official `Photonics-0.3.4.jar`
   in `photonics/`; first load rebuilds its look cache once. Reflections were confirmed on
   0.1.0 on 2026-12-18 and are untested on 0.2.1 until the next launch.
+- Euphoria Patcher 1.11.7 is back in `mods/` since 2026-12-19 with
+  `ComplementaryUnbound_r5.10.1.zip` in `shaderpacks/`, for ChromaPatch 1.2.0's Unbound
+  GTNH patch; the patched pack is written on the next launch and is untested.
 - Realistic World Gen 2 2.1.3 overrides the pack's 2.0.10; `rwg2.cfg` keeps `Biome Size
   Multiplier` at 1.7.
 - GTNHLib 0.12.14 overrides the pack's 0.11.60 so Dashboard 1.0.33 can load.
