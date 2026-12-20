@@ -63,6 +63,8 @@ After the build, the folder was adjusted before archiving:
   `world/serverconfig/yes_steve_model-server.toml` is created on the first world load.
   YSM 2.6.5 syncs the custom models to joining clients.
 - **Cool Rain:** `coolrain-1.20.1-Forge-1.0.3.jar` runs on the server; it has no config.
+- **Backups:** `config/AdvancedBackups.properties` uses hourly differential backups and
+  skips the DH SQLite databases; see [Backups](#backups-2026-12-20).
 - **FastChunkGen:** `fastchunkgen-0.51-all.jar` is in `overlay.json`'s `mods` list and
   `config/fastchunkgen.toml` leaves every key at `"default"`.
 - **Distant Horizons:** `config/DistantHorizons.toml` is 3.4.1 with the server values
@@ -157,6 +159,39 @@ FastChunkGen pregen time by 20%; disabling the YUNG structure set cut it by 12%.
 server archive keeps both, since they change world content; remove them from the client
 and rebuild if the faster pregen is worth losing them.
 
+## Backups (2026-12-20)
+
+Advanced Backups 3.7.1 reads `config/AdvancedBackups.properties`. The pack default is
+hourly full `zip` backups, which copy and re-compress the whole world. The server copy
+uses:
+
+- `type=differential`: the first backup is a full base, and later backups copy only
+  files changed since that base. The restore script in `backups/` restores the base
+  plus the chosen differential.
+- `frequency.schedule=1:00` with `uptime=true`, `min=0.25`, `max=24.0` and
+  `activity=true`, so hourly server uptime with player activity triggers a backup and
+  idle uptime is skipped.
+- `blacklist=session.lock,*_old,*DistantHorizons.sqlite*`, skipping lock files and the
+  rebuildable server DH LOD databases under `world/`, `DIM-1/` and `DIM1/`.
+- `purge.count=168` with the existing `purge.size=50.0` GB cap, keeping up to a week
+  of hourly backups or 50 GB.
+- `chains.compress=false` and `zips.compression=1`, since region files are already
+  compressed; `chains.smart=true` and `chains.maxpercent=50.0` stay at defaults.
+- `save=true`, `togglesave=true`, `flush=false` and `buffer=1048576` stay at defaults:
+  save once, pause autosave during the copy and avoid an extra flush spike.
+
+`gto server` copies the client's default file, so reapply these values after a rebuild
+and repack the archive. A differential backup is a complete world copy apart from the
+DH database: region files, `world/data` with GTCEu and GTOCore data, player data,
+claims and `world/serverconfig` all restore. `config/`, `defaultconfigs/`, mod jars and
+`config/gtocore-rules.txt` live outside `world/` and are not rolled back by a world
+restore.
+
+To restore, stop `gtoserver`, run the restore script in `backups/` and restore the
+chosen full base with its differential chain. After restoring, delete leftover
+`DistantHorizons.sqlite*` under `world/data/`, `world/DIM-1/data/` and
+`world/DIM1/data/` so DH rebuilds its LOD database.
+
 ## Client-only jars
 
 The zip decides which of the pack's own mods run on a server, so `clientOnly` only
@@ -176,6 +211,6 @@ After `gto carry` into the new instance, download that release's server zip, run
 `gto server <new instance> --zip <zip> --out <old folder> --tar` and move the archive
 over the laptop's folder. Back up the laptop's `world/` and `backups/` first and stop
 `gtoserver`; the world stays, since dev builds warn of corrupted saves. Reapply the YSM
-clean-up, DH server values, Better Caves removal if the pack brings it back, and check
-the rules file before repacking. A new Forge version changes the `unix_args.txt` path
-in `gto-server.nix`.
+clean-up, DH server values, backup settings, Better Caves removal if the pack brings it
+back, and check the rules file before repacking. A new Forge version changes the
+`unix_args.txt` path in `gto-server.nix`.
