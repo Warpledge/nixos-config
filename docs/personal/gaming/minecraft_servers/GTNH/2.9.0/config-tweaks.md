@@ -61,22 +61,31 @@ All seven default to `true`, set to `false`:
 Same keys and defaults as 2.8.4. Each appears once per mob section, so edit the one in
 the named section.
 
-Variant weights are all the pack default. Every special variant was set to `0` from
-2026-11-01 to 2026-11-10 and restored together; the file now matches the default except
-one switch.
+Variant weights are pack defaults except for the fire, lightning and poison variants
+disabled on 2026-12-20. Every special variant was set to `0` from 2026-11-01 to
+2026-11-10 and restored together.
 
 `B:enderman_griefing=false` [true]: endermen never pick up or place blocks. The mod reads
 this switch, so it applies even if `mobGriefing` is on.
 
-With `mobGriefing` off none of the restored variants leaves blocks behind:
+Disabled (`0`) on 2026-12-20:
 
-- `creeper_rates` `fire` passes the gamerule as the explosion's block-damage flag and
-  `dirt` and `gravel` call their block-scattering helpers only when it is on.
-- `creeper_rates` `lightning` spawns a 3x3 grid of lightning bolts and ignores the
-  gamerule. `doFireTick` stops the fires; the damage and the charged creepers do not.
-- `creeper_rates` `gravity` pulls entities in and explodes at power 5 instead of 3.
-- `zombie_rates` and `pigzombie_rates` `plague` add 1.3x speed and one random debuff per
-  hit, from slowness, nausea, blindness, hunger, weakness and poison.
+- `creeper_rates`: `fire`, `lightning`
+- `enderman_rates`: `lightning`
+- `skeleton_rates`: `fire`, `gatling`, `poison`, `spitfire`
+- `silverfish_rates`: `poison`
+- `slime_rates`: `lemon`, `strawberry`
+- `spider_rates`: `poison`
+- `zombie_rates`: `fire`, `plague`
+- `pigzombie_rates`: `plague`
+
+Also on 2026-12-20: `I:plague_bow`, `I:plague_sword`, `I:poison_bow` and
+`I:poison_sword` are `-1`; `_extra_spawning` `I:nether_fire_creeper` is `0`; and
+`blaze_rates` `B:_special_blazes=false` disables all special blazes, leaving vanilla
+blazes. Special ghasts and `lavamonster_fires=false` are unchanged. Gatling Skeleton has
+no knockback switch: its knockback comes from its bow's random Punch enchantment, so the
+variant weight is `0` instead. Vanilla witches and cave spiders still poison, and ghasts
+and vanilla blazes still shoot fireballs.
 
 ### Infernal Mobs: `config/InfernalMobs.cfg`
 
@@ -89,22 +98,17 @@ Kept off, each default `true`:
 - `MM_Exhaust`: adds hunger exhaustion (chosen when Hunger Overhaul slowed hunger, which
   is vanilla again since 2026-11-18)
 - `MM_Poisonous`, `MM_Vengeance`: vengeance reflects half your damage with no cap
+- Since 2026-12-20: `MM_Fiery` (sets the attacker on fire), `MM_Ghastly` (fires ghast
+  fireballs), `MM_Storm` (lightning storms) and `MM_Alchemist` (can throw splash poison)
 
-Back on (turned off 2026-11-01, restored 2026-11-10): `MM_Storm`, `MM_Ghastly`,
-`MM_Webber`, `MM_Fiery`, `MM_Quicksand`, `MM_Wither`. None of them can break a block
-under the world's gamerules:
-
-- `MM_Webber` returns before placing a cobweb unless `mobGriefing` is on, so it does
-  nothing with mob griefing off.
-- `MM_Ghastly`'s fireball passes `mobGriefing` as the explosion's block-damage flag, so
-  it leaves no crater. It still hits for ghast fireball damage and knocks you about.
-- `MM_Storm` places no fire with `doFireTick` off, and lightning damage and the 8 s of
-  burning are unaffected by it. It can also charge creepers, whose explosion does no
-  block damage either. With `doFireTick` on it sets fires that spread across wood and
-  grass, but fire destroys no blocks, only dropped items.
+Still on: `MM_Webber`, `MM_Quicksand`, `MM_Wither` and the remaining pack defaults.
+`MM_Webber` returns before placing a cobweb unless `mobGriefing` is on, so it does
+nothing with mob griefing off. The notes on `MM_Storm`, `MM_Ghastly` and `MM_Fiery` above
+still apply if they are re-enabled.
 
 The laptop's server copy of this file must match the client's, since the server decides
-which modifiers a mob gets.
+which modifiers a mob gets; the local debug server's `config/` copies match the client
+on 2026-12-20.
 
 ### Anger Mod: `config/angermod.cfg`
 
