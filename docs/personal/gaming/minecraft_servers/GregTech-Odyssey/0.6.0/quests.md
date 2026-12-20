@@ -9,13 +9,15 @@ UXV and OpV as empty placeholders.
 
 Quest text in the dev builds can be machine-translated from Chinese.
 
-**New GTO Quest Book (Dev 34, testing).** GTOCore also ships its own `GTO Quest Book`
-(`gtocore:quest_book`, sidebar button, keybind unbound by default) whose chapters are
-the code-defined ones above. It is mostly Chinese because translations fall back to the
-source text. Its progress and rewards are separate from FTB Quests, so using both books
-can pay the same quest twice. The sidebar button is disabled in
-`config/sidebar_buttons.json`, which `gto carry` copies, leaving only the FTB book
-reachable.
+**GTO Quest Book (Dev 36, testing).** GTOCore's `GTO Quest Book` (`gtocore:quest_book`,
+sidebar button, keybind unbound by default) uses the code-defined chapters above. The
+Dev 36 Open Loader `gto_i18n` pack translates all 5,228 `gtocore.quest.*` strings into
+English with no Chinese values left; the book is still labelled testing and points to
+FTB Quests as its fallback. Its progress and rewards are separate from FTB Quests, so
+use one book rather than both. `config/sidebar_buttons.json` shows the GTO Quest Book
+button and hides the FTB Quests button, and `gto carry` copies it. The FTB Quests English
+file still has 280 values containing Chinese and four chapter files have raw Chinese
+text; keep FTB only as the fallback.
 
 **Dev 34 FTB fixes.** The shipped FTB chapters referenced removed or moved items:
 `gtmthings:advanced_terminal` in `main-stoneage.snbt` (now `gtceu:terminal`),
