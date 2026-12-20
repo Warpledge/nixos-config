@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+# Client-only: a server without it must still accept the connection.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mods]]
+modId="gtocore_leakmute"
+version="1.0.0"
+displayName="GTOCore Leak Mute"
+authors="warpledge"
+description='''
+Hides GTOCore's automatic Chinese memory-leak monitor chat warnings on the client.
+Leaves GTOCore's jar, other GTOCore chat and its latest.log lines untouched.
+'''
+
+[[dependencies.gtocore_leakmute]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.gtocore_leakmute]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

@@ -76,6 +76,16 @@ off. Omni Crafter's Save materials code was patched to read GTO's GTCEu 26.12.5
 were copied to Dev 34. `omnicrafter` is client-only; both client configs are in
 `overlay.json`'s carry list.
 
+**GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
+Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
+rebuilds it. GTOCore's client leak monitor has no config toggle and posts
+hardcoded Chinese warnings plus a `排查工具` line to chat at most every five minutes
+while it suspects a leak. The mod cancels those system chat lines through Forge's
+`ClientChatReceivedEvent`; GTOCore's jar stays unmodified, its `[LeakMonitor]` lines
+still go to `latest.log`, and other chat is untouched. It's in `overlay.json`'s
+`clientOnly` list, so `gto server` skips it; a future dev build that changes the
+warning wording needs the prefix list in `LeakChatFilter.java` updated.
+
 ## Dev 33 remake (2026-11-20)
 
 `GregTech.Odyssey-0.6.0-dev33` (Forge 47.4.29, 148 CurseForge files) was rebuilt by

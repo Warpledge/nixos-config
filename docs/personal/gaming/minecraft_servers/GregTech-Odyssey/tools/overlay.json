@@ -538,6 +538,13 @@
       "name": "Maid Odyssey",
       "source": "https://github.com/zack-zzq/maid-odyssey",
       "added": "2026-12-17"
+    },
+    {
+      "jar": "gtocore-leakmute-1.0.0.jar",
+      "modId": "gtocore_leakmute",
+      "name": "GTOCore Leak Mute",
+      "source": "own build: tools/leakmute/build.py",
+      "added": "2026-12-19"
     }
   ],
   "removed": [
@@ -963,6 +970,7 @@
     "entity_texture_features",
     "entityculling",
     "fusion",
+    "gtocore_leakmute",
     "highlighter",
     "iceberg",
     "keep_stepping",
