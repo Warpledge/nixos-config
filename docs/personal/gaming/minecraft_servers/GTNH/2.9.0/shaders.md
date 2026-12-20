@@ -1,9 +1,9 @@
 # GTNH 2.9.0 Shaders
 
 Two setups are installed side by side: [Eclipse with ChromaPatch](#eclipse-with-chromapatch)
-is the active one, and [NeonTech](#neontech) is the one to switch back to. ChromaPatch 1.2.0
-also patches Complementary Unbound into Unbound GTNH; Euphoria Patcher 1.11.7 and
-ComplementaryUnbound_r5.10.1.zip are installed for it since 2026-12-19, untested.
+is the active one, and [NeonTech](#neontech) is the one to switch back to. Euphoria Patcher
+1.11.7 and ComplementaryUnbound_r5.10.1.zip are installed for Unbound GTNH since
+2026-12-19, untested.
 
 Eclipse is the pick (2026-12-10). With `GTNH Materials.zip` under both at the same spots,
 Complementary r5.10.1 + Euphoria 1.11.6 fell well short. It had no Photonics path

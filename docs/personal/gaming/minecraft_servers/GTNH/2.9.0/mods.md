@@ -2003,8 +2003,8 @@ server loads them.
 **2026-12-19, later: Euphoria Patcher 1.11.7 and Complementary Unbound 5.10.1 installed.**
 `EuphoriaPatcher-1.11.7-r5.10.1-forge1.7.10.jar` went into `mods/` and
 `ComplementaryUnbound_r5.10.1.zip` into `shaderpacks/` for ChromaPatch 1.2.0's Unbound
-GTNH patch. The patch self-tests on the next launch (no 2.9 version named); Eclipse stays
-the active pack.
+GTNH patch. ChromaPatch 1.2.0's changelog lists Unbound GTNH support; it is untested in
+game.
 
 ## Left out until their author ships a 2.9 build
 
