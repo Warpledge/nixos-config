@@ -159,6 +159,21 @@ throwaway BWG-off server copy, sampled land reached mean y 179.0 with percentile
 0.34 and curvature 0.52; 34% of sampled land chunks vary by 4 blocks or less. Only new
 chunks and worlds get the new terrain; existing chunks keep the old shape.
 
+**Dreamwoods biome tags (2026-12-20).** [gregify.py](../tools/gregify.py) also
+extends existing mod tags in `warpledge-gto` so their mobs and structures appear in
+Dreamwoods' custom biomes. `minecraft:has_structure/desert_pyramid` gains
+`dreamwoods:arid_plains`, which also covers desert creepers and Dungeons Enhanced's
+desert temple and tomb. The other merges cover Creeper Overhaul's dark oak tag and
+stony-peaks hills modifier, Enderman Overhaul's flower fields, ice spikes and
+windswept hills tags, YUNG's Better Mineshafts acacia, ice, oak and snowy spruce tags,
+Dungeons Arise's six plains sets and Keep Kayra swamp tag, Dungeons Enhanced's monster
+maze, and Youkaishomecoming's boar, deer, lamprey, red bean and white grape tags.
+Optional entries and keys such as `remove` are kept. Ocean, dripstone, lush cave and
+mushroom variants stay on vanilla biomes because Dreamwoods has no matching custom
+ones. Staging on 2026-12-20 loaded the world with no new tag errors and
+`/execute if biome` passed for the desert, dark forest, plains, snowy forest and
+windswept hill tags after `/fillbiome`.
+
 ## Dev 36 structure and exploration mods (2026-12-20)
 
 Five jars were added to `overlay.json`'s `mods` list and both the client and server:

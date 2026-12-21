@@ -1,0 +1,18 @@
+{
+  "remove": [
+    "#dungeons_enhanced:no_structures/overworld/surface_extended"
+  ],
+  "values": [
+    "minecraft:dark_forest",
+    {
+      "id": "biomesoplenty:coniferous_forest",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:redwood_forest",
+      "required": false
+    },
+    "#minecraft:has_structure/woodland_mansion",
+    "#dreamwoods:is_spooky"
+  ]
+}

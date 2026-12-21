@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#youkaishomecoming:youkai_biomes",
+    "#dreamwoods:is_temperate_forest",
+    "#dreamwoods:is_warm_forest",
+    "#dreamwoods:is_coniferous_forest",
+    "#dreamwoods:is_warm_plains",
+    "#dreamwoods:is_cool_plains"
+  ]
+}

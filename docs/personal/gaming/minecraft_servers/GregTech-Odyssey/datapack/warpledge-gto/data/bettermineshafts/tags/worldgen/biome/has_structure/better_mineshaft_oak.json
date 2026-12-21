@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:swamp",
+    "minecraft:meadow",
+    {
+      "id": "terralith:brushland",
+      "required": false
+    },
+    {
+      "id": "projectvibrantjourneys:prairie",
+      "required": false
+    },
+    {
+      "id": "#c:plains",
+      "required": false
+    },
+    "#dreamwoods:is_warm_plains",
+    "#dreamwoods:is_cool_plains",
+    "#dreamwoods:is_swamp"
+  ]
+}

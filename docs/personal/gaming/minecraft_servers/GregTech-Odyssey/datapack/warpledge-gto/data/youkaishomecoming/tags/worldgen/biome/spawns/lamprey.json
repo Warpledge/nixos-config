@@ -1,0 +1,8 @@
+{
+  "values": [
+    "minecraft:river",
+    "minecraft:frozen_river",
+    "#minecraft:is_ocean",
+    "#minecraft:is_river"
+  ]
+}

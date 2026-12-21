@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:old_growth_birch_forest",
+    "minecraft:birch_forest",
+    "minecraft:flower_forest",
+    "youkaishomecoming:sakura_birch_forest",
+    "#dreamwoods:is_temperate_forest"
+  ]
+}

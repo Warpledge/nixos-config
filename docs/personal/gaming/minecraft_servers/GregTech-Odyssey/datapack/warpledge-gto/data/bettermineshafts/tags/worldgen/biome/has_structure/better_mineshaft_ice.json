@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ice_spikes",
+    "minecraft:frozen_peaks",
+    {
+      "id": "#byg:is_icy",
+      "required": false
+    },
+    {
+      "id": "#forge:is_icy",
+      "required": false
+    },
+    {
+      "id": "#c:icy",
+      "required": false
+    },
+    "dreamwoods:ice_grove",
+    "dreamwoods:ice_abyss"
+  ]
+}

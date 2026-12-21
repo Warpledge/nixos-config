@@ -13,10 +13,10 @@ datapack replaces the mod's recipe. Rerun after updating one of these mods. A re
 not matched by a rule is left to the mod. 0.6.0/mods.md explains the choices.
 
 It also writes Ad Astra's entity tags that let modded mobs live in the airless Nether
-and End (AIRLESS_*), Born in Chaos's spawn weights cut (BIC_WEIGHT_DIVISOR), Zombie
-Variants' and Illager Invasion's Dreamwoods biome tags, and for Iron's Spells its
-mithril ore off, two loot tables fixed for 1.20.1 and a Reliable Remover rule in
-../reliable/ hiding its own mithril.
+and End (AIRLESS_*), Born in Chaos's spawn weights cut (BIC_WEIGHT_DIVISOR), Dreamwoods
+biome tag merges for variant and structure mods, and for Iron's Spells its mithril ore
+off, two loot tables fixed for 1.20.1 and a Reliable Remover rule in ../reliable/
+hiding its own mithril.
 
 The datapack also carries the hand-written Maid Spell structure gate in
 data/touhou_little_maid_spell/worldgen, Luki's empty outpost points pool and its two
@@ -185,6 +185,99 @@ ILLAGER_DREAMWOODS_TAGS = {
     ],
 }
 
+# Existing mods whose biome tags skip Dreamwoods' custom biomes. Their tags are read
+# from the jar and rewritten with the Dreamwoods tags appended, keeping optional mod
+# entries and tag keys such as remove.
+DREAMWOODS_TAG_ADDITIONS = [
+    ("creeperoverhaul-*.jar", "creeperoverhaul", {
+        "is_darkforest": [
+            "#minecraft:has_structure/woodland_mansion",
+            "#dreamwoods:is_spooky",
+        ],
+    }),
+    ("endermanoverhaul-*.jar", "endermanoverhaul", {
+        "flower_fields_spawns": [
+            "#dreamwoods:is_warm_plains",
+            "#dreamwoods:is_magical",
+        ],
+        "ice_spikes_spawns": [
+            "dreamwoods:ice_grove",
+            "dreamwoods:ice_abyss",
+        ],
+        "windswept_hills_spawns": [
+            "#minecraft:is_hill",
+            "#dreamwoods:is_slope",
+            "#dreamwoods:is_peak",
+        ],
+    }),
+    ("YungsBetterMineshafts-*.jar", "bettermineshafts", {
+        "has_structure/better_mineshaft_acacia": ["#dreamwoods:is_savanna"],
+        "has_structure/better_mineshaft_ice": [
+            "dreamwoods:ice_grove",
+            "dreamwoods:ice_abyss",
+        ],
+        "has_structure/better_mineshaft_oak": [
+            "#dreamwoods:is_warm_plains",
+            "#dreamwoods:is_cool_plains",
+            "#dreamwoods:is_swamp",
+        ],
+        "has_structure/better_mineshaft_spruce_snowy": [
+            "#dreamwoods:is_snowy_forest",
+            "dreamwoods:tundra",
+        ],
+    }),
+    ("DungeonsArise-*.jar", "dungeons_arise", {
+        **{
+            f"has_structure/{name}": [
+                "#dreamwoods:is_warm_plains",
+                "#dreamwoods:is_cool_plains",
+            ]
+            for name in (
+                "coliseum_biomes", "giant_mushroom_biomes",
+                "illager_windmill_biomes", "merchant_campsite_biomes",
+                "small_prairie_house_biomes", "wishing_well_biomes",
+            )
+        },
+        "has_structure/keep_kayra_biomes": ["#dreamwoods:is_swamp"],
+    }),
+    ("dungeons_enhanced-*.jar", "dungeons_enhanced", {
+        "has_structure/monster_maze": [
+            "#minecraft:has_structure/woodland_mansion",
+            "#dreamwoods:is_spooky",
+        ],
+    }),
+    ("youkaishomecoming-*.jar", "youkaishomecoming", {
+        "spawns/boar": [
+            "#dreamwoods:is_temperate_forest",
+            "#dreamwoods:is_warm_forest",
+            "#dreamwoods:is_coniferous_forest",
+            "#dreamwoods:is_warm_plains",
+            "#dreamwoods:is_cool_plains",
+        ],
+        "spawns/deer": [
+            "#dreamwoods:is_temperate_forest",
+            "#dreamwoods:is_warm_forest",
+            "#dreamwoods:is_coniferous_forest",
+            "#dreamwoods:is_warm_plains",
+            "#dreamwoods:is_cool_plains",
+        ],
+        "spawns/lamprey": ["#minecraft:is_river"],
+        "spawns/redbean": [
+            "#dreamwoods:is_warm_plains",
+            "#dreamwoods:is_cool_plains",
+            "#dreamwoods:is_temperate_forest",
+        ],
+        "spawns/white_grape": ["#dreamwoods:is_temperate_forest"],
+    }),
+]
+
+# One Forge biome modifier lists a single vanilla biome instead of a tag.
+DREAMWOODS_BIOME_MODIFIER_ADDITIONS = [
+    ("creeperoverhaul-*.jar", "creeperoverhaul", {
+        "forge/biome_modifier/hills_mountain": ["dreamwoods:volcano_fields"],
+    }),
+]
+
 
 
 #-- Rewriting
@@ -275,6 +368,30 @@ def entities(jar):
 def tag_values(z, path):
     values = json.loads(z.read(path)).get("values", [])
     return [v["id"] if isinstance(v, dict) else v for v in values]
+
+
+def add_tag_values(z, path, extra):
+    data = json.loads(z.read(path))
+    values = data.setdefault("values", [])
+    seen = {v["id"] if isinstance(v, dict) else v for v in values}
+    changed = False
+    for value in extra:
+        if value not in seen:
+            values.append(value)
+            seen.add(value)
+            changed = True
+    return data, changed
+
+
+def add_modifier_biomes(z, path, extra):
+    data = json.loads(z.read(path))
+    biomes = data.get("biomes")
+    if not isinstance(biomes, list):
+        sys.exit(f"{path} biomes is not a list; check gregify.py")
+    for value in extra:
+        if value not in biomes:
+            biomes.append(value)
+    return data
 
 
 def write(path, recipe, written):
@@ -413,10 +530,9 @@ def main():
         with zipfile.ZipFile(zvo) as z:
             for zvo_tag, ids in additions.items():
                 path = f"data/zombie_variants/tags/worldgen/biome/{zvo_tag}.json"
-                old = tag_values(z, path)
-                new = old + [i for i in ids if i not in old]
-                if new != old:
-                    write(path, {"replace": False, "values": new}, written)
+                data, changed = add_tag_values(z, path, ids)
+                if changed:
+                    write(path, data, written)
 
     if any(mods.glob(ILLAGER_JAR)) and any(mods.glob(DREAMWOODS_JAR)):
         illager = find(mods, ILLAGER_JAR)
@@ -424,10 +540,37 @@ def main():
             for tag, extra in ILLAGER_DREAMWOODS_TAGS.items():
                 path = ("data/illagerinvasion/tags/worldgen/biome/"
                         f"has_structure/{tag}.json")
-                old = tag_values(z, path)
-                new = old + [i for i in extra if i not in old]
-                if new != old:
-                    write(path, {"replace": False, "values": new}, written)
+                data, changed = add_tag_values(z, path, extra)
+                if changed:
+                    write(path, data, written)
+
+    if any(mods.glob(DREAMWOODS_JAR)):
+        dreamwoods = find(mods, DREAMWOODS_JAR)
+        path = "data/minecraft/tags/worldgen/biome/has_structure/desert_pyramid.json"
+        with zipfile.ZipFile(dreamwoods) as z:
+            data, changed = add_tag_values(z, path, ["dreamwoods:arid_plains"])
+            if changed:
+                write(path, data, written)
+
+    for pattern, namespace, entries in DREAMWOODS_TAG_ADDITIONS:
+        if not any(mods.glob(pattern)):
+            continue
+        jar = find(mods, pattern)
+        with zipfile.ZipFile(jar) as z:
+            for tag, extra in entries.items():
+                path = f"data/{namespace}/tags/worldgen/biome/{tag}.json"
+                data, changed = add_tag_values(z, path, extra)
+                if changed:
+                    write(path, data, written)
+
+    for pattern, namespace, entries in DREAMWOODS_BIOME_MODIFIER_ADDITIONS:
+        if not any(mods.glob(pattern)):
+            continue
+        jar = find(mods, pattern)
+        with zipfile.ZipFile(jar) as z:
+            for name, extra in entries.items():
+                path = f"data/{namespace}/{name}.json"
+                write(path, add_modifier_biomes(z, path, extra), written)
 
     (OUT / "pack.mcmeta").write_text(json.dumps(PACK, indent=2) + "\n")
     static = (

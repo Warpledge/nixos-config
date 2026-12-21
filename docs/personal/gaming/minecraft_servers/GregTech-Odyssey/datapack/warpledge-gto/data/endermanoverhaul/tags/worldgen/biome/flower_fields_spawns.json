@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:flower_forest",
+    {
+      "id": "#c:floral",
+      "required": false
+    },
+    "#dreamwoods:is_warm_plains",
+    "#dreamwoods:is_magical"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:sunflower_plains",
+    "minecraft:bamboo_jungle",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:birch_forest",
+    "youkaishomecoming:sakura_birch_forest",
+    "youkaishomecoming:animal_path",
+    "#dreamwoods:is_warm_plains",
+    "#dreamwoods:is_cool_plains",
+    "#dreamwoods:is_temperate_forest"
+  ]
+}
