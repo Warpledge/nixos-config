@@ -12,7 +12,7 @@ skipped for the instance.
 ## JVM args
 
 `OverrideJavaArgs=true` with `-XX:+UseZGC -XX:+UseCompactObjectHeaders
--XX:+SoftMaxHeapSize=10g` (set 2026-12-20; Dev 36 had been `OverrideJavaArgs=false`
+-XX:SoftMaxHeapSize=10g` (set 2026-12-20; Dev 36 had been `OverrideJavaArgs=false`
 with no soft cap). These replace Prism's global args instead of adding to them.
 
 The instance overrides memory (`OverrideMemory=true`) with 4096 MB min and 12288 MB max.
