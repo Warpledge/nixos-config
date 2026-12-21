@@ -26,9 +26,21 @@ replant), Building (to replace Effortless Building in the pack), Logistics
 Measure, and the Belt on Curios.
 
 **Cut:** chain mining and its settings (GTO tunes FTB Ultimine itself), tree felling,
-Minesweeper and Sudoku, Guide, Prospecting, the Ring, Strip and Carousel switchers, the
-second menu theme, view modes, animated mode previews, the settings previews, quick rows,
-ModeCustom and the whitelist editor.
+Minesweeper and Sudoku, Guide, Prospecting, the Rail, Strip and Carousel switchers, the
+second menu theme, the Look panel's other options, the settings previews, ModeCustom and
+the whitelist editor.
+
+**The wheel is ported as it is, not redesigned** (warpledge, 2026-12-20). It's the 1.7.10
+Ring exactly as the GTNH 2.9.3 Omni client has it set in `config/omniutilities/
+omniutilities.cfg`'s `menulook` block, with those values as the only look (no Look panel):
+Graphite theme, `ringSize=100`, `ringOpacity=88`, `ringAnchor=0` (screen centre),
+`ringGroups=1` (inner ring of views, modes per view from `modeViews`), `ringLabels=1`
+(text), `ringShade=1`, `ringPanel=2` (pills either side), `dim=60`, opening animation,
+double-tap Alt, number keys, scroll cycles sub-modes, mode colours and gear, animated
+sub-mode tiles, and the settings, undo, redo, blocks and widgets quick buttons. Only parts
+tied to cut tools (Mining, Games, Guide) go; a quick button or outer-ring action stays
+hidden until its tool or feature is ported. The round 1 and 2 picks pages (Rail, then a
+trimmed wheel) were dropped for this.
 
 **Deferred:** Multiblock. GTO's GTCEu terminal already previews and builds multiblocks
 from the inventory or ME with mirror, replace and demolish modes. Try it first, then pick
@@ -42,8 +54,9 @@ one session each. UI goes through a design-picks page first.
 
 - [x] **0. Groundwork** (2026-12-20): JDK 21 build, GTO jars compile-only, `Mode`
   registry and synced choice, `[tools]` server switches, `Compat` guard.
-- [ ] **1. Alt menu:** picks page for a streamlined Rail-based layout, then one switcher
-  and one theme.
+- [ ] **1. Alt menu:** the Ring as above. Source: `client/menu/RingSwitcher.java`,
+  `OmniMenuScreen`, `MenuModel`, `ModePanel`, `MenuCtx`, `QuickRows`, `ModeIcons`,
+  `ModePreviews` and `IsoRenderer` (sub-mode tiles), `client/gui/MenuTheme`.
 - [ ] **2. Inspect + Find:** GTCEu pipe nets, AE2 grids, capabilities for the rest;
   panel cut to Overview, Warnings and Find.
 - [ ] **3. Block Swap + Farming.**
