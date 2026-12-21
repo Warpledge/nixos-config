@@ -186,13 +186,13 @@ and gtceu. MVS also adds 116 structure sets, and Moog's Bountiful Structures req
 Biomes O' Plenty, which is disabled. MTR brings its own stronghold and temple sets
 with custom loot tables, so it would need an End Remastered check too.
 
-[structures.py](../tools/structures.py) writes `config/structurify.json` with 34
+[structures.py](../tools/structures.py) writes `config/structurify.json` with 35
 structure sets respaced, 27 structures kept out of overlap prevention and 6 clean
 ground checks on Luki's five village structures and pillager outpost only. Overlap
 padding is 1 chunk and the `touhou_little_maid_spell` namespace is disabled.
 Structurify's flatness check stays off by default; water, swamp, underground, ships,
-airships, spires and Sunken Spires' ocean sets stay exempt. The client has 219 enabled
-jars and 12 disabled, and the rebuilt Dev 36 server has 170 jars. The server test,
+airships, spires and Sunken Spires' ocean sets stay exempt. The client has 223 enabled
+jars and the rebuilt Dev 36 server has 174 jars. The server test,
 locate checks and pregen timings are in [structure-spacing.md](./structure-spacing.md)
 and [server.md](./server.md).
 
@@ -213,6 +213,40 @@ jar; see
 [distant-horizons-chunk-retention.md](../../distant-horizons-chunk-retention.md) for
 porting the fix to other packs. `config/DistantHorizons.toml` was not changed; the
 client values are in the table below.
+
+## Combat and mob variants (2026-12-20)
+
+Four jars were added to `overlay.json`'s `mods` list and both the client and server:
+
+| Jar | Mod | What it does |
+| --- | --- | --- |
+| `ApothicCombat-1.20.1-1.1.0.jar` | Apothic Combat | Gives Apotheosis weapons Better Combat categories and attributes |
+| `IllagerInvasion-v8.0.7-1.20.1-Forge.jar` | Illager Invasion | New illagers, raids, the imbuing table, platinum trims and five structure sets; its `config/illagerinvasion-server.toml` puts the new illagers except the invoker into raids and shows a boss bar for the invoker |
+| `moremobvariantsPE-forge+1.20.1.jar` | More Mob Variants Passive Edition | NBT visual variants for cats, chickens, cows, pigs, sheep and wolves, with hostile variants off; adds no entities and one weight-5 extra wolf spawn modifier in sparse jungle, savanna plateau and wooded badlands |
+| `zombie_variants-forge-1.0.3-1.20.1.jar` | Zombie Variants Overhaul | 15 biome zombie variants that replace vanilla zombie spawns through MixinExtras; needs Architectury API, already present |
+
+`gto map --mod` against Dev 36 found one shared mixin target for Apothic Combat
+(`LootCategory`, also patched by gtolib), one for Illager Invasion (`FoodData`), none
+for More Mob Variants and two for Zombie Variants Overhaul (`Monster`, `ServerPlayer`),
+with no ModLauncher services. [gregify.py](../tools/gregify.py) writes the imbuing
+table's 2 copper plate and 2 LV circuit recipe for Illager Invasion, and merges
+Dreamwoods' biome ids into Zombie Variants' biome tags (frozen, desert, badlands,
+savanna, jungle, swamp) and into Illager Invasion's `illager_fort`, `illusioner_tower`
+and `sorcerer_hut` structure tags; `firecaller_hut` and `labyrinth` already use tags
+Dreamwoods extends. [structures.py](../tools/structures.py) writes 35 structure
+sets respaced: `sorcerer_hut` goes from 18/14 to 44/34 on the under-30 tier, while the
+other four Illager sets keep 42 to 48 spacing.
+
+Staging trial on `GregTech.Odyssey-0.6.0-dev36-staging`, 2026-12-20: new Hard world
+`PvE Test` with cheats on loaded 243 mods. EMI found the imbuing table recipe with no
+empty slots; `/locate` found `firecaller_hut`, `labyrinth`, `illusioner_tower` and
+`illager_fort`; summoned `zombie_variants:desert_zombie`, `illagerinvasion:invoker` and
+`illagerinvasion:sorcerer` entities worked; `/execute if biome` passed for
+`#zombie_variants:spawns_desert_zombie` in a `dreamwoods:arid_plains` patch and for
+`#illagerinvasion:has_structure/sorcerer_hut` and `illusioner_tower` in
+`dreamwoods:grim_woods`. Save and relaunch loaded the world again. No errors named the
+four mods; Zombie Variants logs repeated Architectury "Registry entry listened ... was
+not realized" warnings at startup.
 
 ## Dev 33 remake (2026-11-20)
 

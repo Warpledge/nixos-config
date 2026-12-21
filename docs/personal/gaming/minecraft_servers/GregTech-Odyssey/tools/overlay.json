@@ -587,6 +587,34 @@
       "name": "Sunken Spires",
       "source": "https://modrinth.com/mod/sunken-spires",
       "added": "2026-12-20"
+    },
+    {
+      "jar": "ApothicCombat-1.20.1-1.1.0.jar",
+      "modId": "apothiccombat",
+      "name": "Apothic Combat",
+      "source": "https://modrinth.com/mod/apothic-combat",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "IllagerInvasion-v8.0.7-1.20.1-Forge.jar",
+      "modId": "illagerinvasion",
+      "name": "Illager Invasion",
+      "source": "https://modrinth.com/mod/illager-invasion",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "moremobvariantsPE-forge+1.20.1.jar",
+      "modId": "moremobvariants",
+      "name": "More Mob Variants Passive Edition",
+      "source": "https://modrinth.com/mod/more-mob-variants-passive-edition",
+      "added": "2026-12-20"
+    },
+    {
+      "jar": "zombie_variants-forge-1.0.3-1.20.1.jar",
+      "modId": "zombie_variants",
+      "name": "Zombie Variants Overhaul",
+      "source": "https://modrinth.com/mod/zombie-variants",
+      "added": "2026-12-20"
     }
   ],
   "removed": [
@@ -611,12 +639,6 @@
     {
       "modId": "crittersandcompanions",
       "name": "Critters and Companions",
-      "reason": "Trimming mob mods",
-      "removed": "2026-11-15"
-    },
-    {
-      "modId": "moremobvariants",
-      "name": "More Mob Variants",
       "reason": "Trimming mob mods",
       "removed": "2026-11-15"
     },
@@ -661,18 +683,6 @@
       "name": "Elysium API",
       "reason": "Removed with Jaden's Nether Expansion",
       "removed": "2026-11-15"
-    },
-    {
-      "modId": "illagerinvasion",
-      "name": "Illager Invasion",
-      "reason": "Combat and exploration mods trimmed in the Dev 33 remake",
-      "removed": "2026-11-20"
-    },
-    {
-      "modId": "apothiccombat",
-      "name": "Apothic Combat",
-      "reason": "Combat and exploration mods trimmed in the Dev 33 remake",
-      "removed": "2026-11-20"
     },
     {
       "modId": "reliable_recipes",

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:frozen_ocean",
+    "minecraft:snowy_taiga",
+    "minecraft:frozen_river",
+    "minecraft:snowy_beach",
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:snowy_slopes",
+    "dreamwoods:ice_grove",
+    "dreamwoods:ice_abyss",
+    "dreamwoods:fall_snowy_grove",
+    "dreamwoods:snowy_forest",
+    "dreamwoods:snowy_pinelands",
+    "dreamwoods:tundra",
+    "dreamwoods:frozen_shore"
+  ]
+}

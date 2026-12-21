@@ -7,7 +7,7 @@ The desktop instance stays the source of mods and configs.
   the laptop, built 2026-12-20 for Dev 36; its world is created on the first start
   there. The Dev 34 folder stays with its world until it is backed up and replaced
 - **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.zst` beside the folder in
-  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 634 MB. It
+  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 637 MB. It
   leaves out `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
   updated 2026-12-20 to the Dev 36 folder): persistent tmux session
@@ -44,7 +44,7 @@ It writes `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/`:
 - The zip unpacked, with `mods/` replaced on each run.
 - The pack's server jars, copied from the instance once each hash matches the index.
 - Your non-`clientOnly` jars from [overlay.json](../tools/overlay.json), including
-  Yes Steve Model and Cool Rain; the Dev 36 server has 170 jars.
+  Yes Steve Model and Cool Rain; the Dev 36 server has 174 jars.
 - `config/` and `defaultconfigs/` from the instance, so the server gets
   `gtocore-rules.txt`, the worldgen and Structurify configs and the recipe and terrain
   datapacks in `config/openloader/data/warpledge-gto/` and
@@ -70,10 +70,16 @@ After the build, the folder was adjusted before archiving:
   v1.0, Sunken Spires 1.0, Structurify 2.0.43 and YACL 3.6.6 run on both sides.
   YUNG's Better Witch Huts 3.0.3 is disabled on the client and absent from the server,
   so Luki's rebuilt swamp hut generates; a stale `config/betterwitchhuts-forge-1_20.toml`
-  remains. `config/structurify.json` has 34 sets respaced, overlap prevention and clean
+  remains. `config/structurify.json` has 35 sets respaced, overlap prevention and clean
   ground checks only on Luki's five village structures and pillager outpost;
   [mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20) and
   [structure-spacing.md](./structure-spacing.md) have the details.
+- **Combat and variants:** Apothic Combat 1.1.0, Illager Invasion 8.0.7, More Mob
+  Variants Passive Edition 1.3.0.1 and Zombie Variants Overhaul 1.0.3 run on both
+  sides ([mods.md](./mods.md#combat-and-mob-variants-2026-12-20)). Their jars, the
+  updated `warpledge-gto` datapack and `structurify.json` were copied to the server
+  folder on 2026-12-20 and the archive repacked; the dedicated server was not started
+  after that copy.
 - **Yes Steve Model:** kept `config/yes_steve_model/custom/` (45 `.ysm` models) and
   `blacklist.txt`. Removed the client-only `cache/`, `builtin/`, `auth/`, `export/`,
   `custom/starred.txt` and `yes_steve_model-client.toml`. The server config
@@ -236,7 +242,7 @@ covers hand-added ones: AmbientSounds, Better Controls, Cave Dust, Chroma Patch,
 Durability Tooltip, EMF, ETF, Entity Culling, Fusion, Highlighter, Iceberg, Keep
 Stepping, More Overlays Updated, Ok Zoomer, Omni Crafter, Presence Footsteps,
 Resourcify, Shoulder Surfing Reloaded, Smooth Swapping, Sound Physics Remastered,
-Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 170 jars; the Dev 34
+Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 174 jars; the Dev 34
 server had 172. Cool Rain and Yes Steve Model run on the server too. A hand-added mod
 that crashes the server names a client class (`net.minecraft.client...`) in the crash
 report; add its modId and rebuild the folder. The client keeps every jar, so the list

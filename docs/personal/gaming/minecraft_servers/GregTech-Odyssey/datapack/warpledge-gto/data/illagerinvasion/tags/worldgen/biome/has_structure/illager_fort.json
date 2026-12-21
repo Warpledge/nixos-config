@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_taiga",
+    "minecraft:snowy_plains",
+    "#dreamwoods:is_snowy_forest"
+  ]
+}

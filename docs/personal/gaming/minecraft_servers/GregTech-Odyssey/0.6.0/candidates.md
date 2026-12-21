@@ -111,7 +111,7 @@ Core came out again; all are under
 | Enchantment Descriptions | Bookshelf | |
 | TrashSlot | | |
 | Guard Villagers | | |
-| Enderman Overhaul, Creeper Overhaul | | Mob variants; their libraries ship in dev27 |
+| Enderman Overhaul, Creeper Overhaul | | Mob variants; their libraries ship in dev27. More Mob Variants Passive Edition and Zombie Variants Overhaul were added on 2026-12-20 |
 
 ## Needs gregification
 
@@ -122,7 +122,7 @@ has the KubeJS patterns and tier tables from the first time.
 | --- | --- | --- |
 | Tom's Simple Storage | | **Added 2026-11-07**, with Tom's Performant Storage and GT recipes ([mods.md](./mods.md#recipe-overrides)) |
 | Simply Swords, Simply Swords Overhaul | Fzzy Config, Simply Tooltips | **Simply Swords added 2026-11-07** with GT recipes; Overhaul is in [Skip](#skip). Gregified in Cosmic Frontiers, unique weapons included |
-| Illager Invasion | | **Added 2026-11-07**, imbuing table gregified. Also adds raids |
+| Illager Invasion | | **Added 2026-11-07**, imbuing table gregified. Also adds raids. **Restored 2026-12-20** with Dreamwoods structure tags and spacing ([mods.md](./mods.md#combat-and-mob-variants-2026-12-20)) |
 | Zipline | | Craftable traversal |
 | Supplementaries | Moonlight | Many utility blocks, some of which shortcut automation |
 
@@ -152,7 +152,7 @@ sessions in staging before deciding.
 | Mod | Needs | Note |
 | --- | --- | --- |
 | Better Combat | playerAnimator | Changes every melee attack; try it with GT tools, which are weapons too |
-| Apothic Combat | Better Combat | Apotheosis ships in dev27 |
+| Apothic Combat | Better Combat | Apotheosis ships in dev27. **Restored 2026-12-20** ([mods.md](./mods.md#combat-and-mob-variants-2026-12-20)) |
 | L_Ender's Delight | L_Ender's Cataclysm | |
 | Majrusz's Enchantments | Majrusz Library | dev27's Apotheosis already reworks enchanting: check that they work together |
 | Enhanced Celestials | Data Anchor | Blood moons raise spawns; CorgiLib ships in dev27 |

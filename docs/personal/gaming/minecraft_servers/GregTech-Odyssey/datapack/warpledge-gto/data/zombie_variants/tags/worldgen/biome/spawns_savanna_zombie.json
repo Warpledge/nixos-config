@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "dreamwoods:arid_plains",
+    "dreamwoods:savanna_grove"
+  ]
+}

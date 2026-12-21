@@ -17,7 +17,8 @@ instance is kept as
 Minecraft 1.20.1, Forge 47.4.29. The dev36 manifest lists 140 CurseForge files
 (Effortless Building is optional and left out), and the zip's overrides add 5 more jars
 (GTOCore, Botania, ExtendedAE, DataSyncLib and gto-seal-runtime). With the Dev 34
-overlay carried over, the instance has 219 enabled jars and 12 disabled (Biomes O'
+overlay carried over, the instance has 223 enabled jars, with the 12 previously disabled
+biome jars no longer in its mods folder (Biomes O'
 Plenty, CorgiLib, Delightful, GlitchCore, MoreMoreLang, Oh The Biomes We've Gone, Oh
 The Trees You'll Grow, Terralith, TerraBlender 3.0.1.10, TerraBlender 3.0.1.11,
 YUNG's Better Caves and YUNG's Better Witch Huts).

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:dark_forest",
+    "#minecraft:has_structure/woodland_mansion",
+    "#dreamwoods:is_spooky",
+    "#dreamwoods:is_magical"
+  ]
+}

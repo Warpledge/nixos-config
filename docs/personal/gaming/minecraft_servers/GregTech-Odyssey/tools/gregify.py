@@ -13,9 +13,10 @@ datapack replaces the mod's recipe. Rerun after updating one of these mods. A re
 not matched by a rule is left to the mod. 0.6.0/mods.md explains the choices.
 
 It also writes Ad Astra's entity tags that let modded mobs live in the airless Nether
-and End (AIRLESS_*), Born in Chaos's spawn weights cut (BIC_WEIGHT_DIVISOR), and for
-Iron's Spells its mithril ore off, two loot tables fixed for 1.20.1 and a Reliable
-Remover rule in ../reliable/ hiding its own mithril.
+and End (AIRLESS_*), Born in Chaos's spawn weights cut (BIC_WEIGHT_DIVISOR), Zombie
+Variants' and Illager Invasion's Dreamwoods biome tags, and for Iron's Spells its
+mithril ore off, two loot tables fixed for 1.20.1 and a Reliable Remover rule in
+../reliable/ hiding its own mithril.
 
 The datapack also carries the hand-written Maid Spell structure gate in
 data/touhou_little_maid_spell/worldgen, Luki's empty outpost points pool and its two
@@ -148,6 +149,42 @@ AIRLESS_TAGS = ["lives_without_oxygen", "can_survive_extreme_heat",
 # config/incontrol/spawn.json phases its mobs in on top (0.6.0/mods.md).
 BIC_WEIGHT_DIVISOR = 3
 
+#-- Zombie Variants biome tags
+
+# Zombie Variants lists only vanilla biome ids. Dreamwoods adds its biomes to vanilla
+# and dreamwoods tags, so merge its ids into the matching spawn tags.
+ZVO_JAR = "zombie_variants-*.jar"
+DREAMWOODS_JAR = "dreamwoods-[0-9]*.jar"
+ZVO_DREAMWOODS_TAGS = {
+    "spawns_badlands_zombie": ["data/dreamwoods/tags/worldgen/biome/is_badlands.json"],
+    "spawns_desert_zombie": ["data/dreamwoods/tags/worldgen/biome/is_desert.json"],
+    "spawns_frozen_zombie": [
+        "data/dreamwoods/tags/worldgen/biome/is_snowy.json",
+        "data/dreamwoods/tags/worldgen/biome/is_frozen.json",
+    ],
+    "spawns_jungle_zombie": ["data/minecraft/tags/worldgen/biome/is_jungle.json"],
+    "spawns_savanna_zombie": ["data/dreamwoods/tags/worldgen/biome/is_savanna.json"],
+    "spawns_swamp_zombie": ["data/dreamwoods/tags/worldgen/biome/is_swamp.json"],
+}
+
+# Illager Invasion lists vanilla biomes or vanilla tags for three structures, which
+# leave Dreamwoods' custom biomes out; add the matching Dreamwoods tags to them.
+ILLAGER_JAR = "IllagerInvasion-*.jar"
+ILLAGER_DREAMWOODS_TAGS = {
+    "illager_fort": ["#dreamwoods:is_snowy_forest"],
+    "illusioner_tower": [
+        "#minecraft:is_taiga",
+        "#minecraft:has_structure/woodland_mansion",
+        "#dreamwoods:is_swamp",
+        "#dreamwoods:is_spooky",
+    ],
+    "sorcerer_hut": [
+        "#minecraft:has_structure/woodland_mansion",
+        "#dreamwoods:is_spooky",
+        "#dreamwoods:is_magical",
+    ],
+}
+
 
 
 #-- Rewriting
@@ -235,6 +272,11 @@ def entities(jar):
     return ids
 
 
+def tag_values(z, path):
+    values = json.loads(z.read(path)).get("values", [])
+    return [v["id"] if isinstance(v, dict) else v for v in values]
+
+
 def write(path, recipe, written):
     dst = OUT / path
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -248,16 +290,17 @@ def main():
     mods = Path(sys.argv[1]).expanduser()
     written = []
 
-    for path, rid, r in recipes(find(mods, "toms_storage-*.jar"), "toms_storage"):
-        if rid == "adv_wireless_terminal":
-            write(path, ADV_WIRELESS, written)
-            continue
-        table = dict(TOMS)
-        if rid in TOMS_BRONZE:
-            table[("tag", "minecraft:planks")] = tag("c:plates/bronze")
-        new = rewrite(r, table)
-        if new != r:
-            write(path, new, written)
+    if any(mods.glob("toms_storage-*.jar")):
+        for path, rid, r in recipes(find(mods, "toms_storage-*.jar"), "toms_storage"):
+            if rid == "adv_wireless_terminal":
+                write(path, ADV_WIRELESS, written)
+                continue
+            table = dict(TOMS)
+            if rid in TOMS_BRONZE:
+                table[("tag", "minecraft:planks")] = tag("c:plates/bronze")
+            new = rewrite(r, table)
+            if new != r:
+                write(path, new, written)
 
     for path, rid, r in recipes(find(mods, "simplyswords-*.jar"), "simplyswords"):
         if r.get("type") == "minecraft:crafting_shaped" and SWORDS_MATCH.match(rid):
@@ -321,14 +364,15 @@ def main():
              "items": [f"irons_spellbooks:{i}" for i in IRONS_REMOVE]},
         ], indent=2) + "\n")
 
-    terralith = find(mods, "Terralith_*.jar")
-    with zipfile.ZipFile(terralith) as z:
-        names = set(z.namelist())
-    for rid in TERRALITH_OFF:
-        path = f"data/terralith/recipes/{rid}.json"
-        if path not in names:
-            sys.exit(f"{terralith.name} no longer has {path}; check TERRALITH_OFF")
-        write(path, DISABLED, written)
+    if any(mods.glob("Terralith_*.jar")):
+        terralith = find(mods, "Terralith_*.jar")
+        with zipfile.ZipFile(terralith) as z:
+            names = set(z.namelist())
+        for rid in TERRALITH_OFF:
+            path = f"data/terralith/recipes/{rid}.json"
+            if path not in names:
+                sys.exit(f"{terralith.name} no longer has {path}; check TERRALITH_OFF")
+            write(path, DISABLED, written)
 
     if any(mods.glob("born_in_chaos_*.jar")):
         bic = find(mods, "born_in_chaos_*.jar")
@@ -353,6 +397,37 @@ def main():
     for name in AIRLESS_TAGS:
         write(f"data/ad_astra/tags/entity_types/{name}.json",
               {"replace": False, "values": values}, written)
+
+    if any(mods.glob(ZVO_JAR)) and any(mods.glob(DREAMWOODS_JAR)):
+        zvo = find(mods, ZVO_JAR)
+        dreamwoods = find(mods, DREAMWOODS_JAR)
+        additions = {}
+        with zipfile.ZipFile(dreamwoods) as z:
+            for zvo_tag, dw_tags in ZVO_DREAMWOODS_TAGS.items():
+                ids = []
+                for dw_tag in dw_tags:
+                    for biome in tag_values(z, dw_tag):
+                        if biome.startswith("dreamwoods:") and biome not in ids:
+                            ids.append(biome)
+                additions[zvo_tag] = ids
+        with zipfile.ZipFile(zvo) as z:
+            for zvo_tag, ids in additions.items():
+                path = f"data/zombie_variants/tags/worldgen/biome/{zvo_tag}.json"
+                old = tag_values(z, path)
+                new = old + [i for i in ids if i not in old]
+                if new != old:
+                    write(path, {"replace": False, "values": new}, written)
+
+    if any(mods.glob(ILLAGER_JAR)) and any(mods.glob(DREAMWOODS_JAR)):
+        illager = find(mods, ILLAGER_JAR)
+        with zipfile.ZipFile(illager) as z:
+            for tag, extra in ILLAGER_DREAMWOODS_TAGS.items():
+                path = ("data/illagerinvasion/tags/worldgen/biome/"
+                        f"has_structure/{tag}.json")
+                old = tag_values(z, path)
+                new = old + [i for i in extra if i not in old]
+                if new != old:
+                    write(path, {"replace": False, "values": new}, written)
 
     (OUT / "pack.mcmeta").write_text(json.dumps(PACK, indent=2) + "\n")
     static = (

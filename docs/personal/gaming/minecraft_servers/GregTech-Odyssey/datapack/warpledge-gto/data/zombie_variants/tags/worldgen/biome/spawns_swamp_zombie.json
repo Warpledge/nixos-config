@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:swamp",
+    "dreamwoods:bayou",
+    "dreamwoods:flooded_rainforest",
+    "dreamwoods:morass",
+    "dreamwoods:northern_swamp",
+    "dreamwoods:old_growth_swampland",
+    "dreamwoods:weeping_grove",
+    "dreamwoods:tundra"
+  ]
+}

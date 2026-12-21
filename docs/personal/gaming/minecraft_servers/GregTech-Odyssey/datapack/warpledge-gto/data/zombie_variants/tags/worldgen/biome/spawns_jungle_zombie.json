@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "dreamwoods:roofed_tropical_forest",
+    "dreamwoods:jungle_bushland",
+    "dreamwoods:flooded_rainforest",
+    "dreamwoods:azure_cove",
+    "dreamwoods:jungle_shore"
+  ]
+}
