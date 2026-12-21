@@ -16,6 +16,9 @@ clock (about 20% slower in Superposition), so don't add it back.
   desktop-only home-manager modules in `games/` (xsystem4, Tobira)
 - `ai/qwen4.nix` — Qwen4 35B A3B through EXL3/TabbyAPI (`qwen4 start`) and its
   opencode provider; Omni Settings' Tuning page does not manage it
+- `ai/glimmer.nix` — Muse Glimmer 1.5 30B through the same EXL3/TabbyAPI
+  container (`glimmer start`), built locally from recipe commit `613b4d2f`;
+  shares the container and port with Qwen4, so one runs at a time
 - `hardware/gpu.nix` — LACT, overdrive and the DMS GPU widget
 - `hardware/storage.nix` — unlocks the LUKS game drives after boot from key files on the
   encrypted root (crypttab)
