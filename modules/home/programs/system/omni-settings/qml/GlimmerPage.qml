@@ -95,7 +95,7 @@ ColumnLayout {
     ListRow {
         icon: "developer_board"
         title: "VRAM"
-        info: "The card's total use, including the desktop. At 128k with the desktop it nearly fills the 16 GiB card."
+        info: "The card's total use, including the desktop. 256k with DFlash2 leaves little headroom; without drafting it keeps about 2 GiB."
         value: page.st ? page.fmt(page.st.vram_used) + " / " + page.fmt(page.st.vram_total) : "…"
         subtitle: "card total, desktop included"
         bar: page.st && page.st.vram_total > 0 ? page.st.vram_used / page.st.vram_total : -1
@@ -110,18 +110,25 @@ ColumnLayout {
     }
 
     ActionRow {
-        title: "Start at 128K"
-        note: "3.0 bpw, 128k context, one slot, DFlash2 drafting, vision on. Uses almost the whole 16 GiB card."
+        title: "Start at 256K"
+        note: "3.0 bpw, 256k context, one slot, DFlash2 drafting, vision on. Close other apps."
         action: page.busy !== "" ? "Busy" : "Start"
         enabled: page.busy === ""
-        onClicked: page.act("start128")
+        onClicked: page.act("start256")
     }
     ActionRow {
-        title: "Start at 64K without drafting"
-        note: "Frees about 2 GiB of VRAM for browsers and games; replies are slower."
+        title: "Start at 256K without drafting"
+        note: "Frees about 1.7 GiB of VRAM for the desktop or other apps; about 45 tok/s."
         action: page.busy !== "" ? "Busy" : "Start"
         enabled: page.busy === ""
-        onClicked: page.act("start64nodraft")
+        onClicked: page.act("start256nodraft")
+    }
+    ActionRow {
+        title: "Start at 512K without drafting"
+        note: "512k context with no drafter; leaves about 0.6 GiB free. 1M does not fit on the 16 GiB card."
+        action: page.busy !== "" ? "Busy" : "Start"
+        enabled: page.busy === ""
+        onClicked: page.act("start512nodraft")
     }
     ActionRow {
         title: "Stop"

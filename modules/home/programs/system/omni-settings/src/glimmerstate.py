@@ -18,10 +18,9 @@ PORT = 8096
 #--- action -> (wrapper arguments, extra environment)
 ACTIONS = {
     "start": (["start"], {}),
-    "start128": (["start", "128k"], {}),
-    "start64": (["start", "64k"], {}),
     "start256": (["start", "256k"], {}),
-    "start64nodraft": (["start", "64k"], {"DRAFT": "none"}),
+    "start256nodraft": (["start", "256k"], {"DRAFT": "none"}),
+    "start512nodraft": (["start", "512k"], {"DRAFT": "none"}),
     "stop": (["stop"], {}),
 }
 
@@ -109,7 +108,7 @@ def status():
     quant = "3.5 bpw" if is_glimmer and env.get("MODEL") == "glimmer35" else "3.0 bpw"
     draft = env.get("DRAFT", "dflash2") if is_glimmer else "dflash2"
     vision = env.get("VISION", "1") != "0" if is_glimmer else True
-    context = _context(env.get("CTX", "128k")) if is_glimmer else "128K"
+    context = _context(env.get("CTX", "256k")) if is_glimmer else "256K"
     batch = env.get("BATCH", "1") if is_glimmer else "1"
     return {
         "running": running,
