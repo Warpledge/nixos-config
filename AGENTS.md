@@ -116,6 +116,14 @@ its output; say "unverified" if you did not run it. Never claim output you did n
 see. If a fix fails twice, change approach; after three attempts report what you
 tried and the exact error, then wait.
 
+**Watch RAM.** Before a RAM-heavy task (Minecraft client or server, JFR dump or
+parse, Nix build, local model, parallel jobs), check `free -h` and large processes
+with `ps -eo pid,rss,comm --sort=-rss | head`. Run one heavy job at a time, keep
+only the data you need in memory (`jfr view` or `jfr print` text, never `--json`
+into a parser), and recheck `free -h` while it runs. Stop or throttle before swap
+fills or available memory gets low; never profile or benchmark alongside a running
+game without checking.
+
 **Decide.** Make the smallest useful change; no unrequested refactors, renames,
 formatting or files. Use `question`, not prose, when the answer changes what you
 build: 3+ files, a new module/skill/feature, destructive work, an API/option not
