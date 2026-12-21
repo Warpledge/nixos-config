@@ -64,14 +64,14 @@
       "added": "2026-11-07"
     },
     {
-      "jar": "entity_model_features-3.3.16-1.20.1-forge.jar",
+      "jar": "entity_model_features-3.3.17-1.20.1-forge.jar",
       "modId": "entity_model_features",
       "name": "Entity Model Features",
       "source": "https://modrinth.com/mod/entity-model-features",
       "added": "2026-11-07"
     },
     {
-      "jar": "entity_texture_features-7.2.10-1.20.1-forge.jar",
+      "jar": "entity_texture_features-7.2.11-1.20.1-forge.jar",
       "modId": "entity_texture_features",
       "name": "Entity Texture Features",
       "source": "https://modrinth.com/mod/entitytexturefeatures",
@@ -281,7 +281,7 @@
       "added": "2026-11-10"
     },
     {
-      "jar": "chromapatch-1.1.0-forge1201-1.20.1.jar",
+      "jar": "chromapatch-1.2.0-forge1201-1.20.1.jar",
       "modId": "chromapatch",
       "name": "Chroma Patch",
       "source": "https://github.com/Summxx/ChromaPatch/releases",
@@ -302,7 +302,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "CreativeCore_FORGE_v2.12.43_mc1.20.1.jar",
+      "jar": "CreativeCore_FORGE_v2.12.44_mc1.20.1.jar",
       "modId": "creativecore",
       "name": "CreativeCore",
       "source": "https://www.curseforge.com/minecraft/mc-mods/creativecore",
@@ -379,7 +379,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "fusion-1.3.17-forge-mc1.20.1.jar",
+      "jar": "fusion-1.3.18-forge-mc1.20.1.jar",
       "modId": "fusion",
       "name": "Fusion",
       "source": "https://www.curseforge.com/minecraft/mc-mods/fusion-connected-textures",
@@ -400,7 +400,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "effortlessbuildingexpanded-forge-1.20.1-7.1.0.jar",
+      "jar": "effortlessbuildingexpanded-forge-1.20.1-7.1.1.jar",
       "modId": "effortlessbuildingexpanded",
       "name": "Effortless Building Expanded",
       "source": "https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-expanded",
@@ -449,7 +449,7 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "entityculling-forge-1.12.1-mc1.20.1.jar",
+      "jar": "entityculling-forge-1.12.3-mc1.20.1.jar",
       "modId": "entityculling",
       "name": "Entity Culling",
       "source": "https://modrinth.com/mod/entityculling",

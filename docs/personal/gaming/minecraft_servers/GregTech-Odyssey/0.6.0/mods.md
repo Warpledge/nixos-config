@@ -133,6 +133,17 @@ after entering the Nether crashed the client with a `NullPointerException` in
 lists "Fixed crash when entering the nether". It is client-only. A staging run moved
 from the End to the Nether without the crash.
 
+**Mod updates (2026-12-21).** Seven overlay jars were updated: CreativeCore 2.12.44,
+Effortless Building Expanded 7.1.1, Entity Culling 1.12.3, Entity Model Features
+3.3.17, Entity Texture Features 7.2.11, Fusion 1.3.18 and Chroma Patch 1.2.0. Entity
+Culling had been missing from the Dev 36 client and was installed again. EMF 3.3.17
+and ETF 7.2.11 fix Fresh Animations swing, named-part and texture edge cases (their
+Modrinth changelogs, 2026-12-21); the Dev 36 server has the CreativeCore and Effortless
+Building Expanded updates and its archive was repacked. Chroma Patch's 1.20.1 jar still
+builds Eclipse patch 1.1.0; GTO's Eclipse Warpledge Edit is GTNH's 1.2.0 build
+([shaders.md](./shaders.md)). Dreamwoods stays at 2.3b, Maid Spell at 1.8.2 and Youkai's
+Homecoming at 2.7.2 for the compatibility reasons above.
+
 **StreamsReflowing removed (2026-12-21).** Its carved rivers broke large Dungeons Arise
 structures, which generate half-carved where a stream slipped past its structure guard.
 The Streams Reflowing 2.15.2 changelog notes early world generation can miss structures
@@ -147,9 +158,10 @@ created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlende
 3.0.1.10) and Dreamwoods 2.3 + Dreamwoods: Grand Terrain 1.0.0, while Terralith was
 disabled. FastChunkGen 0.51 was re-added after its Dev 33 removal, so its `removed`
 entry is gone. Euphoria Patcher 1.11.7-r5.10.1 and Supplemental Patches 1.0.2 (both
-client only) drive the Complementary/TerraFirmaGreg shaders; the instance's Oculus config
-selects `TerraFirmaGreg-Shaders-Complementary-3.1.6.zip`. All eight jars are in
-`overlay.json`'s `mods` list. Of those eight, Biomes O' Plenty, GlitchCore and
+client only) drive the Complementary shaders; Dev 34's Oculus config selected
+`TerraFirmaGreg-Shaders-Complementary-3.1.6.zip`, while Dev 36 selects
+`ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.7` (checked 2026-12-21). All eight
+jars are in `overlay.json`'s `mods` list. Of those eight, Biomes O' Plenty, GlitchCore and
 TerraBlender 3.0.1.10 were disabled, and BWG was tried and disabled too; the Dev 36
 worldgen section below has the final set. `carry` also copies
 `config/yes_steve_model/custom/`
@@ -235,7 +247,7 @@ structure sets respaced, 27 structures kept out of overlap prevention and 6 clea
 ground checks on Luki's five village structures and pillager outpost only. Overlap
 padding is 1 chunk and the `touhou_little_maid_spell` namespace is disabled.
 Structurify's flatness check stays off by default; water, swamp, underground, ships,
-airships, spires and Sunken Spires' ocean sets stay exempt. The client has 222 enabled
+airships, spires and Sunken Spires' ocean sets stay exempt. The client has 223 enabled
 jars and the rebuilt Dev 36 server has 173 jars. The server test,
 locate checks and pregen timings are in [structure-spacing.md](./structure-spacing.md)
 and [server.md](./server.md).
@@ -418,7 +430,7 @@ cover and quest-guided OPAC chunk loading, so only these were added, all client 
 | --- | --- | --- |
 | `moreoverlays-1.22.7-mc1.20.2.jar` | More Overlays Updated | Light level and chunk border overlays (NEI's F7 and F9); copied back from dev27 |
 | `ok_zoomer-forge-5.4.0-beta.9.jar` | Ok Zoomer | Scroll-adjustable zoom on C, like GTNH's; Modern UI's simpler zoom (Z) is unbound in `options.txt` |
-| `entityculling-forge-1.12.1-mc1.20.1.jar` | Entity Culling | Skips rendering entities and block entities behind walls. Embeddium only culls outside the view frustum, and no GTO jar culls |
+| `entityculling-forge-1.12.3-mc1.20.1.jar` | Entity Culling | Skips rendering entities and block entities behind walls. Embeddium only culls outside the view frustum, and no GTO jar culls |
 | `durabilitytooltip-1.2.0-forge-mc1.20.jar` | Durability Tooltip | Durability numbers in tooltips |
 | `supermartijn642configlib-1.1.8-forge-mc1.20.jar` | SuperMartijn642's Config Lib | Library Durability Tooltip requires |
 | `Highlighter-1.20.1-forge-1.1.9.jar` | Highlighter | Marks newly picked-up items in inventories |
@@ -485,11 +497,9 @@ Zipline's Connectible Chains compat crashed the client with a
 **Configs:** EMF, ETF and Presence Footsteps crashed a dedicated server in Cosmic
 Frontiers, so they're in `overlay.json`'s `clientOnly` list ([server.md](./server.md)).
 
-The shader pack is `Eclipse-Shader Warpledge Edit.zip` in `shaderpacks/`, built for
-1.20.1 with Chroma Patch and the GTNH notes'
-[build.py](../../GTNH/2.9.0/eclipse-warpledge-edit/build.py), with its own `.zip.txt`
-settings and the generated `Warpledge GT PBR.zip` resource pack
-([shaders.md](./shaders.md)).
+The Eclipse pack is `Eclipse-Shader Warpledge Edit.zip` in `shaderpacks/`, the Eclipse
+GTNH patch 1.2.0 build copied over on 2026-12-19 with GTO's own `.zip.txt` settings and
+the generated `Warpledge GT PBR.zip` resource pack ([shaders.md](./shaders.md)).
 
 ## Storage and weapons (2026-11-07)
 

@@ -82,6 +82,10 @@ After the build, the folder was adjusted before archiving:
   network version 4) is on both client and server, with the client's
   `config/omniutilities-client.toml` copied to the server. The stale 104 KB server jar
   is in `GTO-backups/removed-mods-2026-12-21/`.
+- **Updated overlay jars (2026-12-21):** CreativeCore 2.12.44 and Effortless Building
+  Expanded 7.1.1 were copied to the server and the archive repacked. Entity Model
+  Features 3.3.17, Entity Texture Features 7.2.11, Entity Culling 1.12.3, Fusion 1.3.18
+  and Chroma Patch 1.2.0 are client-only.
 - **Combat and variants:** Apothic Combat 1.1.0, Illager Invasion 8.0.7, More Mob
   Variants Passive Edition 1.3.0.1 and Zombie Variants Overhaul 1.0.3 run on both
   sides ([mods.md](./mods.md#combat-and-mob-variants-2026-12-20)). Their jars, the
