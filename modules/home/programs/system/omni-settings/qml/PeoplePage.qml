@@ -81,47 +81,51 @@ ColumnLayout {
     }
 
     //--- Who's here
-    Section { visible: !!page.people; text: "On This Computer" }
-    Repeater {
-        model: page.people || []
-        Rectangle {
-            id: personRow
-            required property var modelData
-            Layout.fillWidth: true
-            implicitHeight: personLayout.implicitHeight + 22
-            radius: 14
-            color: Theme.card
-            RowLayout {
-                id: personLayout
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: 10
-                anchors.rightMargin: 12
-                spacing: 10
-                Badge { icon: "person" }
-                ColumnLayout {
-                    spacing: 1
-                    Layout.fillWidth: true
-                    Text {
-                        text: personRow.modelData.name
-                        color: Theme.text
-                        font.pixelSize: 16
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
+    RowGroup {
+        visible: !!page.people
+        title: "On This Computer"
+        icon: "group"
+        Repeater {
+            model: page.people || []
+            Rectangle {
+                id: personRow
+                required property var modelData
+                Layout.fillWidth: true
+                implicitHeight: personLayout.implicitHeight + 22
+                radius: 14
+                color: Theme.itemFill(false)
+                RowLayout {
+                    id: personLayout
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 12
+                    spacing: 10
+                    Badge { icon: "person" }
+                    ColumnLayout {
+                        spacing: 1
                         Layout.fillWidth: true
+                        Text {
+                            text: personRow.modelData.name
+                            color: Theme.text
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Text {
+                            text: `users/${personRow.modelData.name}/settings.nix`
+                            color: Theme.dim
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
                     }
-                    Text {
-                        text: `users/${personRow.modelData.name}/settings.nix`
-                        color: Theme.dim
-                        font.pixelSize: 13
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
+                    Chip { tappable: false; visible: personRow.modelData.you; accent: true; text: "You" }
+                    Chip { tappable: false; visible: personRow.modelData.owner; text: "Owns the config" }
+                    Chip { tappable: false; visible: personRow.modelData.admin; text: "Admin" }
                 }
-                Chip { tappable: false; visible: personRow.modelData.you; accent: true; text: "You" }
-                Chip { tappable: false; visible: personRow.modelData.owner; text: "Owns the config" }
-                Chip { tappable: false; visible: personRow.modelData.admin; text: "Admin" }
             }
         }
     }
@@ -151,101 +155,102 @@ ColumnLayout {
     }
 
     //--- Add a person
-    Section {
-        text: "Add a Person"
+    RowGroup {
+        title: "Add a Person"
+        icon: "person"
         info: "Makes their settings file from the template, lets them log in here, and rebuilds. "
               + "They can change their apps afterwards from their own account."
-    }
-    Text {
-        visible: !page.allowed
-        text: "Only an admin can add people."
-        color: Theme.caution
-        font.pixelSize: 14
-        wrapMode: Text.Wrap
-        Layout.fillWidth: true
-        Layout.leftMargin: 6
-    }
-    Rectangle {
-        visible: page.allowed
-        Layout.fillWidth: true
-        implicitHeight: form.implicitHeight + 24
-        radius: 14
-        color: Theme.card
-        ColumnLayout {
-            id: form
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 8
-            Field {
-                id: nameField
-                placeholder: "Login name"
-                icon: "person"
-                border.width: input.activeFocus || page.problem !== "" ? 2 : 0
-                border.color: page.problem !== "" ? Theme.error : Theme.primary
-                onTextChanged: checkTimer.restart()
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                opacity: page.existing ? 0.45 : 1
-                spacing: 10
-                Text {
-                    text: "Admin"
-                    color: Theme.text
-                    font.pixelSize: 18
-                    font.weight: Font.DemiBold
-                    TitleTip { tip: "Can use sudo, rebuild and change this computer's settings" }
+        Text {
+            visible: !page.allowed
+            text: "Only an admin can add people."
+            color: Theme.caution
+            font.pixelSize: 14
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            Layout.leftMargin: 6
+        }
+        Rectangle {
+            visible: page.allowed
+            Layout.fillWidth: true
+            implicitHeight: form.implicitHeight + 24
+            radius: 14
+            color: Theme.itemFill(false)
+            ColumnLayout {
+                id: form
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 12
+                spacing: 8
+                Field {
+                    id: nameField
+                    placeholder: "Login name"
+                    icon: "person"
+                    border.width: input.activeFocus || page.problem !== "" ? 2 : 0
+                    border.color: page.problem !== "" ? Theme.error : Theme.primary
+                    onTextChanged: checkTimer.restart()
                 }
-                Item { Layout.fillWidth: true }
-                Toggle {
+                RowLayout {
+                    Layout.fillWidth: true
+                    opacity: page.existing ? 0.45 : 1
+                    spacing: 10
+                    Text {
+                        text: "Admin"
+                        color: Theme.text
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                        TitleTip { tip: "Can use sudo, rebuild and change this computer's settings" }
+                    }
+                    Item { Layout.fillWidth: true }
+                    Toggle {
+                        enabled: !page.existing
+                        checked: page.admin
+                        onToggled: on => page.admin = on
+                    }
+                }
+                Field {
+                    id: gitNameField
                     enabled: !page.existing
-                    checked: page.admin
-                    onToggled: on => page.admin = on
+                    opacity: enabled ? 1 : 0.45
+                    placeholder: "Name on git commits (optional)"
                 }
-            }
-            Field {
-                id: gitNameField
-                enabled: !page.existing
-                opacity: enabled ? 1 : 0.45
-                placeholder: "Name on git commits (optional)"
-            }
-            Field {
-                id: gitEmailField
-                enabled: !page.existing
-                opacity: enabled ? 1 : 0.45
-                placeholder: "Email on git commits (optional)"
-            }
-            Field {
-                id: passField
-                placeholder: "Password"
-                icon: "key"
-                input.echoMode: TextInput.Password
-            }
-            Field {
-                id: againField
-                placeholder: "Password again"
-                icon: "key"
-                input.echoMode: TextInput.Password
-                onAccepted: if (page.addable) page.add()
-            }
-            Text {
-                readonly property string message: page.problem !== "" ? page.problem
-                    : page.mismatch ? "The passwords don't match."
-                    : page.existing ? `users/${page.name}/ is already set up, from another computer. Adding them `
-                                      + "here uses it as it is." : ""
-                visible: message !== ""
-                text: message
-                color: page.problem !== "" || page.mismatch ? Theme.error : Theme.dim
-                font.pixelSize: 13
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            Pill {
-                Layout.alignment: Qt.AlignRight
-                enabled: page.addable
-                text: "Add and Rebuild"
-                onClicked: page.add()
+                Field {
+                    id: gitEmailField
+                    enabled: !page.existing
+                    opacity: enabled ? 1 : 0.45
+                    placeholder: "Email on git commits (optional)"
+                }
+                Field {
+                    id: passField
+                    placeholder: "Password"
+                    icon: "key"
+                    input.echoMode: TextInput.Password
+                }
+                Field {
+                    id: againField
+                    placeholder: "Password again"
+                    icon: "key"
+                    input.echoMode: TextInput.Password
+                    onAccepted: if (page.addable) page.add()
+                }
+                Text {
+                    readonly property string message: page.problem !== "" ? page.problem
+                        : page.mismatch ? "The passwords don't match."
+                        : page.existing ? `users/${page.name}/ is already set up, from another computer. Adding them `
+                                          + "here uses it as it is." : ""
+                    visible: message !== ""
+                    text: message
+                    color: page.problem !== "" || page.mismatch ? Theme.error : Theme.dim
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Pill {
+                    Layout.alignment: Qt.AlignRight
+                    enabled: page.addable
+                    text: "Add and Rebuild"
+                    onClicked: page.add()
+                }
             }
         }
     }

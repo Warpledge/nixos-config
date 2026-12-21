@@ -270,7 +270,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: hero.implicitHeight + 28
         radius: 16
-        color: Theme.card
+        color: Theme.itemFill(false)
         ColumnLayout {
             id: hero
             anchors.fill: parent
@@ -304,147 +304,155 @@ ColumnLayout {
     }
 
     //--- The windows open now; a click fills the form
-    Section { visible: !!page.windows; text: "Open Windows" }
-    Text {
-        visible: !!page.windows && page.windows.length === 0
-        text: "Loading…"
-        color: Theme.dim
-        Layout.leftMargin: 6
-    }
-    Repeater {
-        model: page.windows || []
-        ListRow {
-            required property var modelData
-            compact: true
-            icon: "view_quilt"
-            app: modelData.appId ? [modelData.appId, modelData.appId.toLowerCase()] : []
-            title: modelData.title || modelData.name || "Untitled"
-            subtitle: modelData.appId || "no app ID"
-            onClicked: page.use(modelData)
+    RowGroup {
+        visible: !!page.windows
+        title: "Open Windows"
+        icon: "view_quilt"
+        Text {
+            visible: !!page.windows && page.windows.length === 0
+            text: "Loading…"
+            color: Theme.dim
+            Layout.leftMargin: 6
+        }
+        Repeater {
+            model: page.windows || []
+            ListRow {
+                required property var modelData
+                compact: true
+                icon: "view_quilt"
+                app: modelData.appId ? [modelData.appId, modelData.appId.toLowerCase()] : []
+                title: modelData.title || modelData.name || "Untitled"
+                subtitle: modelData.appId || "no app ID"
+                onClicked: page.use(modelData)
+            }
         }
     }
 
     //--------------------------------------------------------------------//
     //-- New rule
     //--------------------------------------------------------------------//
-    Section { visible: page.editable; text: "New Rule" }
-    Rectangle {
+    RowGroup {
         visible: page.editable
-        Layout.fillWidth: true
-        implicitHeight: form.implicitHeight + 28
-        radius: 16
-        color: Theme.card
-        ColumnLayout {
-            id: form
-            anchors.fill: parent
-            anchors.margins: 14
-            spacing: 8
-            Text {
-                text: "Filled in from the window you pick; the app ID and title are regular expressions."
-                color: Theme.dim
-                font.pixelSize: 13
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            Label { text: "Name" }
-            Field { id: nameField; placeholder: "What the list calls it" }
-            Label { text: "Category" }
-            CategoryPicker { id: categoryField; options: page.wr ? page.wr.categories : [] }
-            Label { text: "App ID" }
-            Field { id: appField; placeholder: "^org\\.example\\.App$" }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 4
-                spacing: 12
-                ColumnLayout {
-                    spacing: 1
+        title: "New Rule"
+        icon: "sync"
+        Rectangle {
+            visible: page.editable
+            Layout.fillWidth: true
+            implicitHeight: form.implicitHeight + 28
+            radius: 16
+            color: Theme.itemFill(false)
+            ColumnLayout {
+                id: form
+                anchors.fill: parent
+                anchors.margins: 14
+                spacing: 8
+                Text {
+                    text: "Filled in from the window you pick; the app ID and title are regular expressions."
+                    color: Theme.dim
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
                     Layout.fillWidth: true
-                    Text { text: "Match the Title Too"; color: Theme.text; font.pixelSize: 15 }
-                    Text {
-                        text: page.picked ? (page.picked.title || "This window has no title")
-                                          : "For one window of an app, like a dialog or popout"
-                        color: Theme.dim
-                        font.pixelSize: 13
-                        elide: Text.ElideRight
+                }
+                Label { text: "Name" }
+                Field { id: nameField; placeholder: "What the list calls it" }
+                Label { text: "Category" }
+                CategoryPicker { id: categoryField; options: page.wr ? page.wr.categories : [] }
+                Label { text: "App ID" }
+                Field { id: appField; placeholder: "^org\\.example\\.App$" }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    spacing: 12
+                    ColumnLayout {
+                        spacing: 1
                         Layout.fillWidth: true
+                        Text { text: "Match the Title Too"; color: Theme.text; font.pixelSize: 15 }
+                        Text {
+                            text: page.picked ? (page.picked.title || "This window has no title")
+                                              : "For one window of an app, like a dialog or popout"
+                            color: Theme.dim
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
                     }
+                    Toggle { id: matchTitle; onToggled: on => checked = on }
                 }
-                Toggle { id: matchTitle; onToggled: on => checked = on }
-            }
-            Field { id: titleField; visible: matchTitle.checked; placeholder: "^Title$" }
+                Field { id: titleField; visible: matchTitle.checked; placeholder: "^Title$" }
 
-            Label { text: "Rule"; Layout.topMargin: 4 }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 6
-                Repeater {
-                    model: page.wr ? page.wr.kinds : []
-                    Chip {
-                        required property var modelData
-                        required property int index
-                        text: modelData.title
-                        accent: index === page.kindIndex
-                        onTapped: page.setKind(index)
-                    }
-                }
-            }
-
-            //--- The value, by the rule's control
-            Label { visible: !!page.kind && page.kind.control !== "on"; text: "Value"; Layout.topMargin: 4 }
-            Flow {
-                visible: !!page.kind && ["choice", "size"].includes(page.kind.control) || page.places.length > 0
-                Layout.fillWidth: true
-                spacing: 6
-                Repeater {
-                    model: !page.kind ? [] : page.kind.control === "choice" ? page.kind.choices.map(c => c.label)
-                         : page.kind.control === "size" ? page.wr.sizes.map(s => s.label) : page.places
-                    Chip {
-                        required property var modelData
-                        required property int index
-                        text: modelData
-                        accent: index === (page.kind.control === "choice" ? page.choiceIndex
-                                         : page.kind.control === "size" ? page.sizeIndex : page.placeIndex)
-                        onTapped: {
-                            if (page.kind.control === "choice")
-                                page.choiceIndex = index
-                            else if (page.kind.control === "size")
-                                page.sizeIndex = index
-                            else
-                                page.placeIndex = index
+                Label { text: "Rule"; Layout.topMargin: 4 }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Repeater {
+                        model: page.wr ? page.wr.kinds : []
+                        Chip {
+                            required property var modelData
+                            required property int index
+                            text: modelData.title
+                            accent: index === page.kindIndex
+                            onTapped: page.setKind(index)
                         }
                     }
                 }
-            }
-            Field {
-                id: pixels
-                visible: !!page.kind && page.kind.control === "size" && page.wr.sizes[page.sizeIndex].value === null
-                text: "800"
-                placeholder: page.kind && page.kind.prop === "default-column-width" ? "Width in pixels" : "Height in pixels"
-            }
-            Field {
-                id: opacityField
-                visible: !!page.kind && page.kind.control === "opacity"
-                text: "0.9"
-                placeholder: "0.05 to 1"
-            }
-            Field {
-                id: placeField
-                visible: !!page.kind && ["workspace", "output"].includes(page.kind.control) && page.places.length === 0
-                placeholder: page.kind && page.kind.control === "workspace" ? "Workspace name" : "Monitor name"
-            }
-            Pill { text: "Add Rule"; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6; onClicked: page.add() }
-        }
-    }
 
-    ListRow {
-        visible: !!page.wr && page.wr.waiting
-        Layout.topMargin: 6
-        icon: "sync"
-        tone: "caution"
-        title: "Not Applied Yet"
-        info: "Saved window rule changes reach niri with the next rebuild."
-        button: page.view.info && page.view.info.canApply && page.view.info.admin ? "Rebuild" : ""
-        onClicked: if (button) page.rebuild()
+                //--- The value, by the rule's control
+                Label { visible: !!page.kind && page.kind.control !== "on"; text: "Value"; Layout.topMargin: 4 }
+                Flow {
+                    visible: !!page.kind && ["choice", "size"].includes(page.kind.control) || page.places.length > 0
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Repeater {
+                        model: !page.kind ? [] : page.kind.control === "choice" ? page.kind.choices.map(c => c.label)
+                             : page.kind.control === "size" ? page.wr.sizes.map(s => s.label) : page.places
+                        Chip {
+                            required property var modelData
+                            required property int index
+                            text: modelData
+                            accent: index === (page.kind.control === "choice" ? page.choiceIndex
+                                             : page.kind.control === "size" ? page.sizeIndex : page.placeIndex)
+                            onTapped: {
+                                if (page.kind.control === "choice")
+                                    page.choiceIndex = index
+                                else if (page.kind.control === "size")
+                                    page.sizeIndex = index
+                                else
+                                    page.placeIndex = index
+                            }
+                        }
+                    }
+                }
+                Field {
+                    id: pixels
+                    visible: !!page.kind && page.kind.control === "size" && page.wr.sizes[page.sizeIndex].value === null
+                    text: "800"
+                    placeholder: page.kind && page.kind.prop === "default-column-width" ? "Width in pixels" : "Height in pixels"
+                }
+                Field {
+                    id: opacityField
+                    visible: !!page.kind && page.kind.control === "opacity"
+                    text: "0.9"
+                    placeholder: "0.05 to 1"
+                }
+                Field {
+                    id: placeField
+                    visible: !!page.kind && ["workspace", "output"].includes(page.kind.control) && page.places.length === 0
+                    placeholder: page.kind && page.kind.control === "workspace" ? "Workspace name" : "Monitor name"
+                }
+                Pill { text: "Add Rule"; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6; onClicked: page.add() }
+            }
+        }
+
+        ListRow {
+            visible: !!page.wr && page.wr.waiting
+            Layout.topMargin: 6
+            icon: "sync"
+            tone: "caution"
+            title: "Not Applied Yet"
+            info: "Saved window rule changes reach niri with the next rebuild."
+            button: page.view.info && page.view.info.canApply && page.view.info.admin ? "Rebuild" : ""
+            onClicked: if (button) page.rebuild()
+        }
     }
 
     //--------------------------------------------------------------------//
@@ -561,7 +569,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: ruleCol.implicitHeight + 22
         radius: 14
-        color: hover.hovered ? Theme.hover : Theme.card
+        color: hover.hovered ? Theme.itemFill(true) : Theme.itemFill(false)
         opacity: rule.off ? 0.6 : 1
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: row.open = !row.open }

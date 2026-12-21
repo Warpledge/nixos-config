@@ -17,38 +17,39 @@ ColumnLayout {
             error = reply.error
     })
 
-    Section {
-        text: "Open Right Now"
-        info: "What the running system accepts from other devices. Changes above show up here after Apply."
-    }
-    ListRow {
-        visible: ports.error !== "" || (!!ports.open && !ports.open.length)
+    RowGroup {
+        title: "Open Right Now"
         icon: "lan"
-        title: ports.error !== "" ? "Couldn't read the firewall" : "No ports are open"
-        alert: ports.error
-        info: ports.error ? "" : "Other devices can't start connections to this computer."
-    }
-    Rectangle {
-        visible: !!ports.open && ports.open.length > 0
-        Layout.fillWidth: true
-        implicitHeight: portList.implicitHeight + 8
-        radius: 14
-        color: Theme.card
-        ColumnLayout {
-            id: portList
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.topMargin: 4
-            spacing: 0
-            Repeater {
-                model: ports.open || []
-                ListRow {
-                    required property var modelData
-                    compact: true
-                    icon: "lan"
-                    title: `${modelData.proto.toUpperCase()} ${modelData.port}`
-                    subtitle: modelData.who
+        info: "What the running system accepts from other devices. Changes above show up here after Apply."
+        ListRow {
+            visible: ports.error !== "" || (!!ports.open && !ports.open.length)
+            icon: "lan"
+            title: ports.error !== "" ? "Couldn't read the firewall" : "No ports are open"
+            alert: ports.error
+            info: ports.error ? "" : "Other devices can't start connections to this computer."
+        }
+        Rectangle {
+            visible: !!ports.open && ports.open.length > 0
+            Layout.fillWidth: true
+            implicitHeight: portList.implicitHeight + 8
+            radius: 14
+            color: Theme.itemFill(false)
+            ColumnLayout {
+                id: portList
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.topMargin: 4
+                spacing: 0
+                Repeater {
+                    model: ports.open || []
+                    ListRow {
+                        required property var modelData
+                        compact: true
+                        icon: "lan"
+                        title: `${modelData.proto.toUpperCase()} ${modelData.port}`
+                        subtitle: modelData.who
+                    }
                 }
             }
         }

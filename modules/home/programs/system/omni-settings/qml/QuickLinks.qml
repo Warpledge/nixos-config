@@ -31,7 +31,7 @@ ColumnLayout {
                 enabled: !!modelData
                 implicitHeight: 96
                 radius: 14
-                color: tileHover.hovered ? Theme.hover : Theme.inset
+                color: tileHover.hovered ? Theme.itemFill(true) : Theme.itemFill(false)
                 border.width: 1
                 border.color: Theme.rule
                 Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
@@ -53,7 +53,7 @@ ColumnLayout {
                         implicitWidth: 40
                         implicitHeight: 40
                         radius: 20
-                        color: Theme.cardHover
+                        color: Theme.itemFill(true)
                         Icon {
                             anchors.centerIn: parent
                             icon: tile.modelData ? Theme.glyph(tile.modelData.icon, "open_in_new") : ""

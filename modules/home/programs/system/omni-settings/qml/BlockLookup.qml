@@ -35,29 +35,30 @@ ColumnLayout {
         return found.enabled ? "Not on any list" : "Not blocked: blocking is off"
     }
 
-    Section {
-        text: "Was This Blocked?"
+    RowGroup {
+        title: "Was This Blocked?"
+        icon: "search"
         info: "Looks a domain up in the lists this computer blocks. Pending changes above show up "
               + "after Apply."
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-        Field {
-            id: field
+        RowLayout {
             Layout.fillWidth: true
-            icon: "search"
-            placeholder: "example.com"
-            onAccepted: lookup.check()
+            spacing: 8
+            Field {
+                id: field
+                Layout.fillWidth: true
+                icon: "search"
+                placeholder: "example.com"
+                onAccepted: lookup.check()
+            }
+            Pill { text: lookup.busy ? "Looking…" : "Look Up"; enabled: !lookup.busy; onClicked: lookup.check() }
         }
-        Pill { text: lookup.busy ? "Looking…" : "Look Up"; enabled: !lookup.busy; onClicked: lookup.check() }
-    }
-    ListRow {
-        visible: !!lookup.found || lookup.error !== ""
-        icon: lookup.found && lookup.found.blocked ? "block" : "check_circle"
-        tone: lookup.error ? "" : lookup.found && lookup.found.blocked ? "caution" : "success"
-        title: lookup.found ? lookup.found.domain : "Couldn't look it up"
-        subtitle: lookup.verdict()
-        alert: lookup.error
+        ListRow {
+            visible: !!lookup.found || lookup.error !== ""
+            icon: lookup.found && lookup.found.blocked ? "block" : "check_circle"
+            tone: lookup.error ? "" : lookup.found && lookup.found.blocked ? "caution" : "success"
+            title: lookup.found ? lookup.found.domain : "Couldn't look it up"
+            subtitle: lookup.verdict()
+            alert: lookup.error
+        }
     }
 }

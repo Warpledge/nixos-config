@@ -4,7 +4,7 @@
 
 ## Finding Your Way Around
 
-The icons down the left edge are tabs; hover one for its name. Each tab is one long page you scroll through, every page open to begin with. The chips over it name the tab's pages and jump to them, and the one you're reading stays lit. Click a page's name to fold it away, and the button at the end of the chips folds or opens them all. While you scroll through a long page its name stays pinned at the top:
+The icons down the right edge are tabs; hover one for its name. Each tab is one long page you scroll through, every page open to begin with. The chips over it name the tab's pages and jump to them, and the one you're reading stays lit. Click a page's name to fold it away, and the button at the end of the chips folds or opens them all. While you scroll through a long page its name stays pinned at the top:
 
 - **Maintenance**: updates, pinned versions, freeing space and versions, then Git, Flatpaks and Backups
 - **System**: Users, and the computer and personal setting pages

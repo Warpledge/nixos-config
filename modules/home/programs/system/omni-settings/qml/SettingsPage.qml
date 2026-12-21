@@ -79,9 +79,9 @@ ColumnLayout {
                 Layout.topMargin: 6
                 implicitHeight: cardCol.implicitHeight + 12
                 radius: Theme.r(16)
-                color: cardHover.hovered && !group.open ? Theme.hover : Theme.inset
-                border.width: Theme.cardEdged ? 1 : 0
-                border.color: Theme.cardEdge("transparent")
+                color: cardHover.hovered && !group.open ? Qt.alpha(card.accent, 0.08) : Theme.glassFill(card.accent)
+                border.width: 1
+                border.color: Theme.glassEdge(card.accent)
                 Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
                 Behavior on border.color { ColorAnimation { duration: Theme.ms(150) } }
                 ColumnLayout {

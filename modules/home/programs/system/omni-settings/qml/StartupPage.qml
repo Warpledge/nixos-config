@@ -80,81 +80,23 @@ ColumnLayout {
     }
 
     //--- Environment variables
-    Section {
-        text: "Environment Variables"
+    RowGroup {
+        title: "Environment Variables"
+        icon: "terminal"
         info: "Variables every program you start sees, from the next rebuild. !!Changing one the "
               + "desktop already sets (PATH, QT_QPA_PLATFORM) can stop apps from starting.!!"
-    }
-    ListRow {
-        visible: Object.keys(page.env).length === 0
-        icon: "terminal"
-        title: "No variables of your own"
-        info: "Apps fall back to the session's variables until you add one here."
-    }
-    Repeater {
-        model: Object.keys(page.env).sort((a, b) => a.localeCompare(b))
-        RowLayout {
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            Text {
-                text: modelData
-                color: Theme.text
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-            Text {
-                text: String(page.env[modelData])
-                color: Theme.dim
-                font.pixelSize: 13
-                Layout.fillWidth: true
-                elide: Text.ElideMiddle
-            }
-            IconButton {
-                icon: "delete"
-                tip: "Remove"
-                onClicked: page.put(page.envSetting, modelData, null)
-            }
+        ListRow {
+            visible: Object.keys(page.env).length === 0
+            icon: "terminal"
+            title: "No variables of your own"
+            info: "Apps fall back to the session's variables until you add one here."
         }
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-        Field {
-            id: envName
-            placeholder: "NAME"
-            Layout.preferredWidth: 180
-        }
-        Field {
-            id: envValue
-            placeholder: "Value"
-            onAccepted: page.addEnv()
-        }
-        Pill { text: "Add"; onClicked: page.addEnv() }
-    }
-
-    //--- Autostart
-    Section {
-        text: "Autostart"
-        info: "Programs started with your desktop session, from the next login after a rebuild."
-    }
-    ListRow {
-        visible: Object.keys(page.autostart).length === 0
-        icon: "rocket_launch"
-        title: "No programs of your own"
-        info: "Programs listed here start with your desktop session."
-    }
-    Repeater {
-        model: Object.keys(page.autostart).sort((a, b) => a.localeCompare(b))
-        RowLayout {
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
-                spacing: 1
+        Repeater {
+            model: Object.keys(page.env).sort((a, b) => a.localeCompare(b))
+            RowLayout {
+                required property var modelData
                 Layout.fillWidth: true
+                spacing: 8
                 Text {
                     text: modelData
                     color: Theme.text
@@ -164,33 +106,93 @@ ColumnLayout {
                     elide: Text.ElideRight
                 }
                 Text {
-                    text: page.autostart[modelData].join(" ")
+                    text: String(page.env[modelData])
                     color: Theme.dim
                     font.pixelSize: 13
                     Layout.fillWidth: true
                     elide: Text.ElideMiddle
                 }
+                IconButton {
+                    icon: "delete"
+                    tip: "Remove"
+                    onClicked: page.put(page.envSetting, modelData, null)
+                }
             }
-            IconButton {
-                icon: "delete"
-                tip: "Remove"
-                onClicked: page.put(page.autostartSetting, modelData, null)
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Field {
+                id: envName
+                placeholder: "NAME"
+                Layout.preferredWidth: 180
             }
+            Field {
+                id: envValue
+                placeholder: "Value"
+                onAccepted: page.addEnv()
+            }
+            Pill { text: "Add"; onClicked: page.addEnv() }
         }
     }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-        Field {
-            id: autoName
-            placeholder: "Name"
-            Layout.preferredWidth: 180
+
+    //--- Autostart
+    RowGroup {
+        title: "Autostart"
+        icon: "rocket_launch"
+        info: "Programs started with your desktop session, from the next login after a rebuild."
+        ListRow {
+            visible: Object.keys(page.autostart).length === 0
+            icon: "rocket_launch"
+            title: "No programs of your own"
+            info: "Programs listed here start with your desktop session."
         }
-        Field {
-            id: autoCommand
-            placeholder: "Command, as you would type it in a terminal"
-            onAccepted: page.addAutostart()
+        Repeater {
+            model: Object.keys(page.autostart).sort((a, b) => a.localeCompare(b))
+            RowLayout {
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 8
+                ColumnLayout {
+                    spacing: 1
+                    Layout.fillWidth: true
+                    Text {
+                        text: modelData
+                        color: Theme.text
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        text: page.autostart[modelData].join(" ")
+                        color: Theme.dim
+                        font.pixelSize: 13
+                        Layout.fillWidth: true
+                        elide: Text.ElideMiddle
+                    }
+                }
+                IconButton {
+                    icon: "delete"
+                    tip: "Remove"
+                    onClicked: page.put(page.autostartSetting, modelData, null)
+                }
+            }
         }
-        Pill { text: "Add"; onClicked: page.addAutostart() }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Field {
+                id: autoName
+                placeholder: "Name"
+                Layout.preferredWidth: 180
+            }
+            Field {
+                id: autoCommand
+                placeholder: "Command, as you would type it in a terminal"
+                onAccepted: page.addAutostart()
+            }
+            Pill { text: "Add"; onClicked: page.addAutostart() }
+        }
     }
 }

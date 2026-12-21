@@ -1,7 +1,7 @@
-// A group of settings as one card: its name, then its rows with a rule between each.
-// A wash of the accent fades across it, and it rises a little under the pointer
+// A group of settings as one card, as RowGroup draws a custom page's rows: a glass
+// outline in the page's colour, its name on an icon tile with a wash and the icon large
+// and faint, then its rows with a rule between each. A group of one setting is that row
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 
 Rectangle {
@@ -12,37 +12,47 @@ Rectangle {
     property string info: ""  // shown on hovering the title
     property bool locked: false
     property string pageGlyph: "settings"
-    property int index: 0  // its place on the page, which picks its rows' tile colour
+    property int index: 0  // its place on the page
+    readonly property color tint: Theme.accentOf(grp)
+    readonly property bool headed: title !== "" && settings.length > 1
+    // The first setting's glyph names the group
+    readonly property string icon: {
+        const s = settings.find(x => x.glyph) || null
+        return s ? s.glyph : pageGlyph
+    }
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight
     radius: Theme.r(16)
-    color: Theme.inset
-    border.width: Theme.cardEdged ? 1 : 0
-    border.color: Theme.cardEdge("transparent")
+    color: Theme.glassFill(tint)
+    border.width: 1
+    border.color: Theme.glassEdge(tint)
 
-    HoverHandler { id: lift }
-    transform: Translate {
-        y: lift.hovered ? -2 : 0
-        Behavior on y { NumberAnimation { duration: Theme.ms(160); easing.type: Easing.OutCubic } }
-    }
-    RectangularShadow {
-        z: -1
-        anchors.fill: parent
-        radius: grp.radius
-        offset.y: 4
-        blur: 16
-        color: Qt.alpha("black", 0.45)
-        opacity: lift.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.ms(160) } }
-    }
     Rectangle {
-        anchors.fill: parent
-        radius: grp.radius
+        visible: grp.headed
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 1
+        height: head.implicitHeight + 20
+        topLeftRadius: grp.radius - 1
+        topRightRadius: grp.radius - 1
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(Theme.primary, Theme.effect * 1.6) }
-            GradientStop { position: 0.7; color: "transparent" }
+            GradientStop { position: 0; color: Qt.alpha(grp.tint, Theme.effect * 1.6) }
+            GradientStop { position: 1; color: "transparent" }
         }
+    }
+    Icon {
+        visible: grp.headed
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: 14
+        anchors.topMargin: 6
+        icon: grp.icon
+        size: 40
+        fill: true
+        color: grp.tint
+        opacity: 0.2
     }
 
     ColumnLayout {
@@ -50,21 +60,37 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         spacing: 0
-
         RowLayout {
-            visible: grp.title !== ""
+            id: head
+            visible: grp.headed
             Layout.fillWidth: true
-            Layout.margins: 12
-            Layout.bottomMargin: 8
-            spacing: 6
+            Layout.leftMargin: 12
+            Layout.rightMargin: 60
+            Layout.topMargin: 10
+            Layout.bottomMargin: 10
+            spacing: 10
+            Rectangle {
+                implicitWidth: 28
+                implicitHeight: 28
+                radius: Theme.r(8)
+                color: grp.tint
+                Icon {
+                    anchors.centerIn: parent
+                    icon: grp.icon
+                    size: 17
+                    fill: true
+                    color: Theme.inkOn(grp.tint)
+                }
+            }
             Text {
+                Layout.fillWidth: true
                 text: grp.title
                 color: Theme.text
-                font.pixelSize: 13
+                font.pixelSize: 17
                 font.weight: Font.Bold
+                elide: Text.ElideRight
                 TitleTip { tip: grp.info }
             }
-            Item { Layout.fillWidth: true }
         }
         Repeater {
             model: grp.settings
@@ -75,17 +101,18 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 0
                 Rectangle {
-                    visible: item.index > 0 || grp.title !== ""
+                    visible: item.index > 0
                     Layout.fillWidth: true
+                    Layout.leftMargin: 14
+                    Layout.rightMargin: 14
                     implicitHeight: 1
-                    color: Theme.rule
+                    color: Qt.alpha(grp.tint, 0.2)
                 }
                 SettingRow {
                     setting: item.modelData
                     view: grp.view
                     locked: grp.locked
                     pageGlyph: grp.pageGlyph
-                    tileRole: Theme.roleAt(grp.index)
                 }
             }
         }

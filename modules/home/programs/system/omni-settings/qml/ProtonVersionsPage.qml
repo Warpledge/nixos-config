@@ -75,7 +75,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: toolLayout.implicitHeight + 22
         radius: 14
-        color: Theme.card
+        color: Theme.itemFill(false)
         RowLayout {
             id: toolLayout
             anchors.verticalCenter: parent.verticalCenter

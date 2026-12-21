@@ -24,8 +24,9 @@ ColumnLayout {
         })
     }
 
-    Section {
-        text: "Checks"
+    RowGroup {
+        title: "Checks"
+        icon: "network_check"
         info: "Each runs from this computer, through the VPN when Mullvad is on."
     }
     TestRow {
@@ -56,31 +57,30 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Section {
-            text: "DNS"
-            info: "How this computer looks up site names. systemd-resolved encrypts lookups with "
-                  + "DNS over TLS when the server supports it."
-            Layout.fillWidth: true
-        }
-        IconButton { icon: "refresh"; tip: "Check again"; Layout.topMargin: 10; onClicked: page.loadDns() }
-    }
-    ListRow {
+    RowGroup {
+        title: "DNS"
         icon: "lock"
-        title: "Encrypted Lookups"
-        info: "DNS over TLS. When possible means a server that can't encrypt still answers in the clear."
-        value: !page.dns ? "" : ({ yes: "Always", opportunistic: "When possible", no: "Off" })[page.dns.tls]
-                                  || page.dns.tls
-        alert: page.dnsError
-    }
-    ListRow {
-        visible: !!page.dns
-        icon: "dns"
-        title: "Server in Use"
-        value: page.dns ? page.dns.server || "None" : ""
-        subtitle: page.dns && page.dns.servers.length > 1
-                  ? `Also known: ${page.dns.servers.filter(s => s !== page.dns.server).join(", ")}` : ""
+        info: "How this computer looks up site names. systemd-resolved encrypts lookups with "
+              + "DNS over TLS when the server supports it."
+        actions: [
+            IconButton { icon: "refresh"; tip: "Check again"; onClicked: page.loadDns() }
+        ]
+        ListRow {
+            icon: "lock"
+            title: "Encrypted Lookups"
+            info: "DNS over TLS. When possible means a server that can't encrypt still answers in the clear."
+            value: !page.dns ? "" : ({ yes: "Always", opportunistic: "When possible", no: "Off" })[page.dns.tls]
+                                      || page.dns.tls
+            alert: page.dnsError
+        }
+        ListRow {
+            visible: !!page.dns
+            icon: "dns"
+            title: "Server in Use"
+            value: page.dns ? page.dns.server || "None" : ""
+            subtitle: page.dns && page.dns.servers.length > 1
+                      ? `Also known: ${page.dns.servers.filter(s => s !== page.dns.server).join(", ")}` : ""
+        }
     }
 
     //--- One streamed test: Run, its live line, a summary, and the full output
@@ -100,7 +100,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: testCol.implicitHeight + 22
         radius: 16
-        color: Theme.card
+        color: Theme.itemFill(false)
 
         function run() {
             running = true
@@ -189,7 +189,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: outText.implicitHeight + 16
                     radius: 10
-                    color: Theme.cardHover
+                    color: Theme.itemFill(true)
                     TextEdit {
                         id: outText
                         x: 10

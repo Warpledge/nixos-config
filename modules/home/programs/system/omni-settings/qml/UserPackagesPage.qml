@@ -61,27 +61,31 @@ ColumnLayout {
     }
 
     //--- Nothing yet
-    Section { visible: !page.groups.length; text: "Installed" }
-    ListRow {
+    RowGroup {
         visible: !page.groups.length
-        icon: "package_2"
-        title: "No user packages yet"
-        info: "Find one on the Search page and press Install."
-        chevron: true
-        onClicked: page.view.go("packages", "packages")
-    }
+        title: "Installed"
+        icon: "inventory_2"
+        ListRow {
+            visible: !page.groups.length
+            icon: "package_2"
+            title: "No user packages yet"
+            info: "Find one on the Search page and press Install."
+            chevron: true
+            onClicked: page.view.go("packages", "packages")
+        }
 
-    Repeater {
-        model: page.groups
-        ColumnLayout {
-            id: group
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 6
-            Section { text: modelData.title }
-            Repeater {
-                model: modelData.names
-                PackageRow { required property var modelData; attr: modelData; cat: group.modelData.cat }
+        Repeater {
+            model: page.groups
+            ColumnLayout {
+                id: group
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 6
+                Section { text: modelData.title }
+                Repeater {
+                    model: modelData.names
+                    PackageRow { required property var modelData; attr: modelData; cat: group.modelData.cat }
+                }
             }
         }
     }
@@ -97,7 +101,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: rowLayout.implicitHeight + 22
         radius: 14
-        color: Theme.card
+        color: Theme.itemFill(false)
 
         RowLayout {
             id: rowLayout

@@ -144,7 +144,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 260
         radius: Theme.r(14)
-        color: Theme.inset
+        color: Theme.itemFill(false)
         border.width: 1
         border.color: Theme.rule
         Flickable {

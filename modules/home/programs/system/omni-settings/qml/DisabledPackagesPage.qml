@@ -74,46 +74,47 @@ ColumnLayout {
         Layout.margins: 6
     }
 
-    Section {
+    RowGroup {
         visible: !!page.dp
-        text: "Switched Off"
+        title: "Switched Off"
+        icon: "check_circle"
         info: "From docs/nixpkgs/disabled-packages.md. Check asks cache.nixos.org whether nixos-unstable "
               + "builds it now."
-    }
-    ListRow {
-        visible: !!page.dp && !page.dp.rows.length
-        icon: "check_circle"
-        title: "Nothing switched off"
-    }
-    Repeater {
-        model: page.dp ? page.dp.rows : []
         ListRow {
-            id: pkgRow
-            required property var modelData
-            readonly property var r: modelData
-            readonly property var c: page.result(r)
-            readonly property bool busy: !!page.checking[r.name]
-            readonly property bool fixed: !!c && c.status === "update"
-            readonly property bool unfree: !!c && c.status === "unknown"
-            readonly property bool canFlip: (fixed || unfree) && !!r.setting && !page.waiting(r)
-            icon: busy ? "progress_activity" : fixed ? "check_circle" : unfree ? "help" : "block"
-            tone: fixed ? "success" : c && c.status === "error" ? "error" : ""
-            title: r.name
-            subtitle: r.date
-            info: r.reason
-            value: page.waiting(r) ? "Waiting for Apply" : busy ? "Checking…" : !c ? ""
-                 : fixed ? "Builds again" : unfree ? "Unfree" : c.status === "error" ? "Error" : "Still broken"
-            alert: page.waiting(r) ? ""
-                 : c && c.status === "error" ? c.note
-                 : (fixed || unfree) && !r.setting
-                     ? (r.why || `Not a switch: add it back where it was taken out (${r.where.replace(/`/g, "")}), `
-                                + "then delete its row.")
-                 : ""
-            button: busy || page.waiting(r) ? "" : canFlip ? (unfree ? "Try It" : "Turn Back On")
-                  : (fixed || unfree) && !r.setting ? "Open List" : "Check"
-            onClicked: canFlip ? page.turnOn(r)
-                     : (fixed || unfree) && !r.setting ? page.view.openFile(page.dp.doc)
-                     : page.check(r.name)
+            visible: !!page.dp && !page.dp.rows.length
+            icon: "check_circle"
+            title: "Nothing switched off"
         }
+        Repeater {
+            model: page.dp ? page.dp.rows : []
+            ListRow {
+                id: pkgRow
+                required property var modelData
+                readonly property var r: modelData
+                readonly property var c: page.result(r)
+                readonly property bool busy: !!page.checking[r.name]
+                readonly property bool fixed: !!c && c.status === "update"
+                readonly property bool unfree: !!c && c.status === "unknown"
+                readonly property bool canFlip: (fixed || unfree) && !!r.setting && !page.waiting(r)
+                icon: busy ? "progress_activity" : fixed ? "check_circle" : unfree ? "help" : "block"
+                tone: fixed ? "success" : c && c.status === "error" ? "error" : ""
+                title: r.name
+                subtitle: r.date
+                info: r.reason
+                value: page.waiting(r) ? "Waiting for Apply" : busy ? "Checking…" : !c ? ""
+                     : fixed ? "Builds again" : unfree ? "Unfree" : c.status === "error" ? "Error" : "Still broken"
+                alert: page.waiting(r) ? ""
+                     : c && c.status === "error" ? c.note
+                     : (fixed || unfree) && !r.setting
+                         ? (r.why || `Not a switch: add it back where it was taken out (${r.where.replace(/`/g, "")}), `
+                                    + "then delete its row.")
+                     : ""
+                button: busy || page.waiting(r) ? "" : canFlip ? (unfree ? "Try It" : "Turn Back On")
+                      : (fixed || unfree) && !r.setting ? "Open List" : "Check"
+                onClicked: canFlip ? page.turnOn(r)
+                         : (fixed || unfree) && !r.setting ? page.view.openFile(page.dp.doc)
+                         : page.check(r.name)
+            }
+    }
     }
 }

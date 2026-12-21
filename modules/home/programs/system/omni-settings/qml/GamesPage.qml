@@ -150,7 +150,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: gameLayout.implicitHeight + 16
             radius: 14
-            color: rowHover.hovered ? Theme.hover : Theme.inset
+            color: rowHover.hovered ? Theme.itemFill(true) : Theme.itemFill(false)
             border.width: 1
             border.color: Theme.rule
             HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
@@ -168,7 +168,7 @@ ColumnLayout {
                     implicitHeight: 40
                     radius: 8
                     clip: true
-                    color: Theme.cardHover
+                    color: Theme.itemFill(true)
                     Image {
                         anchors.fill: parent
                         visible: gameRow.modelData.icon !== ""
@@ -205,7 +205,7 @@ ColumnLayout {
                                 implicitWidth: tagText.implicitWidth + 14
                                 implicitHeight: 20
                                 radius: 6
-                                color: Theme.cardHover
+                                color: Theme.itemFill(true)
                                 Text {
                                     id: tagText
                                     anchors.centerIn: parent

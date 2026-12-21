@@ -1,5 +1,5 @@
-// The icon tile at the start of a row, matching the setting rows' tiles: an app's own
-// icon when `app` names one
+// The icon tile at the start of a row, matching the setting rows' tiles: the glyph on a
+// tint of the page's colour (or its tone), or an app's own icon when `app` names one
 import QtQuick
 import Quickshell.Widgets
 
@@ -13,14 +13,16 @@ Rectangle {
     implicitWidth: 38
     implicitHeight: 38
     radius: Theme.r(Math.round(width * 0.27))
-    color: appPath || looking ? "transparent" : tone ? Theme.toneColor(tone) : Theme.accentOf(badge)
+    readonly property color tint: tone ? Theme.toneColor(tone) : Theme.accentOf(badge)
+    color: appPath || looking ? "transparent" : Qt.alpha(tint, 0.2)
     Icon {
         id: glyph
         visible: !badge.appPath && !badge.looking
         anchors.centerIn: parent
         icon: badge.icon
         size: Math.round(badge.width * 0.53)
-        color: badge.tone ? Theme.bg : Theme.inkPrimary
+        fill: true
+        color: badge.tint
         RotationAnimation on rotation {
             // A hidden spinner still redraws the window every frame
             running: badge.icon === "progress_activity" && glyph.visible

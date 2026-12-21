@@ -113,33 +113,35 @@ ColumnLayout {
         alert: page.error
     }
 
-    Section {
+    RowGroup {
         visible: !!page.info
-        text: "Models"
+        title: "Models"
+        icon: "smart_toy"
         info: "The models llama-swap can serve. Open one to change how it loads on this computer; "
               + "turn them on for apps under Local AI, Models."
-    }
-    Repeater {
-        model: page.info ? page.info.models : []
-        ListRow {
-            required property var modelData
-            icon: "smart_toy"
-            title: modelData.name
-            subtitle: (modelData.file ? modelData.file : "Not downloaded")
-                      + (modelData.bytes ? ` · ${page.gb(modelData.bytes)}` : "")
-                      + (modelData.lastTest ? ` · ${modelData.lastTest.result.tokensPerSecond} tok/s` : "")
-            value: page.contextLabel(modelData.effective.context)
-            tag: modelData.added ? "Added Here" : Object.keys(modelData.own).length ? "Tuned Here" : ""
-            tone: modelData.file && modelData.supported ? "" : "caution"
-            alert: modelData.supported ? "" : `llama-swap's llama.cpp can't run ${modelData.arch} models yet`
-            chevron: true
-            onClicked: page.edit(modelData)
+        Repeater {
+            model: page.info ? page.info.models : []
+            ListRow {
+                required property var modelData
+                icon: "smart_toy"
+                title: modelData.name
+                subtitle: (modelData.file ? modelData.file : "Not downloaded")
+                          + (modelData.bytes ? ` · ${page.gb(modelData.bytes)}` : "")
+                          + (modelData.lastTest ? ` · ${modelData.lastTest.result.tokensPerSecond} tok/s` : "")
+                value: page.contextLabel(modelData.effective.context)
+                tag: modelData.added ? "Added Here" : Object.keys(modelData.own).length ? "Tuned Here" : ""
+                tone: modelData.file && modelData.supported ? "" : "caution"
+                alert: modelData.supported ? "" : `llama-swap's llama.cpp can't run ${modelData.arch} models yet`
+                chevron: true
+                onClicked: page.edit(modelData)
+            }
         }
     }
 
-    Section {
+    RowGroup {
         visible: !!page.info && page.newFiles.length > 0
-        text: "Downloaded in LM Studio"
+        title: "Downloaded in LM Studio"
+        icon: "download"
         info: "Model files in ~/.lmstudio/models that no model lists yet. Add one to serve it "
               + "through llama-swap on this computer."
     }

@@ -48,72 +48,73 @@ ColumnLayout {
         font.pixelSize: 14
         Layout.leftMargin: 6
     }
-    Section {
-        text: "Apps"
+    RowGroup {
+        title: "Apps"
+        icon: "search"
         info: "A switched-on app starts on the NVIDIA GPU when opened from the launcher. Everything "
               + "else stays on the integrated one, which saves battery."
-    }
-    Field {
-        id: search
-        Layout.fillWidth: true
-        icon: "search"
-        placeholder: "Search apps"
-    }
-    ListRow {
-        visible: page.error !== "" || (page.loaded && !page.shown.length)
-        icon: "apps"
-        title: page.error ? "Couldn't list the apps" : "No app matches"
-        alert: page.error
-    }
-    Repeater {
-        model: page.shown.slice(0, 80)
-        Rectangle {
-            id: appRow
-            required property var modelData
+        Field {
+            id: search
             Layout.fillWidth: true
-            implicitHeight: appLayout.implicitHeight + 18
-            radius: 14
-            color: Theme.card
-            RowLayout {
-                id: appLayout
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: 10
-                anchors.rightMargin: 12
-                spacing: 10
-                Badge { icon: "apps"; app: [appRow.modelData.id] }
-                ColumnLayout {
-                    spacing: 1
-                    Layout.fillWidth: true
-                    Text {
-                        text: appRow.modelData.name
-                        color: Theme.text
-                        font.pixelSize: 16
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
+            icon: "search"
+            placeholder: "Search apps"
+        }
+        ListRow {
+            visible: page.error !== "" || (page.loaded && !page.shown.length)
+            icon: "apps"
+            title: page.error ? "Couldn't list the apps" : "No app matches"
+            alert: page.error
+        }
+        Repeater {
+            model: page.shown.slice(0, 80)
+            Rectangle {
+                id: appRow
+                required property var modelData
+                Layout.fillWidth: true
+                implicitHeight: appLayout.implicitHeight + 18
+                radius: 14
+                color: Theme.itemFill(false)
+                RowLayout {
+                    id: appLayout
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 12
+                    spacing: 10
+                    Badge { icon: "apps"; app: [appRow.modelData.id] }
+                    ColumnLayout {
+                        spacing: 1
                         Layout.fillWidth: true
+                        Text {
+                            text: appRow.modelData.name
+                            color: Theme.text
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Text {
+                            text: appRow.modelData.id
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
                     }
-                    Text {
-                        text: appRow.modelData.id
-                        color: Theme.dim
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
+                    Toggle {
+                        checked: page.picked.includes(appRow.modelData.id)
+                        onToggled: on => page.put(appRow.modelData.id, on)
                     }
-                }
-                Toggle {
-                    checked: page.picked.includes(appRow.modelData.id)
-                    onToggled: on => page.put(appRow.modelData.id, on)
                 }
             }
         }
-    }
-    Text {
-        visible: page.shown.length > 80
-        text: `${page.shown.length - 80} more; search to find one`
-        color: Theme.dim
-        font.pixelSize: 13
-        Layout.leftMargin: 6
+        Text {
+            visible: page.shown.length > 80
+            text: `${page.shown.length - 80} more; search to find one`
+            color: Theme.dim
+            font.pixelSize: 13
+            Layout.leftMargin: 6
+        }
     }
 }

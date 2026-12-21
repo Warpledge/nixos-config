@@ -74,79 +74,83 @@ ColumnLayout {
     }
 
     //--- Upscaling
-    Group {
+    RowGroup {
         title: "Upscale a Game"
-        description: "Start the game windowed with no launch options, then pick its window. The engine and "
-                     + "window size give the nix-vn or nix-rpgm option to run it upscaled with NVL."
-    }
-    ListRow {
-        icon: page.picking ? "progress_activity" : "ads_click"
-        title: page.picked ? page.picked.title : "Pick a Game Window"
-        subtitle: !page.picked ? ""
-            : [page.picked.engine || "Engine not recognised", page.picked.size].join(" · ")
-        info: page.picked ? page.picked.dir : ""
-        caution: page.picked ? page.picked.note : ""
-        alert: page.picked ? page.picked.alert : ""
-        button: page.picking ? "" : page.picked ? "Pick Again" : "Pick"
-        onClicked: page.pick()
-    }
-    OptionRow {
-        visible: !!page.picked && page.picked.wrapper !== ""
-        option: page.picked ? `${page.picked.wrapper} %command%` : ""
-        text: (page.picked ? page.picked.why + " " : "") + "For Steam's launch options."
-    }
-    OptionRow {
-        visible: !!page.picked && page.picked.wrapper !== ""
-        option: page.picked ? page.picked.wrapper : ""
-        text: "For Heroic's or Lutris's wrapper field."
-    }
-    ListRow {
-        visible: !!page.picked && !!page.picked.steam && page.picked.wrapper !== "" && !!page.gamesSetting
         icon: "sports_esports"
-        title: page.picked && page.picked.steam ? page.picked.steam.name : ""
-        subtitle: page.picked && page.picked.steam ? page.staged(page.picked.steam, page.picked.wrapper) : ""
-        info: "Sets these launch options on the Games page; Steam gets them after Apply, once it's closed."
-        button: "Stage"
-        onClicked: page.stage(page.picked.steam, page.picked.wrapper)
+        info: "Start the game windowed with no launch options, then pick its window. The engine and "
+                     + "window size give the nix-vn or nix-rpgm option to run it upscaled with NVL."
+        ListRow {
+            icon: page.picking ? "progress_activity" : "ads_click"
+            title: page.picked ? page.picked.title : "Pick a Game Window"
+            subtitle: !page.picked ? ""
+                : [page.picked.engine || "Engine not recognised", page.picked.size].join(" · ")
+            info: page.picked ? page.picked.dir : ""
+            caution: page.picked ? page.picked.note : ""
+            alert: page.picked ? page.picked.alert : ""
+            button: page.picking ? "" : page.picked ? "Pick Again" : "Pick"
+            onClicked: page.pick()
+        }
+        OptionRow {
+            visible: !!page.picked && page.picked.wrapper !== ""
+            option: page.picked ? `${page.picked.wrapper} %command%` : ""
+            text: (page.picked ? page.picked.why + " " : "") + "For Steam's launch options."
+        }
+        OptionRow {
+            visible: !!page.picked && page.picked.wrapper !== ""
+            option: page.picked ? page.picked.wrapper : ""
+            text: "For Heroic's or Lutris's wrapper field."
+        }
+        ListRow {
+            visible: !!page.picked && !!page.picked.steam && page.picked.wrapper !== "" && !!page.gamesSetting
+            icon: "sports_esports"
+            title: page.picked && page.picked.steam ? page.picked.steam.name : ""
+            subtitle: page.picked && page.picked.steam ? page.staged(page.picked.steam, page.picked.wrapper) : ""
+            info: "Sets these launch options on the Games page; Steam gets them after Apply, once it's closed."
+            button: "Stage"
+            onClicked: page.stage(page.picked.steam, page.picked.wrapper)
+        }
     }
 
     //--- Where they go
-    Group {
+    RowGroup {
         title: "Where They Go"
-        description: "In Steam, right-click a game, then Properties, then Launch Options. Variables go before "
+        icon: "help"
+        info: "In Steam, right-click a game, then Properties, then Launch Options. Variables go before "
                      + "%command% and game arguments after it. Heroic and Lutris take variables in their "
                      + "environment table and a wrapper in their wrapper field, both without %command%."
-    }
-    OptionRow {
-        option: "PROTON_ENABLE_WAYLAND=0 nix-performance %command% -dx11"
-        text: "An example with all three, to start from."
+        OptionRow {
+            option: "PROTON_ENABLE_WAYLAND=0 nix-performance %command% -dx11"
+            text: "An example with all three, to start from."
+        }
     }
 
     //--- Already set for every game
-    Group {
+    RowGroup {
         visible: !!page.lo && page.lo.session.length > 0
         title: "Set for Every Game"
-        description: "Already in this session's environment; a value in a game's options overrides one."
-    }
-    Flow {
-        visible: !!page.lo && page.lo.session.length > 0
-        Layout.fillWidth: true
-        Layout.leftMargin: 4
-        spacing: 6
-        Repeater {
-            model: page.lo ? page.lo.session : []
-            Chip { tappable: false; required property var modelData; text: modelData }
+        icon: "public"
+        info: "Already in this session's environment; a value in a game's options overrides one."
+        Flow {
+            visible: !!page.lo && page.lo.session.length > 0
+            Layout.fillWidth: true
+            Layout.margins: 10
+            Layout.topMargin: 0
+            spacing: 6
+            Repeater {
+                model: page.lo ? page.lo.session : []
+                Chip { tappable: false; required property var modelData; text: modelData }
+            }
         }
     }
 
     Repeater {
         model: page.lo ? page.lo.groups : []
-        ColumnLayout {
+        RowGroup {
             id: group
             required property var modelData
-            Layout.fillWidth: true
-            spacing: 6
-            Group { title: group.modelData.title; description: group.modelData.description }
+            title: modelData.title
+            info: modelData.description
+            icon: "terminal"
             Repeater {
                 model: group.modelData.options
                 OptionRow { required property var modelData; option: modelData.option; text: modelData.text }
@@ -154,24 +158,18 @@ ColumnLayout {
         }
     }
 
-    component Group: ColumnLayout {
-        id: head
-        property string title
-        property string description
-        Layout.fillWidth: true
-        spacing: 2
-        Section { text: head.title; info: head.description }
-    }
-
     //--- One option in monospace, its text under it; a click copies it
     component OptionRow: Rectangle {
         id: row
         property string option
         property string text
+        property bool flat: false  // set by RowGroup
+        property bool ruled: false
         Layout.fillWidth: true
+        Layout.margins: flat ? 4 : 0
         implicitHeight: optionCol.implicitHeight + 22
-        radius: 14
-        color: hover.hovered ? Theme.hover : Theme.card
+        radius: 12
+        color: Theme.itemFill(hover.hovered)
         RowLayout {
             id: optionCol
             anchors.verticalCenter: parent.verticalCenter

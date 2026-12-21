@@ -54,32 +54,31 @@ ColumnLayout {
         })
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Section {
-            text: "Profiles"
-            info: "In complain mode a profile blocks nothing and logs what its rules would have "
-                  + "blocked. Enforce one once its count stays at zero through normal use."
-            Layout.fillWidth: true
-        }
-        IconButton { icon: "refresh"; tip: "Check again"; Layout.topMargin: 10; onClicked: page.load() }
-    }
-    ListRow {
-        visible: page.error !== "" || (!!page.profiles && !page.profiles.length)
+    RowGroup {
+        title: "Profiles"
         icon: "shield"
-        title: page.error ? "Couldn't read the profiles" : "No profiles are loaded"
-        alert: page.error
-    }
-    Repeater {
-        model: page.profiles || []
-        ProfileRow { required property var modelData; profile: modelData }
-    }
-    Text {
-        visible: !!page.setting && !page.canEdit
-        text: "Only an admin can change which profiles are enforced."
-        color: Theme.dim
-        font.pixelSize: 13
-        Layout.leftMargin: 6
+        info: "In complain mode a profile blocks nothing and logs what its rules would have "
+              + "blocked. Enforce one once its count stays at zero through normal use."
+        actions: [
+            IconButton { icon: "refresh"; tip: "Check again"; onClicked: page.load() }
+        ]
+        ListRow {
+            visible: page.error !== "" || (!!page.profiles && !page.profiles.length)
+            icon: "shield"
+            title: page.error ? "Couldn't read the profiles" : "No profiles are loaded"
+            alert: page.error
+        }
+        Repeater {
+            model: page.profiles || []
+            ProfileRow { required property var modelData; profile: modelData }
+        }
+        Text {
+            visible: !!page.setting && !page.canEdit
+            text: "Only an admin can change which profiles are enforced."
+            color: Theme.dim
+            font.pixelSize: 13
+            Layout.leftMargin: 6
+        }
     }
 
     //--- One profile; tapping it shows the lines it logged
@@ -92,7 +91,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: rowCol.implicitHeight + 22
         radius: 14
-        color: Theme.card
+        color: Theme.itemFill(false)
         ColumnLayout {
             id: rowCol
             anchors.left: parent.left
@@ -157,7 +156,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: logText.implicitHeight + 16
                     radius: 10
-                    color: Theme.cardHover
+                    color: Theme.itemFill(true)
                     TextEdit {
                         id: logText
                         x: 10

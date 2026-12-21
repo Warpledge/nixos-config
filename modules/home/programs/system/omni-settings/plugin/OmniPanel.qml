@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Common
+import qs.Common as Dms  // its Theme, which Omni Settings' own (imported below) hides
 import qs.Services
 import qs.Widgets
 import "file:@qml@"
@@ -67,6 +68,9 @@ Item {
         content: Component {
             OmniView {
                 edge: 6
+                // The frame fills the slideout, so it takes the slideout's corners
+                frameRadius: Dms.Theme.isConnectedEffect ? Dms.Theme.connectedSurfaceRadius
+                                                         : Dms.Theme.windowRadius
                 focus: true
                 rebuildWanted: root.rebuildAsked
                 onCloseRequested: slideout.hide()

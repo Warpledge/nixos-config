@@ -1,15 +1,17 @@
-// A pill button; `quiet` for the secondary actions beside the main one
+// A pill button with an optional icon. Solid for the main action; `quiet` is a tonal
+// fill of the page's colour for the others, red with `danger` (solid red without)
 import QtQuick
-
 Rectangle {
     id: pill
     property alias text: pillText.text
+    property string icon: ""
     property bool quiet: false
     property bool danger: false
     readonly property color accent: Theme.accentOf(pill)
+    readonly property color tint: danger ? Theme.error : accent
     readonly property bool lit: hover.hovered && enabled
     signal clicked
-    implicitWidth: pillText.implicitWidth + 28
+    implicitWidth: content.implicitWidth + 28
     implicitHeight: 34
     radius: Math.min(height / 2, Theme.r(17))
     opacity: enabled ? 1 : 0.45
@@ -17,17 +19,26 @@ Rectangle {
     scale: tap.pressed ? 0.97 : lit ? 1.03 : 1
     Behavior on scale { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } }
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-    color: danger ? (lit ? Qt.lighter(Theme.error, 1.12) : Theme.error)
-         : quiet ? Qt.alpha(accent, lit ? 0.26 : 0.14)
-         : lit ? Qt.lighter(accent, 1.12) : accent
-    border.width: quiet ? 1 : 0
-    border.color: Qt.alpha(accent, 0.3)
-    Text {
-        id: pillText
+    color: quiet ? Qt.alpha(tint, lit ? 0.3 : 0.2) : lit ? Qt.lighter(tint, 1.12) : tint
+    Row {
+        id: content
         anchors.centerIn: parent
-        font.pixelSize: 15
-        font.weight: Font.Bold
-        color: pill.danger ? Theme.inkError : pill.quiet ? pill.accent : Theme.inkPrimary
+        spacing: 6
+        Icon {
+            visible: pill.icon !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            icon: pill.icon
+            size: 17
+            fill: true
+            color: pillText.color
+        }
+        Text {
+            id: pillText
+            anchors.verticalCenter: parent.verticalCenter
+            font.pixelSize: 14
+            font.weight: Font.Bold
+            color: pill.quiet ? pill.tint : pill.danger ? Theme.inkError : Theme.inkOn(pill.tint)
+        }
     }
     HoverHandler { id: hover; cursorShape: pill.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
     // Takes the press, so a dialog closing on release doesn't hand it to what's below

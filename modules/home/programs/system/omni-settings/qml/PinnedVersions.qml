@@ -12,13 +12,13 @@ ColumnLayout {
     property bool open: false  // whether the pins are listed
     readonly property bool ready: !!up || error !== ""
     readonly property var groups: [
-        { kind: "disabled", title: "Disabled Packages",
+        { kind: "disabled", icon: "block", title: "Disabled Packages",
           info: "Packages switched off in docs/nixpkgs/disabled-packages.md, checked against nixos-unstable's binary cache" },
-        { kind: "release", title: "App Releases", info: "AppImages, .debs, jars and tarballs pinned to an upstream release" },
-        { kind: "nightly", title: "Nightly Builds", info: "Apps pinned to a rolling nightly release, compared by date" },
-        { kind: "input", title: "Flake Inputs on a Tag", info: "Inputs locked to a version tag, which a flake update never moves" },
-        { kind: "commit", title: "Pinned Commits", info: "Sources pinned to one commit, with how many upstream has added since" },
-        { kind: "local", title: "Local Bundles", info: "Apps unpacked into ~/.local/opt, outside the config" }
+        { kind: "release", icon: "deployed_code", title: "App Releases", info: "AppImages, .debs, jars and tarballs pinned to an upstream release" },
+        { kind: "nightly", icon: "nightlight", title: "Nightly Builds", info: "Apps pinned to a rolling nightly release, compared by date" },
+        { kind: "input", icon: "input", title: "Flake Inputs on a Tag", info: "Inputs locked to a version tag, which a flake update never moves" },
+        { kind: "commit", icon: "commit", title: "Pinned Commits", info: "Sources pinned to one commit, with how many upstream has added since" },
+        { kind: "local", icon: "folder", title: "Local Bundles", info: "Apps unpacked into ~/.local/opt, outside the config" }
     ]
     readonly property int updates: up ? up.rows.filter(r => r.status === "update").length : 0
     spacing: 6
@@ -78,20 +78,22 @@ ColumnLayout {
         Pill {
             Layout.alignment: Qt.AlignRight
             enabled: !page.loading
+            quiet: true
+            icon: "refresh"
             text: page.loading ? "Checking…" : "Check Now"
             onClicked: page.load(true, false)
         }
 
         Repeater {
             model: page.up && reveal.shown ? page.groups : []
-            ColumnLayout {
+            RowGroup {
                 id: group
                 required property var modelData
                 readonly property var rows: page.up.rows.filter(r => r.kind === modelData.kind)
                 visible: rows.length > 0
-                spacing: 6
-                Layout.fillWidth: true
-                Section { text: group.modelData.title; info: group.modelData.info }
+                title: modelData.title
+                info: modelData.info
+                icon: modelData.icon
                 Repeater {
                     model: group.rows
                     ListRow {

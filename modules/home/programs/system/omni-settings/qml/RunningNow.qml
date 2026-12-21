@@ -26,24 +26,23 @@ ColumnLayout {
 
     Component.onCompleted: load()
 
-    RowLayout {
-        Layout.fillWidth: true
-        Section {
-            text: "Running Now"
-            info: "The services this computer runs right now. Changes above show up here after Apply."
-            Layout.fillWidth: true
-        }
-        IconButton { icon: "refresh"; tip: "Check again"; Layout.topMargin: 10; onClicked: running.load() }
-    }
-    ListRow {
-        visible: running.units === null || !running.units.length
+    RowGroup {
+        title: "Running Now"
         icon: "dns"
-        title: running.units === null && !running.error ? "Checking…" : "None of them is on"
-        alert: running.error
-    }
-    Repeater {
-        model: running.units || []
-        UnitRow { required property var modelData; unit: modelData }
+        info: "The services this computer runs right now. Changes above show up here after Apply."
+        actions: [
+            IconButton { icon: "refresh"; tip: "Check again"; onClicked: running.load() }
+        ]
+        ListRow {
+            visible: running.units === null || !running.units.length
+            icon: "dns"
+            title: running.units === null && !running.error ? "Checking…" : "None of them is on"
+            alert: running.error
+        }
+        Repeater {
+            model: running.units || []
+            UnitRow { required property var modelData; unit: modelData }
+        }
     }
 
     //--- One service; tapping it shows its last log lines
@@ -65,7 +64,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: unitCol.implicitHeight + 22
         radius: 14
-        color: Theme.inset
+        color: Theme.itemFill(false)
         border.width: 1
         border.color: Theme.rule
         readonly property color ink: unitRow.look[1] ? Theme.toneColor(unitRow.look[1]) : Theme.dim
@@ -136,7 +135,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: logText.implicitHeight + 16
                     radius: 10
-                    color: Theme.cardHover
+                    color: Theme.itemFill(true)
                     TextEdit {
                         id: logText
                         x: 10

@@ -154,36 +154,42 @@ ColumnLayout {
         spacing: 6
 
         //--- Flatseal
-        Section { text: "Permissions" }
-        ListRow {
+        RowGroup {
+            title: "Permissions"
             icon: "shield"
-            app: ["com.github.tchx84.Flatseal.desktop", "com.github.tchx84.Flatseal"]
-            title: "Flatseal"
-            info: "Change what each Flatpak app may reach: files, devices and the network"
-            alert: page.fp && page.fp.flatseal ? ""
-                : "Not installed yet. It installs in the background after the rebuild that turned Flatpak on."
-            button: page.fp && page.fp.flatseal ? "Open" : ""
-            onClicked: if (page.fp.flatseal) Backend.call("flatseal", {})
+            ListRow {
+                icon: "shield"
+                app: ["com.github.tchx84.Flatseal.desktop", "com.github.tchx84.Flatseal"]
+                title: "Flatseal"
+                info: "Change what each Flatpak app may reach: files, devices and the network"
+                alert: page.fp && page.fp.flatseal ? ""
+                    : "Not installed yet. It installs in the background after the rebuild that turned Flatpak on."
+                button: page.fp && page.fp.flatseal ? "Open" : ""
+                onClicked: if (page.fp.flatseal) Backend.call("flatseal", {})
+            }
         }
 
         //--- Updates
-        Section { text: "Updates" }
-        ListRow {
-            icon: page.checking || page.busy ? "progress_activity" : "update"
-            title: "Apps and Runtimes"
-            tone: page.busy === "update" || page.checking ? "" : page.checkError ? "error"
-                : page.found === null ? "" : page.found.length ? "caution" : "success"
-            info: page.found && page.found.length
-                ? `Newer versions of: ${page.found.slice(0, 6).join(", ")}${page.found.length > 6 ? "…" : ""}`
-                : "Looks for newer versions of every Flatpak app and the runtimes they use"
-            subtitle: !page.busy ? ""
-                : page.progress || { update: "Updating…", unused: "Removing…", repair: "Repairing…" }[page.busy]
-            value: page.busy === "update" ? "Updating…"
-                : page.checking ? "Checking…"
-                : page.checkError || page.found === null ? ""
-                : !page.found.length ? "Up to date"
-                : `${page.found.length} to update`
-            alert: page.checkError && !page.checking ? `Couldn't check: ${page.checkError}` : ""
+        RowGroup {
+            title: "Updates"
+            icon: "update"
+            ListRow {
+                icon: page.checking || page.busy ? "progress_activity" : "update"
+                title: "Apps and Runtimes"
+                tone: page.busy === "update" || page.checking ? "" : page.checkError ? "error"
+                    : page.found === null ? "" : page.found.length ? "caution" : "success"
+                info: page.found && page.found.length
+                    ? `Newer versions of: ${page.found.slice(0, 6).join(", ")}${page.found.length > 6 ? "…" : ""}`
+                    : "Looks for newer versions of every Flatpak app and the runtimes they use"
+                subtitle: !page.busy ? ""
+                    : page.progress || { update: "Updating…", unused: "Removing…", repair: "Repairing…" }[page.busy]
+                value: page.busy === "update" ? "Updating…"
+                    : page.checking ? "Checking…"
+                    : page.checkError || page.found === null ? ""
+                    : !page.found.length ? "Up to date"
+                    : `${page.found.length} to update`
+                alert: page.checkError && !page.checking ? `Couldn't check: ${page.checkError}` : ""
+            }
         }
         //--- Every Flatpak action together: tidy-ups outlined, the update filled
         Flow {
@@ -211,75 +217,77 @@ ColumnLayout {
         }
 
         //--- Apps
-        Section {
-            text: "Installed Apps"
+        RowGroup {
+            title: "Installed Apps"
+            icon: "widgets"
             info: "Switching an app off uninstalls it and keeps its settings and files, so switching it on "
                   + "brings it back as it was."
-        }
-        Repeater {
-            model: page.fp && page.fp.installed ? page.fp.apps.concat(page.fp.off.map(a => Object.assign({ off: true }, a))) : []
-            AppRow { required property var modelData; app: modelData }
-        }
-        ListRow {
-            visible: !!page.fp && page.fp.installed && !page.fp.apps.length && !page.fp.off.length
-            icon: "widgets"
-            title: "No Flatpak apps yet"
-            info: "Search Flathub below, or browse flathub.org."
-            trailing: "open_in_new"
-            onClicked: Qt.openUrlExternally("https://flathub.org")
+            Repeater {
+                model: page.fp && page.fp.installed ? page.fp.apps.concat(page.fp.off.map(a => Object.assign({ off: true }, a))) : []
+                AppRow { required property var modelData; app: modelData }
+            }
+            ListRow {
+                visible: !!page.fp && page.fp.installed && !page.fp.apps.length && !page.fp.off.length
+                icon: "widgets"
+                title: "No Flatpak apps yet"
+                info: "Search Flathub below, or browse flathub.org."
+                trailing: "open_in_new"
+                onClicked: Qt.openUrlExternally("https://flathub.org")
+            }
         }
 
         //--- Flathub
-        Section {
-            text: "Get Apps from Flathub"
+        RowGroup {
+            title: "Get Apps from Flathub"
+            icon: "search"
             info: "Installs for you alone, straight away. Prefer the app's switch under Default Packages "
                   + "when the config has one."
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 52
-            radius: 14
-            color: Theme.card
-            Field {
-                id: hubField
-                anchors.fill: parent
-                anchors.margins: 8
-                icon: "search"
-                placeholder: "Search Flathub"
-                onTextChanged: searchDelay.restart()
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 52
+                radius: 14
+                color: Theme.itemFill(false)
+                Field {
+                    id: hubField
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    icon: "search"
+                    placeholder: "Search Flathub"
+                    onTextChanged: searchDelay.restart()
+                }
             }
-        }
-        Text {
-            visible: page.searchError !== ""
-            text: page.searchError
-            color: Theme.error
-            wrapMode: Text.Wrap
-            Layout.fillWidth: true
-            Layout.leftMargin: 6
-        }
-        Repeater {
-            model: page.results ? page.results.results : []
-            ListRow {
-                required property var modelData
-                readonly property bool working: page.busy === "flathub:" + modelData.id
-                icon: working ? "progress_activity" : "widgets"
-                app: [modelData.id + ".desktop", modelData.id]
-                title: modelData.name
-                subtitle: working ? page.progress || "Installing…" : modelData.id
-                info: modelData.description + (modelData.version ? ` (${modelData.version})` : "")
-                value: modelData.installed ? "Installed" : ""
-                tone: modelData.installed ? "success" : ""
-                button: modelData.installed || page.busy ? "" : "Install"
-                onClicked: page.install(modelData)
+            Text {
+                visible: page.searchError !== ""
+                text: page.searchError
+                color: Theme.error
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
             }
-        }
-        Text {
-            visible: !!page.results && (page.results.count === 0 || page.results.count > page.results.results.length)
-            text: !page.results ? "" : page.results.count === 0 ? "Nothing on Flathub matches."
-                : `${page.results.count - page.results.results.length} more: type more of the name.`
-            color: Theme.dim
-            font.pixelSize: 13
-            Layout.leftMargin: 6
+            Repeater {
+                model: page.results ? page.results.results : []
+                ListRow {
+                    required property var modelData
+                    readonly property bool working: page.busy === "flathub:" + modelData.id
+                    icon: working ? "progress_activity" : "widgets"
+                    app: [modelData.id + ".desktop", modelData.id]
+                    title: modelData.name
+                    subtitle: working ? page.progress || "Installing…" : modelData.id
+                    info: modelData.description + (modelData.version ? ` (${modelData.version})` : "")
+                    value: modelData.installed ? "Installed" : ""
+                    tone: modelData.installed ? "success" : ""
+                    button: modelData.installed || page.busy ? "" : "Install"
+                    onClicked: page.install(modelData)
+                }
+            }
+            Text {
+                visible: !!page.results && (page.results.count === 0 || page.results.count > page.results.results.length)
+                text: !page.results ? "" : page.results.count === 0 ? "Nothing on Flathub matches."
+                    : `${page.results.count - page.results.results.length} more: type more of the name.`
+                color: Theme.dim
+                font.pixelSize: 13
+                Layout.leftMargin: 6
+            }
         }
 
         //--- Runtimes
@@ -288,7 +296,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: rtCol.implicitHeight + 22
             radius: 14
-            color: Theme.card
+            color: Theme.itemFill(false)
             ColumnLayout {
                 id: rtCol
                 anchors.left: parent.left
@@ -368,7 +376,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: appLayout.implicitHeight + 22
         radius: 14
-        color: Theme.card
+        color: Theme.itemFill(false)
         RowLayout {
             id: appLayout
             anchors.verticalCenter: parent.verticalCenter

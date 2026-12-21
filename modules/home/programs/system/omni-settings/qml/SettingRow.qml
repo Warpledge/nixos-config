@@ -10,7 +10,6 @@ Rectangle {
     required property var view
     property bool locked: false
     property string pageGlyph: "settings"
-    property string tileRole: Theme.role  // the matugen role filling its icon tile
     property bool open: false
 
     readonly property var s: setting
@@ -96,13 +95,13 @@ Rectangle {
                     visible: parent.appPath === ""
                     anchors.fill: parent
                     radius: Theme.r(8)
-                    color: Theme.col(row.tileRole)
+                    color: Qt.alpha(row.accent, 0.2)
                     Icon {
                         anchors.centerIn: parent
                         icon: row.s.glyph || Theme.glyph(row.s.icon, row.pageGlyph)
                         size: 18
                         fill: true
-                        color: Theme.col("on_" + row.tileRole)
+                        color: row.accent
                     }
                 }
             }
@@ -122,8 +121,8 @@ Rectangle {
                         id: titleText
                         text: row.s.title
                         color: row.locked ? Theme.dim : Theme.text
-                        font.pixelSize: 15
-                        font.weight: Font.Medium
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
                         elide: Text.ElideRight
                         // Its full width, so the indicators sit right after the name
                         Layout.maximumWidth: Math.ceil(titleWidth.advanceWidth) + 1

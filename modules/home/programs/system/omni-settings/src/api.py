@@ -822,32 +822,11 @@ def cmd_freed(_cfg, _args):
 
 
 def cmd_status(_cfg, _args):
-    """What the header shows: this computer, its NixOS release, kernel and running version,
-    and whether Resources is installed for the CPU and RAM graphs to open."""
+    """What the header shows: this computer, its NixOS release, kernel and running version."""
     running = os.path.realpath(closure.CURRENT)
     generation = next((g.number for g in closure.generations() if g.path == running), 0)
     return {"hostname": socket.gethostname(), "release": system.os_release().split(" (")[0],
-            "kernel": platform.release(), "generation": generation,
-            "monitor": shutil.which("resources") is not None}
-
-
-def cmd_usage(_cfg, _args):
-    """CPU time counters (the header works out the load between two calls), memory and
-    the root disk, in bytes."""
-    with open("/proc/stat") as f:
-        ticks = [int(n) for n in f.readline().split()[1:9]]
-    mem = {}
-    with open("/proc/meminfo") as f:
-        for line in f:
-            key, value = line.split(":", 1)
-            mem[key] = int(value.split()[0]) * 1024
-    disk = shutil.disk_usage("/")
-    with open("/proc/uptime") as f:
-        uptime = float(f.read().split()[0])
-    return {"cpuTotal": sum(ticks), "cpuIdle": ticks[3] + ticks[4],
-            "memTotal": mem["MemTotal"], "memUsed": mem["MemTotal"] - mem["MemAvailable"],
-            "diskTotal": disk.total, "diskUsed": disk.used, "diskFree": disk.free,
-            "uptime": int(uptime)}
+            "kernel": platform.release(), "generation": generation}
 
 
 def cmd_check_updates(cfg, _args):
@@ -1766,7 +1745,7 @@ COMMANDS = {"load": cmd_load, "list": cmd_list, "review": cmd_review, "save": cm
             "saveUi": cmd_saveUi,
             "stale": cmd_stale, "removeStale": cmd_remove_stale,
             "overview": cmd_overview, "freed": cmd_freed,
-            "status": cmd_status, "usage": cmd_usage,
+            "status": cmd_status,
             "checkUpdates": cmd_check_updates, "changelog": cmd_changelog,
             "compare": cmd_compare, "failedLog": cmd_failed_log, "forgetFailed": cmd_forget_failed,
             "git": cmd_git, "gitSummary": cmd_git_summary, "summaries": cmd_summaries, "setBackup": cmd_set_backup,

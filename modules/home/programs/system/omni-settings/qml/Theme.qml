@@ -89,8 +89,30 @@ Singleton {
     readonly property color caution: yellow || "#f9e2af"
     readonly property color info: blue || "#89b4fa"
 
-    //--- Every page shares primary; pages are told apart by their cards, not hue
-    function accentOf(item) { return primary }
+    //--- Each page in a tab steps one role on from the tab's (Omni Settings' PageSection,
+    //--- round 3 design page); an item takes the `pageTint` of the page it sits in, and
+    //--- primary outside one (Omni Server has none)
+    function pageRole(i) { return roles[(roles.indexOf(role) + Math.max(0, i)) % 3] }
+    function accentOf(item) {
+        for (let p = item; p; p = p.parent)
+            if (p.pageTint !== undefined)
+                return p.pageTint
+        return primary
+    }
+    //--- Ink on a solid fill of `c`: on_primary for primary, else the background
+    function inkOn(c) { return Qt.colorEqual(c, primary) ? inkPrimary : bg }
+
+    //--- Page content (groups, rows, numbers) is a coloured outline over the page well,
+    //--- whatever the Cards preference (round 3 design page)
+    function glassFill(tint) { return Qt.alpha(tint, 0.03) }
+    function glassEdge(tint) { return Qt.alpha(tint, 0.42) }
+    //--- The frame round the page well, a solid 6% of the accent, and the well under it
+    //--- (round 4 design page)
+    readonly property color frame: mix(bg, primary, 0.06)
+    readonly property color well: Qt.darker(bg, 1.45)
+    //--- A plain item inside a page (a key, a unit, a game): a light wash of the text
+    //--- colour over the well or a glass card, a little stronger while `lit`
+    function itemFill(lit) { return Qt.alpha(text, lit ? 0.09 : 0.045) }
 
     //--- `a` blended toward `b` by t (0 to 1)
     function mix(a, b, t) {

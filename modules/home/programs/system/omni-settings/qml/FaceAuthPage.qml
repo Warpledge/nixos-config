@@ -147,52 +147,54 @@ ColumnLayout {
             }
         }
 
-        Section {
-            text: "Faces"
+        RowGroup {
+            title: "Faces"
+            icon: "face"
             info: "Add one for each look or angle you use, such as with and without glasses."
-        }
-        Repeater {
-            model: page.face ? page.face.faces : []
-            ListRow {
-                required property var modelData
-                icon: "face"
-                title: modelData.label
-                button: "Remove"
-                onClicked: page.run(["remove", String(modelData.id)])
+            Repeater {
+                model: page.face ? page.face.faces : []
+                ListRow {
+                    required property var modelData
+                    icon: "face"
+                    title: modelData.label
+                    button: "Remove"
+                    onClicked: page.run(["remove", String(modelData.id)])
+                }
             }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            Field {
-                id: label
+            RowLayout {
                 Layout.fillWidth: true
-                placeholder: "Name this face"
-                onAccepted: add.clicked()
-            }
-            Pill {
-                id: add
-                text: "Add"
-                enabled: label.text.trim() !== "" && !tool.running
-                onClicked: {
-                    page.run(["add", label.text.trim()])
-                    label.text = ""
+                spacing: 8
+                Field {
+                    id: label
+                    Layout.fillWidth: true
+                    placeholder: "Name this face"
+                    onAccepted: add.clicked()
+                }
+                Pill {
+                    id: add
+                    text: "Add"
+                    enabled: label.text.trim() !== "" && !tool.running
+                    onClicked: {
+                        page.run(["add", label.text.trim()])
+                        label.text = ""
+                    }
                 }
             }
         }
 
-        Section {
-            text: "Camera View"
+        RowGroup {
+            title: "Camera View"
+            icon: "videocam"
             info: "What Howdy sees, live. Nothing is saved, and it stops when you leave this page."
-        }
-        ListRow {
-            icon: page.viewing ? "videocam" : "videocam_off"
-            title: page.viewing ? "Camera On" : "Camera Off"
-            alert: page.viewError
-            button: page.viewing ? "Stop" : "Start"
-            onClicked: {
-                page.viewError = ""
-                page.viewing = !page.viewing
+            ListRow {
+                icon: page.viewing ? "videocam" : "videocam_off"
+                title: page.viewing ? "Camera On" : "Camera Off"
+                alert: page.viewError
+                button: page.viewing ? "Stop" : "Start"
+                onClicked: {
+                    page.viewError = ""
+                    page.viewing = !page.viewing
+                }
             }
         }
         Image {

@@ -73,84 +73,88 @@ ColumnLayout {
     }
 
     //--- Types of your own
-    Section {
-        text: "File Types"
+    RowGroup {
+        title: "File Types"
+        icon: "description"
         info: "Which app opens one file type, in front of the Default Apps choices. For example "
               + "application/x-cbz to Moku, or video/x-matroska to mpv. A file's type is shown in "
               + "its properties window."
-    }
-    ListRow {
-        visible: Object.keys(page.entries).length === 0
-        icon: "description"
-        title: "No types of your own"
-        info: "The Default Apps choices apply until you add one here."
-    }
-    Repeater {
-        model: Object.keys(page.entries).sort((a, b) => a.localeCompare(b))
-        RowLayout {
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
-                spacing: 1
+        ListRow {
+            visible: Object.keys(page.entries).length === 0
+            icon: "description"
+            title: "No types of your own"
+            info: "The Default Apps choices apply until you add one here."
+        }
+        Repeater {
+            model: Object.keys(page.entries).sort((a, b) => a.localeCompare(b))
+            RowLayout {
+                required property var modelData
                 Layout.fillWidth: true
-                Text {
-                    text: modelData
-                    color: Theme.text
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
+                spacing: 8
+                ColumnLayout {
+                    spacing: 1
                     Layout.fillWidth: true
-                    elide: Text.ElideRight
+                    Text {
+                        text: modelData
+                        color: Theme.text
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        text: page.nameOf(page.entries[modelData])
+                        color: Theme.dim
+                        font.pixelSize: 13
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
                 }
-                Text {
-                    text: page.nameOf(page.entries[modelData])
-                    color: Theme.dim
-                    font.pixelSize: 13
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
+                IconButton {
+                    icon: "delete"
+                    tip: "Remove"
+                    onClicked: page.put(modelData, null)
                 }
-            }
-            IconButton {
-                icon: "delete"
-                tip: "Remove"
-                onClicked: page.put(modelData, null)
             }
         }
     }
 
     //--- Adding one
-    Section { text: "Add One" }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
+    RowGroup {
+        title: "Add One"
+        icon: "tag"
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Field {
+                id: typeField
+                icon: "tag"
+                placeholder: "application/x-cbz"
+            }
+            Pill {
+                text: "Add"
+                onClicked: page.add()
+            }
+        }
+        ListRow {
+            visible: page.loaded && page.error !== ""
+            icon: "error"
+            title: "Couldn't list the installed apps"
+            alert: page.error
+        }
+        Text {
+            visible: !page.loaded
+            text: "Reading the installed apps…"
+            color: Theme.dim
+            font.pixelSize: 13
+            Layout.leftMargin: 6
+        }
         Field {
-            id: typeField
-            icon: "tag"
-            placeholder: "application/x-cbz"
+            id: filter
+            visible: page.apps.length > 8
+            icon: "search"
+            placeholder: "Filter apps"
         }
-        Pill {
-            text: "Add"
-            onClicked: page.add()
-        }
-    }
-    ListRow {
-        visible: page.loaded && page.error !== ""
-        icon: "error"
-        title: "Couldn't list the installed apps"
-        alert: page.error
-    }
-    Text {
-        visible: !page.loaded
-        text: "Reading the installed apps…"
-        color: Theme.dim
-        font.pixelSize: 13
-        Layout.leftMargin: 6
-    }
-    Field {
-        id: filter
-        visible: page.apps.length > 8
-        icon: "search"
-        placeholder: "Filter apps"
     }
     ListView {
         id: appList

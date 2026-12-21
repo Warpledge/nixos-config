@@ -28,7 +28,16 @@ ColumnLayout {
     readonly property bool admin: !!view.info && view.info.admin
     readonly property int behind: view.gitCounts ? view.gitCounts.behind : 0  // as of the last fetch
     readonly property int pickedCount: updates ? updates.changes.filter(c => picked[c.name]).length : 0
-    spacing: 6
+    // The open banner's facts (OmniView's PageSection): running version and sources
+    readonly property var facts: !ov ? [] : [
+        { icon: "history", text: current ? String(current.number) : "–",
+          tip: current ? `Running version ${current.number}, built ${Fmt.when(current.when).toLowerCase()}` : "" },
+        { icon: "update", tone: updates && updates.changes.length ? "caution" : "",
+          text: checking ? "Checking" : !updates ? Fmt.day(ov.updated)
+              : updates.changes.length ? `${updates.changes.length} newer` : "Up to date",
+          tip: `Sources locked ${Fmt.day(ov.updated)} (${Fmt.ago(ov.updated)})` }
+    ]
+    spacing: 8
 
     function load() {
         Backend.call("overview", {}, reply => {
@@ -212,44 +221,6 @@ ColumnLayout {
         Layout.margins: 6
     }
 
-    //--- The page's key numbers; each opens or starts what it's about
-    GridLayout {
-        id: tiles
-        visible: !!page.ov
-        Layout.fillWidth: true
-        Layout.bottomMargin: 4
-        columns: page.width < 360 ? 1 : 2
-        columnSpacing: 8
-        rowSpacing: 8
-        Tile {
-            label: "Running version"
-            value: page.current ? String(page.current.number) : "–"
-            sub: page.current ? `Built ${Fmt.when(page.current.when).toLowerCase()}` : ""
-            tappable: page.older.length > 0
-            onTapped: page.versionsOpen = !page.versionsOpen
-        }
-        Tile {
-            label: "Free space"
-            value: page.ov && page.ov.diskFree ? Fmt.size(page.ov.diskFree) : "–"
-            readonly property real used: page.ov && page.ov.diskTotal ? 1 - page.ov.diskFree / page.ov.diskTotal : 0
-            ink: used > 0.9 ? Theme.error : used > 0.8 ? Theme.caution : Theme.primary
-            sub: page.admin ? "Clean up old versions" : "On the root disk"
-            tappable: page.admin
-            onTapped: page.collect()
-        }
-        Tile {
-            Layout.columnSpan: tiles.columns
-            label: "Sources"
-            value: page.checking ? "Checking…" : !page.updates ? "Not checked"
-                : page.updates.changes.length ? `${page.updates.changes.length} newer` : "Up to date"
-            ink: page.updates && page.updates.changes.length ? Theme.caution
-                : page.updates ? Theme.success : Theme.text
-            sub: page.ov ? `Locked ${Fmt.ago(page.ov.updated)}` : ""
-            tappable: page.admin && !page.checking
-            onTapped: page.check()
-        }
-    }
-
     //--- Waiting for a restart
     ListRow {
         visible: !!page.ov && (page.ov.pending > 0 || page.ov.newKernel !== "")
@@ -273,139 +244,160 @@ ColumnLayout {
     }
 
     //--- Updates
-    Section { id: updatesHead; visible: !!page.ov; text: "Updates" }
-    ListRow {
-        visible: !!page.ov && page.behind > 0
-        icon: "download"
-        title: "Config"
-        alert: `${page.behind} new commit${page.behind === 1 ? "" : "s"} to pull into the config`
-        tone: "caution"
-        button: page.admin ? "Pull" : ""
-        onClicked: if (page.admin) page.pull()
-    }
-    ListRow {
+    RowGroup {
+        id: updatesHead
         visible: !!page.ov
-        icon: page.checking ? "progress_activity" : "update"
-        title: "Sources"
-        info: page.ov ? "The flake inputs this config is built from, such as nixpkgs. Locked "
-                        + `${Fmt.day(page.ov.updated)} (${Fmt.ago(page.ov.updated)}).` : ""
-        caution: page.admin ? "" : "Only an admin can update this computer"
-        value: !page.ov ? ""
-            : page.checking ? "Checking…"
-            : !page.updates ? Fmt.day(page.ov.updated)
-            : !page.updates.changes.length ? "Up to date"
-            : `${page.updates.changes.length} newer`
-        alert: page.updateError ? `Couldn't check: ${page.updateError}` : ""
-        button: page.checking || !page.admin ? "" : page.updates ? "Check Again" : "Check"
-        onClicked: if (!page.checking && page.admin) page.check()
-    }
-    Repeater {
-        model: page.updates ? page.updates.changes : []
-        Rectangle {
-            required property var modelData
-            Layout.fillWidth: true
-            implicitHeight: 52
-            radius: 14
-            color: srcHover.hovered ? Theme.hover : Theme.card
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 10
-                spacing: 12
-                Icon {
-                    icon: page.picked[modelData.name] ? "check_box" : "check_box_outline_blank"
-                    fill: !!page.picked[modelData.name]
-                    color: page.picked[modelData.name] ? Theme.primary : Theme.dim
-                }
-                ColumnLayout {
-                    spacing: 1
-                    Layout.fillWidth: true
-                    Text { text: modelData.name; color: Theme.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+        title: "Updates"
+        icon: "update"
+        info: "Whether newer versions of the config's sources are out"
+        ListRow {
+            visible: !!page.ov && page.behind > 0
+            icon: "download"
+            title: "Config"
+            alert: `${page.behind} new commit${page.behind === 1 ? "" : "s"} to pull into the config`
+            tone: "caution"
+            button: page.admin ? "Pull" : ""
+            buttonIcon: "download"
+            onClicked: if (page.admin) page.pull()
+        }
+        ListRow {
+            visible: !!page.ov
+            icon: page.checking ? "progress_activity" : "update"
+            title: "Sources"
+            info: page.ov ? "The flake inputs this config is built from, such as nixpkgs. Locked "
+                            + `${Fmt.day(page.ov.updated)} (${Fmt.ago(page.ov.updated)}).` : ""
+            caution: page.admin ? "" : "Only an admin can update this computer"
+            value: !page.ov ? ""
+                : page.checking ? "Checking…"
+                : !page.updates ? Fmt.day(page.ov.updated)
+                : !page.updates.changes.length ? "Up to date"
+                : `${page.updates.changes.length} newer`
+            alert: page.updateError ? `Couldn't check: ${page.updateError}` : ""
+            button: page.checking || !page.admin ? "" : page.updates ? "Check Again" : "Check"
+            buttonIcon: "refresh"
+            buttonKind: page.updates ? "plain" : "main"
+            onClicked: if (!page.checking && page.admin) page.check()
+        }
+        Repeater {
+            model: page.updates ? page.updates.changes : []
+            Rectangle {
+                id: srcRow
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.leftMargin: 4
+                Layout.rightMargin: 4
+                implicitHeight: 52
+                radius: Theme.r(12)
+                color: srcHover.hovered ? Qt.alpha(Theme.accentOf(srcRow), 0.08) : "transparent"
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 8
+                    spacing: 12
+                    Icon {
+                        icon: page.picked[modelData.name] ? "check_box" : "check_box_outline_blank"
+                        fill: !!page.picked[modelData.name]
+                        color: page.picked[modelData.name] ? Theme.accentOf(srcRow) : Theme.dim
+                    }
                     Text {
-                        text: `${Fmt.day(modelData.old)}  →  ${Fmt.day(modelData.new)}`
-                        color: Theme.dim
-                        font.pixelSize: 13
+                        text: modelData.name
+                        color: Theme.text
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        TitleTip { tip: `${Fmt.day(modelData.old)}  →  ${Fmt.day(modelData.new)}` }
+                    }
+                    IconButton {
+                        visible: modelData.repo !== ""
+                        icon: "notes"
+                        tip: "What changed"
+                        onClicked: page.showNotes(modelData)
+                    }
+                    IconButton {
+                        visible: modelData.link !== ""
+                        icon: "open_in_new"
+                        tip: "All the changes on GitHub"
+                        onClicked: Qt.openUrlExternally(modelData.link)
                     }
                 }
-                IconButton {
-                    visible: modelData.repo !== ""
-                    icon: "notes"
-                    onClicked: page.showNotes(modelData)
-                }
-                IconButton {
-                    visible: modelData.link !== ""
-                    icon: "open_in_new"
-                    onClicked: Qt.openUrlExternally(modelData.link)
-                }
-            }
-            HoverHandler { id: srcHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler {
-                gesturePolicy: TapHandler.ReleaseWithinBounds
-                onTapped: {
-                    const p = Object.assign({}, page.picked)
-                    p[modelData.name] = !p[modelData.name]
-                    page.picked = p
+                HoverHandler { id: srcHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler {
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: {
+                        const p = Object.assign({}, page.picked)
+                        p[modelData.name] = !p[modelData.name]
+                        page.picked = p
+                    }
                 }
             }
         }
-    }
-    OutlineButton {
-        visible: !!page.updates && page.updates.changes.length > 0
-        Layout.alignment: Qt.AlignRight
-        filled: true
-        enabled: page.pickedCount > 0
-        text: !page.updates || page.pickedCount === page.updates.changes.length ? "Update Now"
-            : `Update ${page.pickedCount} of ${page.updates.changes.length}`
-        onClicked: page.update()
+        OutlineButton {
+            visible: !!page.updates && page.updates.changes.length > 0
+            Layout.alignment: Qt.AlignRight
+            Layout.margins: 10
+            filled: true
+            icon: "system_update_alt"
+            enabled: page.pickedCount > 0
+            text: !page.updates || page.pickedCount === page.updates.changes.length ? "Update Now"
+                : `Update ${page.pickedCount} of ${page.updates.changes.length}`
+            onClicked: page.update()
+        }
     }
 
     //--- Pinned Versions: what a flake update never moves
-    Section { visible: !!page.ov; text: "Pinned Versions" }
     PinnedVersions { visible: !!page.ov; view: page.view; Layout.fillWidth: true }
 
-    //--- Free Up Space
-    Section { id: spaceHead; visible: !!page.ov; text: "Free Up Space" }
-    ActionRow {
+    //--- Free Up Space, and the machine's maintenance.* schedule, shut until wanted
+    RowGroup {
+        id: spaceHead
         visible: !!page.ov
-        enabled: page.admin
-        title: "Clean up old versions"
-        note: "Garbage collection: deletes old system versions and the packages only they use"
-        action: "Clean Up"
-        destructive: true
-        onClicked: page.collect()
-    }
-    ActionRow {
-        visible: !!page.ov
-        enabled: page.admin
-        title: "Optimize the Nix store"
-        note: "Hard-links identical files in the store. Deletes nothing."
-        action: "Optimize"
-        onClicked: page.optimise()
-    }
-
-    //--- The machine's maintenance.* schedule, settings like any other, shut until wanted
-    ListRow {
-        visible: page.scheduleGroups.length > 0
-        icon: "schedule"
-        title: "Schedule"
-        info: page.scheduleGroups.length ? page.scheduleGroups[0].description : ""
-        expandable: true
-        expanded: page.scheduleOpen
-        onClicked: page.view.setCardOpen("overview:schedule", !page.scheduleOpen)
-    }
-    Reveal {
-        id: scheduleList
-        open: page.scheduleOpen && page.scheduleGroups.length > 0
-        gap: page.spacing
-        spacing: page.spacing
-        Repeater {
-            model: scheduleList.shown ? page.scheduleGroups : []
-            SettingGroup {
-                required property var modelData
-                settings: modelData.settings
-                view: page.view
-                locked: !page.view.info.direct
-                pageGlyph: "schedule"
+        title: "Free Up Space"
+        icon: "delete_sweep"
+        info: "Ways to get disk space back from the Nix store"
+        ActionRow {
+            enabled: page.admin
+            icon: "delete_sweep"
+            title: "Clean up old versions"
+            note: "Garbage collection: deletes old system versions and the packages only they use."
+            action: "Clean Up"
+            destructive: true
+            onClicked: page.collect()
+        }
+        ActionRow {
+            enabled: page.admin
+            icon: "compress"
+            title: "Optimize the Nix store"
+            note: "Hard-links identical files in the store. Deletes nothing."
+            action: "Optimize"
+            buttonIcon: "compress"
+            onClicked: page.optimise()
+        }
+        ListRow {
+            visible: page.scheduleGroups.length > 0
+            icon: "schedule"
+            title: "Schedule"
+            info: page.scheduleGroups.length ? page.scheduleGroups[0].description : ""
+            expandable: true
+            expanded: page.scheduleOpen
+            onClicked: page.view.setCardOpen("overview:schedule", !page.scheduleOpen)
+        }
+        Reveal {
+            id: scheduleList
+            open: page.scheduleOpen && page.scheduleGroups.length > 0
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
+            Layout.bottomMargin: open ? 8 : 0
+            spacing: 6
+            Repeater {
+                model: scheduleList.shown ? page.scheduleGroups : []
+                SettingGroup {
+                    required property var modelData
+                    settings: modelData.settings
+                    view: page.view
+                    locked: !page.view.info.direct
+                    pageGlyph: "schedule"
+                }
             }
         }
     }
@@ -419,95 +411,109 @@ ColumnLayout {
     }
 
     //--- Earlier versions; the row keeps the running one and opens the rest
-    Section { id: versionsHead; visible: page.versions.length > 0; text: "Versions" }
-    ListRow {
-        visible: !!page.current
-        icon: page.current && page.current.running ? "radio_button_checked" : "history"
-        tone: page.current && page.current.running ? "success" : ""
-        title: page.current ? `Version ${page.current.number}` : ""
-        info: !page.current ? ""
-            : "Generations: each rebuild saves one, and the boot menu keeps the last ten. "
-              + "Switching back leaves your settings files as they are."
-              + [page.older.length
-                     ? `${page.older.length} earlier `
-                       + (page.older.length === 1 ? "generation" : "generations") : "",
-                 // The header shows the running one's
-                 page.current.version && !page.current.running
-                     ? "NixOS " + page.current.version.split(".").slice(0, 2).join(".") : "",
-                 page.current.kernel && !page.current.running ? `Linux ${page.current.kernel}` : ""]
-                .filter(t => t).map(t => `\n${t}`).join("")
-        value: page.current ? Fmt.when(page.current.when) : ""
-        tag: !page.current ? "" : page.current.running ? "Running"
-            : page.current.next ? "Next start" : ""
-        tagSuccess: true
-        expandable: page.older.length > 0
-        expanded: page.versionsOpen
-        onClicked: if (page.older.length) page.versionsOpen = !page.versionsOpen
-    }
-    Reveal {
-        id: olderList
-        open: page.versionsOpen && page.older.length > 0
-        gap: page.spacing
-        spacing: page.spacing
-        Repeater {
-            model: olderList.shown ? page.older : []
-            Rectangle {
-                required property var modelData
-                readonly property var g: modelData
-                Layout.fillWidth: true
-                implicitHeight: genRow.implicitHeight + 22
-                radius: 14
-                color: g.running ? Theme.toneFill("success", Theme.card) : Theme.card
-                RowLayout {
-                    id: genRow
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 10
-                    Badge { icon: g.running ? "radio_button_checked" : "history"; tone: g.running ? "success" : "" }
-                    ColumnLayout {
-                        spacing: 2
-                        Layout.fillWidth: true
+    RowGroup {
+        id: versionsHead
+        visible: page.versions.length > 0
+        title: "Versions"
+        icon: "history"
+        info: "Generations: each rebuild saves one, and the boot menu keeps the last ten"
+        ListRow {
+            visible: !!page.current
+            icon: page.current && page.current.running ? "radio_button_checked" : "history"
+            tone: page.current && page.current.running ? "success" : ""
+            title: page.current ? `Version ${page.current.number}` : ""
+            info: !page.current ? ""
+                : "Generations: each rebuild saves one, and the boot menu keeps the last ten. "
+                  + "Switching back leaves your settings files as they are."
+                  + [page.older.length
+                         ? `${page.older.length} earlier `
+                           + (page.older.length === 1 ? "generation" : "generations") : "",
+                     // The header shows the running one's
+                     page.current.version && !page.current.running
+                         ? "NixOS " + page.current.version.split(".").slice(0, 2).join(".") : "",
+                     page.current.kernel && !page.current.running ? `Linux ${page.current.kernel}` : ""]
+                    .filter(t => t).map(t => `\n${t}`).join("")
+            value: page.current ? Fmt.when(page.current.when) : ""
+            tag: !page.current ? "" : page.current.running ? "Running"
+                : page.current.next ? "Next start" : ""
+            tagSuccess: true
+            expandable: page.older.length > 0
+            expanded: page.versionsOpen
+            onClicked: if (page.older.length) page.versionsOpen = !page.versionsOpen
+        }
+        Reveal {
+            id: olderList
+            open: page.versionsOpen && page.older.length > 0
+            spacing: 0
+            Repeater {
+                model: olderList.shown ? page.older : []
+                Item {
+                    id: gen
+                    required property var modelData
+                    readonly property var g: modelData
+                    readonly property color tint: Theme.accentOf(gen)
+                    Layout.fillWidth: true
+                    implicitHeight: genRow.implicitHeight + 22
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 14
+                        height: 1
+                        color: Qt.alpha(gen.tint, 0.2)
+                    }
+                    RowLayout {
+                        id: genRow
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 12
+                        Badge {
+                            implicitWidth: 34
+                            implicitHeight: 34
+                            icon: gen.g.running ? "radio_button_checked" : "history"
+                            tone: gen.g.running ? "success" : ""
+                        }
                         Text {
-                            text: `Version ${g.number}`
+                            Layout.fillWidth: true
+                            text: `Version ${gen.g.number}`
                             color: Theme.text
                             font.pixelSize: 16
                             font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            TitleTip {
+                                tip: [gen.g.version ? "NixOS " + gen.g.version.split(".").slice(0, 2).join(".") : "",
+                                      gen.g.kernel ? `Linux ${gen.g.kernel}` : "",
+                                      gen.g.booted && !gen.g.running ? "Started with" : ""]
+                                    .filter(t => t).join(" · ")
+                            }
                         }
                         Text {
-                            text: [Fmt.when(g.when),
-                                   g.version ? "NixOS " + g.version.split(".").slice(0, 2).join(".") : "",
-                                   g.kernel ? `Linux ${g.kernel}` : ""].filter(t => t).join(" · ")
-                            color: Theme.dim
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
+                            text: Fmt.when(gen.g.when)
+                            color: gen.tint
+                            font.pixelSize: 16
+                            font.weight: Font.Bold
                         }
-                        Flow {
-                            visible: g.running || g.next || g.booted
-                            Layout.fillWidth: true
-                            spacing: 4
-                            Chip { tappable: false; visible: g.running; tone: "success"; text: "Running" }
-                            Chip { tappable: false; visible: g.next && !g.running; accent: true; text: "Next start" }
-                            Chip { tappable: false; visible: g.booted && !g.running; text: "Started with" }
+                        Chip { tappable: false; visible: gen.g.next && !gen.g.running; accent: true; text: "Next start" }
+                        IconButton {
+                            visible: !gen.g.running
+                            icon: "difference"
+                            tip: "Compare with now"
+                            onClicked: {
+                                page.compareNumber = gen.g.number
+                                page.view.sheet = compareSheet
+                            }
                         }
-                    }
-                    IconButton {
-                        visible: !g.running
-                        icon: "difference"
-                        onClicked: {
-                            page.compareNumber = g.number
-                            page.view.sheet = compareSheet
+                        Pill {
+                            visible: !gen.g.running
+                            enabled: page.admin
+                            quiet: true
+                            icon: "swap_horiz"
+                            text: "Switch"
+                            onClicked: page.rollback(gen.g)
                         }
-                    }
-                    Pill {
-                        visible: !g.running
-                        enabled: page.admin
-                        quiet: true
-                        text: "Switch"
-                        onClicked: page.rollback(g)
                     }
                 }
             }
@@ -616,7 +622,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: releaseCol.implicitHeight + 20
                     radius: 14
-                    color: Theme.card
+                    color: Theme.itemFill(false)
                     ColumnLayout {
                         id: releaseCol
                         anchors.left: parent.left
@@ -688,7 +694,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: commit.implicitHeight + 18
                     radius: 14
-                    color: Theme.card
+                    color: Theme.itemFill(false)
                     RowLayout {
                         id: commit
                         anchors.left: parent.left
@@ -780,7 +786,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 implicitHeight: logText.implicitHeight + 20
                 radius: 14
-                color: Theme.card
+                color: Theme.itemFill(false)
                 TextEdit {
                     id: logText
                     x: 12

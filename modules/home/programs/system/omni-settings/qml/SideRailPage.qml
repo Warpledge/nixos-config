@@ -158,7 +158,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: hero.implicitHeight + 28
         radius: 16
-        color: Theme.card
+        color: Theme.itemFill(false)
         ColumnLayout {
             id: hero
             anchors.fill: parent
@@ -225,7 +225,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: rowCol.implicitHeight + 20
         radius: 14
-        color: hover.hovered ? Theme.hover : Theme.card
+        color: hover.hovered ? Theme.itemFill(true) : Theme.itemFill(false)
         opacity: row.enable ? 1 : 0.6
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: page.edit(r.row) }

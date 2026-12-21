@@ -47,57 +47,56 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Section {
-            text: "Right Now"
-            info: "The battery as the kernel reports it. A new charge limit shows here after Apply."
-            Layout.fillWidth: true
-        }
-        IconButton { icon: "refresh"; tip: "Check again"; Layout.topMargin: 10; onClicked: page.load() }
-    }
-    ListRow {
-        visible: !!page.bat
+    RowGroup {
+        title: "Right Now"
         icon: "battery_charging_full"
-        title: "Charge Limit"
-        info: "Lenovo laptops stop at a point their firmware picks (often 60 or 80%) in "
-              + "conservation mode, whatever number is set above."
-        value: page.limitNow()
-    }
-    ListRow {
-        visible: !page.bat
-        icon: "battery_unknown"
-        title: page.error ? "Couldn't read the battery" : "Checking…"
-        alert: page.error
-    }
-    Repeater {
-        model: page.bat ? page.bat.batteries : []
-        ColumnLayout {
-            id: one
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 6
-            ListRow {
-                icon: "battery_full"
-                title: one.modelData.name
-                subtitle: one.modelData.status
-                value: `${one.modelData.capacity}%`
-                bar: one.modelData.capacity / 100
-            }
-            ListRow {
-                visible: one.modelData.health !== null
-                icon: "health_and_safety"
-                compact: true
-                title: "Health"
-                info: "How much charge it holds now, compared with when it was new."
-                value: one.modelData.health !== null ? `${one.modelData.health}%` : ""
-            }
-            ListRow {
-                visible: one.modelData.cycles !== null
-                icon: "autorenew"
-                compact: true
-                title: "Charge Cycles"
-                value: one.modelData.cycles !== null ? `${one.modelData.cycles}` : ""
+        info: "The battery as the kernel reports it. A new charge limit shows here after Apply."
+        actions: [
+            IconButton { icon: "refresh"; tip: "Check again"; onClicked: page.load() }
+        ]
+        ListRow {
+            visible: !!page.bat
+            icon: "battery_charging_full"
+            title: "Charge Limit"
+            info: "Lenovo laptops stop at a point their firmware picks (often 60 or 80%) in "
+                  + "conservation mode, whatever number is set above."
+            value: page.limitNow()
+        }
+        ListRow {
+            visible: !page.bat
+            icon: "battery_unknown"
+            title: page.error ? "Couldn't read the battery" : "Checking…"
+            alert: page.error
+        }
+        Repeater {
+            model: page.bat ? page.bat.batteries : []
+            ColumnLayout {
+                id: one
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 6
+                ListRow {
+                    icon: "battery_full"
+                    title: one.modelData.name
+                    subtitle: one.modelData.status
+                    value: `${one.modelData.capacity}%`
+                    bar: one.modelData.capacity / 100
+                }
+                ListRow {
+                    visible: one.modelData.health !== null
+                    icon: "health_and_safety"
+                    compact: true
+                    title: "Health"
+                    info: "How much charge it holds now, compared with when it was new."
+                    value: one.modelData.health !== null ? `${one.modelData.health}%` : ""
+                }
+                ListRow {
+                    visible: one.modelData.cycles !== null
+                    icon: "autorenew"
+                    compact: true
+                    title: "Charge Cycles"
+                    value: one.modelData.cycles !== null ? `${one.modelData.cycles}` : ""
+                }
             }
         }
     }

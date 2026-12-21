@@ -74,7 +74,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: field.implicitHeight + 16
         radius: 16
-        color: Theme.card
+        color: Theme.itemFill(false)
         Field {
             id: field
             anchors.fill: parent
@@ -159,7 +159,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: resultCol.implicitHeight + 22
         radius: 14
-        color: hover.hovered && !open ? Theme.cardHover : Theme.card
+        color: hover.hovered && !open ? Theme.itemFill(true) : Theme.itemFill(false)
 
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: result.open = !result.open }

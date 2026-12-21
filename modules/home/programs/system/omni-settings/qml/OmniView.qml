@@ -11,8 +11,10 @@ Item {
     signal closeRequested
 
     property int edge: 6  // gap between the view and the window's edges
+    property real frameRadius: 0  // the corners of what holds the view (DMS's slideout)
     readonly property int gap: 8  // between the header, tab rail, pages and bottom bar
-    readonly property int railWidth: 56  // the tab rail down the left edge
+    readonly property int railWidth: 56  // the tab rail down the right edge
+    readonly property int wellRadius: Theme.r(24)  // the page well's curves into the frame
     readonly property int railItem: 46  // each tab's row on the rail
     property var info: null
     property string loadError: ""
@@ -533,6 +535,28 @@ Item {
         return null
     }
 
+    //--- A page's key facts as small badges on its open banner ({icon, text, tip,
+    //--- tone}); a page's own `facts` property wins (PageSection)
+    function pageFacts(pid) {
+        const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
+        const c = gitCounts
+        if (pid === "git" && c) {
+            const out = c.branch ? [{ icon: "fork_right", text: c.branch, tip: `On ${c.branch}` }] : []
+            return out.concat(pageAlerts("git").map(a => ({ icon: a.icon, text: `${a.n}`, tip: a.tip,
+                                                            tone: "caution" })))
+        }
+        if (pid === "firmware" && firmwareUpdates > 0)
+            return [{ icon: "memory", text: `${firmwareUpdates}`, tone: "caution",
+                      tip: `${plural(firmwareUpdates, "update")} waiting` }]
+        if (pid === "backups" && summaries && summaries.backups.length) {
+            const last = Math.max(...summaries.backups.map(b => b.last || 0))
+            return last ? [{ icon: "history", text: Fmt.ago(last), tip: `Last backup ${Fmt.ago(last)}` }] : []
+        }
+        if (pid === "page:Services" && servicesRunning >= 0)
+            return [{ icon: "play_circle", text: `${servicesRunning}`, tip: `${servicesRunning} running` }]
+        return []
+    }
+
     //--- What waits on a page, as icon and count badges on its collapsed header
     function pageAlerts(pid) {
         const out = []
@@ -912,43 +936,104 @@ Item {
     //--------------------------------------------------------------------//
     //-- Layout
     //--------------------------------------------------------------------//
+    //--- The frame: the strip, the tab rail and the bottom bar share one raised surface,
+    //--- and the pages sit in a darker well set into it, open to the left edge and
+    //--- curving into the frame at its right-hand corners (round 4 design page)
+    Rectangle {
+        anchors.fill: parent
+        radius: omni.frameRadius
+        color: Theme.frame
+    }
+    // The bottom bar's state, washed across the frame's bottom arm from the left
+    Rectangle {
+        visible: mainCol.visible
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: bottomBar.height + 2 * omni.edge + omni.wellRadius
+        bottomLeftRadius: omni.frameRadius
+        bottomRightRadius: omni.frameRadius
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.alpha(bottomBar.stateTint, 0.32) }
+            GradientStop { position: 0.55; color: Qt.alpha(bottomBar.stateTint, 0.08) }
+            GradientStop { position: 0.85; color: "transparent" }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+    Rectangle {
+        id: pageWell
+        visible: mainCol.visible
+        anchors.top: statusHeader.bottom
+        anchors.topMargin: omni.edge
+        anchors.left: parent.left
+        anchors.right: tabRail.left
+        anchors.rightMargin: omni.gap
+        anchors.bottom: bottomBar.top
+        anchors.bottomMargin: omni.edge
+        topRightRadius: omni.wellRadius
+        bottomRightRadius: omni.wellRadius
+        color: Theme.well
+        // The frame's shadow falling on the well's top, right and bottom edges
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 22
+            topRightRadius: omni.wellRadius
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha("black", 0.45) }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
+        Rectangle {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 20
+            topRightRadius: omni.wellRadius
+            bottomRightRadius: omni.wellRadius
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: Qt.alpha("black", 0.4) }
+            }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 16
+            bottomRightRadius: omni.wellRadius
+            gradient: Gradient {
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: Qt.alpha("black", 0.35) }
+            }
+        }
+    }
+
     //--- One strip across the whole width
     StatusHeader {
         id: statusHeader
         view: omni
         visible: mainCol.visible || runSheet.visible
-        barOnly: runSheet.visible
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: omni.edge
     }
 
-    //--- The tabs down the left edge, then search and Preferences at its foot
-    Rectangle {
+    //--- The tabs down the right edge, on the frame, then search and Preferences below
+    Item {
         id: tabRail
         visible: mainCol.visible
         anchors.top: statusHeader.bottom
         anchors.topMargin: omni.gap
-        anchors.left: parent.left
-        anchors.leftMargin: omni.edge
+        anchors.right: parent.right
+        anchors.rightMargin: omni.edge
         anchors.bottom: bottomBar.top
         anchors.bottomMargin: omni.gap
         width: omni.railWidth
-        radius: Theme.r(16)
-        color: Theme.inset
-        border.width: Theme.cardEdged ? 1 : 0
-        border.color: Theme.cardEdge("transparent")
-
-        // Fades toward the accent at the foot
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            gradient: Gradient {
-                GradientStop { position: 0.3; color: "transparent" }
-                GradientStop { position: 1; color: Qt.alpha(Theme.primary, Theme.effect * 1.4) }
-            }
-        }
 
         Flickable {
             anchors.top: parent.top
@@ -1013,14 +1098,15 @@ Item {
 
     ColumnLayout {
         id: mainCol
-        anchors.top: statusHeader.bottom
-        anchors.topMargin: omni.gap
-        anchors.left: tabRail.right
-        anchors.leftMargin: omni.gap
-        anchors.right: parent.right
-        anchors.rightMargin: omni.edge
-        anchors.bottom: bottomBar.top
-        anchors.bottomMargin: omni.gap
+        // Inside the page well, clear of its curves
+        anchors.top: pageWell.top
+        anchors.topMargin: 10
+        anchors.left: pageWell.left
+        anchors.leftMargin: 12
+        anchors.right: pageWell.right
+        anchors.rightMargin: 12
+        anchors.bottom: pageWell.bottom
+        anchors.bottomMargin: 8
         spacing: 8
         visible: !omni.reviewing && !omni.running && omni.sheet === null
 
@@ -1438,51 +1524,50 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: omni.edge
         height: 52
-        radius: Theme.r(16)
-        color: Theme.inset
-        // Tinted by state: a job running or failed, changes waiting, or up to date
+        // On the frame, whose bottom arm carries the state's wash: a job running or
+        // failed, changes waiting, or up to date
+        color: "transparent"
         readonly property color stateTint: jobShown
             ? (Jobs.running ? Theme.primary : failed ? Theme.error : Theme.success)
             : waiting ? Theme.caution : Theme.success
-        border.width: 1
-        border.color: Qt.alpha(stateTint, 0.45)
-        Behavior on border.color { ColorAnimation { duration: Theme.ms(250) } }
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            color: Qt.alpha(bottomBar.stateTint, Theme.effect)
-            Behavior on color { ColorAnimation { duration: Theme.ms(250) } }
-        }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 9
+            anchors.leftMargin: 6
+            anchors.rightMargin: 4
             spacing: 8
-            Icon {
-                readonly property color tint: bottomBar.stateTint
-                icon: bottomBar.jobShown
-                    ? (Jobs.running ? "progress_activity" : bottomBar.failed ? "error" : "check_circle")
-                    : bottomBar.waiting ? "pending" : "check_circle"
-                size: 20
-                fill: true
-                color: tint
-                RotationAnimator on rotation {
-                    running: bottomBar.jobShown && Jobs.running
-                    from: 0; to: 360
-                    duration: 1000
-                    loops: Animation.Infinite
-                    onRunningChanged: if (!running) parent.rotation = 0
+            Rectangle {
+                implicitWidth: 32
+                implicitHeight: 32
+                radius: Theme.r(9)
+                color: bottomBar.stateTint
+                Behavior on color { ColorAnimation { duration: Theme.ms(250) } }
+                Icon {
+                    anchors.centerIn: parent
+                    icon: bottomBar.jobShown
+                        ? (Jobs.running ? "progress_activity" : bottomBar.failed ? "error" : "check_circle")
+                        : bottomBar.waiting ? "pending" : "check_circle"
+                    size: 19
+                    fill: true
+                    color: Theme.bg
+                    RotationAnimator on rotation {
+                        running: bottomBar.jobShown && Jobs.running
+                        from: 0; to: 360
+                        duration: 1000
+                        loops: Animation.Infinite
+                        onRunningChanged: if (!running) parent.rotation = 0
+                    }
                 }
             }
             Text {
                 Layout.fillWidth: true
+                Layout.leftMargin: 2
                 text: bottomBar.jobShown
                     ? `${Jobs.job.title} · ${Jobs.running ? "running" : (Jobs.job.heading || Jobs.job.done)}`
                     : bottomBar.waiting ? `${bottomBar.waiting} change${bottomBar.waiting === 1 ? "" : "s"} waiting`
                     : bottomBar.generation > 0 ? `Generation ${bottomBar.generation}` : "Nothing waiting"
                 color: !bottomBar.jobShown && bottomBar.waiting ? Theme.caution : Theme.text
-                font.pixelSize: 14
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 TitleTip {
@@ -1490,10 +1575,11 @@ Item {
                         ? "The running system version" : ""
                 }
             }
-            Pill { visible: bottomBar.jobShown; quiet: true; text: "Show"; onClicked: omni.running = true }
-            Pill { visible: bottomBar.waiting > 0; quiet: true; text: "Discard"; onClicked: omni.discard() }
+            Pill { visible: bottomBar.jobShown; quiet: true; icon: "terminal"; text: "Show"; onClicked: omni.running = true }
+            Pill { visible: bottomBar.waiting > 0; quiet: true; icon: "undo"; text: "Discard"; onClicked: omni.discard() }
             Pill {
                 visible: bottomBar.waiting > 0
+                icon: "rate_review"
                 text: "Review"
                 enabled: !!omni.info && omni.info.canApply && !Jobs.running
                 onClicked: omni.startReview()
@@ -1502,6 +1588,7 @@ Item {
                 visible: !bottomBar.waiting && !bottomBar.jobShown && !!omni.info && omni.info.admin
                          && omni.info.canApply
                 quiet: true
+                icon: "construction"
                 text: "Rebuild"
                 enabled: !Jobs.running
                 onClicked: omni.rebuild()
@@ -1637,7 +1724,7 @@ Item {
                 x: parent.width - 5
                 y: -1
                 border.width: 1.5
-                border.color: Theme.card
+                border.color: Theme.frame
             }
         }
         readonly property point cursor: rbHover.point.scenePosition
@@ -1656,19 +1743,22 @@ Item {
         }
     }
 
-    //--- A page's header: a banner with its name, its icon large and faint at the
-    //--- right, what waits while it's shut, and the chevron; tapping it opens or shuts
-    //--- the page. The pinned copy also scrolls back to it
+    //--- A page's header: a banner in the page's colour with its name, its icon large
+    //--- and faint at the right, its key facts while open and what waits while shut,
+    //--- and the chevron; tapping it opens or shuts the page. The pinned copy also
+    //--- scrolls back to it
     component PageHead: Rectangle {
         id: ph
         property var sec: null  // the PageSection it heads
         property bool pinnedCopy: false
+        // Its own, so the pinned copy (outside the section) keeps the page's colour
+        readonly property color pageTint: sec ? sec.pageTint : Theme.highlight
         readonly property bool open: !!sec && sec.open
         implicitHeight: 58
         radius: Theme.r(14)
         clip: true  // the large icon
-        color: pinnedCopy ? Theme.bg : "transparent"
-        // The banner: the highlight fading out to the right, stronger while open
+        color: pinnedCopy ? Theme.well : "transparent"
+        // The banner: the page's colour fading out to the right, stronger while open
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
@@ -1676,14 +1766,14 @@ Item {
             Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Qt.alpha(Theme.highlight, Theme.effect * 1.9) }
+                GradientStop { position: 0; color: Qt.alpha(ph.pageTint, Theme.effect * 1.9) }
                 GradientStop { position: 1; color: "transparent" }
             }
         }
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: phHover.hovered ? Qt.alpha(Theme.primary, 0.08) : "transparent"
+            color: phHover.hovered ? Qt.alpha(ph.pageTint, 0.08) : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
         }
         Icon {
@@ -1693,7 +1783,7 @@ Item {
             icon: ph.sec ? Theme.glyph(ph.sec.modelData.icon, "description") : ""
             size: 56
             fill: true
-            color: Theme.highlight
+            color: ph.pageTint
             opacity: ph.open ? 0.2 : 0.1
             Behavior on opacity { NumberAnimation { duration: Theme.ms(150) } }
         }
@@ -1703,12 +1793,14 @@ Item {
             anchors.rightMargin: 10
             spacing: 12
             Text {
+                id: phTitle
                 Layout.fillWidth: true
                 text: ph.sec ? ph.sec.modelData.title : ""
                 color: Theme.text
                 font.pixelSize: 19
                 font.weight: Font.Bold
                 elide: Text.ElideRight
+                TextMetrics { id: phTitleWidth; font: phTitle.font; text: phTitle.text }
                 // What it's for, then while shut what's inside
                 TitleTip {
                     readonly property var sum: !ph.sec || ph.open ? null : ph.sec.summary
@@ -1717,41 +1809,30 @@ Item {
                     tip: about + (sum ? (about ? "\n" : "") + (sum.alert ? `!!${sum.text}!!` : sum.text) : "")
                 }
             }
+            // Key facts while open, shown only while the title keeps its full width
+            Row {
+                spacing: 6
+                visible: ph.open && !!ph.sec && ph.sec.facts.length > 0
+                    && phTitleWidth.advanceWidth + implicitWidth + 110 < ph.width
+                Repeater {
+                    model: ph.sec ? ph.sec.facts : []
+                    CountBadge {
+                        required property var modelData
+                        icon: modelData.icon
+                        n: modelData.text
+                        tip: modelData.tip || ""
+                        tone: modelData.tone || ""
+                    }
+                }
+            }
             Repeater {
                 model: !ph.sec || ph.open ? [] : omni.pageAlerts(ph.sec.pid)
-                Rectangle {
-                    id: alertBadge
+                CountBadge {
                     required property var modelData
-                    implicitWidth: alertRow.implicitWidth + 14
-                    implicitHeight: 24
-                    radius: 12
-                    color: Qt.alpha(Theme.caution, 0.16)
-                    Row {
-                        id: alertRow
-                        anchors.centerIn: parent
-                        spacing: 3
-                        Icon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            icon: alertBadge.modelData.icon
-                            size: 15
-                            color: Theme.caution
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: alertBadge.modelData.n
-                            color: Theme.caution
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
-                        }
-                    }
-                    readonly property point cursor: badgeHover.point.scenePosition
-                    onCursorChanged: Tip.move(alertBadge, cursor)
-                    HoverHandler {
-                        id: badgeHover
-                        onHoveredChanged: hovered
-                            ? Tip.request(alertBadge, alertBadge.modelData.tip, point.scenePosition)
-                            : Tip.cancel(alertBadge)
-                    }
+                    icon: modelData.icon
+                    n: modelData.n
+                    tip: modelData.tip
+                    tone: "caution"
                 }
             }
             Chevron { open: ph.open; lit: phHover.hovered }
@@ -1785,6 +1866,13 @@ Item {
             : omni.custom[pid] || (model ? settingsPage : null)
         readonly property bool ready: !loader.item || loader.item.ready !== false
         readonly property var summary: omni.pageSummary(pid, model)
+        // Each page in the tab takes the next role on, for its banner and everything in
+        // it (Theme.accentOf); under Accent spread "tertiary" banners keep the highlight
+        readonly property color pageTint: Prefs.accentSpread === "tertiary" ? Theme.highlight
+            : Theme.col(Theme.pageRole(index))
+        // Key facts for the open banner: the page's own `facts`, else pageFacts
+        readonly property var facts: loader.item && loader.item.facts !== undefined
+            ? loader.item.facts : omni.pageFacts(pid)
         // Where the header ends, in the scroll's coordinates (OmniView's updatePin)
         readonly property real headBottom: y + head.y + head.height
         onReadyChanged: {

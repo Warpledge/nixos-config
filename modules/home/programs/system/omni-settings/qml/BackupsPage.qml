@@ -85,7 +85,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: hero.implicitHeight + 28
         radius: 16
-        color: Theme.card
+        color: Theme.itemFill(false)
         ColumnLayout {
             id: hero
             anchors.fill: parent
@@ -155,85 +155,97 @@ ColumnLayout {
     }
 
     //--- What's backed up
-    Section { visible: !!page.bk; text: "What's Backed Up" }
-    ListRow {
-        visible: !!page.bk && !page.bk.kinds.length
+    RowGroup {
+        visible: !!page.bk
+        title: "What's Backed Up"
         icon: "backup"
-        title: "Nothing to back up"
-        info: "FreeTube and Zen are the apps with backups, and neither is on."
-    }
-    Repeater {
-        model: page.bk ? page.bk.kinds : []
-        KindRow { required property var modelData; kind: modelData }
-    }
-    ListRow {
-        visible: !!page.bk && page.bk.ludusavi
-        icon: "sports_esports"
-        title: "Game Saves"
-        info: "Ludusavi backs up to this folder too, every day. Restore them from Ludusavi."
+        ListRow {
+            visible: !!page.bk && !page.bk.kinds.length
+            icon: "backup"
+            title: "Nothing to back up"
+            info: "FreeTube and Zen are the apps with backups, and neither is on."
+        }
+        Repeater {
+            model: page.bk ? page.bk.kinds : []
+            KindRow { required property var modelData; kind: modelData }
+        }
+        ListRow {
+            visible: !!page.bk && page.bk.ludusavi
+            icon: "sports_esports"
+            title: "Game Saves"
+            info: "Ludusavi backs up to this folder too, every day. Restore them from Ludusavi."
+        }
     }
 
     //--- The last copy out: where it is and how to import it
-    Section { visible: !!page.restored; text: "Restored Copy" }
-    Rectangle {
+    RowGroup {
         visible: !!page.restored
-        Layout.fillWidth: true
-        implicitHeight: restoredCol.implicitHeight + 20
-        radius: 14
-        color: Theme.card
-        ColumnLayout {
-            id: restoredCol
-            x: 12
-            y: 10
-            width: parent.width - 24
-            spacing: 8
-            TextEdit {
-                readOnly: true
-                selectByMouse: true
-                text: page.restored ? page.restored.folder : ""
-                color: Theme.text
-                selectionColor: Theme.primary
-                font.family: "monospace"
-                font.pixelSize: 12
-                wrapMode: TextEdit.WrapAnywhere
-                Layout.fillWidth: true
-            }
-            Text {
-                text: page.restored ? page.restored.how : ""
-                color: Theme.dim
-                font.pixelSize: 12
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            OutlineButton {
-                text: "Open Folder"
-                tip: "This copy is gone after a reboot"
-                onClicked: Qt.openUrlExternally("file://" + page.restored.folder)
+        title: "Restored Copy"
+        icon: "restore"
+        Rectangle {
+            visible: !!page.restored
+            Layout.fillWidth: true
+            implicitHeight: restoredCol.implicitHeight + 20
+            radius: 14
+            color: Theme.itemFill(false)
+            ColumnLayout {
+                id: restoredCol
+                x: 12
+                y: 10
+                width: parent.width - 24
+                spacing: 8
+                TextEdit {
+                    readOnly: true
+                    selectByMouse: true
+                    text: page.restored ? page.restored.folder : ""
+                    color: Theme.text
+                    selectionColor: Theme.primary
+                    font.family: "monospace"
+                    font.pixelSize: 12
+                    wrapMode: TextEdit.WrapAnywhere
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: page.restored ? page.restored.how : ""
+                    color: Theme.dim
+                    font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                OutlineButton {
+                    text: "Open Folder"
+                    tip: "This copy is gone after a reboot"
+                    onClicked: Qt.openUrlExternally("file://" + page.restored.folder)
+                }
             }
         }
     }
 
     //--- What the last run printed
-    Section { visible: !!page.last; text: "Last Run" }
-    Rectangle {
+    RowGroup {
         visible: !!page.last
-        Layout.fillWidth: true
-        implicitHeight: outText.implicitHeight + 20
-        radius: 14
-        color: page.last && !page.last.ok ? Theme.toneFill("error", Theme.card) : Theme.card
-        TextEdit {
-            id: outText
-            x: 12
-            y: 10
-            width: parent.width - 24
-            readOnly: true
-            selectByMouse: true
-            text: page.last ? page.last.output : ""
-            color: page.last && !page.last.ok ? Theme.error : Theme.dim
-            selectionColor: Theme.primary
-            font.family: "monospace"
-            font.pixelSize: 12
-            wrapMode: TextEdit.WrapAnywhere
+        title: "Last Run"
+        icon: "terminal"
+        Rectangle {
+            visible: !!page.last
+            Layout.fillWidth: true
+            implicitHeight: outText.implicitHeight + 20
+            radius: 14
+            color: page.last && !page.last.ok ? Qt.alpha(Theme.toneColor("error"), 0.14) : Theme.itemFill(false)
+            TextEdit {
+                id: outText
+                x: 12
+                y: 10
+                width: parent.width - 24
+                readOnly: true
+                selectByMouse: true
+                text: page.last ? page.last.output : ""
+                color: page.last && !page.last.ok ? Theme.error : Theme.dim
+                selectionColor: Theme.primary
+                font.family: "monospace"
+                font.pixelSize: 12
+                wrapMode: TextEdit.WrapAnywhere
+            }
         }
     }
 
@@ -247,7 +259,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: kindCol.implicitHeight + 22
         radius: 14
-        color: Theme.inset
+        color: Theme.itemFill(false)
         border.width: 1
         border.color: Theme.rule
         ColumnLayout {

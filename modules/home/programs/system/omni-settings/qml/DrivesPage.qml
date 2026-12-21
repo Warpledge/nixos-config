@@ -116,106 +116,104 @@ ColumnLayout {
 
     Component.onCompleted: load()
 
-    RowLayout {
-        Layout.fillWidth: true
-        Section {
-            text: "Disks"
-            info: "Health comes from each drive's SMART data, read every hour. A sleeping disk keeps "
-                  + "its last reading."
-            Layout.fillWidth: true
-        }
-        IconButton {
-            icon: "refresh"
-            tip: "Check again"
-            Layout.topMargin: 10
-            onClicked: page.load()
-        }
-    }
-    ListRow {
-        visible: page.error !== ""
+    RowGroup {
+        title: "Disks"
         icon: "error"
-        tone: "caution"
-        title: "Couldn't read the drives"
-        alert: page.error
-    }
-    Repeater {
-        model: page.drives ? page.drives.disks : []
-        ColumnLayout {
-            id: disk
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 4
-            ListRow {
-                icon: disk.modelData.removable ? "usb" : "hard_drive"
-                title: disk.modelData.model
-                subtitle: [page.bytes(disk.modelData.size), page.healthDetail(disk.modelData.health)]
-                          .filter(t => t).join(" · ")
-                tag: page.healthText(disk.modelData.health)
-                tagSuccess: !!disk.modelData.health && disk.modelData.health.passed === true
-                tone: !!disk.modelData.health && disk.modelData.health.passed === false ? "error" : ""
+        info: "Health comes from each drive's SMART data, read every hour. A sleeping disk keeps "
+              + "its last reading."
+        actions: [
+            IconButton {
+                icon: "refresh"
+                tip: "Check again"
+                onClicked: page.load()
             }
-            Repeater {
-                model: disk.modelData.volumes
-                ColumnLayout {
-                    id: vol
-                    required property var modelData
-                    readonly property var entry: page.entryFor(modelData)
-                    readonly property bool can: !modelData.refused
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 16
-                    spacing: 4
-                    ListRow {
-                        icon: vol.modelData.encrypted ? "lock" : "folder"
-                        compact: true
-                        title: vol.modelData.label || vol.modelData.name
-                        subtitle: page.volumeLine(vol.modelData)
-                        tag: vol.modelData.encrypted ? "Encrypted" : ""
-                        info: vol.modelData.refused
-                        bar: vol.modelData.used === null ? -1 : vol.modelData.used / 100
-                        button: !vol.can || page.busy === vol.modelData.path ? ""
-                                : vol.modelData.mounted ? "Unmount" : "Mount"
-                        onClicked: page.mount(vol.modelData, !vol.modelData.mounted)
-                    }
-                    RowLayout {
-                        visible: page.admin && vol.can && !!vol.modelData.uuid && page.adding !== vol.modelData.path
-                        Layout.leftMargin: 50
-                        Layout.rightMargin: 12
-                        Text {
-                            text: vol.entry ? `Mounts at ${vol.entry.mountPoint} on startup` : ""
-                            visible: !!vol.entry
-                            color: Theme.dim
-                            font.pixelSize: 12
-                            Layout.fillWidth: true
+        ]
+        ListRow {
+            visible: page.error !== ""
+            icon: "error"
+            tone: "caution"
+            title: "Couldn't read the drives"
+            alert: page.error
+        }
+        Repeater {
+            model: page.drives ? page.drives.disks : []
+            ColumnLayout {
+                id: disk
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 4
+                ListRow {
+                    icon: disk.modelData.removable ? "usb" : "hard_drive"
+                    title: disk.modelData.model
+                    subtitle: [page.bytes(disk.modelData.size), page.healthDetail(disk.modelData.health)]
+                              .filter(t => t).join(" · ")
+                    tag: page.healthText(disk.modelData.health)
+                    tagSuccess: !!disk.modelData.health && disk.modelData.health.passed === true
+                    tone: !!disk.modelData.health && disk.modelData.health.passed === false ? "error" : ""
+                }
+                Repeater {
+                    model: disk.modelData.volumes
+                    ColumnLayout {
+                        id: vol
+                        required property var modelData
+                        readonly property var entry: page.entryFor(modelData)
+                        readonly property bool can: !modelData.refused
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 16
+                        spacing: 4
+                        ListRow {
+                            icon: vol.modelData.encrypted ? "lock" : "folder"
+                            compact: true
+                            title: vol.modelData.label || vol.modelData.name
+                            subtitle: page.volumeLine(vol.modelData)
+                            tag: vol.modelData.encrypted ? "Encrypted" : ""
+                            info: vol.modelData.refused
+                            bar: vol.modelData.used === null ? -1 : vol.modelData.used / 100
+                            button: !vol.can || page.busy === vol.modelData.path ? ""
+                                    : vol.modelData.mounted ? "Unmount" : "Mount"
+                            onClicked: page.mount(vol.modelData, !vol.modelData.mounted)
                         }
-                        Item { visible: !vol.entry; Layout.fillWidth: true }
-                        OutlineButton {
-                            text: vol.entry ? "Remove" : "Mount at startup"
-                            onClicked: {
-                                if (vol.entry) {
-                                    page.removeMount(vol.modelData.uuid)
-                                } else {
-                                    pointField.text = vol.modelData.suggest
-                                    page.adding = vol.modelData.path
+                        RowLayout {
+                            visible: page.admin && vol.can && !!vol.modelData.uuid && page.adding !== vol.modelData.path
+                            Layout.leftMargin: 50
+                            Layout.rightMargin: 12
+                            Text {
+                                text: vol.entry ? `Mounts at ${vol.entry.mountPoint} on startup` : ""
+                                visible: !!vol.entry
+                                color: Theme.dim
+                                font.pixelSize: 12
+                                Layout.fillWidth: true
+                            }
+                            Item { visible: !vol.entry; Layout.fillWidth: true }
+                            OutlineButton {
+                                text: vol.entry ? "Remove" : "Mount at startup"
+                                onClicked: {
+                                    if (vol.entry) {
+                                        page.removeMount(vol.modelData.uuid)
+                                    } else {
+                                        pointField.text = vol.modelData.suggest
+                                        page.adding = vol.modelData.path
+                                    }
                                 }
                             }
                         }
-                    }
-                    RowLayout {
-                        visible: page.adding === vol.modelData.path
-                        Layout.leftMargin: 50
-                        Layout.rightMargin: 12
-                        Field {
-                            id: pointField
-                            placeholder: "/mnt/backup"
-                            onAccepted: page.addMount(vol.modelData, text.trim())
-                            onEscaped: page.adding = ""
+                        RowLayout {
+                            visible: page.adding === vol.modelData.path
+                            Layout.leftMargin: 50
+                            Layout.rightMargin: 12
+                            Field {
+                                id: pointField
+                                placeholder: "/mnt/backup"
+                                onAccepted: page.addMount(vol.modelData, text.trim())
+                                onEscaped: page.adding = ""
+                            }
+                            OutlineButton {
+                                text: "Add"
+                                filled: true
+                                onClicked: page.addMount(vol.modelData, pointField.text.trim())
+                            }
+                            OutlineButton { text: "Cancel"; onClicked: page.adding = "" }
                         }
-                        OutlineButton {
-                            text: "Add"
-                            filled: true
-                            onClicked: page.addMount(vol.modelData, pointField.text.trim())
-                        }
-                        OutlineButton { text: "Cancel"; onClicked: page.adding = "" }
                     }
                 }
             }

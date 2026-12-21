@@ -52,48 +52,49 @@ ColumnLayout {
                               ? "Switched here until the next restart" : "")
     }
 
-    Section {
-        text: "Switch Until Restart"
+    RowGroup {
+        title: "Switch Until Restart"
+        icon: "swap_horiz"
         info: "Runs another scheduler until the computer restarts, then the config's own starts again. "
               + "Change the one it starts in the config."
-    }
-    Repeater {
-        model: page.sched ? page.sched.choices : []
-        ListRow {
-            required property var modelData
-            icon: page.runningName() === modelData.name ? "check_circle" : "speed"
-            title: modelData.name
-            info: modelData.text
-            button: page.admin && page.runningName() !== modelData.name ? "Switch" : ""
-            onClicked: page.run(modelData.name, `Switch to ${modelData.name}?`,
-                                "It runs until the next restart. Games keep running while it switches.")
+        Repeater {
+            model: page.sched ? page.sched.choices : []
+            ListRow {
+                required property var modelData
+                icon: page.runningName() === modelData.name ? "check_circle" : "speed"
+                title: modelData.name
+                info: modelData.text
+                button: page.admin && page.runningName() !== modelData.name ? "Switch" : ""
+                onClicked: page.run(modelData.name, `Switch to ${modelData.name}?`,
+                                    "It runs until the next restart. Games keep running while it switches.")
+            }
         }
-    }
-    RowLayout {
-        visible: page.admin && !!page.sched
-        Layout.fillWidth: true
-        spacing: 8
-        Pill {
-            visible: !!page.sched && (!!page.sched.override || !page.sched.running)
-            text: "Back to the Default"
-            quiet: true
-            onClicked: page.run("default", "Go back to the default scheduler?",
-                                "Starts the one the config sets.")
+        RowLayout {
+            visible: page.admin && !!page.sched
+            Layout.fillWidth: true
+            spacing: 8
+            Pill {
+                visible: !!page.sched && (!!page.sched.override || !page.sched.running)
+                text: "Back to the Default"
+                quiet: true
+                onClicked: page.run("default", "Go back to the default scheduler?",
+                                    "Starts the one the config sets.")
+            }
+            Pill {
+                visible: !!page.sched && page.sched.running
+                text: "Stop Until Restart"
+                quiet: true
+                danger: true
+                onClicked: page.run("stop", "Stop the scheduler?",
+                                    "The kernel's own scheduler takes over until the next restart.")
+            }
         }
-        Pill {
-            visible: !!page.sched && page.sched.running
-            text: "Stop Until Restart"
-            quiet: true
-            danger: true
-            onClicked: page.run("stop", "Stop the scheduler?",
-                                "The kernel's own scheduler takes over until the next restart.")
+        Text {
+            visible: !page.admin
+            text: "Only an admin can switch the scheduler."
+            color: Theme.dim
+            font.pixelSize: 13
+            Layout.leftMargin: 6
         }
-    }
-    Text {
-        visible: !page.admin
-        text: "Only an admin can switch the scheduler."
-        color: Theme.dim
-        font.pixelSize: 13
-        Layout.leftMargin: 6
     }
 }

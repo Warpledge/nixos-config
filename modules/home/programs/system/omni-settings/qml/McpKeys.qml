@@ -32,62 +32,62 @@ ColumnLayout {
         })
     }
 
-    Section {
+    RowGroup {
         visible: !!keys.found && keys.found.length > 0
-        text: "API Keys"
+        title: "API Keys"
+        icon: "key"
         info: "Each is saved to its own file in ~/.nixos-config-mcp that only you can read, "
               + "never the repo. A saved key isn't shown again."
-        Layout.fillWidth: true
-    }
-    Repeater {
-        model: keys.found || []
-        ColumnLayout {
-            id: keyRow
-            required property var modelData
-            readonly property bool open: keys.editing === modelData.server
-            spacing: 6
-            Layout.fillWidth: true
-            ListRow {
-                icon: "key"
-                title: keyRow.modelData.title
-                value: keyRow.modelData.set ? "Set" : "Not set"
-                tone: keyRow.modelData.set ? "" : "caution"
-                expandable: true
-                expanded: keyRow.open
+        Repeater {
+            model: keys.found || []
+            ColumnLayout {
+                id: keyRow
+                required property var modelData
+                readonly property bool open: keys.editing === modelData.server
+                spacing: 6
                 Layout.fillWidth: true
-                onClicked: {
-                    keys.editing = keyRow.open ? "" : keyRow.modelData.server
-                    keyField.text = ""
-                }
-            }
-            Reveal {
-                open: keyRow.open
-                gap: keyRow.spacing
-                RowLayout {
-                    spacing: 8
+                ListRow {
+                    icon: "key"
+                    title: keyRow.modelData.title
+                    value: keyRow.modelData.set ? "Set" : "Not set"
+                    tone: keyRow.modelData.set ? "" : "caution"
+                    expandable: true
+                    expanded: keyRow.open
                     Layout.fillWidth: true
-                    Field {
-                        id: keyField
-                        placeholder: keyRow.modelData.set ? "Paste a new key to replace it" : "Paste the key"
-                        icon: "key"
-                        input.echoMode: TextInput.Password
+                    onClicked: {
+                        keys.editing = keyRow.open ? "" : keyRow.modelData.server
+                        keyField.text = ""
+                    }
+                }
+                Reveal {
+                    open: keyRow.open
+                    gap: keyRow.spacing
+                    RowLayout {
+                        spacing: 8
                         Layout.fillWidth: true
-                        onAccepted: if (text.trim()) keys.save(keyRow.modelData.server, text)
-                        onEscaped: keys.editing = ""
-                    }
-                    Pill {
-                        text: "Save"
-                        enabled: keyField.text.trim() !== ""
-                        onClicked: keys.save(keyRow.modelData.server, keyField.text)
-                    }
-                    Pill {
-                        visible: keyRow.modelData.set
-                        text: "Clear"
-                        danger: true
-                        onClicked: keys.view.ask({ heading: `Clear the ${keyRow.modelData.title} key?`,
-                                                   body: "Its MCP server stops working until a new key is saved.",
-                                                   buttons: [{ label: "Clear", value: true }] },
-                                                 () => keys.save(keyRow.modelData.server, ""))
+                        Field {
+                            id: keyField
+                            placeholder: keyRow.modelData.set ? "Paste a new key to replace it" : "Paste the key"
+                            icon: "key"
+                            input.echoMode: TextInput.Password
+                            Layout.fillWidth: true
+                            onAccepted: if (text.trim()) keys.save(keyRow.modelData.server, text)
+                            onEscaped: keys.editing = ""
+                        }
+                        Pill {
+                            text: "Save"
+                            enabled: keyField.text.trim() !== ""
+                            onClicked: keys.save(keyRow.modelData.server, keyField.text)
+                        }
+                        Pill {
+                            visible: keyRow.modelData.set
+                            text: "Clear"
+                            danger: true
+                            onClicked: keys.view.ask({ heading: `Clear the ${keyRow.modelData.title} key?`,
+                                                       body: "Its MCP server stops working until a new key is saved.",
+                                                       buttons: [{ label: "Clear", value: true }] },
+                                                     () => keys.save(keyRow.modelData.server, ""))
+                        }
                     }
                 }
             }

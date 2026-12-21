@@ -1,53 +1,23 @@
-// Above everything, one strip: this computer, who's logged in and a row of facts as
-// pills, then CPU and memory over the last 5 minutes (api.py's `status` and `usage`)
+// Above everything, one strip on the frame: this computer, who's logged in and a row
+// of facts as pills (api.py's `status`); the pills that don't fit fold into "+N",
+// which shows them in a popout while hovered
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 
-Rectangle {
+Item {
     id: header
     required property var view
     property var status: null
-    property var usage: null
-    property var lastTicks: null
-    property var cpuHistory: []  // 0 to 1, one sample every 2 s, oldest first
-    property var memHistory: []
-    readonly property int samples: 150  // 5 minutes
-    readonly property real cpu: cpuHistory.length ? cpuHistory[cpuHistory.length - 1] : -1
-    readonly property real mem: memHistory.length ? memHistory[memHistory.length - 1] : -1
-    property bool barOnly: false  // just the graphs, as over the run page
     implicitHeight: 40
-    radius: Theme.r(16)
-    color: Theme.inset
-    border.width: Theme.cardEdged ? 1 : 0
-    border.color: Theme.cardEdge("transparent")
+    z: 3  // the "+N" popout reaches over the page well below
 
     function refresh() {
         Backend.call("status", {}, reply => { if (reply.ok) header.status = reply.data })
     }
-    function push(list, v) { return list.concat([v]).slice(-samples) }
     Component.onCompleted: refresh()
     Connections {
         target: Jobs
         function onEnded(job) { header.refresh() }
-    }
-    Timer {
-        interval: 2000
-        repeat: true
-        running: header.view.shown
-        triggeredOnStart: true
-        onTriggered: Backend.call("usage", {}, reply => {
-            if (!reply.ok)
-                return
-            const u = reply.data
-            const last = header.lastTicks
-            if (last && u.cpuTotal > last.total)
-                header.cpuHistory = header.push(header.cpuHistory,
-                                                1 - (u.cpuIdle - last.idle) / (u.cpuTotal - last.total))
-            header.lastTicks = { total: u.cpuTotal, idle: u.cpuIdle }
-            header.memHistory = header.push(header.memHistory, u.memUsed / u.memTotal)
-            header.usage = u
-        })
     }
 
     //--- "7.2.11-zen1" reads as "zen 7.2.11"; anything else stays as it is
@@ -79,9 +49,6 @@ Rectangle {
         if (st)
             out.push({ icon: "memory", text: kernelName(st.kernel), tone: "primary",
                        act: () => view.focusOn("system", "page:System", "machine:kernel") })
-        if (usage)
-            out.push({ icon: "hard_drive", text: `${Fmt.size(usage.diskFree)} free`, tone: "primary",
-                       act: () => view.focusOn("main", "overview", "overview:space") })
         // Git as its icon, then the collapsed Git page's badges for what's waiting
         const toGit = () => view.go("main", "git")
         if (git && git.branch)
@@ -90,7 +57,7 @@ Rectangle {
                                                                  tip: a.tip, tone: "caution", act: toGit })))
         return out
     }
-    //--- How many pills fit before the graphs, leaving room for the "+N" one
+    //--- How many pills fit, leaving room for the "+N" one
     readonly property int fit: {
         const room = pillArea.width
         let w = 0, n = 0
@@ -107,6 +74,7 @@ Rectangle {
         }
         return n
     }
+    readonly property var rest: facts.slice(fit)
 
     //--- Off screen, to measure each pill (`fit`)
     Row {
@@ -127,7 +95,7 @@ Rectangle {
         //--- The NixOS logo (nixos-icons, beside the QML) and this computer's name
         RowLayout {
             id: nameTag
-            visible: !header.barOnly && !!header.status
+            visible: !!header.status
             Layout.leftMargin: 6
             spacing: 8
             Image {
@@ -141,7 +109,7 @@ Rectangle {
             Text {
                 text: header.status ? header.status.hostname : ""
                 color: nameHover.hovered ? Theme.highlight : Theme.text
-                font.pixelSize: 15
+                font.pixelSize: 16
                 font.weight: Font.Bold
                 Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
             }
@@ -154,7 +122,6 @@ Rectangle {
 
         Item {
             id: pillArea
-            visible: !header.barOnly
             Layout.fillWidth: true
             Layout.fillHeight: true
             Row {
@@ -168,50 +135,75 @@ Rectangle {
                         text: modelData.text
                         tip: modelData.tip || ""
                         act: modelData.act || null
-                        fill: modelData.tone ? Qt.alpha(Theme.toneColor(modelData.tone), 0.16) : Theme.cardHover
-                        ink: modelData.tone ? Theme.toneColor(modelData.tone) : Theme.dim
+                        tone: modelData.tone || ""
                     }
                 }
-                // The pills that didn't fit, named in its tip
                 Tag {
-                    readonly property var rest: header.facts.slice(header.fit)
-                    visible: rest.length > 0
-                    text: `+${rest.length}`
-                    tip: rest.map(f => f.text || f.tip).join(" · ")
+                    id: moreTag
+                    visible: header.rest.length > 0
+                    text: `+${header.rest.length}`
                 }
             }
         }
-
-        //--- CPU and memory, each a value and its last 5 minutes; both open Resources
-        Graph {
-            label: "CPU"
-            values: header.cpuHistory
-            value: header.cpu
-            act: header.openMonitor
-        }
-        Graph {
-            label: "RAM"
-            act: header.openMonitor
-            values: header.memHistory
-            value: header.mem
-            tip: header.usage ? `${Fmt.size(header.usage.memUsed)} of ${Fmt.size(header.usage.memTotal)}` : ""
-        }
     }
-    readonly property var openMonitor: status && status.monitor
-        ? () => Quickshell.execDetached(["resources"]) : null
+
+    //--- The pills that didn't fit, in their own colours, while "+N" or this is hovered
+    Rectangle {
+        id: popout
+        readonly property bool wanted: moreHover.hovered || popHover.hovered
+        visible: opacity > 0 && header.rest.length > 0
+        opacity: wanted || linger.running ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(120) } }
+        onWantedChanged: if (!wanted) linger.restart()
+        Timer { id: linger; interval: 250 }
+        x: Math.min(moreTag.mapToItem(header, 0, 0).x, header.width - width - 4)
+        y: header.height + 2
+        width: popCol.implicitWidth + 20
+        height: popCol.implicitHeight + 20
+        radius: Theme.r(14)
+        color: Theme.toast
+        border.width: 1
+        border.color: Theme.rule
+        Column {
+            id: popCol
+            anchors.centerIn: parent
+            spacing: 6
+            Repeater {
+                model: header.rest
+                Tag {
+                    required property var modelData
+                    icon: modelData.icon
+                    text: modelData.text || modelData.tip || ""
+                    tip: modelData.text ? modelData.tip || "" : ""
+                    act: modelData.act || null
+                    tone: modelData.tone || ""
+                }
+            }
+        }
+        HoverHandler { id: popHover }
+    }
+    // Over the "+N" pill, which sits inside the layout
+    Item {
+        x: moreTag.mapToItem(header, 0, 0).x
+        y: moreTag.mapToItem(header, 0, 0).y
+        width: moreTag.width
+        height: moreTag.height
+        visible: moreTag.visible
+        HoverHandler { id: moreHover }
+    }
 
     component Tag: Rectangle {
         id: pill
         property string icon: ""
         property string text: ""
         property string tip: ""
-        property color fill: Theme.cardHover
-        property color ink: Theme.dim
+        property string tone: ""  // Theme.toneColor ("primary" is the accent), "" for dim
+        readonly property color ink: tone ? Theme.toneColor(tone) : Theme.dim
         property var act: null  // run on a click, when set
         implicitWidth: pillRow.implicitWidth + 20
         implicitHeight: 26
         radius: height / 2
-        color: act && tapHover.hovered ? Qt.alpha(ink, 0.28) : fill
+        color: act && tapHover.hovered ? Qt.alpha(ink, 0.3) : Qt.alpha(ink, tone ? 0.18 : 0.14)
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         readonly property point cursor: tipHover.point.scenePosition
         onCursorChanged: Tip.move(pill, cursor)
@@ -245,62 +237,6 @@ Rectangle {
                 font.pixelSize: 13
                 font.weight: Font.Bold
             }
-        }
-    }
-
-    component Graph: Item {
-        id: graph
-        property string label
-        property var values: []
-        property real value: -1
-        property string tip: ""
-        property var act: null  // run on a click, when set
-        readonly property color tint: value < 0 ? Theme.dim : Theme.loadColor(value)
-        // Shares the strip with the pills; over the run page the two split it
-        Layout.preferredWidth: header.barOnly ? -1 : 104
-        Layout.fillWidth: header.barOnly
-        Layout.fillHeight: true
-        RowLayout {
-            anchors.fill: parent
-            spacing: 6
-            Text {
-                text: graph.label
-                color: Theme.dim
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-            }
-            // In an Item: a RowLayout sizes a bare LineGraph by its own path and loops
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 18
-                LineGraph {
-                    anchors.fill: parent
-                    values: graph.values
-                    count: header.samples
-                    color: graph.tint
-                }
-            }
-            Text {
-                text: graph.value < 0 ? "–" : `${Math.round(graph.value * 100)}%`
-                color: graph.tint
-                font.pixelSize: 13
-                font.weight: Font.Bold
-                font.features: { "tnum": 1 }
-                horizontalAlignment: Text.AlignRight
-                Layout.preferredWidth: 30
-            }
-        }
-        readonly property point cursor: hover.point.scenePosition
-        onCursorChanged: Tip.move(graph, cursor)
-        HoverHandler {
-            id: hover
-            onHoveredChanged: hovered && graph.tip ? Tip.request(graph, graph.tip, point.scenePosition) : Tip.cancel(graph)
-        }
-        HoverHandler { enabled: !!graph.act; cursorShape: Qt.PointingHandCursor }
-        TapHandler {
-            enabled: !!graph.act
-            gesturePolicy: TapHandler.ReleaseWithinBounds
-            onTapped: graph.act()
         }
     }
 }
