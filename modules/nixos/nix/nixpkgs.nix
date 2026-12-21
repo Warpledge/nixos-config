@@ -36,6 +36,20 @@
           });
         };
       })
+      #--- xdg-desktop-portal 1.22.2 restores the launch environment; 1.22.1
+      #--- leaks GIO_USE_VFS=local into apps opened via OpenURI, breaking gvfs
+      #--- (Nautilus Trash, network:///); drop once nixpkgs ships 1.22.2
+      (_: prev: {
+        xdg-desktop-portal = prev.xdg-desktop-portal.overrideAttrs (_: {
+          version = "1.22.2";
+          src = prev.fetchFromGitHub {
+            owner = "flatpak";
+            repo = "xdg-desktop-portal";
+            tag = "1.22.2";
+            hash = "sha256-F8hBQMn9p9qUhlL77tjmkTjx7zGUE5Oc3M1PIFnb1x8=";
+          };
+        });
+      })
       #--- Python mcp 2 fallout; drop once nixpkgs fixes it
       (_: prev: {
         pythonPackagesExtensions =
