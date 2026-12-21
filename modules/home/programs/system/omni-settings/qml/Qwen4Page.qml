@@ -74,9 +74,9 @@ ColumnLayout {
         title: "Server"
         info: "Qwen4 35B A3B through the exl3-rdna4 container. The qwen4 command is the source of truth."
         value: page.busy !== "" ? (page.busy === "stop" ? "Stopping" : "Starting")
-             : page.st ? (page.st.ready ? "Running" : page.st.running ? "Loading" : "Stopped") : "…"
+             : page.st ? (page.st.ready ? "Running" : page.st.running ? (page.st.other !== "" ? "Other model" : "Loading") : "Stopped") : "…"
         tone: page.st && page.st.ready ? "success" : ""
-        subtitle: page.st ? page.st.status : ""
+        subtitle: page.st ? (page.st.other !== "" ? "Muse Glimmer is serving; Start replaces it" : page.st.status) : ""
         alert: page.error
     }
     ListRow {

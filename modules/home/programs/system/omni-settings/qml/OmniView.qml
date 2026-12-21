@@ -1563,9 +1563,10 @@ Item {
                                       nettools: networkToolsPage, apparmor: appArmorPage,
                                       faceauth: faceAuthPage,
                                       localmodels: localModelsPage,
-                                      qwen4: qwen4Page })
+                                      qwen4: qwen4Page, glimmer: glimmerPage })
     Component { id: localModelsPage; LocalModelsPage { view: omni } }
     Component { id: qwen4Page; Qwen4Page { view: omni } }
+    Component { id: glimmerPage; GlimmerPage { view: omni } }
     Component { id: networkToolsPage; NetworkToolsPage { view: omni } }
     Component { id: appArmorPage; AppArmorPage { view: omni } }
     Component { id: faceAuthPage; FaceAuthPage { view: omni } }

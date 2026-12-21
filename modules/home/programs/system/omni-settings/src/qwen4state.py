@@ -92,15 +92,19 @@ def status():
     env = _container_env() if running else {}
     ps = _podman("ps", "--filter", f"name={CONTAINER}", "--format", "{{.Status}}") if running else None
     model = _api_model()
+    mine = model.startswith("Qwen4")
+    other = model if model and not mine else ""
+    is_qwen = not env.get("MODEL", "").startswith("glimmer")
     used, total = _vram()
     return {
         "running": running,
-        "ready": bool(model),
+        "ready": mine,
+        "other": other,
         "status": ps.stdout.strip() if ps is not None and ps.returncode == 0 else "",
         "model": model or MODEL,
-        "context": _context(env.get("CTX", "256k")),
-        "split": env.get("SPLIT", "160"),
-        "batch": env.get("BATCH", "4"),
+        "context": _context(env.get("CTX", "256k")) if is_qwen else "256K",
+        "split": env.get("SPLIT", "160") if is_qwen else "160",
+        "batch": env.get("BATCH", "4") if is_qwen else "4",
         "vram_used": used,
         "vram_total": total,
         "port": PORT,

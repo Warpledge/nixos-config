@@ -43,6 +43,7 @@ import peoplestate  # noqa: E402
 import resetstate  # noqa: E402
 import facestate  # noqa: E402
 import protonstate  # noqa: E402
+import glimmerstate  # noqa: E402
 import qwen4state  # noqa: E402
 import upscalestate  # noqa: E402
 import schema  # noqa: E402
@@ -100,7 +101,8 @@ TOP = {"main": [("overview", "Maintenance", ("computer-symbolic",)),
                   ("protonversions", "Proton Versions",
                    ("system-software-install-symbolic", "input-gaming-symbolic")),
                   ("mangohud", "MangoHud", ("utilities-system-monitor-symbolic",))],
-       "ai": [("qwen4", "Qwen4", ("applications-science-symbolic", "cpu-symbolic"))],
+       "ai": [("qwen4", "Qwen4", ("applications-science-symbolic", "cpu-symbolic")),
+              ("glimmer", "Glimmer", ("applications-science-symbolic", "cpu-symbolic"))],
        "docs": []}
 
 #--- The line under each page in the page list that has no description of its own
@@ -146,6 +148,7 @@ NAV_SUBTITLES = {"overview": "Updates, pinned versions, freeing space, versions"
                                 "whether it fits, test it, and add models LM Studio downloaded. "
                                 "Changes wait for Apply.",
                  "qwen4": "The Qwen4 35B A3B server: 256k or 1M context through EXL3 and TabbyAPI",
+                 "glimmer": "The Muse Glimmer 1.5 30B server: EXL3, DFlash2 and vision through TabbyAPI",
                  "protonversions": "The Proton and Wine builds each launcher can run games with. Pick "
                                    "one per game in the launcher, or Steam's default under Settings, "
                                    "Compatibility."}
@@ -347,6 +350,8 @@ def shows(key, wm, cfg=None):
         return bool(shutil.which("mangohud"))
     if key == "qwen4":
         return bool(shutil.which("qwen4"))
+    if key == "glimmer":
+        return bool(shutil.which("glimmer"))
     if key == "scheduler":
         return hardwarestate.scx_unit() is not None
     if key == "apparmor":
@@ -1211,6 +1216,21 @@ def cmd_qwen4_logs(_cfg, _args):
 
 
 #--------------------------------------------------------------------#
+#-- Muse Glimmer 1.5 (EXL3/TabbyAPI)
+#--------------------------------------------------------------------#
+def cmd_glimmer_status(_cfg, _args):
+    return glimmerstate.status()
+
+
+def cmd_glimmer_act(_cfg, args):
+    return glimmerstate.act(args.get("action", ""))
+
+
+def cmd_glimmer_logs(_cfg, _args):
+    return glimmerstate.logs()
+
+
+#--------------------------------------------------------------------#
 #-- Backups
 #--------------------------------------------------------------------#
 def cmd_backups(cfg, _args):
@@ -1741,6 +1761,8 @@ COMMANDS = {"load": cmd_load, "list": cmd_list, "review": cmd_review, "save": cm
             "localModelTest": cmd_local_model_test, "localModelAutoTune": cmd_local_model_auto_tune,
             "localModelQuality": cmd_local_model_quality,
             "qwen4Status": cmd_qwen4_status, "qwen4Act": cmd_qwen4_act, "qwen4Logs": cmd_qwen4_logs,
+            "glimmerStatus": cmd_glimmer_status, "glimmerAct": cmd_glimmer_act,
+            "glimmerLogs": cmd_glimmer_logs,
             "saveUi": cmd_saveUi,
             "stale": cmd_stale, "removeStale": cmd_remove_stale,
             "overview": cmd_overview, "freed": cmd_freed,
