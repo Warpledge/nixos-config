@@ -201,7 +201,7 @@ and [server.md](./server.md).
 `queuedChunkWrapperByChunkPos` cache expired wrappers after 10 seconds, but `cleanUp()`
 only ran when both update queues were empty, and the queue thread then waited without a
 timeout. GTO's LeakMonitor logged 26,549 retained `LevelChunk`s (10,876/12,288 MB after
-GC) in Dev 36 and 50,126 (11,160 MB) in another session.
+GC) in Dev 36 and 50,126 (11,160 MB) in an earlier Dev 36 session on 2026-12-20.
 [classpatch.py](../tools/classpatch.py) now replaces `ChunkUpdateQueueManager` from
 `tools/classpatch/distanthorizons/` to clean the cache once a second and wake on a
 1-second wait. In `GTO-structure-test` on
@@ -209,7 +209,7 @@ GC) in Dev 36 and 50,126 (11,160 MB) in another session.
 the patch (245 `LevelChunk`s against the 49 baseline); with the patch, the loaded count
 of 449 fell back to 49 and the wrapper cache emptied within 25 seconds, with no
 LeakMonitor warning or Distant Horizons error. The client and server use the patched
-jar. `config/DistantHorizons.toml` was not changed; the live client values are in the
+jar. `config/DistantHorizons.toml` was not changed; the client values are in the
 table below.
 
 ## Dev 33 remake (2026-11-20)

@@ -5,8 +5,7 @@
 The system `java` is OpenJDK 25 (25.0.5.1+2 on 2026-12-20), like the GTNH instances;
 [GTNH's notes](../../GTNH/2.9.0/java-and-launch.md#java) say why it's the link and not a
 `/nix/store` path. Dev 36's Prism override still points at the store path
-`/nix/store/cdbj4c00cd82cg5sysnzb38z6b0cqpcn-openjdk-25.0.5.1+2/bin/java`, the same build
-as the system link, so repoint it if that store path is collected. The 0.6 guide
+`/nix/store/cdbj4c00cd82cg5sysnzb38z6b0cqpcn-openjdk-25.0.5.1+2/bin/java`, so repoint it if that store path is collected. The 0.6 guide
 supports Java 21, 25 and 26 and recommends 25. Prism's Java compatibility check is
 skipped for the instance.
 

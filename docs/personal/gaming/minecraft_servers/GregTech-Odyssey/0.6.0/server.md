@@ -157,12 +157,9 @@ six values:
 repack the archive.
 
 Both sides use the `ChunkUpdateQueueManager` classpatch in
-[mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20). Without it, a
-16x16 `/forceload` area in `GTO-structure-test` on 2026-12-20 left 196 unloaded chunks
-retained after GC (245 `LevelChunk`s against the 49 baseline); with the patch the loaded
-count of 449 fell back to 49 and the wrapper cache emptied within 25 seconds, with no
-LeakMonitor warning. The patched 6 GB test server ran idle at 0.288 ms mean overall tick
-time and 20 TPS.
+[mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20). In
+`GTO-structure-test` on 2026-12-20, the patched 6 GB test server ran idle at 0.288 ms
+mean overall tick time and 20 TPS.
 
 ## Pregeneration speed (2026-12-20)
 
