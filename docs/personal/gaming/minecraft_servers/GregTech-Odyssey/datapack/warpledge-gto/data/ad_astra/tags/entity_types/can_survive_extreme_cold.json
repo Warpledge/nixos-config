@@ -2,6 +2,66 @@
   "replace": false,
   "values": [
     {
+      "id": "creeperoverhaul:badlands_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:bamboo_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:beach_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:cave_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:dark_oak_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:desert_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:dripstone_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:hills_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:jungle_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:mushroom_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:ocean_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:savannah_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:snowy_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:spruce_creeper",
+      "required": false
+    },
+    {
+      "id": "creeperoverhaul:swamp_creeper",
+      "required": false
+    },
+    {
       "id": "endermanoverhaul:ancient_pearl",
       "required": false
     },
@@ -127,6 +187,50 @@
     },
     {
       "id": "endermanoverhaul:windswept_hills_enderman",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:alchemist",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:archivist",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:basher",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:firecaller",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:inquisitor",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:invoker",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:marauder",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:necromancer",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:provoker",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:sorcerer",
+      "required": false
+    },
+    {
+      "id": "illagerinvasion:surrendered",
       "required": false
     },
     {
@@ -267,6 +371,126 @@
     },
     {
       "id": "minecraft:zombified_piglin",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:box",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:broom",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:chair",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:danmaku",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:extinguishing_agent",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:fairy",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:maid",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:power_point",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:sit",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:throw_power_point",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid:tombstone",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid_spell:corrupted_knight",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid_spell:elf_templar",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid_spell:holy_construct",
+      "required": false
+    },
+    {
+      "id": "touhou_little_maid_spell:shadow_assassin",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:badlands_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:bamboo_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:cave_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:cherry_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:deep_dark_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:desert_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:dripstone_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:frozen_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:jungle_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:lush_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:mangrove_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:mushroom_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:pale_garden_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:savanna_zombie",
+      "required": false
+    },
+    {
+      "id": "zombie_variants:swamp_zombie",
       "required": false
     }
   ]

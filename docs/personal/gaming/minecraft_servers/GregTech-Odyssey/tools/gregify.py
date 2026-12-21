@@ -129,7 +129,9 @@ DISABLED = {"type": "minecraft:crafting_shaped", "conditions": [{"type": "forge:
 AIRLESS_JARS = [
     "L_Enders_Cataclysm-*.jar", "Jadens-Nether-Expansion-*.jar",
     "legendarymonsters-*.jar", "endermanoverhaul-*.jar", "born_in_chaos_*.jar",
-    "BOMD-*.jar", "mowziesmobs-*.jar",
+    "BOMD-*.jar", "mowziesmobs-*.jar", "creeperoverhaul-*.jar",
+    "IllagerInvasion-*.jar", "zombie_variants-*.jar",
+    "touhoulittlemaid-*.jar", "touhou_little_maid_spell-*.jar",
 ]
 AIRLESS_VANILLA = [
     "zombie", "husk", "drowned", "zombie_villager", "skeleton", "stray", "creeper",

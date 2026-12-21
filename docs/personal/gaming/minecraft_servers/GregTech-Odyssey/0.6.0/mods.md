@@ -789,7 +789,11 @@ and cold) and tags only vanilla's mobs, so Cataclysm's bosses and structure spaw
 in seconds. [gregify.py](../tools/gregify.py) writes `lives_without_oxygen`,
 `can_survive_extreme_heat` and `can_survive_extreme_cold` with every entity of the mods
 in its `AIRLESS_JARS` and vanilla's hostiles. A new mod whose mobs reach the Nether or
-End goes in that list.
+End goes in that list; on 2026-12-20 the list gained Touhou Little Maid, Maid Spell,
+Creeper Overhaul, Illager Invasion and Zombie Variants Overhaul, taking the tags from
+67 to 123 entities each after maids and those mobs suffocated in the End and Nether. In
+a staging End test, a maid, jungle creeper, badlands zombie and Illager Invasion
+alchemist survived.
 
 ## Food and weapons (2026-11-12)
 
