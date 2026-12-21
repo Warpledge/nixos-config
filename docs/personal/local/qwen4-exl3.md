@@ -46,9 +46,10 @@ and port 8096, so starting one replaces the running one.
 qwen4 start          # 256k context, SPLIT=160, BATCH=4, DFlash2, vision on
 qwen4 start 1m       # native 1M context, one slot, no vision, almost the whole card
 
-glimmer start        # Muse Glimmer 3.0 bpw, 128k context, one slot, DFlash2, vision on
-glimmer start 64k    # another context size
-DRAFT=none glimmer start 64k   # no drafter, frees about 1.7 GiB of VRAM
+glimmer start        # Muse Glimmer 3.0 bpw, 256k context, one slot, DFlash2, vision on
+glimmer start 512k   # another context size
+DRAFT=none glimmer start 256k  # no drafter, frees about 1.7 GiB of VRAM
+DRAFT=none glimmer start 512k  # 512k without drafting, about 0.6 GiB free
 QUANT=3.5 glimmer start        # 3.5 bpw preset at 128k
 
 qwen4 status
@@ -79,7 +80,7 @@ back after `qwen4 stop` or `glimmer stop`.
 The provider `TabbyAPI (Qwen4 EXL3)` is in opencode's settings. Start `qwen4`
 before picking `Qwen4 35B A3B (EXL3)` (`Qwen4-35B-A3B-EXL3-3.65bpw`, 261,888
 token context); start `glimmer` before picking `Muse Glimmer 1.5 30B (EXL3)`
-(`Muse-Glimmer-1.5-30B-EXL3-3.0bpw`, 130,816 token context). TabbyAPI does not
+(`Muse-Glimmer-1.5-30B-EXL3-3.0bpw`, 261,888 token context). TabbyAPI does not
 load on the first request. TabbyAPI's own chat page is at
 `http://127.0.0.1:8096/ui/`.
 
@@ -87,8 +88,9 @@ load on the first request. TabbyAPI's own chat page is at
 
 The AI tab has two control pages on eclipse, Qwen4 and Glimmer. Each shows the
 container state, the card's VRAM, the model and context settings, and calls the
-wrapper for Start, Stop and Logs. They have no settings of their own: the
-wrapper is the source of truth.
+wrapper for Start, Stop and Logs. Glimmer offers Start 256K, Start 256K without
+drafting and Start 512K without drafting. They have no settings of their own:
+the wrapper is the source of truth.
 
 ## Why they are not in Tuning
 
@@ -122,13 +124,15 @@ kernels are untested.
 Muse Glimmer 1.5, measured 2026-12-20 on the same desktop with Niri and DMS
 open:
 
-- `glimmer start` (3.0 bpw, 128k, one slot, DFlash2, vision on) loaded in
-  16.8 s. The card held 15.4 to 15.8 GiB of its 15.9 GiB including the desktop,
-  leaving little headroom for a browser.
-- A warm Python code prompt (175 prompt tokens, 265 output tokens, reasoning
-  effort low) decoded at 260 tok/s, with prefill at 1,029 tok/s. The first
-  reply after loading compiled kernels was much slower (16 tok/s).
-- `DRAFT=none` at 64k held 13.9 GiB on the card and decoded the same warm
-  prompt at 37.5 tok/s.
+- `glimmer start` (3.0 bpw, 256k, one slot, DFlash2, vision on) loaded in
+  about 20 s. The card held 15.2 GiB of its 15.9 GiB after load and 15.7 GiB
+  after two short replies, leaving about 0.25 GiB for other apps.
+- A warm Python code prompt (175 prompt tokens, 300 output tokens, reasoning
+  effort low) decoded at 132 tok/s, with prefill at 1,029 tok/s. The first
+  reply after loading compiled kernels ran at 44 tok/s.
+- `DRAFT=none` at 256k held 13.9 GiB after the same warm prompt and decoded at
+  45 tok/s, with prefill at 1,094 tok/s.
+- `DRAFT=none` at 512k loaded and held 15.3 GiB, leaving about 0.6 GiB free.
+  1024k (1M) failed with `Insufficient VRAM in split for model and cache`.
 - The recipe's host benchmarks report 128.2 tok/s solo coding at xhigh on a
   dedicated card (3.0 bpw, 256k), and 43.6 tok/s with drafting off.

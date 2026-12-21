@@ -2,13 +2,15 @@
 # MUSE GLIMMER 1.5 30B (EXL3 / TABBYAPI)
 #=====================================================================#
 #- The same exl3-rdna4 recipe container as Qwen4, serving Muse
-#- Glimmer 1.5 30B (3.0 bpw, 256k capable) with DFlash2 drafting and
-#- vision. The image is built locally from recipe commit 613b4d2f
-#- (the published ghcr image predates Muse-Glimmer support); weights
-#- live in ~/.cache/exl3-rdna4/models and download on first start.
-#- `glimmer start` takes a context like 128k; CTX, BATCH, DRAFT, VISION
-#- and QUANT=3.5 override the defaults. Only one EXL3 model runs at a
-#- time: starting this replaces Qwen4's container (same name, port).
+#- Glimmer 1.5 30B (3.0 bpw) with DFlash2 drafting and vision. The
+#- image is built locally from recipe commit 613b4d2f (the published
+#- ghcr image predates Muse-Glimmer support); weights live in
+#- ~/.cache/exl3-rdna4/models and download on first start.
+#- `glimmer start` defaults to 256k (128k for QUANT=3.5) and takes a
+#- context like 512k; CTX, BATCH, DRAFT, VISION and QUANT=3.5 override
+#- the defaults. Only
+#- one EXL3 model runs at a time: starting this replaces Qwen4's
+#- container (same name, port).
 {
   lib,
   pkgs,
@@ -71,7 +73,11 @@
         exit 1
       fi
 
-      ctx=''${ctx_arg:-''${CTX:-128k}}
+      if [ "$quant" = 3.5 ] && [ -z "$ctx_arg" ] && [ -z "''${CTX:-}" ]; then
+        ctx=128k
+      else
+        ctx=''${ctx_arg:-''${CTX:-256k}}
+      fi
       batch=''${BATCH:-1}
       draft=''${DRAFT:-dflash2}
       vision=''${VISION:-1}
@@ -139,7 +145,7 @@ in {
     provider.tabby.models."Muse-Glimmer-1.5-30B-EXL3-3.0bpw" = {
       name = "Muse Glimmer 1.5 30B (EXL3)";
       limit = {
-        context = 130816;
+        context = 261888;
         output = 32768;
       };
     };
