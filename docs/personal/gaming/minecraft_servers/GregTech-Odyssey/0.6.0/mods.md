@@ -764,8 +764,13 @@ Structure Lib; Incendium and Nullscape stay.
 Passed a staging trial in a new world on 2026-11-12. GTO gates both dimensions itself
 (gtocore 26.11.1 source): Nether portals never light, the Nether opens at HV through
 the Nether Reactor Core (Nano suit for its missing oxygen), and the End at LuV through
-End Remastered's 12 eyes. GTO adds GT ore veins there but no terrain, biomes or
-structures, so these overlap nothing.
+End Remastered's 12 eyes. GTO adds GT ore veins to the Nether but none to the End:
+`GTOOres.java` in gtocore 26.12.8 has 11 veins filtered to `THE_NETHER` and no
+`THE_END` filter; its Endstone ore map sits inside an `if (false)` block. Vanilla's
+End has no ore features, `config/gtceu.yaml` leaves `removeVanillaOreGen` false, and
+Nullscape and YUNG's Better End Island add no ore features. GTO adds no
+terrain, biomes or structures to either dimension, so Incendium, Nullscape and YUNG's
+Better End Island do not overlap it.
 
 | Jar | Mod | What it does |
 | --- | --- | --- |
