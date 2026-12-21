@@ -77,6 +77,14 @@ off. Omni Crafter's Save materials code was patched to read GTO's GTCEu 26.12.5
 were copied to Dev 34. `omnicrafter` is client-only; both client configs are in
 `overlay.json`'s carry list.
 
+**Omni Utilities Alt menu (2026-12-20).** The rebuilt `omniutilities-1.20.1-0.1.0.jar`
+(`5d90ae2`) adds the Alt menu wheel; the previous jar is in Dev 36's
+`mods.bak-2026-12-20/`. Its network version went from 2 to 3, so a server still on the
+older jar refuses this client: copy the same jar to the server. Dev 36's
+`omniutilities-client.toml` has `[menu] showUnported = true` so the unported tools show.
+Left Alt is also bound to Shoulder Surfing's free look, GTOCore's implant action and
+three Maid Storage Manager keys.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts

@@ -12,8 +12,8 @@ Added 2026-12-20.
 
 - 1.7.10 source: `~/Projects/ezminer-balanced`, about 96k lines.
 - 1.20.1 mod: `~/Projects/omniutilities-modern`. It has the trash slot (`ce05dcb`,
-  2026-12-13) and, from Phase 0, the mode registry, per-tool server switches and the GTO
-  compile-only dependencies. Its `CLAUDE.md` has the build and layout.
+  2026-12-13), from Phase 0 the mode registry, per-tool server switches and the GTO
+  compile-only dependencies, and from Phase 1 the Alt menu wheel. Its `CLAUDE.md` has the build and layout.
 - Test pack: Prism instance `GregTech.Odyssey-0.6.0-dev36` (Forge 47.4.29, Java 25). It
   ships its own GTCEu fork with no `BlockPattern`, AE2 15.2612.8, Curios, EMI only (no
   JEI), FTB Ultimine and Effortless Building Expanded (checked 2026-12-20).
@@ -54,9 +54,10 @@ one session each. UI goes through a design-picks page first.
 
 - [x] **0. Groundwork** (2026-12-20): JDK 21 build, GTO jars compile-only, `Mode`
   registry and synced choice, `[tools]` server switches, `Compat` guard.
-- [ ] **1. Alt menu:** the Ring as above. Source: `client/menu/RingSwitcher.java`,
-  `OmniMenuScreen`, `MenuModel`, `ModePanel`, `MenuCtx`, `QuickRows`, `ModeIcons`,
-  `ModePreviews` and `IsoRenderer` (sub-mode tiles), `client/gui/MenuTheme`.
+- [x] **1. Alt menu** (2026-12-20, `5d90ae2`): the Ring as above, checked in GTO by
+  warpledge. Undo, redo, Settings, widgets and Building's modifier and tile settings are
+  hidden until their features land; each tool adds its settings in `MenuRow.of`. The
+  client config's `showUnported` lists unported tools for testing (on in Dev 36).
 - [ ] **2. Inspect + Find:** GTCEu pipe nets, AE2 grids, capabilities for the rest;
   panel cut to Overview, Warnings and Find.
 - [ ] **3. Block Swap + Farming.**
