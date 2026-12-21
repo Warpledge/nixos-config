@@ -209,8 +209,10 @@ GC) in Dev 36 and 50,126 (11,160 MB) in an earlier Dev 36 session on 2026-12-20.
 the patch (245 `LevelChunk`s against the 49 baseline); with the patch, the loaded count
 of 449 fell back to 49 and the wrapper cache emptied within 25 seconds, with no
 LeakMonitor warning or Distant Horizons error. The client and server use the patched
-jar. `config/DistantHorizons.toml` was not changed; the client values are in the
-table below.
+jar; see
+[distant-horizons-chunk-retention.md](../../distant-horizons-chunk-retention.md) for
+porting the fix to other packs. `config/DistantHorizons.toml` was not changed; the
+client values are in the table below.
 
 ## Dev 33 remake (2026-11-20)
 
