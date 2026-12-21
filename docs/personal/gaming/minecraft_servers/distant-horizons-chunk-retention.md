@@ -22,8 +22,8 @@ timeout. Fast chunk loading kept the queues non-empty, so cleanup never ran. If
 the queues did empty after a burst, the thread cleaned once and slept forever,
 leaving expired entries in the cache until another chunk load woke it.
 
-Chunks that had already fired `ChunkEvent.Unload` therefore stayed reachable
-from the cache, so they could not be garbage collected.
+Chunks that had already fired `ChunkEvent.Unload` stayed reachable from the
+cache, so they could not be garbage collected.
 
 ## Patch
 
@@ -77,8 +77,8 @@ other methods and the 10 second cache lifetime are unchanged.
    libraries; GTO's `classpatch.py` adds the Guava jars for this patch.
 3. With the game closed, run
    `python3 -I <tools>/classpatch.py <instance>/minecraft/mods`. The script
-   stamps `META-INF/warpledge-classpatch.sha256` in the jar and skips it on later
-   runs once the source is unchanged.
+   stamps `META-INF/warpledge-classpatch.sha256` in the jar and skips it once the
+   source is unchanged.
 4. Copy the same patched jar to the dedicated server if the pack has one, and
    rebuild any server archive that includes it.
 5. On a test world, load a 16x16 chunk area with `/forceload add 1024 1024 1279
@@ -94,13 +94,13 @@ With the patch, the 449 loaded chunks fell back to 49 after 25 seconds, the
 wrapper cache emptied, and there were no LeakMonitor or Distant Horizons errors.
 
 If upstream Distant Horizons fixes this in a later release, check the loop in
-the new jar before keeping the patch; remove the class patch once the cache is
-cleaned periodically without it.
+the new jar; remove the class patch once the cache is cleaned periodically
+without it.
 
 ## Related GTO Settings
 
 GTO also runs its Dev 36 client with 4 GB min and 12 GB max heap, ZGC,
 compact object headers and `-XX:SoftMaxHeapSize=10g` (no `+` before
-`SoftMaxHeapSize`), which lowers idle committed heap after the leak fix. See
+`SoftMaxHeapSize`). See
 [`0.6.0/java-and-launch.md`](./GregTech-Odyssey/0.6.0/java-and-launch.md) and
 [`0.6.0/mods.md`](./GregTech-Odyssey/0.6.0/mods.md#dev-36-structure-and-exploration-mods-2026-12-20).
