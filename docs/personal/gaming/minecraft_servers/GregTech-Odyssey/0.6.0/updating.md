@@ -92,16 +92,21 @@ python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Ody
 
 [tools/classpatch.py](../tools/classpatch.py) compiles replacement classes from
 `tools/classpatch/<mod>/` against the instance's Forge, FML, SRG Minecraft and Guava
-jars (from Prism's libraries, so launch the instance once first) and swaps them into the
-jar. It patches Alex's Mobs Continued's brewing, without which EMI's reload fails
+jars (from Prism's libraries, so launch the instance once first), swaps them into the
+jar, and applies small `RAW_PATCHES` jar-entry edits. It patches Alex's Mobs Continued's
+brewing, without which EMI's reload fails
 ([mods.md](./mods.md#alexs-mobs-continued-2026-11-12)), Maidsoul Kitchen's login warning
 ([mods.md](./mods.md#maid-addons-and-youkais-homecoming-2026-11-12)), Maid Storage
 Manager 1.15.6's Botania generator integration, whose six generators reference Botania
 recipe classes removed in 500.2611.7
-([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)), and Distant Horizons 3.4.1's
+([mods.md](./mods.md#dev-34-overlay-carry-2026-12-17)), Distant Horizons 3.4.1's
 chunk update cache leak
-([mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20)). A fresh download
-or pack build needs it:
+([mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20)), Maid Storage
+Manager Extension 1.4.5's render-thread terrain-cache save
+([mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20)), and
+Supplemental Patches 1.0.2's duplicate `midCoord` insertion and `vec3(1.0)` default
+([shaders.md](./shaders.md#supplemental-patches-102)). A fresh download or pack build
+needs it:
 
 ```bash
 python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Odyssey/tools/classpatch.py ~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev27-staging/minecraft/mods

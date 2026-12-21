@@ -19,8 +19,29 @@ The ChromaPatch 1.2.0 Forge 1.20.1 jar still embeds the 1.20.1 Eclipse patch 1.1
 Eclipse GTNH patch 1.2.0 ships only in the 1.7.10 jar. GTO's Eclipse pack is GTNH's
 `Eclipse-Shader Warpledge Edit.zip`, with `patch=1.2.0`, `profile=eclipse_gtnh` and the
 same SHA-256 as GTNH's copy (checked 2026-12-21). Its `.zip.txt` is GTO's own settings.
-Oculus selects `ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.7`, not the Eclipse
-pack (checked 2026-12-21).
+Oculus selects `Supplemental Patches 1.0.2`, generated from
+`ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.7`, not the Eclipse pack (checked
+2026-12-21).
+
+## Supplemental Patches 1.0.2
+
+Supplemental Patches is client only. It rebuilds `shaderpacks/Supplemental Patches 1.0.2`
+from the Complementary/Euphoria folder plus its built-in
+`supplemental_patches:builtin_shaders` resource pack (enabled in `options.txt`) on launch,
+adding modded block, entity, item and particle materials. Select `Supplemental Patches
+1.0.2` in Oculus to use them; the base Complementary folder does not contain them.
+
+1.0.2's `MaterialGeneratorKt.modifyGBuffers` adds `flat in/out vec2 midCoord;` after
+`absMidCoordPos` even though Complementary r5.10.1 + EuphoriaPatches 1.11.7 already
+declares both. The duplicate declarations fail to compile `gbuffers_block.glsl`; Oculus
+1.8.0 then reports `Invalid shaders/core/moving_block.json: The call m_166612_ is not
+cancellable.` and logs `Failed to create shader rendering pipeline, disabling shaders!`,
+which gives the vanilla look. [classpatch.py](../tools/classpatch.py) makes both
+insertions no-ops in the jar's constant pool and changes its built-in
+`moon_color_smooth.json` default from `vec3(1.0)` to `vec3(1.0, 1.0, 1.0)` so Oculus
+1.8.0 resolves `moonColorSmooth`. Rerun `classpatch.py` after updating the jar. The
+2026-12-21 launch logged five skipped Euphoria mixins (Doom & Gloom sun, Enhanced
+Celestials x4); they are not fatal.
 
 Oculus 1.8.0 and Embeddium come with dev27. ChromaPatch is client only (`clientOnly` in
 [overlay.json](../tools/overlay.json)), and it accepts any server version.
@@ -105,3 +126,4 @@ for a bad map.
 - [Emissive Textures for GTCE](https://www.curseforge.com/minecraft/texture-packs/emissive-textures-for-gtce), the 1.12 pack
 - Neon Horizons v1.2 and KuramA's packs in the GTNH instance, for the values
 - Eclipse's `shaders/lang/en_us.lang`, for Emission Mode
+- [Supplemental Patches](https://supplemental-patches.pages.dev): built-in shader material pack and Oculus requirements

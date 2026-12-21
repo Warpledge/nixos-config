@@ -159,7 +159,8 @@ created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlende
 disabled. FastChunkGen 0.51 was re-added after its Dev 33 removal, so its `removed`
 entry is gone. Euphoria Patcher 1.11.7-r5.10.1 and Supplemental Patches 1.0.2 (both
 client only) drive the Complementary shaders; Dev 34's Oculus config selected
-`TerraFirmaGreg-Shaders-Complementary-3.1.6.zip`, while Dev 36 selects
+`TerraFirmaGreg-Shaders-Complementary-3.1.6.zip`, while Dev 36's Oculus config selects
+`Supplemental Patches 1.0.2`, generated from
 `ComplementaryUnbound_r5.10.1 + EuphoriaPatches_1.11.7` (checked 2026-12-21). All eight
 jars are in `overlay.json`'s `mods` list. Of those eight, Biomes O' Plenty, GlitchCore and
 TerraBlender 3.0.1.10 were disabled, and BWG was tried and disabled too; the Dev 36
@@ -263,6 +264,18 @@ jar; see
 [distant-horizons-chunk-retention.md](../../distant-horizons-chunk-retention.md) for
 porting the fix to other packs. `config/DistantHorizons.toml` was not changed; the
 client values are in the table below.
+
+**Render-thread terrain-cache fix (2026-12-21).** Maid Storage Manager Extension 1.4.5's
+`ExploredTerrainClientCache` saved its explored-terrain cache on the render thread after
+1200 dirty ticks. `ExploredTerrainStore.save` copied all chunks into a `TreeMap` and wrote
+the whole 77 MB file through an 8 KB buffer, freezing rendering for about 1.3 seconds at
+12:23 on 2026-12-21 while JVM GC logged only a 0.153 s concurrent minor collection with
+pauses under 0.01 ms. [classpatch.py](../tools/classpatch.py) replaces
+`ExploredTerrainStore` from `tools/classpatch/maid_storage_manager_extension/` with a
+version that keeps the same cache format, snapshots a `ConcurrentSkipListMap` and writes
+it on one background daemon thread. The client uses the patched jar; the server does not
+run this client cache, so its jar and archive were left unchanged. Rerun `classpatch.py`
+after updating the mod.
 
 ## Combat and mob variants (2026-12-20)
 

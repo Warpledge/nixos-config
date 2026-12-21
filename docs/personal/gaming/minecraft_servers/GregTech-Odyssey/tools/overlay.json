@@ -291,7 +291,7 @@
       "jar": "1.20.1-maid_storage_manager_extension-1.4.5.jar",
       "modId": "maid_storage_manager_extension",
       "name": "女仆仓管扩展",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/maid-logistics-network",
+      "source": "https://www.curseforge.com/minecraft/mc-mods/maid-logistics-network (patched by classpatch.py)",
       "added": "2026-11-20"
     },
     {
@@ -543,7 +543,7 @@
       "jar": "supplemental_patches-1.0.2+1.20.1-forge.jar",
       "modId": "supplemental_patches",
       "name": "Supplemental Patches",
-      "source": "https://supplemental-patches.pages.dev",
+      "source": "https://supplemental-patches.pages.dev (patched by classpatch.py)",
       "added": "2026-12-19"
     },
     {

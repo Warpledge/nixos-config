@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replace classes in added jars with patched versions compiled from classpatch/.
+"""Replace classes or small constants in added jars from classpatch/.
 
 Usage:
     python3 -I <this file> <mods folder>
@@ -7,10 +7,10 @@ Usage:
 Each entry in PATCHES names a jar and a folder of Java sources under classpatch/.
 The sources are compiled against the instance's Forge and SRG Minecraft jars from
 Prism's libraries, plus the mods folder, and their classes replace the jar's. A jar
-already patched with the same sources, or missing, is left alone. The jar names are
-exact versions: a replacement class is a copy of that version's class, so an update
-needs the source checked against the new jar first. 0.6.0/mods.md says why each is
-patched.
+already patched with the same sources, or missing, is left alone. RAW_PATCHES does
+the same for small exact replacements in jar entries. The jar names are exact
+versions: a replacement class is a copy of that version's class, so an update needs
+the source checked against the new jar first. 0.6.0/mods.md says why each is patched.
 """
 
 import hashlib
@@ -40,6 +40,36 @@ PATCHES = [
     # and then waited forever, keeping unloaded chunks in memory after fast
     # exploration; clean every second and wake on a timeout.
     ("DistantHorizons-3.4.1-1.20.1-fabric-forge.jar", "distanthorizons"),
+    # Its terrain cache built a TreeMap and wrote the whole 77 MB file on the render
+    # thread after 1200 dirty ticks, stalling the game for about a second; save a
+    # thread-safe snapshot on one background thread instead.
+    ("1.20.1-maid_storage_manager_extension-1.4.5.jar", "maid_storage_manager_extension"),
+]
+
+
+def utf8_constant(text):
+    data = text.encode()
+    return b"\x01" + len(data).to_bytes(2, "big") + data
+
+
+# (jar name, [(entry, old bytes, new bytes)]); each old value must occur once.
+RAW_PATCHES = [
+    # modifyGBuffers adds midCoord after the base pack already declares it, so the
+    # generated gbuffers_block.glsl fails GLSL compilation and Oculus disables all
+    # shaders. Keep the base declarations. Oculus 1.8.0 also cannot parse the
+    # single-argument vec3(1.0) default for moonColorSmooth.
+    ("supplemental_patches-1.0.2+1.20.1-forge.jar", [
+        ("io/github/jedlimlx/supplemental_patches/shaders/MaterialGeneratorKt.class",
+         utf8_constant("flat in vec2 absMidCoordPos;\n    flat in vec2 midCoord;"),
+         utf8_constant("flat in vec2 absMidCoordPos;")),
+        ("io/github/jedlimlx/supplemental_patches/shaders/MaterialGeneratorKt.class",
+         utf8_constant("flat out vec2 absMidCoordPos;\n    flat out vec2 midCoord;"),
+         utf8_constant("flat out vec2 absMidCoordPos;")),
+        ("resourcepacks/builtin_shaders/assets/supplemental_patches/euphoria/"
+         "uniforms/enhanced_celestials/moon_color_smooth.json",
+         b'"default": "vec3(1.0)"',
+         b'"default": "vec3(1.0, 1.0, 1.0)"'),
+    ]),
 ]
 
 
@@ -107,6 +137,42 @@ def patch(jar, src, mods):
     print(f"{jar.name}: replaced {', '.join(sorted(classes))}")
 
 
+def patch_raw(jar, changes):
+    h = hashlib.sha256()
+    for entry, old, new in changes:
+        h.update(entry.encode())
+        h.update(old)
+        h.update(new)
+    digest = h.hexdigest()
+    with zipfile.ZipFile(jar) as z:
+        names = set(z.namelist())
+        if STAMP in names and z.read(STAMP).decode().strip() == digest:
+            print(f"{jar.name}: already patched")
+            return
+        patched = {}
+        for entry, old, new in changes:
+            if entry not in names:
+                sys.exit(f"{jar.name}: {entry} not in the jar")
+            data = z.read(entry)
+            if data.count(old) != 1:
+                sys.exit(f"{jar.name}: {entry}: expected one match, "
+                         f"found {data.count(old)}")
+            patched.setdefault(entry, []).append((old, new))
+        fd, tmp = tempfile.mkstemp(dir=jar.parent, suffix=".tmp")
+        os.close(fd)
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as o:
+            for info in z.infolist():
+                if info.filename == STAMP:
+                    continue
+                data = z.read(info)
+                for old, new in patched.get(info.filename, []):
+                    data = data.replace(old, new, 1)
+                o.writestr(info, data)
+            o.writestr(STAMP, digest + "\n")
+    os.replace(tmp, jar)
+    print(f"{jar.name}: patched {', '.join(sorted(patched))}")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -115,6 +181,10 @@ def main():
         jar = mods / name
         if jar.exists():
             patch(jar, HERE / "classpatch" / folder, mods)
+    for name, changes in RAW_PATCHES:
+        jar = mods / name
+        if jar.exists():
+            patch_raw(jar, changes)
 
 
 if __name__ == "__main__":
