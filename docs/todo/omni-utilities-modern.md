@@ -13,7 +13,7 @@ Added 2026-12-20.
 - 1.7.10 source: `~/Projects/ezminer-balanced`, about 96k lines.
 - 1.20.1 mod: `~/Projects/omniutilities-modern`. It has the trash slot (`ce05dcb`,
   2026-12-13), from Phase 0 the mode registry, per-tool server switches and the GTO
-  compile-only dependencies, and from Phase 1 the Alt menu wheel. Its `CLAUDE.md` has the build and layout.
+  compile-only dependencies, from Phase 1 the Alt menu wheel and from Phase 2 Inspect. Its `CLAUDE.md` has the build and layout.
 - Test pack: Prism instance `GregTech.Odyssey-0.6.0-dev36` (Forge 47.4.29, Java 25). It
   ships its own GTCEu fork with no `BlockPattern`, AE2 15.2612.8, Curios, EMI only (no
   JEI), FTB Ultimine and Effortless Building Expanded (checked 2026-12-20).
@@ -58,8 +58,10 @@ one session each. UI goes through a design-picks page first.
   warpledge. Undo, redo, Settings, widgets and Building's modifier and tile settings are
   hidden until their features land; each tool adds its settings in `MenuRow.of`. The
   client config's `showUnported` lists unported tools for testing (on in Dev 36).
-- [ ] **2. Inspect + Find:** GTCEu pipe nets, AE2 grids, capabilities for the rest;
-  panel cut to Overview, Warnings and Find.
+- [x] **2. Inspect + Find** (2026-12-20, `a74dbf5`): GTCEu cables, laser and optical
+  pipes, fluid and item pipes, AE2 grids, Open Parties and Claims; panel cut to Overview,
+  Warnings and Find, Find over EMI's index. Checked in GTO by warpledge. GTO's pipes hold
+  nothing, so flow comes from the end blocks; Find doesn't darken the world round its hits.
 - [ ] **3. Block Swap + Farming.**
 - [ ] **4. Building + Logistics:** trimmed shape list chosen on a picks page.
 - [ ] **5. Select, Pipes, Measure:** GT covers copied with Select.

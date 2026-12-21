@@ -85,6 +85,11 @@ older jar refuses this client: copy the same jar to the server. Dev 36's
 Left Alt is also bound to Shoulder Surfing's free look, GTOCore's implant action and
 three Maid Storage Manager keys.
 
+**Omni Utilities Inspect (2026-12-20).** The rebuilt `omniutilities-1.20.1-0.1.0.jar`
+(`a74dbf5`) adds Inspect and its Find tab; the previous jar is in Dev 36's
+`mods.bak-2026-12-20-inspect/`. Network version 3 to 4: a server needs the same jar.
+Inspect's panel key is V.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts
