@@ -186,19 +186,13 @@ from that client with 166 jars at that point, then reached 170 jars after the st
 update below. Dreamwoods 2.3b and Dreamwoods: Grand Terrain 1.0.0 remain;
 Grand Terrain's BWG support is optional.
 
-Grand Terrain is data-only with no config file, so `datapack/warpledge-gto-terrain/`
-(installed by `gto datapack` and carried as `config/openloader/data/warpledge-gto-terrain`)
-overrides its density functions: `vertical_scale` stays at 1.125, `max_offset` goes from
-1.872 to 1.75, `rolling_hills` 1.0 to 0.45, `terrain_spline/roughness` 0.4/1.0 to
-0.08/0.16 and `terrain_spline/jaggedness/continents` 0.65 to 0.12. That keeps common
-mountains while smoothing their slopes; an earlier pass at `vertical_scale` 0.45 and
-`max_offset` 0.65 flattened the world into a plateau with almost no peaks. The datapack
-also lowers the temperature and vegetation noise `xz_scale` from 0.25 to 0.12 to widen
-Dreamwoods climate zones and enlarge biomes. On seed `-4538764873519285624` in a
-throwaway BWG-off server copy, sampled land reached mean y 179.0 with percentiles 10 to
-99 of 131, 163, 183, 208, 216, 220 and 224 (max 231), 54% above y 180, mean local slope
-0.34 and curvature 0.52; 34% of sampled land chunks vary by 4 blocks or less. Only new
-chunks and worlds get the new terrain; existing chunks keep the old shape.
+**Grand Terrain tuning removed (2026-12-21).** The `warpledge-gto-terrain` datapack
+overrides were removed from the client, server and repo. Dreamwoods: Grand Terrain
+1.0.0 is data-only with no config file and runs with its own density functions:
+`max_offset` 1.872, `rolling_hills` 1.0, `terrain_spline/roughness` 0.4/1.0,
+`terrain_spline/jaggedness/continents` 0.65 and temperature/vegetation `xz_scale`
+0.25. The removed tuning had used 1.75, 0.45, 0.08/0.16, 0.12 and 0.12. Only new
+chunks and worlds use the default terrain; existing chunks keep their shape.
 
 **Dreamwoods biome tags (2026-12-20).** [gregify.py](../tools/gregify.py) also
 extends existing mod tags in `warpledge-gto` so their mobs and structures appear in
@@ -587,7 +581,6 @@ All of these are carried by `gto carry`, along with these configs:
 | `config/biomeswevegone/world_generation.json` | Not carried after BWG was disabled (2026-12-20) | The 1.8.3 default had 53 of 54 biomes on (`eroded_borealis` off) and region weights 8; the mod is disabled after structure breakage |
 | `config/bettermineshafts-forge-1_20.toml` | `Enable Ore Deposits` false | Its deposits are vanilla ores outside GT's veins |
 | `config/DistantHorizons.toml` | Desktop client: `numberOfThreads` 8, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `FEATURES`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` true, `pauseIfMovingQuickly` true, `playerBandwidthLimit` 500, `enableAdaptiveTransferSpeed` false, `lodChunkRenderDistanceRadius` 256, `verticalQuality` and `horizontalQuality` `HIGH`, `enableCaveCulling` false. Server copy: `numberOfThreads` 14, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` false, `pauseIfMovingQuickly` false, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true, `verticalQuality` and `horizontalQuality` `MEDIUM`, `enableCaveCulling` true (2026-12-20) | The server's `INTERNAL_SERVER` mode saves generated chunks to the region files; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. The server copy uses `MEDIUM` quality with cave culling; the client keeps `HIGH` and cave culling off. `gto server` copies the client's file, so the server values above are reapplied after each build; `limitIfServerUnhealthy = false` lets pregen use the full CPU and can let ticks lag while playing. [server.md](./server.md#pregeneration-speed-2026-12-20) has the pregen timings. |
-| `config/openloader/data/warpledge-gto-terrain` | Values under [Dev 36 worldgen](#dev-36-worldgen-2026-12-20) | Source is `datapack/warpledge-gto-terrain/`; `gto datapack` installs it and `gto server` copies it. Only new chunks and worlds get the new terrain |
 
 ## FastChunkGen (2026-11-08)
 

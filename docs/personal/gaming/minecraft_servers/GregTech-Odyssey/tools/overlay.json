@@ -1031,7 +1031,6 @@
     "config/gtocore.yaml",
     "config/structurify.json",
     "config/openloader/data/warpledge-gto",
-    "config/openloader/data/warpledge-gto-terrain",
     "defaultconfigs/toms_storage-server.toml",
     "defaultconfigs/maid_always_follow-server.toml",
     "config/tlm_senju/task_filter.json",

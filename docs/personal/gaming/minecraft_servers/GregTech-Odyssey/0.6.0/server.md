@@ -4,12 +4,14 @@ A dedicated server on the laptop (legion), LAN only, with its own world created 
 The desktop instance stays the source of mods and configs.
 
 - **Folder:** `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/` on
-  the laptop, built 2026-12-20 for Dev 36 and repacked 2026-12-21 without
-  StreamsReflowing; its world is created on the first start there. The Dev 34 folder
-  stays with its world until it is backed up and replaced
-- **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.zst` beside the folder in
-  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 634 MB. It
-  leaves out `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
+  the desktop and the laptop, built 2026-12-20 for Dev 36 and repacked 2026-12-21
+  without StreamsReflowing or the terrain tuning datapack; its world is created on the
+  first start there. The Dev 34 folder stays with its world until it is backed up and
+  replaced
+- **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.xz` beside the folder in
+  `~/Documents/Minecraft_Servers/` on the desktop, 618 MB, for copying to the laptop.
+  It has a top-level `GregTech.Odyssey-0.6.0-dev36-server/` folder and leaves out
+  `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
   updated 2026-12-20 to the Dev 36 folder): persistent tmux session
   `gregtech-odyssey`, Java 25 with 12 GB heap and the client's ZGC flags, restart on
@@ -47,9 +49,8 @@ It writes `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/`:
 - Your non-`clientOnly` jars from [overlay.json](../tools/overlay.json), including
   Yes Steve Model and Cool Rain; the Dev 36 server has 173 jars.
 - `config/` and `defaultconfigs/` from the instance, so the server gets
-  `gtocore-rules.txt`, the worldgen and Structurify configs and the recipe and terrain
-  datapacks in `config/openloader/data/warpledge-gto/` and
-  `warpledge-gto-terrain/`.
+  `gtocore-rules.txt`, the worldgen and Structurify configs and the recipe datapack in
+  `config/openloader/data/warpledge-gto/`.
 - Forge 1.20.1-47.4.29, installed with the zip's installer.
 - `server.properties` when missing: port 25566, `online-mode=true`, whitelist on,
   2 players; the Dev 36 copy has `motd=GregTech Odyssey 0.6.0-dev36`.
@@ -59,14 +60,14 @@ After the build, the folder was adjusted before archiving:
 - **YUNG's Better Caves:** absent from the Dev 36 server. Its carver caves overlap the
   noise caves and underground rivers from Dreamwoods: Grand Terrain; only the pack's
   stale `config/bettercaves/` files remain.
-- **Worldgen:** Dreamwoods 2.3b and Dreamwoods: Grand Terrain 1.0.0 remain. Oh The
-  Biomes We've Gone, CorgiLib, Oh The Trees You'll Grow and TerraBlender 3.0.1.11 are
-  disabled on the client and absent from the server, along with Biomes O' Plenty,
-  GlitchCore and TerraBlender 3.0.1.10; stale BWG, BOP and TerraBlender config folders
-  remain under `config/`. The terrain datapack in
-  `config/openloader/data/warpledge-gto-terrain/` keeps common mountains while
-  smoothing slopes and widens Dreamwoods climate zones; see
-  [mods.md](./mods.md#dev-36-worldgen-2026-12-20).
+- **Worldgen:** Dreamwoods 2.3b and Dreamwoods: Grand Terrain 1.0.0 remain, using
+  Grand Terrain's default density functions since the `warpledge-gto-terrain` tuning
+  datapack was removed from the client and server on 2026-12-21; existing chunks keep
+  the shape they generated with
+  ([mods.md](./mods.md#dev-36-worldgen-2026-12-20)). Oh The Biomes We've Gone, CorgiLib,
+  Oh The Trees You'll Grow and TerraBlender 3.0.1.11 are disabled on the client and
+  absent from the server, along with Biomes O' Plenty, GlitchCore and TerraBlender
+  3.0.1.10; stale BWG, BOP and TerraBlender config folders remain under `config/`.
 - **Structure mods and spacing:** Luki's Grand Capitals 1.1.3, Luki's Strongholds
   v1.0, Sunken Spires 1.0, Structurify 2.0.43 and YACL 3.6.6 run on both sides.
   YUNG's Better Witch Huts 3.0.3 is disabled on the client and absent from the server,
@@ -113,13 +114,17 @@ After the build, the folder was adjusted before archiving:
   The `warpledge-gto` datapack's load function sets `keepInventory true`,
   `mobGriefing false` and `doFireTick false` on every world load.
 
-The archive was made with:
+Pack it with:
 
 ```bash
-tar --zstd -cf GregTech.Odyssey-0.6.0-dev36-server.tar.zst \
-  --exclude=./world --exclude=./backups --exclude=./logs \
-  --exclude=./crash-reports --exclude=./gtocore/cache --exclude=./gtocore/hash \
-  -C ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server .
+tar --xz -cf GregTech.Odyssey-0.6.0-dev36-server.tar.xz \
+  --exclude=GregTech.Odyssey-0.6.0-dev36-server/world \
+  --exclude=GregTech.Odyssey-0.6.0-dev36-server/backups \
+  --exclude=GregTech.Odyssey-0.6.0-dev36-server/logs \
+  --exclude=GregTech.Odyssey-0.6.0-dev36-server/crash-reports \
+  --exclude=GregTech.Odyssey-0.6.0-dev36-server/gtocore/cache \
+  --exclude=GregTech.Odyssey-0.6.0-dev36-server/gtocore/hash \
+  -C ~/Documents/Minecraft_Servers GregTech.Odyssey-0.6.0-dev36-server
 ```
 
 A rebuild never touches `world/`. The final Dev 36 server with the structure mods and
@@ -140,8 +145,9 @@ Back up the existing Dev 34 world first if it matters: stop `gtoserver` and copy
 `backups/`) somewhere dated. The Dev 36 archive has no world and unpacking it does not
 touch the Dev 34 folder.
 
-1. Copy `GregTech.Odyssey-0.6.0-dev36-server.tar.zst` to the laptop and unpack it:
-   `mkdir -p ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server && tar --zstd -xf GregTech.Odyssey-0.6.0-dev36-server.tar.zst -C ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server`.
+1. Copy `GregTech.Odyssey-0.6.0-dev36-server.tar.xz` to the laptop and unpack it in
+   `~/Documents/Minecraft_Servers/`:
+   `tar --xz -xf GregTech.Odyssey-0.6.0-dev36-server.tar.xz -C ~/Documents/Minecraft_Servers`.
 2. `nixm rebuild` there, so `gtoserver` points at the Dev 36 folder.
 3. Accept the EULA: `echo "eula=true" > ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/eula.txt`.
 4. To keep the old world, copy the backed-up `world/` into the Dev 36 folder before the
@@ -271,5 +277,6 @@ After `gto carry` into the new instance, download that release's server zip, run
 over the laptop's folder. Back up the laptop's `world/` and `backups/` first and stop
 `gtoserver`; the world stays, since dev builds warn of corrupted saves. Reapply the YSM
 clean-up, DH server values, backup settings, Better Caves removal if the pack brings it
-back, run `gto.py datapack` for the terrain pack, and check the rules file before
-repacking. A new Forge version changes the `unix_args.txt` path in `gto-server.nix`.
+back, run `gto.py datapack` for the recipe and world-rule pack, and check the rules file
+before repacking. A new Forge version changes the `unix_args.txt` path in
+`gto-server.nix`.

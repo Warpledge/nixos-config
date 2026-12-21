@@ -37,7 +37,6 @@ PRISM = Path.home() / ".local/share/PrismLauncher"
 BACKUPS = Path.home() / "Documents/Minecraft_Servers/GTO-backups"
 OVERLAY = Path(__file__).resolve().with_name("overlay.json")
 DATAPACK = Path(__file__).resolve().parent.parent / "datapack" / "warpledge-gto"
-TERRAIN = DATAPACK.with_name("warpledge-gto-terrain")
 RELIABLE = Path(__file__).resolve().parent.parent / "reliable"
 INTEGRATED = DATAPACK.with_name("warpledge-gto-integrated")
 BASELINE = "gto-baseline.txt"
@@ -360,8 +359,6 @@ def cmd_datapack(a):
     if not (DATAPACK / "pack.mcmeta").is_file():
         sys.exit(f"no datapack at {DATAPACK}; run gregify.py first")
     pairs = [(DATAPACK, gdir / "config/openloader/data" / DATAPACK.name)]
-    if (TERRAIN / "pack.mcmeta").is_file():
-        pairs.append((TERRAIN, gdir / "config/openloader/data" / TERRAIN.name))
     # Names the Integrated mods' structures; without them a new world won't load.
     if INTEGRATED.is_dir():
         if any((gdir / "mods").glob("integrated_api-*.jar")):
@@ -499,13 +496,17 @@ def cmd_server(a):
                            check=True, stdout=subprocess.DEVNULL)
 
     if a.tar:
-        tar = out.with_name(out.name + ".tar.zst")
+        tar = out.with_name(out.name + ".tar.xz")
         act(f"pack {tar.name} (without world/, backups/ and logs/)")
         if not a.dry_run:
-            subprocess.run(["tar", "--zstd", "-cf", str(tar), "--exclude", "./world",
-                            "--exclude", "./backups", "--exclude", "./logs",
-                            "--exclude", "./crash-reports", "--exclude", "./gtocore/cache",
-                            "--exclude", "./gtocore/hash", "-C", str(out), "."],
+            subprocess.run(["tar", "--xz", "-cf", str(tar),
+                            "--exclude", f"{out.name}/world",
+                            "--exclude", f"{out.name}/backups",
+                            "--exclude", f"{out.name}/logs",
+                            "--exclude", f"{out.name}/crash-reports",
+                            "--exclude", f"{out.name}/gtocore/cache",
+                            "--exclude", f"{out.name}/gtocore/hash",
+                            "-C", str(out.parent), out.name],
                            check=True)
             print(f"{tar}: {gib(tar.stat().st_size)}")
 
@@ -1039,7 +1040,7 @@ def main():
     s.add_argument("--out", metavar="DIR",
                    help="default ~/Documents/Minecraft_Servers/<instance>-server")
     s.add_argument("--tar", action="store_true",
-                   help="also pack it as <DIR>.tar.zst to move to the laptop")
+                   help="also pack it as <DIR>.tar.xz to move to the laptop")
     s.add_argument("-n", "--dry-run", action="store_true")
     s.set_defaults(func=cmd_server)
 

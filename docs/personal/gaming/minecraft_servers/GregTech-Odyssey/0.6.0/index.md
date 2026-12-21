@@ -3,12 +3,11 @@
 Client instance: `GregTech.Odyssey-0.6.0-dev36` (Prism Launcher, CurseForge import,
 built 2026-12-20 from the release zip with `gto carry` from Dev 34)
 Path: `~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev36/minecraft/`
-World: `New Worldsdfsfgsg`, created on Dev 36 on 2026-12-20 without BWG, with
-Dreamwoods: Grand Terrain and the first terrain pass; new chunks use the retuned
-terrain. The Luki, Sunken Spires and Structurify update on 2026-12-20 affects only
-chunks generated after it, so existing chunks keep their structures. The earlier
-`New Worldsdfsdgs` also used the first terrain pass, and `New Worldfgdfhdfrfhg` was
-created on Dev 34 with Biomes O' Plenty.
+World: `New Worldaaaaaaaaaaa` in the Dev 36 instance. The `warpledge-gto-terrain`
+tuning datapack was removed from the client and server on 2026-12-21, so Dreamwoods:
+Grand Terrain generates with its default density functions. The Luki, Sunken Spires
+and Structurify update on 2026-12-20 affects only chunks generated after it, so
+existing chunks keep their structures.
 `GregTech.Odyssey-0.6.0-dev34` stays until Dev 36 has two good sessions; Dev 27's
 instance is kept as
 `GregTech.Odyssey-0.6.0-dev27-old`, and the laptop server has its own world
