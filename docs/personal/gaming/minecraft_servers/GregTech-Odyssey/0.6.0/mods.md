@@ -121,6 +121,12 @@ Dreamwoods: Grand Terrain. The jar is renamed `.jar.disabled`, its `overlay.json
 from `mods` to `removed`, and the Dev 36 server build leaves it out. `gto check` and the
 test checklist remain.
 
+**AmbientSounds 6.4.1 (2026-12-20).** Updated from 6.4.0 to 6.4.1
+after entering the Nether crashed the client with a `NullPointerException` in
+`AmbientSoundProperties.getFadeInVolume` because `engine` was null. The 6.4.1 changelog
+lists "Fixed crash when entering the nether". It is client-only. A staging run moved
+from the End to the Nether without the crash.
+
 **Worldgen and shader mods added on Dev 34 (2026-12-19).** `New Worldfgdfhdfrfhg` was
 created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlender
 3.0.1.10) and Dreamwoods 2.3 + Dreamwoods: Grand Terrain 1.0.0, while Terralith was
