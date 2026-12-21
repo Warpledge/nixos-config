@@ -81,6 +81,15 @@ Of Dev 34's three new rules, `machines.jumbo_furnace_firebricks` is set true abo
 while `resources.ancient_steam_ruins` stays false and `me.capacity_limit` stays true,
 matching Normal. The existing `research.no_space_challenge` also stays false.
 
+## Vanilla game rules
+
+The `warpledge-gto` datapack's `#minecraft:load` function sets three vanilla gamerules
+on every world load: `keepInventory true`, `mobGriefing false` and `doFireTick false`.
+The function is
+`datapack/warpledge-gto/data/warpledge/functions/world_rules.mcfunction`; change it
+there and run `gto datapack <instance>` to reinstall. Because it runs every load,
+changing these rules in-game does not survive a restart.
+
 ## World locks
 
 Rules lock when a world is created and cannot be changed later. The earlier 2026-11-08

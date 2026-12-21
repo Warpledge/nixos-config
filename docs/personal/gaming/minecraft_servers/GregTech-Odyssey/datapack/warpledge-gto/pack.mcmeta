@@ -1,6 +1,6 @@
 {
   "pack": {
     "pack_format": 15,
-    "description": "warpledge GTO recipe and structure overrides"
+    "description": "warpledge GTO recipe, structure and world-rule overrides"
   }
 }

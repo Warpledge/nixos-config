@@ -88,7 +88,8 @@ three Maid Storage Manager keys.
 **Omni Utilities Inspect (2026-12-20).** The rebuilt `omniutilities-1.20.1-0.1.0.jar`
 (`a74dbf5`) adds Inspect and its Find tab; the previous jar is in Dev 36's
 `mods.bak-2026-12-20-inspect/`. Network version 3 to 4: a server needs the same jar.
-Inspect's panel key is V.
+Inspect's panel key is V. The current 390 KB jar is enabled on both the Dev 36 client
+and server, with the client config copied to the server.
 
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
@@ -131,6 +132,15 @@ after entering the Nether crashed the client with a `NullPointerException` in
 `AmbientSoundProperties.getFadeInVolume` because `engine` was null. The 6.4.1 changelog
 lists "Fixed crash when entering the nether". It is client-only. A staging run moved
 from the End to the Nether without the crash.
+
+**StreamsReflowing removed (2026-12-21).** Its carved rivers broke large Dungeons Arise
+structures, which generate half-carved where a stream slipped past its structure guard.
+The Streams Reflowing 2.15.2 changelog notes early world generation can miss structures
+(read 2026-12-21), it has no structure blacklist, and Modrinth lists 2.17.5 as the
+latest 1.20.1 release (checked 2026-12-21). The jar is removed from the client and
+server, its `overlay.json` entry moved from `mods` to `removed`, and the server archive
+was repacked without it. Existing chunks keep their carved streams; new chunks and new
+worlds do not. Stale `config/streamsreflowing*` files remain on both sides.
 
 **Worldgen and shader mods added on Dev 34 (2026-12-19).** `New Worldfgdfhdfrfhg` was
 created with Biomes O' Plenty 19.0.0.96 (with GlitchCore 0.0.1.1 and TerraBlender
@@ -225,8 +235,8 @@ structure sets respaced, 27 structures kept out of overlap prevention and 6 clea
 ground checks on Luki's five village structures and pillager outpost only. Overlap
 padding is 1 chunk and the `touhou_little_maid_spell` namespace is disabled.
 Structurify's flatness check stays off by default; water, swamp, underground, ships,
-airships, spires and Sunken Spires' ocean sets stay exempt. The client has 223 enabled
-jars and the rebuilt Dev 36 server has 174 jars. The server test,
+airships, spires and Sunken Spires' ocean sets stay exempt. The client has 222 enabled
+jars and the rebuilt Dev 36 server has 173 jars. The server test,
 locate checks and pregen timings are in [structure-spacing.md](./structure-spacing.md)
 and [server.md](./server.md).
 
@@ -326,7 +336,6 @@ was the mod that needed it off.
 | `cavedust-2.0.4-1.20.1-forge.jar` | Cave Dust | Dust particles underground; client only |
 | `fusion-1.3.16-forge-mc1.20.1.jar` | Fusion | Connected textures for resource packs |
 | `PresenceFootsteps-1.20.1-1.9.1-beta.1.jar` | Presence Footsteps | Replaces the 1.0.0 Forge port; client only |
-| `StreamsReflowing-1.20.1-forge-2.17.5.jar` | Streams Reflowing | Flowing rivers; was already in dev27 without an overlay entry |
 
 **Maid add-ons**, picked to cover different jobs without overlapping (checked against
 every 1.20.1 Forge add-on on Modrinth, 2026-11-20):

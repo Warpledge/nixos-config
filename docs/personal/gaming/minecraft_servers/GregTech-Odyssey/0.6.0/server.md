@@ -4,10 +4,11 @@ A dedicated server on the laptop (legion), LAN only, with its own world created 
 The desktop instance stays the source of mods and configs.
 
 - **Folder:** `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/` on
-  the laptop, built 2026-12-20 for Dev 36; its world is created on the first start
-  there. The Dev 34 folder stays with its world until it is backed up and replaced
+  the laptop, built 2026-12-20 for Dev 36 and repacked 2026-12-21 without
+  StreamsReflowing; its world is created on the first start there. The Dev 34 folder
+  stays with its world until it is backed up and replaced
 - **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.zst` beside the folder in
-  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 637 MB. It
+  `~/Documents/Minecraft_Servers/` and in `~/Downloads/` on the desktop, 634 MB. It
   leaves out `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
   updated 2026-12-20 to the Dev 36 folder): persistent tmux session
@@ -44,7 +45,7 @@ It writes `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/`:
 - The zip unpacked, with `mods/` replaced on each run.
 - The pack's server jars, copied from the instance once each hash matches the index.
 - Your non-`clientOnly` jars from [overlay.json](../tools/overlay.json), including
-  Yes Steve Model and Cool Rain; the Dev 36 server has 174 jars.
+  Yes Steve Model and Cool Rain; the Dev 36 server has 173 jars.
 - `config/` and `defaultconfigs/` from the instance, so the server gets
   `gtocore-rules.txt`, the worldgen and Structurify configs and the recipe and terrain
   datapacks in `config/openloader/data/warpledge-gto/` and
@@ -74,6 +75,13 @@ After the build, the folder was adjusted before archiving:
   ground checks only on Luki's five village structures and pillager outpost;
   [mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20) and
   [structure-spacing.md](./structure-spacing.md) have the details.
+- **StreamsReflowing:** removed from the server folder and archive on 2026-12-21, see
+  [mods.md](./mods.md#dev-34-overlay-carry-2026-12-17). Stale
+  `config/streamsreflowing*` files remain.
+- **Omni Utilities:** the current rebuilt `omniutilities-1.20.1-0.1.0.jar` (390 KB,
+  network version 4) is on both client and server, with the client's
+  `config/omniutilities-client.toml` copied to the server. The stale 104 KB server jar
+  is in `GTO-backups/removed-mods-2026-12-21/`.
 - **Combat and variants:** Apothic Combat 1.1.0, Illager Invasion 8.0.7, More Mob
   Variants Passive Edition 1.3.0.1 and Zombie Variants Overhaul 1.0.3 run on both
   sides ([mods.md](./mods.md#combat-and-mob-variants-2026-12-20)). Their jars, the
@@ -98,6 +106,8 @@ After the build, the folder was adjusted before archiving:
   explosion classpatch; both instances and the server use it ([mods.md](./mods.md)).
 - **World rules:** `config/gtocore-rules.txt` carries the Custom set in
   [difficulty-rules.md](./difficulty-rules.md), so the first world is locked to it.
+  The `warpledge-gto` datapack's load function sets `keepInventory true`,
+  `mobGriefing false` and `doFireTick false` on every world load.
 
 The archive was made with:
 
@@ -109,13 +119,15 @@ tar --zstd -cf GregTech.Odyssey-0.6.0-dev36-server.tar.zst \
 ```
 
 A rebuild never touches `world/`. The final Dev 36 server with the structure mods and
-datapack was tested in `GTO-structure-test` on 2026-12-20: it loaded 182 mods including
-Yes Steve Model and Cool Rain, created a fresh world for seed `-4538764873519285624`
-and reached `Done (13.887s)!`. `config/structurify_dump.json` confirmed the respaced
-sets and clean ground checks, `locate` found Luki's village, outpost, swamp hut and
-stronghold and Sunken Spires' structures, and the generated stronghold portal room had
-12 vanilla End Portal Frame blocks for End Remastered. The copy was stopped afterward.
-The desktop server folder has no world.
+datapack was tested in `GTO-structure-test` on 2026-12-20, before StreamsReflowing was
+removed: it loaded 182 mods including Yes Steve Model and Cool Rain, created a fresh
+world for seed `-4538764873519285624` and reached `Done (13.887s)!`. The dedicated
+server has not been started since StreamsReflowing was removed.
+`config/structurify_dump.json` confirmed the respaced sets and clean ground checks,
+`locate` found Luki's village, outpost, swamp hut and stronghold and Sunken Spires'
+structures, and the generated stronghold portal room had 12 vanilla End Portal Frame
+blocks for End Remastered. The copy was stopped afterward. The desktop server folder
+has no world.
 
 ## First start on the laptop
 
@@ -187,12 +199,12 @@ so they show relative effects rather than the laptop's absolute speed.
 | no FastChunkGen | `fastchunkgen-0.51-all.jar.disabled` | 459.6 s | 20.1 | 0.10x |
 
 FastChunkGen accounts for most of the speed: without it the same pregen took 7m 40s.
-Disabling StreamsReflowing cut the
-FastChunkGen pregen time by 20%; disabling the YUNG structure set cut it by 12%. The
-server archive keeps both, since they change world content; remove them from the client
-and rebuild if the faster pregen is worth losing them. These timings were measured on
-the earlier Dev 36 folder before the worldgen mod changes and terrain datapack; those
-change world content, not FastChunkGen's relative speedup.
+Removing StreamsReflowing cut the FastChunkGen pregen time by 20%; it was removed on
+2026-12-21 because it carved through Dungeons Arise structures, so the server archive
+leaves it out. Disabling the YUNG structure set cut it by 12%; the archive keeps that
+set. These timings were
+measured on the earlier Dev 36 folder before the worldgen mod changes and terrain
+datapack; those change world content, not FastChunkGen's relative speedup.
 
 A later pair of staging runs on 2026-12-20 compared the rebuilt Dev 36 server with the
 five structure mods and Structurify (170 jars) against the previous BWG-off server
@@ -242,7 +254,7 @@ covers hand-added ones: AmbientSounds, Better Controls, Cave Dust, Chroma Patch,
 Durability Tooltip, EMF, ETF, Entity Culling, Fusion, Highlighter, Iceberg, Keep
 Stepping, More Overlays Updated, Ok Zoomer, Omni Crafter, Presence Footsteps,
 Resourcify, Shoulder Surfing Reloaded, Smooth Swapping, Sound Physics Remastered,
-Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 174 jars; the Dev 34
+Supermartijn642 Config Lib and Drip Sounds. The Dev 36 server has 173 jars; the Dev 34
 server had 172. Cool Rain and Yes Steve Model run on the server too. A hand-added mod
 that crashes the server names a client class (`net.minecraft.client...`) in the crash
 report; add its modId and rebuild the folder. The client keeps every jar, so the list
