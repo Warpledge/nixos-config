@@ -36,6 +36,10 @@ PATCHES = [
     # Botania 500.2611.7 removed the recipe classes its six Botania generator
     # types reference; skip the integration so Maid Storage Manager loads.
     ("1.20.1-maid_storage_manager-1.15.6.jar", "maid_storage_manager"),
+    # Its chunk wrapper cache only cleaned up when both update queues were empty
+    # and then waited forever, keeping unloaded chunks in memory after fast
+    # exploration; clean every second and wake on a timeout.
+    ("DistantHorizons-3.4.1-1.20.1-fabric-forge.jar", "distanthorizons"),
 ]
 
 
@@ -60,6 +64,8 @@ def classpath(mods):
     jars += sorted((LIBS / "net/minecraftforge/forgespi").glob("*/*.jar"))
     jars += sorted((LIBS / "net/minecraft/client").glob(f"{mc}-*/client-{mc}-*-srg.jar"))
     jars += sorted((LIBS / "org/apache/maven/maven-artifact").glob("*/*.jar"))
+    jars += sorted((LIBS / "com/google/guava/guava/32.1.2-jre").glob("*.jar"))
+    jars += sorted((LIBS / "com/google/guava/failureaccess/1.0.1").glob("*.jar"))
     missing = [str(j) for j in jars if not j.exists()]
     if missing or len(jars) < 3:
         sys.exit("missing compile jars (launch the instance once):\n" + "\n".join(missing))

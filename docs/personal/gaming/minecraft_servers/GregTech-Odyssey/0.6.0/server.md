@@ -85,7 +85,9 @@ After the build, the folder was adjusted before archiving:
 - **FastChunkGen:** `fastchunkgen-0.51-all.jar` is in `overlay.json`'s `mods` list and
   `config/fastchunkgen.toml` leaves every key at `"default"`.
 - **Distant Horizons:** `config/DistantHorizons.toml` is 3.4.1 with the server values
-  below. `overlay.json` names the 3.4.1 jar so `gto server` copies it.
+  below. Its jar is patched by `classpatch.py` to clear expired chunk wrappers (same
+  jar name, [mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20));
+  `overlay.json` names the 3.4.1 jar so `gto server` copies it.
 - **GTCEu:** `gtceu-1.20.1-forge-1.20.1-26.12.8.jar`, the pack's original jar with no
   explosion classpatch; both instances and the server use it ([mods.md](./mods.md)).
 - **World rules:** `config/gtocore-rules.txt` carries the Custom set in
@@ -140,7 +142,7 @@ LODs to the desktop.
 The server's copy is edited after `gto server` and differs from the desktop client in
 six values:
 
-- `numberOfThreads = 14` (client 16) with `threadRunTimeRatio = "1.0"`, giving
+- `numberOfThreads = 14` (client 8) with `threadRunTimeRatio = "1.0"`, giving
   pregeneration most of the CPU threads; lower it if ticks need more room.
 - `limitIfServerUnhealthy = false` (client true): pregen runs at full speed and can let
   ticks fall behind while playing. Set it to true to pause generation when ticks lag.
@@ -153,6 +155,14 @@ six values:
 
 `gto server` copies the client's file, so reapply these values after a rebuild and
 repack the archive.
+
+Both sides use the `ChunkUpdateQueueManager` classpatch in
+[mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20). Without it, a
+16x16 `/forceload` area in `GTO-structure-test` on 2026-12-20 left 196 unloaded chunks
+retained after GC (245 `LevelChunk`s against the 49 baseline); with the patch the loaded
+count of 449 fell back to 49 and the wrapper cache emptied within 25 seconds, with no
+LeakMonitor warning. The patched 6 GB test server ran idle at 0.288 ms mean overall tick
+time and 20 TPS.
 
 ## Pregeneration speed (2026-12-20)
 

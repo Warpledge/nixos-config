@@ -196,6 +196,22 @@ jars and 12 disabled, and the rebuilt Dev 36 server has 170 jars. The server tes
 locate checks and pregen timings are in [structure-spacing.md](./structure-spacing.md)
 and [server.md](./server.md).
 
+**Performance follow-up (2026-12-20).** Distant Horizons 3.4.1's
+`ChunkUpdateQueueManager` kept unloaded chunks alive after fast exploration: its
+`queuedChunkWrapperByChunkPos` cache expired wrappers after 10 seconds, but `cleanUp()`
+only ran when both update queues were empty, and the queue thread then waited without a
+timeout. GTO's LeakMonitor logged 26,549 retained `LevelChunk`s (10,876/12,288 MB after
+GC) in Dev 36 and 50,126 (11,160 MB) in another session.
+[classpatch.py](../tools/classpatch.py) now replaces `ChunkUpdateQueueManager` from
+`tools/classpatch/distanthorizons/` to clean the cache once a second and wake on a
+1-second wait. In `GTO-structure-test` on
+2026-12-20, a 16x16 chunk `/forceload` load and unload left 196 retained chunks without
+the patch (245 `LevelChunk`s against the 49 baseline); with the patch, the loaded count
+of 449 fell back to 49 and the wrapper cache emptied within 25 seconds, with no
+LeakMonitor warning or Distant Horizons error. The client and server use the patched
+jar. `config/DistantHorizons.toml` was not changed; the live client values are in the
+table below.
+
 ## Dev 33 remake (2026-11-20)
 
 `GregTech.Odyssey-0.6.0-dev33` (Forge 47.4.29, 148 CurseForge files) was rebuilt by
@@ -481,7 +497,7 @@ All of these are carried by `gto carry`, along with these configs:
 | `config/terrablender.toml` | `overworld_region_size` 3, unused while TerraBlender is disabled | Left from the BWG test; TerraBlender 3.0.1.11 is disabled with BWG on 2026-12-20 |
 | `config/biomeswevegone/world_generation.json` | Not carried after BWG was disabled (2026-12-20) | The 1.8.3 default had 53 of 54 biomes on (`eroded_borealis` off) and region weights 8; the mod is disabled after structure breakage |
 | `config/bettermineshafts-forge-1_20.toml` | `Enable Ore Deposits` false | Its deposits are vanilla ores outside GT's veins |
-| `config/DistantHorizons.toml` | Desktop client: `numberOfThreads` 16, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `FEATURES`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` true, `pauseIfMovingQuickly` true, `playerBandwidthLimit` 500, `enableAdaptiveTransferSpeed` false, `lodChunkRenderDistanceRadius` 256, `MEDIUM` quality, `enableCaveCulling` true. Server copy: `numberOfThreads` 14, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` false, `pauseIfMovingQuickly` false, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true (2026-12-20) | The server's `INTERNAL_SERVER` mode saves generated chunks to the region files; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. The desktop client builds LODs from what the server sends, and `MEDIUM` quality with cave culling cut LOD build work and VRAM. `gto server` copies the client's file, so the server values above are reapplied after each build; `limitIfServerUnhealthy = false` lets pregen use the full CPU and can let ticks lag while playing. [server.md](./server.md#pregeneration-speed-2026-12-20) has the pregen timings. |
+| `config/DistantHorizons.toml` | Desktop client: `numberOfThreads` 8, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `FEATURES`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` true, `pauseIfMovingQuickly` true, `playerBandwidthLimit` 500, `enableAdaptiveTransferSpeed` false, `lodChunkRenderDistanceRadius` 256, `verticalQuality` and `horizontalQuality` `HIGH`, `enableCaveCulling` false. Server copy: `numberOfThreads` 14, `threadRunTimeRatio` `"1.0"`, `chunkGeneratorMode` `INTERNAL_SERVER`, `generatorPlan` `SURFACE_THEN_CHUNKS`, `limitIfServerUnhealthy` false, `pauseIfMovingQuickly` false, `playerBandwidthLimit` 0, `enableAdaptiveTransferSpeed` true, `verticalQuality` and `horizontalQuality` `MEDIUM`, `enableCaveCulling` true (2026-12-20) | The server's `INTERNAL_SERVER` mode saves generated chunks to the region files; `SURFACE_THEN_CHUNKS` draws a rough surface first so the horizon fills in sooner. The server copy uses `MEDIUM` quality with cave culling; the client keeps `HIGH` and cave culling off. `gto server` copies the client's file, so the server values above are reapplied after each build; `limitIfServerUnhealthy = false` lets pregen use the full CPU and can let ticks lag while playing. [server.md](./server.md#pregeneration-speed-2026-12-20) has the pregen timings. |
 | `config/openloader/data/warpledge-gto-terrain` | Values under [Dev 36 worldgen](#dev-36-worldgen-2026-12-20) | Source is `datapack/warpledge-gto-terrain/`; `gto datapack` installs it and `gto server` copies it. Only new chunks and worlds get the new terrain |
 
 ## FastChunkGen (2026-11-08)
