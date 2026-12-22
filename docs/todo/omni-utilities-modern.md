@@ -66,9 +66,14 @@ one session each. UI goes through a design-picks page first.
 - [x] **3. Block Swap + Farming** (2026-12-21, `69d75c9`): Area, Surface, Paint, Line and
   Shape, plus harvest, replant and planting. Checked in GTO by warpledge. Natural blocks
   swap as in GTNH (`[swap] placedOnly` limits it to placed ones); GT pipes wait for Phase 5.
-- [ ] **4. Building + Logistics:** trimmed shape list chosen on a picks page. In-world
+- [ ] **4. Building + Logistics:** all 14 shapes, with hollow, skeleton, thickness and start
+  options, mirror/radial/array, break shapes and Replace; the slope's raised edge and the
+  hotbar palette are cut (picks, 2026-12-21). In-world
   placing uses the player's normal reach, and three Reach Upgrades add 2 blocks each, +6 in
-  all (warpledge, 2026-12-21), in place of GTNH's 16 to 48.
+  all (warpledge, 2026-12-21), in place of GTNH's 16 to 48. Every point has to be in reach
+  when it's set, and the player walks between points to stretch a shape, as in Effortless
+  Building: GTNH's far placing felt like god mode.
+  Shapes are capped at 256/512/1024/2048 blocks and 16/32/48/64 a side by upgrade.
 - [ ] **5. Select, Pipes, Measure:** GT covers copied with Select.
 - [ ] **6. Belt on Curios.**
 - [ ] **7. Multiblock:** the decision above.
