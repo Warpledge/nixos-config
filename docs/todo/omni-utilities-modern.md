@@ -75,8 +75,8 @@ one session each. UI goes through a design-picks page first.
   Building: GTNH's far placing felt like god mode.
   Shapes are capped at 256/512/1024/2048 blocks and 16/32/48/64 a side by upgrade. The
   upgrades are crafting-table recipes, since GTO drops other mods' GregTech ones. Checked in
-  GTO by warpledge. Left: put 0.2.1 on the server, and take Effortless Building out of the
-  pack once warpledge says so.
+  GTO by warpledge. 0.2.1 is on the laptop's server. Left: take Effortless Building out of
+  the pack once warpledge says so.
 - [ ] **5. Select, Pipes, Measure:** GT covers copied with Select.
 - [ ] **6. Belt on Curios.**
 - [ ] **7. Multiblock:** the decision above.

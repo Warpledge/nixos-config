@@ -97,9 +97,12 @@ caches each mod's resources by jar file name in `gtocore/cache/`, so a rebuilt j
 new version number or its new texts show as raw keys.
 
 **Omni Utilities Building and Logistics (2026-12-21).** `omniutilities-1.20.1-0.2.1.jar`
-(`0a37513`, checked by warpledge) is on the Dev 36 client; the server still has 0.1.1. The
-client's 0.1.1 is in `mods.bak-2026-12-21-build/`. Network version 5 to 6, and it adds its first items (the Reach
-Upgrades), so the client can't join a server without the same jar. The upgrades are made at
+(`0a37513`, checked by warpledge) is on the Dev 36 client and the laptop's server, which
+went straight from 0.1.0; its old jar and GTO cache are in the server's
+`mods.bak-2026-12-21-omniutilities/`. The client's 0.1.1 is in
+`mods.bak-2026-12-21-build/`. The server copy on the desktop still has 0.1.1. Network
+version 5 to 6, and it adds its first items (the Reach Upgrades), so client and server need
+the same jar. The upgrades are made at
 a crafting table, because GTO drops GregTech recipes that other mods save. New recipes in a
 mod's jar stay hidden until `gtocore/cache` and `gtocore/hash` are cleared. GTO also turns
 off all Open Parties and Claims protection (`ChunkProtectionMixin`), so anyone can build in

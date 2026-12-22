@@ -79,8 +79,9 @@ After the build, the folder was adjusted before archiving:
 - **StreamsReflowing:** removed from the server folder and archive on 2026-12-21, see
   [mods.md](./mods.md#dev-34-overlay-carry-2026-12-17). Stale
   `config/streamsreflowing*` files remain.
-- **Omni Utilities:** `omniutilities-1.20.1-0.1.1.jar` (2026-12-21,
-  network version 5) is on both client and server, with the client's
+- **Omni Utilities:** `omniutilities-1.20.1-0.2.1.jar` (2026-12-21,
+  network version 6) is on the client and the laptop's server; the desktop's server copy
+  still has 0.1.1, so don't copy it over the laptop's. The copy has the client's
   `config/omniutilities-client.toml` copied to the server. The stale 104 KB server jar
   is in `GTO-backups/removed-mods-2026-12-21/`.
 - **Updated overlay jars (2026-12-21):** CreativeCore 2.12.44 and Effortless Building
