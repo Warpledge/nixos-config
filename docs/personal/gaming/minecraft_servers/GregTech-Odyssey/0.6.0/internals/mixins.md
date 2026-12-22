@@ -23,7 +23,7 @@ groups do and which matter when adding a mod.
 | 36 other mods | 1 to 7 each | | |
 
 "Exclusive" counts the mixins using `@Overwrite`, `@Redirect` or `@ModifyConstant`,
-which replace code rather than add to it; the totals come from `gto.py map`. 153
+which replace code rather than add to it; the totals come from `gto.py map`. 183
 classes GTO patches are also patched by another installed mod; `map` lists them.
 
 ## Config plugins
