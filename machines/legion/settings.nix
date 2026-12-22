@@ -128,6 +128,27 @@
       backups.skip = [];
       claude.mods.fileTree = false;
       claude.mods.blastRadius = false;
+      claude.skills.minecraftTest = "on";
+      claude.skillModels.minecraftTest = null;
+      opencode.skills.addApp = "on";
+      opencode.skills.androidDebloatRedo = "on";
+      opencode.skills.apparmorCheck = "on";
+      opencode.skills.commit = "on";
+      opencode.skills.designPicks = "on";
+      opencode.skills.disablePackage = "on";
+      opencode.skills.flakeUpdate = "on";
+      opencode.skills.freetubeSync = "on";
+      opencode.skills.gameTroubleshooting = "on";
+      opencode.skills.gtnhModUpdates = "on";
+      opencode.skills.handoff = "on";
+      opencode.skills.minecraftTest = "on";
+      opencode.skills.mokuBump = "on";
+      opencode.skills.onboard = "on";
+      opencode.skills.prReview = "on";
+      opencode.skills.rpgmSetup = "on";
+      opencode.skills.todo = "on";
+      opencode.skills.upstream = "on";
+      opencode.skills.vnSetup = "on";
     };
   };
 
