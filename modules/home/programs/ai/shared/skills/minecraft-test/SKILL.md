@@ -39,6 +39,12 @@ Writing steps:
   thread. Server truth (blocks, inventories, damage) is what counts.
 - Drive the mod the way a player does: `hold`, `look`, `use`, `attack`, `press(() -> MY_KEY)`.
   Call the mod's own methods only for what a key can't reach, and say so in the report.
+- For key conflicts, use `type("Ctrl+C", 67, 341)`, `mouse(1)` and `scroll(1)` in a pack copy:
+  they go through the game's own handlers, and `type` logs the screen that opened and every
+  binding on that key. For Ctrl, Shift and mods that read a key directly, add a temporary
+  client mixin to `InputConstants.isKeyDown` that returns true when `DevDrive.DOWN` contains
+  the key. Name it `MixinDEVDRIVE`, so the clean-up `sed` also takes its line out of the mixin
+  config, and delete its file. Mods that call GLFW themselves still miss these keys.
 - Give each check the exact expected value, and count both sides: blocks placed **and** items
   used. Items lost or duplicated are the bugs worth finding.
 - Cover the refusals too: out of items, full inventory, out of reach, wrong block.
@@ -97,6 +103,11 @@ Pack traps seen so far:
   `docs/personal/gaming/minecraft_servers/GregTech-Odyssey/0.6.0/internals/`.
 - **Euphoria Patcher** puts a download link on the user's clipboard at startup. Move its jar
   and those needing it (Supplemental Patches) out of the copy's `mods/`.
+- **Shaders** are off in a copy. To test with them, copy the pack in use and the
+  `ComplementaryUnbound*` files into its `shaderpacks/`, keep the two jars above in `mods/`
+  (with the base pack there the clipboard stayed untouched, 2026-12-22), and switch them on by
+  reflection: `net.irisshaders.iris.api.v0.IrisApi.getInstance().getConfig()`, then
+  `setShadersEnabledAndApply(true)`. Check `isShaderPackInUse()`, since a failed load only logs.
 
 ## 4. Clean up
 
@@ -114,8 +125,8 @@ the mod in game; a bug they find becomes the next check.
 
 ## Report
 
-Say what was checked and in which client, then what wasn't. The script can't show key binding
-conflicts, how the controls feel, other players, a dedicated server, or performance. List those
+Say what was checked and in which client, then what wasn't. The script can't show how the
+controls feel, other players, a dedicated server, or performance. List those
 as things for the user to try. Never call a mod tested because it compiled.
 
 ## 1.7.10 (GTNH)

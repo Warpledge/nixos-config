@@ -165,6 +165,59 @@ public final class DevDrive {
         press(() -> mc.options.keyAttack);
     }
 
+    /** Keys held by {@link #type}; SKILL.md's mixin makes InputConstants.isKeyDown see them. */
+    public static final java.util.Set<Integer> DOWN = new java.util.HashSet<>();
+
+    /** Types a GLFW key through the game's keyboard handler, so every mod hears it; {@code with}: 340 Shift, 341 Ctrl. */
+    void type(String name, int key, int... with) {
+        then(4, () -> mc.tell(() -> {
+            for (int w : with) key(w, true);
+            key(key, true);
+        }));
+        then(1, () -> {
+            StringBuilder b = new StringBuilder();
+            for (KeyMapping k : mc.options.keyMappings)
+                if (k.getKey().getValue() == key && k.isDown()) b.append(' ').append(k.getName());
+            log("INFO " + name + " screen " + (mc.screen == null ? "none" : mc.screen.getClass().getName())
+                + ", bindings down:" + b);
+        });
+        then(6, () -> mc.tell(() -> {
+            key(key, false);
+            for (int w : with) key(w, false);
+        }));
+    }
+
+    private void key(int key, boolean on) {
+        if (on) DOWN.add(key);
+        int mods = (DOWN.contains(340) ? 1 : 0) | (DOWN.contains(341) ? 2 : 0) | (DOWN.contains(342) ? 4 : 0);
+        mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key,
+            org.lwjgl.glfw.GLFW.glfwGetKeyScancode(key), on ? 1 : 0, mods);
+        if (!on) DOWN.remove(key);
+    }
+
+    /** Clicks a mouse button (0 left, 1 right) through the game's mouse handler. */
+    void mouse(int button) {
+        for (int action = 1; action >= 0; action--) {
+            int a = action;
+            then(6, () -> mc.tell(() -> handler("m_91530_", new Class<?>[] { long.class, int.class, int.class, int.class },
+                mc.getWindow().getWindow(), button, a, 0)));
+        }
+    }
+
+    void scroll(double by) {
+        then(6, () -> mc.tell(() -> handler("m_91526_", new Class<?>[] { long.class, double.class, double.class },
+            mc.getWindow().getWindow(), 0.0, by)));
+    }
+
+    private void handler(String srg, Class<?>[] types, Object... args) {
+        try {
+            net.minecraftforge.fml.util.ObfuscationReflectionHelper
+                .findMethod(net.minecraft.client.MouseHandler.class, srg, types).invoke(mc.mouseHandler, args);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     /** Left-clicks the open screen, in GUI-scaled pixels. */
     void click(double x, double y) {
         then(2, () -> {
