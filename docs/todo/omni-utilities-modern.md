@@ -23,13 +23,13 @@ Added 2026-12-20.
 
 **Kept:** the Alt menu as the hub, Inspect + Find, Block Swap, Farming (harvest and
 replant), Building (to replace Effortless Building in the pack), Logistics
-(Insert/Extract), Select (copy/paste, GT covers), Pipes (swap and lay GT and AE2 runs),
-Measure, and the Belt on Curios.
+(Insert/Extract), Select (copy/paste, GT covers), Pipes (swap and lay GT and AE2 runs) and
+Measure.
 
 **Cut:** chain mining and its settings (GTO tunes FTB Ultimine itself), tree felling,
 Minesweeper and Sudoku, Guide, Prospecting, the Rail, Strip and Carousel switchers, the
-second menu theme, the Look panel's other options, the settings previews, ModeCustom and
-the whitelist editor.
+second menu theme, the Look panel's other options, the settings previews, ModeCustom,
+the whitelist editor, and the Belt (the pack's ToolBelt mod stays; warpledge, 2026-12-22).
 
 **The wheel is ported as it is, not redesigned** (warpledge, 2026-12-20). It's the 1.7.10
 Ring exactly as the GTNH 2.9.3 Omni client has it set in `config/omniutilities/
@@ -46,7 +46,11 @@ trimmed wheel) were dropped for this.
 **Deferred:** Multiblock. GTO's GTCEu terminal already previews and builds multiblocks
 from the inventory or ME with mirror, replace and demolish modes. Try it first, then pick
 between dropping Omni's builder, a thin Omni UI over GTO's `multiblockpro` builder, or the
-full planner port.
+full planner port. Going by GTO 26.12.9's jars (2026-12-22, not tried in game), the terminal
+also has replays of a machine's last plan, tier and hatch picks, structure diagnosis with
+in-world highlights, a missing-materials list, and a placement planner with templates of
+several machines, presets and live projection. From GTNH's tool that leaves the plans a team
+shares live, the pulsing marks on needed items in inventories, and the always-on checklist.
 
 ## Phases
 
@@ -84,8 +88,8 @@ one session each. UI goes through a design-picks page first.
   in reach; Lay takes every point in reach. Select, Pipes and Building pay from the inventory,
   then AE2 through a linked wireless terminal. The Selection editor waits for Phase 8. Tested
   by script in a Dev 37 copy, with every mod's keys and shaders; warpledge hasn't played it
-  yet. It's on the Dev 37 client only: the laptop's server still has 0.2.1.
-- [ ] **6. Belt on Curios.**
+  yet. It's on the Dev 37 client and the laptop's server.
+- [x] **6. Belt on Curios:** dropped (warpledge, 2026-12-22). The pack's ToolBelt mod does it.
 - [ ] **7. Multiblock:** the decision above.
 - [ ] **8. 3D editor** (warpledge's idea, 2026-12-21; after every tool is back): one in-world
   editor for Building, Select and Multiblock, simpler than GTNH's and doing more. Middle-click
