@@ -66,7 +66,18 @@ one session each. UI goes through a design-picks page first.
 - [x] **3. Block Swap + Farming** (2026-12-21, `69d75c9`): Area, Surface, Paint, Line and
   Shape, plus harvest, replant and planting. Checked in GTO by warpledge. Natural blocks
   swap as in GTNH (`[swap] placedOnly` limits it to placed ones); GT pipes wait for Phase 5.
-- [ ] **4. Building + Logistics:** trimmed shape list chosen on a picks page.
+- [ ] **4. Building + Logistics:** trimmed shape list chosen on a picks page. In-world
+  placing uses the player's normal reach, and three Reach Upgrades add 2 blocks each, +6 in
+  all (warpledge, 2026-12-21), in place of GTNH's 16 to 48.
 - [ ] **5. Select, Pipes, Measure:** GT covers copied with Select.
 - [ ] **6. Belt on Curios.**
 - [ ] **7. Multiblock:** the decision above.
+- [ ] **8. 3D editor** (warpledge's idea, 2026-12-21; after every tool is back): one in-world
+  editor for Building, Select and Multiblock, simpler than GTNH's and doing more. Middle-click
+  in Building opens it at the cursor to add, move and resize shapes before placing them;
+  placing by clicks stays. It works in a box round the player whose radius grows with
+  upgrades. GTNH's `SelEditor` and `MbEditor` already share a panel framework
+  (`client/editor`) to start from. Needs a picks page first.
+- [ ] **9. Progression:** ground the tools in survival so the full editing power isn't there
+  from the start. One idea is a powered machine or block that the editor needs; until then
+  the player opens it directly. Not designed yet.
