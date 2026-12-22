@@ -76,9 +76,13 @@ Singleton {
         }
         if (msg.event === "job") {
             const was = job
-            job = msg.job
-            if (msg.job.ended && (!was || was.id !== msg.job.id || !was.ended))
-                ended(msg.job)
+            job = msg.job || null
+            if (!job) {
+                logModel.clear()
+                progress = null
+            } else if (job.ended && (!was || was.id !== job.id || !was.ended)) {
+                ended(job)
+            }
         } else if (msg.event === "log") {
             for (const [style, text] of msg.lines)
                 logModel.append({ style, text })

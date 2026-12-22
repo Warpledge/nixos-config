@@ -547,7 +547,9 @@ class Service:
             return message
         if cmd == "dismiss":
             if job is not None and job.ended is not None:
+                self.flush()
                 self.job = None
+                self.broadcast({"event": "job", "job": None})
             return True
         raise JobError(f"unknown command: {cmd}")
 
