@@ -818,7 +818,7 @@ flake.nix
 | [`cachyos-kernel`](https://github.com/xddxdd/nix-cachyos-kernel) | CachyOS kernel |
 | [`nix-flatpak`](https://github.com/gmodena/nix-flatpak) | Declarative Flatpak management |
 | [`claude-code`](https://github.com/sadjow/claude-code-nix) | Claude Code, packaged so it updates without waiting on nixpkgs |
-| [`claude-desktop`](https://github.com/kubastick/claude-desktop-nixos) | Anthropic's Linux .deb of the Claude desktop app, patched for NixOS |
+| [`claude-desktop`](https://github.com/danielbodart/claude-desktop) | Anthropic's Linux .deb of the Claude desktop app, patched for NixOS and bumped from the signed apt index |
 | [`nix-index-database`](https://github.com/nix-community/nix-index-database) | Prebuilt weekly nix-index database for comma and the command-not-found hint |
 | [`mcp-nixos`](https://github.com/utensils/mcp-nixos) | MCP server that lets AI tools search nixpkgs and NixOS options |
 | [`affinity-nix`](https://github.com/mrshmllow/affinity-nix) | Affinity Suite v3 (Photo, Designer, Publisher) via Wine |

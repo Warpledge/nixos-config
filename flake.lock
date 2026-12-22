@@ -159,16 +159,16 @@
     "claude-desktop": {
       "flake": false,
       "locked": {
-        "lastModified": 1794236276,
-        "narHash": "sha256-bZV9tQHTruMPxemwoby+E/0G4wzrb4JLqwQo4f3Llho=",
-        "owner": "kubastick",
-        "repo": "claude-desktop-nixos",
-        "rev": "e98bfe361515f6598edfb22f867b23e15e47d489",
+        "lastModified": 1797893293,
+        "narHash": "sha256-72tJYSpCZkHP4ElQ27MQBauRItYFCoC6o04moZpL0bo=",
+        "owner": "danielbodart",
+        "repo": "claude-desktop",
+        "rev": "59573270dd8f6e4bf83db7a80c875db8d432851f",
         "type": "github"
       },
       "original": {
-        "owner": "kubastick",
-        "repo": "claude-desktop-nixos",
+        "owner": "danielbodart",
+        "repo": "claude-desktop",
         "type": "github"
       }
     },

@@ -94,7 +94,7 @@
     claude-code.url = "github:sadjow/claude-code-nix";
     # Source only: ai/claude-desktop.nix builds its package.nix with our pkgs
     claude-desktop = {
-      url = "github:kubastick/claude-desktop-nixos";
+      url = "github:danielbodart/claude-desktop";
       flake = false;
     };
     nix-index-database = {
