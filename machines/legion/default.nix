@@ -26,9 +26,9 @@
       for rule in "tcp 47984,47989,48010" "udp 47998,47999,48000,48002,48010"; do
         set -- $rule
         iptables -w -I nixos-fw ! -i lo ! -s 192.168.55.27 -p $1 \
-          -m multiport --dports $2 -j nixos-fw-refuse
+          -m conntrack --ctstate NEW -m multiport --dports $2 -j nixos-fw-refuse
         ip6tables -w -I nixos-fw ! -i lo -p $1 \
-          -m multiport --dports $2 -j nixos-fw-refuse
+          -m conntrack --ctstate NEW -m multiport --dports $2 -j nixos-fw-refuse
       done
     '';
   services.openssh = lib.mkIf machine.ssh.enable {openFirewall = lib.mkForce false;};
