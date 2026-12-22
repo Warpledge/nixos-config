@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a handoff note so a fresh session can continue this one, or pick up the waiting note. Use when the user says to hand off, wrap up for a new chat, or is about to /clear, instead of /compact; and in a new session when the user says "continue", "pick up where we left off" or the session-start hint names a waiting handoff.
+description: Write a handoff note so a fresh session can continue this one, or pick up the waiting note. Use only when the user asks to hand off or wrap up for a new chat, never because a session is long; and in a new session when the user says "continue", "pick up where we left off" or the session-start hint names a waiting handoff.
 ---
 
 # Handoff

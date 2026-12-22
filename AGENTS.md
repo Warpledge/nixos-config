@@ -146,10 +146,10 @@ unavailable, ask a numbered list and end your turn.
    `scan.sh`.
 5. Reply with what changed and the commit hash.
 
-Keep sessions short: after a commit suggest a new chat for unrelated work; if the
-session is large and the rest fits a note, suggest `handoff` (steps in
-`modules/home/programs/ai/shared/skills/handoff/SKILL.md`). Never switch mid-task
-without asking. Replies lead with the answer, number multi-step work, bold the one
+Stay in the session: compaction handles a long one, so don't suggest a handoff note or
+a new chat because it has grown. `handoff`
+(`modules/home/programs/ai/shared/skills/handoff/SKILL.md`) runs only when the user
+asks. Replies lead with the answer, number multi-step work, bold the one
 line not to miss, and end with the single next step. No praise, exclamation marks or
 restating.
 

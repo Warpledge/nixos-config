@@ -101,5 +101,5 @@ heredoc) skips the formatting and the checks; the `PreToolUse` hook,
 tracked file in place (`sed -i`, `perl -i`, `>`, `>>`, `tee`) and an `rm` that uses a
 variable or is chained (rule 9). The `SessionStart` hook,
 `modules/home/programs/ai/claude/hooks/session-start.sh`, prints one line naming any
-waiting note in `.claude/handoffs/` (the `handoff` skill, used instead of `/compact`) on
+waiting note in `.claude/handoffs/` (the `handoff` skill, on request only) on
 startup and after `/clear`.
