@@ -11,6 +11,10 @@
   users = {
     #--- Off on this machine, on in users/warpledge/settings.nix
     warpledge = {
+      # The desktop's key, refused from any other address (firewall: default.nix)
+      ssh.authorizedKeys = [
+        "from=\"192.168.55.27\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaBxqchDRZU3gS+icKfoy2Xyoh4aPGhaLOutIGIi1AQ eclipse"
+      ];
       media = {
         moku = false;
         boorusama = false;
@@ -186,7 +190,7 @@
   #--- SSH Server
   # Key-only openssh + fail2ban. Add a public key to ssh.authorizedKeys in
   # users/<name>/settings.nix before enabling, or there is no way in.
-  ssh.enable = false;
+  ssh.enable = true;
 
   #--- ClamAV Antivirus
   # Background scanner, definition updates and the ClamTK window

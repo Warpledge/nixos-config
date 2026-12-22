@@ -19,6 +19,16 @@
   #--- Every user: access to /dev/i2c-* (above)
   users.users = lib.mapAttrs (_: _: {extraGroups = ["i2c"];}) machine.users;
 
+  #--- `ssh legion`: the laptop beside this desktop, over the LAN
+  programs.ssh.extraConfig = ''
+    Host legion
+      HostName 192.168.55.226
+      User ${machine.mainUser}
+      IdentityFile ~/.ssh/id_ed25519
+      IdentitiesOnly yes
+      ConnectTimeout 5
+  '';
+
   #--- CPU Frequency Scaling Optimization for Ryzen 7 5800X3D
   #--- The 5800X3D benefits from staying in performance mode during gaming
   powerManagement = {

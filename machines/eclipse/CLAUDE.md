@@ -10,6 +10,9 @@ is the kernel default plus the overdrive bit), set in `hardware/gpu.nix`. GameMo
 `gpu` section: its `amd_performance_level = "high"` pinned the card to the 2400 MHz game
 clock (about 20% slower in Superposition), so don't add it back.
 
+The laptop, which hosts the Minecraft servers, is reachable from here with `ssh legion`. Read
+"Reaching it from the desktop" in `machines/legion/CLAUDE.md` before using it.
+
 ## Where its config lives
 
 - `default.nix` — the governor, suspend off, DDC/CI brightness (`i2c`), and the

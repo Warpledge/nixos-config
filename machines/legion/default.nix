@@ -15,6 +15,13 @@
   #--- Minecraft servers (minecraft-servers/ is home-manager, so the port opens here)
   networking.firewall.allowedTCPPorts = [25566];
 
+  #--- SSH (ssh.enable) from the desktop's LAN address only, not the whole network.
+  #--- Keep the address in step with from= on the key in settings.nix
+  services.openssh = lib.mkIf machine.ssh.enable {openFirewall = lib.mkForce false;};
+  networking.firewall.extraCommands = lib.mkIf machine.ssh.enable ''
+    iptables -w -A nixos-fw -p tcp -s 192.168.55.27 --dport 22 -j nixos-fw-accept
+  '';
+
   #--- Logitech Mouse
   hardware.logitech.wireless.enable = true;
   environment.systemPackages = with pkgs; [

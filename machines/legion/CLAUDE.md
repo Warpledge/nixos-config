@@ -27,6 +27,22 @@ lid and power key are ignored, and DMS auto-lock is off under niri.
   servers live in the main user's `~/Documents`. Their notes are in
   `docs/personal/gaming/minecraft_servers/`.
 
+## Reaching it from the desktop
+
+`ssh legion` on eclipse (warpledge's request, 2026-12-21), and `ssh legion '<command>'`,
+`scp` or `rsync` for agents. LAN only: the firewall rule in `default.nix` and `from=` on the
+key in `settings.nix` both accept eclipse's address alone, and eclipse's `default.nix` holds
+this laptop's. The router reserves both addresses; change all three places if one moves.
+
+- The live servers are here, in `~/Documents/Minecraft_Servers/`. The folders of the same name
+  on eclipse are copies.
+- Reading files, logs and status needs no permission. Ask before stopping or restarting a
+  server, and before changing a world, player data or a server's configs or mods; back up
+  what the change touches first, and check who's online before a stop.
+- The servers run in tmux or as `omni-server@<id>` user units: read with
+  `tmux capture-pane -pt <session>` or the log files, never by attaching.
+- Rebuilds here stay with warpledge, as on eclipse.
+
 ## Troubleshooting the GPU
 
 `lspci | grep -i vga`, `env | grep -E 'DRI|VDPAU|LIBVA|VK'`. Verify offload with
