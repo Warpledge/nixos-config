@@ -88,8 +88,13 @@ three Maid Storage Manager keys.
 **Omni Utilities Inspect (2026-12-20).** The rebuilt `omniutilities-1.20.1-0.1.0.jar`
 (`a74dbf5`) adds Inspect and its Find tab; the previous jar is in Dev 36's
 `mods.bak-2026-12-20-inspect/`. Network version 3 to 4: a server needs the same jar.
-Inspect's panel key is V. The current 390 KB jar is enabled on both the Dev 36 client
-and server, with the client config copied to the server.
+Inspect's panel key is V.
+
+**Omni Utilities Block Swap and Farming (2026-12-21).** `omniutilities-1.20.1-0.1.1.jar`
+(`69d75c9`) is on both the Dev 36 client and server; the Phase 2 jar is in each one's
+`mods.bak-2026-12-21-swap/`. Network version 4 to 5: a server needs the same jar. GTOCore
+caches each mod's resources by jar file name in `gtocore/cache/`, so a rebuilt jar needs a
+new version number or its new texts show as raw keys.
 
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
