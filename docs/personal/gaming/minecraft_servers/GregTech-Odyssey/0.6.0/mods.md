@@ -150,6 +150,11 @@ sounds. On the Dev 37 client and the laptop's server, each with 0.6.0 in its
 `mods.bak-2026-12-22-omniutilities-0.6.0/`. The network version is still 10, so a 0.6.0 client can
 still join; Inspect's lighter scans and the undo fix for far blocks are on the server's side.
 
+**Omni Utilities 0.8.0 (2026-12-22).** A new look for every tool, and Building's Place/Break slot, which
+picks the tool to break with. On the Dev 37 client and the laptop's server, each with 0.7.0 in its
+`mods.bak-2026-12-22-omniutilities-0.7.0/`. Network version 10 to 11, so client and server need it
+together. The world backup from before it is `GTO-dev37-2026-12-22-1739-before-omniutilities-0.8.0/`.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts
