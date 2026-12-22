@@ -114,8 +114,9 @@ server, with 0.2.1 in its `mods.bak-2026-12-22-omniutilities/`. Network version 
 client and server need the same jar.
 
 **Omni Utilities 3D editor (2026-12-22).** `omniutilities-1.20.1-0.4.0.jar` is on the Dev 37
-client, with 0.3.0 in its `mods.bak-2026-12-22-editor/`. Network version 7 to 8: the client
-can't join the laptop's server until that has 0.4.0 too.
+client, with 0.3.0 in its `mods.bak-2026-12-22-editor/`, and on the laptop's server, with 0.3.0
+in its `mods.bak-2026-12-22-omniutilities-0.3.0/`. Network version 7 to 8, so client and
+server need the same jar.
 
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`

@@ -89,11 +89,11 @@ After the build, the folder was adjusted before archiving:
 - **StreamsReflowing:** removed from the server folder and archive on 2026-12-21, see
   [mods.md](./mods.md#dev-34-overlay-carry-2026-12-17). Stale
   `config/streamsreflowing*` files remain.
-- **Omni Utilities:** `omniutilities-1.20.1-0.3.0.jar` (2026-12-22,
-  network version 7) is on the laptop's server. The Dev 37 client has 0.4.0 (version 8), so
-  the server needs that jar before the client can join. Before 0.3.0, the world,
-  `config/` and the 0.2.1 jar went to
-  `world-backups/GTO-dev37-2026-12-22-0839-before-omniutilities-0.3.0/`. The desktop's
+- **Omni Utilities:** `omniutilities-1.20.1-0.4.0.jar` (2026-12-22,
+  network version 8) is on the client and the laptop's server. Before it, the world,
+  `config/` and the 0.3.0 jar went to
+  `world-backups/GTO-dev37-2026-12-22-1005-before-omniutilities-0.4.0/`; the backup from
+  before 0.3.0 is beside it (`-0839-`). The desktop's
   server copy still has 0.1.1, so don't copy it over the laptop's. The copy has the client's
   `config/omniutilities-client.toml` copied to the server. The stale 104 KB server jar
   is in `GTO-backups/removed-mods-2026-12-21/`.

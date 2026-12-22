@@ -93,8 +93,8 @@ one session each. UI goes through a design-picks page first.
 - [x] **8. 3D editor** (2026-12-22, 0.4.0; warpledge's idea): one in-world editor for Building
   and Select, simpler than GTNH's and doing more. Middle-click in either tool opens it at the
   cursor; placing by clicks stays. Tested by script in the dev client and a Dev 37 copy, with
-  GregTech machines, shaders and a 32768-block plan; warpledge hasn't played it yet, and the
-  laptop's server still has 0.3.0. Round 1 of its picks page, "Omni Utilities 3D Editor
+  GregTech machines, shaders and a 32768-block plan; warpledge hasn't played it yet. It's
+  on the Dev 37 client and the laptop's server. Round 1 of its picks page, "Omni Utilities 3D Editor
   Picks" (2026-12-22, private: <https://claude.ai/artifact/Fgsivg8F13E27DmJCGy5uv>):
   `Q1A Q2B Q3B Q4C Q5B Q6A Q7B radius=24 grow=12 Q8B Q9B`, extras sizes, guides, cost,
   hints, repeat and drafts. In words:
