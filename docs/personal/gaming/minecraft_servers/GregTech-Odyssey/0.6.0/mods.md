@@ -140,10 +140,10 @@ and server need the same jar. New recipes, so `gtocore/cache` and `gtocore/hash`
 cleared on both.
 
 **Omni Utilities 0.6.0 (2026-12-22).** Every tool works with the Omni key and the same two clicks, and
-a walkthrough teaches them (the **?** on the wheel). On the Dev 37 client only, with 0.5.0 in
-its `mods.bak-2026-12-22-omniutilities-0.5.0/`; the laptop's server still has 0.5.0. The network
-version is still 10, so the two can play together, but taking back a step in Building and Pipes
-needs 0.6.0 on the server.
+a walkthrough teaches them (the **?** on the wheel). On the Dev 37 client and the laptop's server,
+each with 0.5.0 in its `mods.bak-2026-12-22-omniutilities-0.5.0/`. The network version is still
+10, so a 0.5.0 client can still join, but taking back a step in Building and Pipes needs 0.6.0
+on both.
 
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
