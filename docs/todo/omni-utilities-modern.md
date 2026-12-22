@@ -163,7 +163,23 @@ one session each. UI goes through a design-picks page first.
   - Tested by script on a dedicated server with two players on one PC: building, swapping and undo
     side by side, two searches at once, one leaving mid-job, rejoining. Not tested: land claims (GTO
     turns them off), a real connection's delay, and two players scanning cables at once.
-- [ ] **12. UI look** (added 2026-12-22): the wheel, HUD card, panels, editor and station screen look
+- [x] **12. UI look** (0.8.0, 2026-12-22): the wheel, HUD card, panels, editor and station screen look
   plain. Make them more expressive with a style of their own that still suits the game's UI, stop
   them overlapping each other and other mods' HUDs, and make moving between them smoother. This
-  reopens the "ported as it is" rule for the wheel. Picks page first.
+  reopens the "ported as it is" rule for the wheel.
+  - Picks (2026-12-22, page "Omni look picks"): `Q1A Q2A Q3A shade=50% Q4A Q5A Q6C Q7A size=100% Q8A
+    Q9A Q10C Q11A Q12A Q13A speed=200ms`, motion all on but flicker. Projected light without boxes, a
+    pattern per tool, text coloured by meaning, info on the thing and only while working, brackets
+    round the crosshair and a badge by the hotbar, charge as an arc, the hotbar flipping into the
+    tool's controls while Alt is held, a floating ring, a hand in the wheel and in slot 9, unframed
+    windows, the station's readout over its block, the editor's tools in the hotbar's place.
+  - Building gets a Place/Break switch, since the flipped hotbar hides the tool's durability. Break
+    uses Auto or a chosen hotbar tool, whatever is in hand, and shows its durability. A held pickaxe
+    no longer starts breaking.
+  - The 3D editor's controls sit in separate groups by job, at the edges of the view.
+  - The network version is 11, so client and server need 0.8.0 together.
+  - Tested by script in the dev client and a copy of the Dev 37 pack: breaking with Auto, a chosen
+    tool, a GregTech pickaxe, Silk Touch and Fortune, a tool breaking mid-job, undo, and all 29
+    walkthrough steps. Pictures on sand and snow, at GUI scales 2 to 4 and with shaders on. The marks
+    and figures take 0.1 to 0.2 ms a frame, from short samples. Not tested: other players, a
+    dedicated server, and the 3D editor in a narrow window.
