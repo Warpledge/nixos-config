@@ -43,14 +43,13 @@ tied to cut tools (Mining, Games, Guide) go; a quick button or outer-ring action
 hidden until its tool or feature is ported. The round 1 and 2 picks pages (Rail, then a
 trimmed wheel) were dropped for this.
 
-**Deferred:** Multiblock. GTO's GTCEu terminal already previews and builds multiblocks
-from the inventory or ME with mirror, replace and demolish modes. Try it first, then pick
-between dropping Omni's builder, a thin Omni UI over GTO's `multiblockpro` builder, or the
-full planner port. Going by GTO 26.12.9's jars (2026-12-22, not tried in game), the terminal
-also has replays of a machine's last plan, tier and hatch picks, structure diagnosis with
-in-world highlights, a missing-materials list, and a placement planner with templates of
-several machines, presets and live projection. From GTNH's tool that leaves the plans a team
-shares live, the pulsing marks on needed items in inventories, and the always-on checklist.
+**Dropped:** Multiblock (warpledge, 2026-12-22). GTO's GTCEu terminal already previews and
+builds multiblocks from the inventory or ME with mirror, replace and demolish modes. Going by
+GTO 26.12.9's jars (not tried in game), it also has replays of a machine's last plan, tier and
+hatch picks, structure diagnosis with in-world highlights, a missing-materials list, and a
+placement planner with templates of several machines, presets and live projection. Not
+covered: plans a team shares live, pulsing marks on needed items in inventories, and an
+always-on checklist.
 
 ## Phases
 
@@ -90,13 +89,16 @@ one session each. UI goes through a design-picks page first.
   by script in a Dev 37 copy, with every mod's keys and shaders; warpledge hasn't played it
   yet. It's on the Dev 37 client and the laptop's server.
 - [x] **6. Belt on Curios:** dropped (warpledge, 2026-12-22). The pack's ToolBelt mod does it.
-- [ ] **7. Multiblock:** the decision above.
+- [x] **7. Multiblock:** dropped, see above. The unported `MULTIBLOCK` mode is still in the
+  mod's code, hidden; take it out with Phase 8.
 - [ ] **8. 3D editor** (warpledge's idea, 2026-12-21; after every tool is back): one in-world
-  editor for Building, Select and Multiblock, simpler than GTNH's and doing more. Middle-click
+  editor for Building and Select, simpler than GTNH's and doing more. Middle-click
   in Building opens it at the cursor to add, move and resize shapes before placing them;
   placing by clicks stays. It works in a box round the player whose radius grows with
   upgrades. GTNH's `SelEditor` and `MbEditor` already share a panel framework
-  (`client/editor`) to start from. Needs a picks page first.
+  (`client/editor`) to start from. Round 1 of its picks page, "Omni Utilities 3D Editor
+  Picks" (2026-12-22, private: <https://claude.ai/artifact/Fgsivg8F13E27DmJCGy5uv>), waits
+  for warpledge's picks.
 - [ ] **9. Progression:** ground the tools in survival so the full editing power isn't there
   from the start. One idea is a powered machine or block that the editor needs; until then
   the player opens it directly. Not designed yet.
