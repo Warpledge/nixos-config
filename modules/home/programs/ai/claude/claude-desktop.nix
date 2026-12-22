@@ -16,6 +16,13 @@
   claude-desktop = (pkgs.callPackage "${inputs.claude-desktop}/package.nix" {withCowork = false;})
     .overrideAttrs (old:
     {
+      # The input's sources.json lags Anthropic's apt repo; drop this pin once it
+      # passes this version. URL and SHA256 from the repo's binary-amd64/Packages
+      version = "19.39161.7";
+      src = pkgs.fetchurl {
+        url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_amd64.deb";
+        sha256 = "e16e367db914e2976f631c686d8faeb0572fc1f78382d10f33526883730c6dba";
+      };
       # Launch by name so the Mullvad split-tunnel wrapper on PATH applies
       postFixup =
         old.postFixup
