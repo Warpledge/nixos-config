@@ -135,20 +135,22 @@ one session each. UI goes through a design-picks page first.
     in the hotbar.
   - Tested by script in the dev client and a copy of the Dev 37 pack (recipes, charger, cables,
     Curios). Not tested: other players, a dedicated server, claims.
-- [ ] **10. Controls and usability** (added 2026-12-22): far fewer keys, and the same controls in
-  every tool. A friend of warpledge's who used the mod found the controls hard to grasp. The
-  pack's own keys can move, so they don't limit the design (warpledge, 2026-12-22). In 0.5.0:
-  - There are 21 different controls to learn. Undo, redo, copy, paste, turn, flip, freeze,
-    Inspect's panel, its layers and the 3D editor have ten keys between them.
-  - Tools' windows open differently: V for Inspect's panel, middle-click for the 3D editor, only
-    the wheel for Measure's tapes.
-  - The wheel, Inspect's layers and Logistics' sweep need something held down.
-  - Shift is a second action in Inspect, Measure, Pipes and Select, but it also sneaks.
-  - Cancelling differs per tool, and a tool takes right-click even on chests and machines.
-  - Harvesting takes a trip to the wheel first, and nothing in the world lists the controls.
-
-  Picks page "Omni Controls Picks" (private: <https://claude.ai/artifact/8XQshTg3wy5ZTHaRDhYjQy>),
-  waiting for picks.
+- [x] **10. Controls and usability** (2026-12-22, 0.6.0): one key and the same two clicks in every
+  tool, down from 21 different controls. A friend of warpledge's who used the mod had found them
+  hard to grasp. Picks page "Omni Controls Picks" (private:
+  <https://claude.ai/artifact/8XQshTg3wy5ZTHaRDhYjQy>): `Q1A Q2A Q3A Q4A Q5A Q6A Q7A Q8A Q9A Q10A |
+  rules: why, air, intro, hand, last, optional`.
+  - Tap the Omni key for the wheel, hold it for a strip of the tool's settings and buttons,
+    double-tap it for the tool's window. Right-click uses the tool, left-click goes back a step.
+    Shift only sneaks. The old keys are still in the key settings, unbound.
+  - Looking at a ripe crop, cable or machine offers the tool for it. A tool's first uses show what
+    the mouse does, and a click that does nothing says why.
+  - A walkthrough of 10 chapters, asked for with the picks: a pretend cursor plays each step in a
+    small world of its own, then the player tries it there. Nothing real is changed or sent. A
+    shader pack lights it too, except in dimensions without a sky.
+  - Tested by script in the dev client and a copy of the Dev 37 pack with shaders on: every lesson,
+    leaving halfway, and the offers on GregTech cables and a machine. Not tested: other players, a
+    dedicated server, claims, performance, and Measure's controls after their last change.
 - [ ] **11. Performance and polish** (added 2026-12-22): measure first, then fix what's slow.
   Client frame time with big ghosts, scans and plans on screen, server tick time during large
   jobs, network traffic and memory. Also the gaps earlier phases left: a dedicated server with
