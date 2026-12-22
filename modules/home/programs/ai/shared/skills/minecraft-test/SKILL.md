@@ -22,7 +22,9 @@ Pick the cheapest level that can show the bug:
   before setting `DEVDRIVE_BESIDE=1`. Don't run Gradle beside a game either without asking.
 - Check `free -h`. A pack copy with an 8 GB heap needs about 10 GB available. Below 1.8 GB the
   runner stops the game itself.
-- Tell the user a game window will open and close by itself.
+- Tell the user a game window will open and close by itself. `run.sh` moves it to the main
+  monitor (`DEVDRIVE_OUTPUT` picks another) and the script ignores the real mouse and keyboard,
+  so they can keep working. A script made from an older template needs `ignoreUser()` added.
 
 ## 1. Add the script
 

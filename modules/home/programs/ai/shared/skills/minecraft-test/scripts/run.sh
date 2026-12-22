@@ -59,6 +59,31 @@ if [ -n "$other" ] && [ -z "${DEVDRIVE_BESIDE:-}" ]; then
   exit 2
 fi
 
+#--- niri opens the game on the focused monitor; move it to the main one (at 0,0), or to
+#--- $DEVDRIVE_OUTPUT. Its pid is the X11 bridge's, so a new window is told by its id.
+games() {
+  niri msg --json windows 2>/dev/null |
+    jq -r '.[] | select((.app_id // "") + (.title // "") | test("minecraft|gregtech"; "i")) | .id'
+}
+to_main() {
+  local old="$1" main id end=$((SECONDS + minutes * 60)) moved=' '
+  main="${DEVDRIVE_OUTPUT:-$(niri msg --json outputs |
+    jq -r 'first(.[] | select(.logical.x == 0 and .logical.y == 0)).name')}"
+  # A pack's loading window can be replaced by the game's, so it keeps looking.
+  while [ "$SECONDS" -lt "$end" ]; do
+    for id in $(games || true); do
+      case " $old $moved" in *" $id "*) continue ;; esac
+      niri msg action move-window-to-monitor --id "$id" "$main" || true
+      moved+="$id "
+    done
+    sleep 0.2
+  done
+}
+if [ -n "${NIRI_SOCKET:-}" ]; then
+  to_main "$(games | tr '\n' ' ')" >/dev/null 2>&1 &
+  trap 'kill %1 2>/dev/null || true' EXIT
+fi
+
 mkdir -p "$dir/logs"
 log="$dir/logs/latest.log"
 out="$dir/logs/devdrive-launch.log"

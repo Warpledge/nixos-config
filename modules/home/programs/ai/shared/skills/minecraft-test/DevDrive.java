@@ -268,6 +268,7 @@ public final class DevDrive {
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.START) return;
+        ignoreUser();
         String screen = mc.screen == null ? "none" : mc.screen.getClass().getName();
         if (!screen.equals(lastScreen)) log("SCREEN " + (lastScreen = screen));
         if (mc.level != null && mc.player != null && !inWorld) {
@@ -294,6 +295,17 @@ public final class DevDrive {
             fails++;
             LogUtils.getLogger().error("DEVDRIVE FAIL step threw", t);
         }
+    }
+
+    /** Cuts the window off from the real mouse and keyboard, and leaves the user's cursor free. */
+    private void ignoreUser() {
+        long w = mc.getWindow().getWindow();
+        org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(w, null);
+        org.lwjgl.glfw.GLFW.glfwSetMouseButtonCallback(w, null);
+        org.lwjgl.glfw.GLFW.glfwSetScrollCallback(w, null);
+        org.lwjgl.glfw.GLFW.glfwSetKeyCallback(w, null);
+        org.lwjgl.glfw.GLFW.glfwSetCharModsCallback(w, null);
+        org.lwjgl.glfw.GLFW.glfwSetInputMode(w, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL);
     }
 
     /** Packs replace the title screen, so its name counts too. */

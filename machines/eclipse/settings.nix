@@ -166,6 +166,9 @@
       claude.mods.replayTheater = false;
       claude.mods.savvyProgress = false;
       claude.builtins.youShouldKnow = false;
+      claude.skills.minecraftTest = "on";
+      claude.skillModels.minecraftTest = null;
+      opencode.skills.minecraftTest = "on";
     };
   };
 
