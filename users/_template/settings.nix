@@ -293,6 +293,7 @@
   opencode.skills.gameTroubleshooting = "on";
   opencode.skills.gtnhModUpdates = "on";
   opencode.skills.handoff = "on";
+  opencode.skills.minecraftTest = "on";
   opencode.skills.mokuBump = "on";
   opencode.skills.onboard = "on";
   opencode.skills.prReview = "on";
@@ -363,6 +364,7 @@
   claude.skills.designPicks = "on";
   claude.skills.flakeUpdate = "on";
   claude.skills.handoff = "on";
+  claude.skills.minecraftTest = "on";
   claude.skills.mokuBump = "on";
   claude.skills.onboard = "on";
   claude.skills.prReview = "on";
@@ -373,6 +375,7 @@
   claude.skillModels.designPicks = null;
   claude.skillModels.flakeUpdate = null;
   claude.skillModels.handoff = null;
+  claude.skillModels.minecraftTest = null;
   claude.skillModels.mokuBump = null;
   claude.skillModels.onboard = null;
   claude.skillModels.prReview = null;

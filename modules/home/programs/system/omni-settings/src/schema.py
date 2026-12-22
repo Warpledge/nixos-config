@@ -210,7 +210,7 @@ PAGES = {
                       "What Claude sees of its shared repo skills and subagents, and the model they run on.",
                       [("Repo Skills", "", [f"claude.skills.{n}" for n in (
                           "addApp", "apparmorCheck", "commit", "designPicks", "flakeUpdate", "handoff",
-                          "mokuBump", "onboard", "prReview", "upstream")]),
+                          "minecraftTest", "mokuBump", "onboard", "prReview", "upstream")]),
                        ("Subagents", "", [f"claude.agents.{n}" for n in (
                            "buildTriager", "docsDriftAuditor", "proseReviewer", "publicRepoAuditor")]),
                        ("Account Skills", "Synced from your claude.ai account.",
@@ -229,8 +229,8 @@ PAGES = {
                         [("", "", [f"opencode.skills.{n}" for n in (
                             "addApp", "androidDebloatRedo", "apparmorCheck", "commit", "designPicks",
                             "disablePackage", "flakeUpdate", "freetubeSync", "gameTroubleshooting",
-                            "gtnhModUpdates", "handoff", "mokuBump", "onboard", "prReview",
-                            "rpgmSetup", "todo", "upstream", "vnSetup")]),
+                            "gtnhModUpdates", "handoff", "minecraftTest", "mokuBump", "onboard",
+                            "prReview", "rpgmSetup", "todo", "upstream", "vnSetup")]),
                          ("Upstream", "", ["opencode.impeccable"])]),
     "Plugins": ("opencode", "application-x-addon-symbolic",
                 "OpenCode's plugins, desktop theme and voice.",

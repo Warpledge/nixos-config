@@ -384,8 +384,10 @@ stable_12, Jabel (Java 17 syntax, Java 8 runtime); exact GT5U/NEI pins are in ea
 `./gradlew build`; Omni Utilities also `./gradlew spotlessApply build`; Omni Crafter
 hot-reload `tools/deploy.sh` plus `tools/hotswap.sh` (read `tools/CLAUDE.md`); Modern
 dev client `./tools/run-client.sh`. Never edit `build/`, `run/` or a deployed jar;
-run `./gradlew --stop` when done. A build proves compilation, not behaviour: say
-"deployed, in-game untested" until the user sees it. UI/layout uses `design-picks`.
+run `./gradlew --stop` when done. A build proves compilation, not behaviour: test a
+change with the `minecraft-test` skill (a script inside the game, not the `screen`
+tools), and say "in-game untested" for what it didn't cover until the user sees it.
+UI/layout uses `design-picks`.
 Project specifics are in each project's `AGENTS.md` (remotes, post-commit push, UI
 rules, test pack, crash logs: `logs/latest.log` and `crash-reports/`, grep
 `Mixin apply failed`, `NoClassDefFoundError`, `AbstractMethodError` first).
