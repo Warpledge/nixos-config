@@ -144,6 +144,7 @@
       claude.mods.fileTree = false;
       localAi.default = null;
       gaming.pathOfBuilding = true;
+      gaming.moonlight = true; # The laptop's screen, over Sunshine
       opencode.skills.addApp = "on";
       opencode.skills.androidDebloatRedo = "on";
       opencode.skills.apparmorCheck = "on";

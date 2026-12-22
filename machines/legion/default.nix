@@ -15,12 +15,25 @@
   #--- Minecraft servers (minecraft-servers/ is home-manager, so the port opens here)
   networking.firewall.allowedTCPPorts = [25566];
 
-  #--- SSH (ssh.enable) from the desktop's LAN address only, not the whole network.
-  #--- Keep the address in step with from= on the key in settings.nix
+  #--- SSH and Sunshine from the desktop's LAN address only, not the whole network.
+  #--- Keep the address in step with from= on the key in settings.nix. Sunshine's
+  #--- module opens its ports to everyone, so everyone else is refused first (-I)
+  networking.firewall.extraCommands =
+    lib.optionalString machine.ssh.enable ''
+      iptables -w -A nixos-fw -p tcp -s 192.168.55.27 --dport 22 -j nixos-fw-accept
+    ''
+    + lib.optionalString machine.sunshine.enable ''
+      for rule in "tcp 47984,47989,48010" "udp 47998,47999,48000,48002,48010"; do
+        set -- $rule
+        iptables -w -I nixos-fw ! -i lo ! -s 192.168.55.27 -p $1 \
+          -m multiport --dports $2 -j nixos-fw-refuse
+        ip6tables -w -I nixos-fw ! -i lo -p $1 \
+          -m multiport --dports $2 -j nixos-fw-refuse
+      done
+    '';
   services.openssh = lib.mkIf machine.ssh.enable {openFirewall = lib.mkForce false;};
-  networking.firewall.extraCommands = lib.mkIf machine.ssh.enable ''
-    iptables -w -A nixos-fw -p tcp -s 192.168.55.27 --dport 22 -j nixos-fw-accept
-  '';
+  #--- Sunshine would announce itself on the network; Moonlight has the address
+  services.avahi.enable = lib.mkIf machine.sunshine.enable (lib.mkOverride 900 false);
 
   #--- Logitech Mouse
   hardware.logitech.wireless.enable = true;

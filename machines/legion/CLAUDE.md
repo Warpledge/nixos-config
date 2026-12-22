@@ -36,6 +36,9 @@ this laptop's. If one moves, change it in all three places. The addresses come f
 no reservation: turning on the router's Manual Assignment cut the internet
 on 2026-12-21, cause unknown. Both have kept theirs since; on cable the MAC stays the same.
 
+- For warpledge, Moonlight on eclipse shows this laptop's desktop through Sunshine, limited
+  to eclipse's address in `default.nix` too. It needs someone logged in here, and its web page
+  (login, pairing PIN) opens only on the laptop, at `https://localhost:47990`.
 - The live servers are here, in `~/Documents/Minecraft_Servers/`. The folders of the same name
   on eclipse are copies.
 - Reading files, logs and status needs no permission. Ask before stopping or restarting a
