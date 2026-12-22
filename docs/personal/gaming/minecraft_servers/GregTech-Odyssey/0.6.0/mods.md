@@ -146,9 +146,9 @@ each with 0.5.0 in its `mods.bak-2026-12-22-omniutilities-0.5.0/`. The network v
 on both.
 
 **Omni Utilities 0.7.0 (2026-12-22).** Previews and Inspect draw much faster, and the tools have quiet
-sounds. On the Dev 37 client, with 0.6.0 in its `mods.bak-2026-12-22-omniutilities-0.6.0/`; the
-laptop's server still has 0.6.0. The network version is still 10, so the two can join each other,
-but Inspect's lighter scans and the undo fix for far blocks need 0.7.0 on the server.
+sounds. On the Dev 37 client and the laptop's server, each with 0.6.0 in its
+`mods.bak-2026-12-22-omniutilities-0.6.0/`. The network version is still 10, so a 0.6.0 client can
+still join; Inspect's lighter scans and the undo fix for far blocks are on the server's side.
 
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
