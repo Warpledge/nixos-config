@@ -163,6 +163,9 @@
       opencode.skills.todo = "on";
       opencode.skills.upstream = "on";
       opencode.skills.vnSetup = "on";
+      claude.mods.replayTheater = false;
+      claude.mods.savvyProgress = false;
+      claude.builtins.youShouldKnow = false;
     };
   };
 
