@@ -112,6 +112,14 @@ one session each. UI goes through a design-picks page first.
   - 0.4.1 (2026-12-22), from warpledge's first try: Fly's drag, the bottom bar and the kept
     selection fixed, and break shapes slowed to the tool's own mining speed. Building's
     Replace and Block Swap still take out blocks at once.
+  - 0.4.2 (2026-12-22), also from playing it: the camera stops at blocks in Orbit and Fly, and
+    any later view away from the player has to do the same (warpledge's rule).
+- [x] **Measure's tape list** (2026-12-22, 0.4.2): GTNH's list of tapes had not been ported, so
+  only undo removed one. Picks page "Omni Tape List Picks" (private:
+  <https://claude.ai/artifact/7BZemCc6GRGTkYx9kGAwK1>): `Q1B Q2A Q3A`, rows lit, hide, name,
+  dist and colour. The list is always right of the ring; right-click picks an end up and sets it
+  down, Shift + left-click removes the tape, Shift + right-click starts a new one on a used
+  block. Undo covers every change. No Clear all.
 - [ ] **9. Progression:** ground the tools in survival so the full editing power isn't there
   from the start. One idea is a powered machine or block that the editor needs; until then
   the player opens it directly. Not designed yet.

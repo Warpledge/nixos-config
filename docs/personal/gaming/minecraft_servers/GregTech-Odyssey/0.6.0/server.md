@@ -89,7 +89,8 @@ After the build, the folder was adjusted before archiving:
   [mods.md](./mods.md#dev-34-overlay-carry-2026-12-17). Stale
   `config/streamsreflowing*` files remain.
 - **Omni Utilities:** `omniutilities-1.20.1-0.4.1.jar` (2026-12-22,
-  network version 9) is on the client and the laptop's server. Before it, the world,
+  network version 9) is on the laptop's server; the client has 0.4.2, which changed only client
+  code. Before 0.4.1, the world,
   `config/` and the 0.4.0 jar went to
   `world-backups/GTO-dev37-2026-12-22-1044-before-omniutilities-0.4.1/`; the backups from
   before 0.4.0 (`-1005-`) and 0.3.0 (`-0839-`) are beside it. The desktop's

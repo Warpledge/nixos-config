@@ -123,6 +123,12 @@ mining time, and the 3D editor got three fixes. On the Dev 37 client and the lap
 server, each with 0.4.0 in its `mods.bak-2026-12-22-omniutilities-0.4.0/`. Network version 8
 to 9, so client and server need the same jar.
 
+**Omni Utilities 0.4.2 (2026-12-22).** The 3D editor's camera stops at blocks, so it can't look
+through walls or into closed caves, and Measure's tapes got a list in the Alt menu and can be
+moved and removed. It's on the Dev 37 client only, with 0.4.1 in its
+`mods.bak-2026-12-22-omniutilities-0.4.1/`. Only client code changed and the network version is
+still 9, so it can join the laptop's server on 0.4.1.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts
