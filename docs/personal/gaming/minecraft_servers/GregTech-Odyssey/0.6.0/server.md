@@ -5,15 +5,15 @@ The desktop instance stays the source of mods and configs.
 
 - **Folder:** `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev37-server/` on
   the laptop only, 171 jars. It is the Dev 36 folder, updated in place on 2026-12-21 and
-  renamed, with its world (seed `7229772640773743074`). `GregTech.Odyssey-0.6.0-dev36-server`
-  is a symlink to it for Omni Server's entry and any `gtoserver` built before the rename
+  renamed, with its world (seed `7229772640773743074`)
 - **Rollback:** `world-backups/GTO-dev36-2026-12-21-2323-before-dev37/` beside it has the
   Dev 36 world, `mods/` and `config/`; the replaced jars are also in the folder's
   `mods.bak-dev36/`
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
-  updated 2026-12-21 to the Dev 37 folder): persistent tmux session
+  updated 2026-12-21 to the Dev 37 folder; needs a rebuild on legion): persistent tmux session
   `gregtech-odyssey`, Java 25 with 12 GB heap and the client's ZGC flags, restart on
-  crash. Omni Server's entry is `gregtech-odyssey-0-6-0-dev36-server`
+  crash. Omni Server's entry points at the Dev 37 folder but keeps the ID
+  `gregtech-odyssey-0-6-0-dev36-server`
 - **Port:** 25566, already open in `machines/legion/default.nix`. One server runs at a
   time, since the GTNH and TFG servers use it too
 - **Loader:** Forge 1.20.1-47.4.29, read from the instance's `mmc-pack.json`
