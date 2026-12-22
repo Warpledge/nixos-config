@@ -32,7 +32,9 @@ lid and power key are ignored, and DMS auto-lock is off under niri.
 `ssh legion` on eclipse (warpledge's request, 2026-12-21), and `ssh legion '<command>'`,
 `scp` or `rsync` for agents. LAN only: the firewall rule in `default.nix` and `from=` on the
 key in `settings.nix` both accept eclipse's address alone, and eclipse's `default.nix` holds
-this laptop's. The router reserves both addresses; change all three places if one moves.
+this laptop's. If one moves, change it in all three places. The addresses come from DHCP with
+no reservation: turning on the router's Manual Assignment (ASUS RT-ACRH13) cut the internet
+on 2026-12-21, cause unknown. Both have kept theirs since; on cable the MAC stays the same.
 
 - The live servers are here, in `~/Documents/Minecraft_Servers/`. The folders of the same name
   on eclipse are copies.
