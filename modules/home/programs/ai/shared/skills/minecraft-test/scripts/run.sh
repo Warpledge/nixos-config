@@ -74,6 +74,8 @@ to_main() {
     for id in $(games || true); do
       case " $old $moved" in *" $id "*) continue ;; esac
       niri msg action move-window-to-monitor --id "$id" "$main" || true
+      # Full screen, or a tiled half-width window makes graphics timings look better.
+      niri msg action fullscreen-window --id "$id" || true
       moved+="$id "
     done
     sleep 0.2

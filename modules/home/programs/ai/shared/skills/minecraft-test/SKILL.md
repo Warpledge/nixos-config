@@ -80,6 +80,12 @@ last `SCREEN` line names the screen it's stuck on, and `logs/latest.log` in the 
 the rest. A pack's own first-launch screen needs a line in `atTitle`. If it crashed before the
 title screen, compare with an earlier `hs_err` file and rerun once before blaming the mod.
 
+Timing drawing: `run.sh` makes the game full screen, since a half-width window gives lower
+graphics figures. Compare only runs of the same size, and look at a picture of each scene, as a
+scene that isn't what you meant to build still gives a number. Leave 25 seconds between two pack
+runs, or Prism may not start the second. Prism drops `JAVA_TOOL_OPTIONS`; put Java flags in the
+copy's `instance.cfg`.
+
 ## 3. Read a failure
 
 Decide which side is wrong before changing anything. Common faults in the test itself:
@@ -129,7 +135,7 @@ the mod in game; a bug they find becomes the next check.
 ## Report
 
 Say what was checked and in which client, then what wasn't. The script can't show how the
-controls feel, other players, a dedicated server, or performance. List those
+controls feel. Unless you tested them, list other players, a dedicated server and performance too
 as things for the user to try. Never call a mod tested because it compiled.
 
 ## 1.7.10 (GTNH)
