@@ -28,7 +28,8 @@ Pick the cheapest level that can show the bug:
 
 ## 1. Add the script
 
-1. Copy this skill's `DevDrive.java` into the mod's client package and fix the `package` line.
+1. Copy this skill's `DevDrive.java` into the mod's client package with `install -m 644` (the
+   original is read-only, so a plain copy can't be edited) and fix the `package` line.
    It's written for Forge 1.20.1 (Mojang names, Java 17). For 1.7.10 see the end.
 2. Register it, client side only, with the marker on the same line:
    `if (Boolean.getBoolean("devdrive")) MinecraftForge.EVENT_BUS.register(new DevDrive()); // DEVDRIVE`

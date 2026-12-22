@@ -118,6 +118,11 @@ client, with 0.3.0 in its `mods.bak-2026-12-22-editor/`, and on the laptop's ser
 in its `mods.bak-2026-12-22-omniutilities-0.3.0/`. Network version 7 to 8, so client and
 server need the same jar.
 
+**Omni Utilities 0.4.1 (2026-12-22).** Building's break shapes now take the held tool's own
+mining time, and the 3D editor got three fixes. On the Dev 37 client, with 0.4.0 in its
+`mods.bak-2026-12-22-omniutilities-0.4.0/`; the laptop's server still has 0.4.0. Network
+version 8 to 9, so this client can't join until the server has 0.4.1 too.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts

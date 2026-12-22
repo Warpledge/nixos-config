@@ -109,6 +109,9 @@ one session each. UI goes through a design-picks page first.
     keys still paste at once (warpledge, 2026-12-22).
   - Size numbers, snap lines and the ground grid (off at first) are switched in a popup
     behind one small button, so they take no room in the view.
+  - 0.4.1 (2026-12-22), from warpledge's first try: Fly's drag, the bottom bar and the kept
+    selection fixed, and break shapes slowed to the tool's own mining speed. Building's
+    Replace and Block Swap still take out blocks at once.
 - [ ] **9. Progression:** ground the tools in survival so the full editing power isn't there
   from the start. One idea is a powered machine or block that the editor needs; until then
   the player opens it directly. Not designed yet.
