@@ -23,17 +23,17 @@
           targets =
             lib.mapAttrs (_: _: {colors.enable = lib.mkDefault false;})
             (lib.filterAttrs (name: t:
-              t ? colors
-              && !(lib.elem name ["vscode" "vscodium"])
-              && (t.colors.enable.visible or true))
-            options.stylix.targets);
+                t ? colors
+                && !(lib.elem name ["vscode" "vscodium"])
+                && (t.colors.enable.visible or true))
+              options.stylix.targets);
         }
         (lib.mkDefault {
           enable = true;
           autoEnable = true;
 
           #--- Disable version mismatch warnings
-          enableReleaseChecks = true;
+          enableReleaseChecks = false;
 
           targets = {
             vesktop.enable = true;
@@ -50,6 +50,7 @@
             micro.enable = false;
             starship.enable = false;
             rofi.enable = false; # not installed; target uses a renamed HM option
+            river.enable = false; # niri only; target uses a renamed HM option
             yazi.enable = false; # themed by Catppuccin port
             firefox.enable = false;
             floorp.enable = false;
@@ -88,7 +89,7 @@
     polarity = "dark";
 
     #--- Disable version mismatch warnings
-    enableReleaseChecks = true;
+    enableReleaseChecks = false;
 
     targets = {
       chromium.enable = false;
