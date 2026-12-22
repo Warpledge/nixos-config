@@ -22,7 +22,8 @@ lid and power key are ignored, and DMS auto-lock is off under niri.
   the drive still holds an old EFI and ext4 `root`, with no `storage` partition
 - `minecraft-servers/` — GTNH, GregTech Odyssey and TerraFirmaGreg server definitions
   (the GTO folder is built on the desktop by `gto server`), plus `mcservers.nix`,
-  an fzf picker over them. It's a **home-manager** module injected from `default.nix`
+  an fzf picker over them. These terminal commands are a fallback: warpledge runs the
+  servers from Omni Server (below). It's a **home-manager** module injected from `default.nix`
   through `home-manager.users.${machine.mainUser}.imports`, not a NixOS module, since the
   servers live in the main user's `~/Documents`. Their notes are in
   `docs/personal/gaming/minecraft_servers/`.
@@ -44,8 +45,11 @@ on 2026-12-21, cause unknown. Both have kept theirs since; on cable the MAC stay
 - Reading files, logs and status needs no permission. Ask before stopping or restarting a
   server, and before changing a world, player data or a server's configs or mods; back up
   what the change touches first, and check who's online before a stop.
-- The servers run in tmux or as `omni-server@<id>` user units: read with
-  `tmux capture-pane -pt <session>` or the log files, never by attaching.
+- **Omni Server launches and manages the servers** (warpledge, 2026-12-22), not the tmux
+  commands (`gtoserver`, `gtnh`, `tfg`, `mcservers`), whose servers it can't control. Over ssh,
+  use what its buttons do: `systemctl --user start|stop|status omni-server@<id>`, the id being
+  the file name in `~/.config/omni-server/servers/`. Read the server folder's `logs/latest.log`
+  or `~/.local/state/omni-server/<id>/console.log`.
 - Rebuilds here stay with warpledge, as on eclipse.
 
 ## Troubleshooting the GPU

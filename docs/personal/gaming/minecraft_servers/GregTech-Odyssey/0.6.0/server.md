@@ -9,11 +9,11 @@ The desktop instance stays the source of mods and configs.
 - **Rollback:** `world-backups/GTO-dev36-2026-12-21-2323-before-dev37/` beside it has the
   Dev 36 world, `mods/` and `config/`; the replaced jars are also in the folder's
   `mods.bak-dev36/`
-- **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
-  updated 2026-12-21 to the Dev 37 folder; needs a rebuild on legion): persistent tmux session
-  `gregtech-odyssey`, Java 25 with 12 GB heap and the client's ZGC flags, restart on
-  crash. Omni Server's entry points at the Dev 37 folder but keeps the ID
-  `gregtech-odyssey-0-6-0-dev36-server`
+- **Runs in:** Omni Server, for launching and managing it (warpledge, 2026-12-22): Java 25
+  with a 12 GB heap, the ZGC preset and restart on crash. Its entry points at the Dev 37
+  folder but keeps the ID `gregtech-odyssey-0-6-0-dev36-server`. `gtoserver`
+  (`machines/legion/minecraft-servers/gto-server.nix`) is a terminal fallback in a tmux
+  session, which Omni Server can't control; legion's still opens Dev 36 until a rebuild there
 - **Port:** 25566, already open in `machines/legion/default.nix`. One server runs at a
   time, since the GTNH and TFG servers use it too
 - **Loader:** Forge 1.20.1-47.4.29, read from the instance's `mmc-pack.json`
@@ -154,7 +154,7 @@ has no world.
 
 ## First start on the laptop
 
-Back up the existing Dev 34 world first if it matters: stop `gtoserver` and copy
+Back up the existing Dev 34 world first if it matters: stop the server in Omni Server and copy
 `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev34-server/world/` (and
 `backups/`) somewhere dated. The Dev 36 archive has no world and unpacking it does not
 touch the Dev 34 folder.
@@ -162,12 +162,12 @@ touch the Dev 34 folder.
 1. Copy `GregTech.Odyssey-0.6.0-dev36-server.tar.xz` to the laptop and unpack it in
    `~/Documents/Minecraft_Servers/`:
    `tar --xz -xf GregTech.Odyssey-0.6.0-dev36-server.tar.xz -C ~/Documents/Minecraft_Servers`.
-2. `nixm rebuild` there, so `gtoserver` points at the Dev 36 folder.
+2. In Omni Server, add the Dev 36 folder as a server.
 3. Accept the EULA: `echo "eula=true" > ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/eula.txt`.
 4. To keep the old world, copy the backed-up `world/` into the Dev 36 folder before the
    first start; otherwise the first start creates a new one from the carried rules file.
-5. Run `gtoserver`.
-6. In the server console: `whitelist add warpledge` and `op warpledge`.
+5. Start it in Omni Server.
+6. In its console: `whitelist add warpledge` and `op warpledge`.
 7. Connect from the desktop Dev 36 client to `<laptop LAN IP>:25566`.
 
 The first start creates the world from the carried rules file, so it locks in the
@@ -266,7 +266,7 @@ claims and `world/serverconfig` all restore. `config/`, `defaultconfigs/`, mod j
 `config/gtocore-rules.txt` live outside `world/` and are not rolled back by a world
 restore.
 
-To restore, stop `gtoserver`, run the restore script in `backups/` and restore the
+To restore, stop the server in Omni Server, run the restore script in `backups/` and restore the
 chosen full base with its differential chain. After restoring, delete leftover
 `DistantHorizons.sqlite*` under `world/data/`, `world/DIM-1/data/` and
 `world/DIM1/data/` so DH rebuilds its LOD database.
@@ -289,8 +289,8 @@ only changes the server.
 After `gto carry` into the new instance, download that release's server zip, run
 `gto server <new instance> --zip <zip> --out <old folder> --tar` and move the archive
 over the laptop's folder. Back up the laptop's `world/` and `backups/` first and stop
-`gtoserver`; the world stays, since dev builds warn of corrupted saves. Reapply the YSM
+the server in Omni Server; the world stays, since dev builds warn of corrupted saves. Reapply the YSM
 clean-up, DH server values, backup settings, Better Caves removal if the pack brings it
 back, run `gto.py datapack` for the recipe and world-rule pack, and check the rules file
 before repacking. A new Forge version changes the `unix_args.txt` path in
-`gto-server.nix`.
+Omni Server's launch target and in `gto-server.nix`.

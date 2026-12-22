@@ -2,6 +2,7 @@
 # GTO-SERVER - GREGTECH ODYSSEY SERVER LAUNCHER
 #=====================================================================#
 #- Manages the GregTech Odyssey server via a persistent tmux session.
+#- A terminal fallback: Omni Server is what normally launches and manages it.
 #- Running `gtoserver` attaches to an existing session or starts a new one.
 #- The server auto-restarts on crash with a 12 second countdown.
 #- Clean shutdown (exit 0) stops the restart loop.

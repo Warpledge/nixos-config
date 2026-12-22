@@ -2,6 +2,7 @@
 # MCSERVERS - MINECRAFT SERVER PICKER
 #=====================================================================#
 #- fzf-based picker to start any configured Minecraft server.
+#- A terminal fallback: Omni Server is what normally launches and manages them.
 #-
 #- Commands:
 #-   mcservers — Open server picker and launch selected server
