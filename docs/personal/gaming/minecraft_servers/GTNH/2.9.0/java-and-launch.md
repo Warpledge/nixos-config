@@ -53,9 +53,9 @@ project's `tsvtool.py diff` on the old and new jar. The client's copy sits in
 `.minecraft/` because the Prism Launcher AppArmor profile denies reading it from
 `~/Documents` or `~/Projects`, and the JVM then exits without writing a log.
 
-The laptop's args live in `machines/legion/minecraft-servers/gtnh-server.nix`; the only
-2.9 change there is `-XX:+UseCompactObjectHeaders`, and it doesn't load the agent yet. The
-desktop's are in [server.md](./server.md#local-server-on-the-desktop).
+The servers' args come from Omni Server's G1 preset, which adds
+`-XX:+UseCompactObjectHeaders` on Java 24 and up; the heap sizes and the agent are in
+[server.md](./server.md#local-server-on-the-desktop).
 
 ## lwjgl3ify
 

@@ -11,9 +11,7 @@ backup; the new one is a separate folder.
    it to `~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.0_Server_Modified`.
 2. Copy the server-side mods from [mods.md](./mods.md): every row marked **B**. Leave out
    **C**-only rows.
-3. `machines/legion/minecraft-servers/gtnh-server.nix` now points its `serverDir` and
-   header comment at that folder. The Java path (`jdk25`), the JVM args and the tmux
-   crash loop are unchanged.
+3. Add the folder in Omni Server: Java 25, a 12288 MB heap and the G1 preset.
 
 ## Local server on the desktop
 
@@ -25,15 +23,10 @@ the copy in use on 2026-11-05 and wasn't on the desktop on 2026-11-06. When it's
   (`~/.config/omni-server/servers/gtnh-2-9-0.json`): Java 25, 6144 MB heap, the G1 preset
   and the translation agent from [java-and-launch.md](./java-and-launch.md#jvm-args).
 - `start.sh` in the server folder is the older way to run it, with 6G heap, the same agent
-  and a crash-restart loop. The laptop module uses 12G.
-- `~/.local/bin/gtnh` is a local copy of the laptop launcher: `gtnh` starts or attaches
-  the tmux session, `gtnh log`, `gtnh stop`, `gtnh status`. It only sees that tmux session,
-  so it won't report a server started from Omni Server.
+  and a crash-restart loop.
 - The client connects to `localhost:25566`.
 
-The laptop gets the `gtnh` command from
-`machines/legion/minecraft-servers/gtnh-server.nix` after the next rebuild. Its copy was
-compared on 2026-11-05 and has the server-side edits from
+The laptop's copy was compared on 2026-11-05 and has the server-side edits from
 [config-tweaks.md](./config-tweaks.md) (mobs, GregTech, Gendustry and the like), with the
 old files in `~/Documents/Minecraft_Servers/config-before-server-tweaks-2026-11-05.tar.gz`.
 Since the 2026-11-19 sync below it differs from this page only on `level-name`
@@ -106,8 +99,8 @@ Configs copied from the client (side-B mods, plus every edit in
 - `omniminer/omniminer_server.cfg` at the server root, not in `config/`
 - `scripts/gtnl_disable_vein_pickaxe.zs`, next to `simplestorage_gregified.zs`. Its
   assembler removal only takes on `minetweaker reload` after start. Omni Server sends it
-  through the "MineTweaker reload" quick command with Run when the server has started on,
-  and the `gtnh` launcher on its own (see [mods.md](./mods.md#scripts)).
+  through the "MineTweaker reload" quick command with Run when the server has started on
+  (see [mods.md](./mods.md#scripts)).
 - `config/ysmu/custom/`, mirrored from the client (45 models)
 
 A test boot on 2026-11-19 (Java 25, 8G, world in a scratch folder) reached `Done` with

@@ -763,8 +763,7 @@ machines/
         ├── default.nix           # machine entry
         ├── hardware/             # hardware-configuration.nix, GPU, storage, swapfile (laptop)
         ├── wm/                   # per-machine WM settings, monitors included
-        ├── games/                # games installed on that machine's drives (desktop)
-        └── minecraft-servers/    # GTNH + TerraFirmaGreg servers (laptop)
+        └── games/                # games installed on that machine's drives (desktop)
 users/
   ├── _template/                  # copied for a new person
   └── warpledge/                  # my apps, on every machine

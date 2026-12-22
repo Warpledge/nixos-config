@@ -11,9 +11,8 @@ The desktop instance stays the source of mods and configs.
   `mods.bak-dev36/`
 - **Runs in:** Omni Server, for launching and managing it (warpledge, 2026-12-22): Java 25
   with a 12 GB heap, the ZGC preset and restart on crash. Its entry points at the Dev 37
-  folder but keeps the ID `gregtech-odyssey-0-6-0-dev36-server`. `gtoserver`
-  (`machines/legion/minecraft-servers/gto-server.nix`) is a terminal fallback in a tmux
-  session, which Omni Server can't control; legion's still opens Dev 36 until a rebuild there
+  folder but keeps the ID `gregtech-odyssey-0-6-0-dev36-server`. The old `gtoserver`
+  terminal command was removed that day; legion keeps it, on the Dev 36 path, until a rebuild
 - **Port:** 25566, already open in `machines/legion/default.nix`. One server runs at a
   time, since the GTNH and TFG servers use it too
 - **Loader:** Forge 1.20.1-47.4.29, read from the instance's `mmc-pack.json`
@@ -207,7 +206,7 @@ mean overall tick time and 20 TPS.
 
 Four copies of the Dev 36 server folder were run on the desktop (eclipse, Ryzen 7
 5800X3D, 16 threads, 31 GB RAM, JDK 25) with the same 12 GB heap and ZGC flags as
-`gtoserver`; the laptop was offline. Each copy used a fresh world with
+the laptop's server; the laptop was offline. Each copy used a fresh world with
 `level-seed=246813579`, kept Cool Rain and Yes Steve Model, and had Better Caves off.
 After `Done` the console ran `dh pregen start minecraft:overworld 0 0 48`: 577 DH
 sections of 4x4 chunks (9,232 chunks), timed from the `Starting pregen` timestamp to
@@ -293,4 +292,4 @@ the server in Omni Server; the world stays, since dev builds warn of corrupted s
 clean-up, DH server values, backup settings, Better Caves removal if the pack brings it
 back, run `gto.py datapack` for the recipe and world-rule pack, and check the rules file
 before repacking. A new Forge version changes the `unix_args.txt` path in
-Omni Server's launch target and in `gto-server.nix`.
+Omni Server's launch target.

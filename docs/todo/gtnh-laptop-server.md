@@ -8,8 +8,9 @@ Added 2026-12-05. Both patches were found during `gtnh-final-refinement.md`.
 
 ## What's already in the repo
 
-- The server module: `machines/legion/minecraft-servers/gtnh-server.nix` (server path
-  `~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.2_Server_Modified` on the laptop).
+- Nothing for the server itself: Omni Server runs it from
+  `~/Documents/Minecraft_Servers/GT_New_Horizons_2.9.2_Server_Modified` on the laptop. That
+  folder isn't there now (2026-12-22), so copy it over first.
 - Patch tools in `docs/personal/gaming/minecraft_servers/GTNH/2.9.0/tools/`:
   `ocularregex/build.sh` and `wtctexclusion/build.sh`, each `build.sh <in.jar> <out.jar>`.
   They take ASM from `~/.local/share/PrismLauncher/libraries/org/ow2/asm/asm/`, so the

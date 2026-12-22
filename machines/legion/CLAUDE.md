@@ -20,12 +20,8 @@ lid and power key are ignored, and DMS auto-lock is off under niri.
 - `hardware/storage.nix` — the second NVMe (SK Hynix) as LUKS storage on `/mnt/storage`,
   unlocked after boot from a key file on the encrypted root (crypttab). Not imported yet:
   the drive still holds an old EFI and ext4 `root`, with no `storage` partition
-- `minecraft-servers/` — GTNH, GregTech Odyssey and TerraFirmaGreg server definitions
-  (the GTO folder is built on the desktop by `gto server`), plus `mcservers.nix`,
-  an fzf picker over them. These terminal commands are a fallback: warpledge runs the
-  servers from Omni Server (below). It's a **home-manager** module injected from `default.nix`
-  through `home-manager.users.${machine.mainUser}.imports`, not a NixOS module, since the
-  servers live in the main user's `~/Documents`. Their notes are in
+- The Minecraft servers aren't in the repo: Omni Server runs them from their folders (below),
+  and `default.nix` only opens their port. Their notes are in
   `docs/personal/gaming/minecraft_servers/`.
 
 ## Reaching it from the desktop
@@ -45,11 +41,11 @@ on 2026-12-21, cause unknown. Both have kept theirs since; on cable the MAC stay
 - Reading files, logs and status needs no permission. Ask before stopping or restarting a
   server, and before changing a world, player data or a server's configs or mods; back up
   what the change touches first, and check who's online before a stop.
-- **Omni Server launches and manages the servers** (warpledge, 2026-12-22), not the tmux
-  commands (`gtoserver`, `gtnh`, `tfg`, `mcservers`), whose servers it can't control. Over ssh,
-  use what its buttons do: `systemctl --user start|stop|status omni-server@<id>`, the id being
-  the file name in `~/.config/omni-server/servers/`. Read the server folder's `logs/latest.log`
-  or `~/.local/state/omni-server/<id>/console.log`.
+- **Omni Server launches and manages the servers** (warpledge, 2026-12-22). Never start one in
+  tmux or a plain shell: Omni Server can't control it, and refuses to start its own until that
+  one closes. Over ssh, use what its buttons do: `systemctl --user start|stop|status
+  omni-server@<id>`, the id being the file name in `~/.config/omni-server/servers/`. Read the
+  server folder's `logs/latest.log` or `~/.local/state/omni-server/<id>/console.log`.
 - Rebuilds here stay with warpledge, as on eclipse.
 
 ## Troubleshooting the GPU

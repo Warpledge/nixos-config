@@ -7,18 +7,8 @@
 - **Port:** 25566
 - **Loader:** Forge 1.20.1-47.4.13
 - **Java:** JDK 21
-- **Script:** `machines/legion/minecraft-servers/tfg-server.nix` — defines `tfg` CLI
-
-## tfg Command
-
-```bash
-tfg           # Start server (or attach to running tmux session)
-tfg log       # Tail latest.log
-tfg stop      # Send /stop to the running server
-tfg status    # Check if session is running
-```
-
-Runs in a persistent tmux session named `terrafirmagreg-modern`. Auto-restarts on crash with a 12-second countdown. Clean shutdown (exit 0) stops the restart loop. Crashes are logged to `server_crashes.log`.
+- **Runs in:** Omni Server. It has no entry there yet (2026-12-22): add the folder, pick JDK 21
+  and the args below. The old `tfg` terminal command was removed that day
 
 ## One-Time Setup (first launch)
 

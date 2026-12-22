@@ -403,8 +403,8 @@ and maps come from `tools/*.py` (change tables and rerun, never edit generated
 output); hand-added jars go in `tools/overlay.json` and `mods.md` together.
 TerraFirmaGreg-Modern notes under
 `docs/personal/gaming/minecraft_servers/TerraFirmaGreg-Modern/`. warpledge's servers
-run in tmux from `~/Documents/Minecraft_Servers/`, set up by
-`machines/legion/minecraft-servers/`; read a session, never drive it.
+run on legion from `~/Documents/Minecraft_Servers/` through Omni Server, never tmux or a
+plain shell; `machines/legion/CLAUDE.md` has how to reach them.
 
 **tModLoader:** game/logs at
 `~/.local/share/Steam/steamapps/common/tModLoader/` with `tModLoader-Logs/`

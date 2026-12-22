@@ -1889,8 +1889,8 @@ folder is unchanged, and the world before the upgrade is also in
   four quantum-bus assembly-line errors come from the pack. The 2.9.2 test client joined
   the same day, and the base looked fine.
 
-legion's `gtnh` command and the `mcservers` picker point at the 2.9.2 folder, which needs
-copying to the laptop before its next rebuild.
+The laptop's server is meant to be the 2.9.2 folder too, which still needs
+copying there and adding in Omni Server.
 
 **2026-12-12: two updates in the Omni instance.** Side B, on the client and the debug
 server: Programmable Hatches 0.2.1p13-beta → 0.2.1p14-beta. Its release page says 2.9.x
@@ -2303,9 +2303,7 @@ These are in the 2.9 instance but have no explicit 2.9 release, so a launch is t
   remove!", tested 2026-11-19): GTNL adds that recipe after MineTweaker's first script
   pass. `minetweaker reload` in the console once the server is up removes it. In Omni
   Server, a quick command "MineTweaker reload" (`minetweaker reload`) with **Run when the
-  server has started** on sends it at each start; the laptop's `gtnh` launcher
-  (`machines/legion/minecraft-servers/gtnh-server.nix`) does the same. `start.sh`
-  doesn't. Single player isn't affected, and the crafting-table recipe
+  server has started** on sends it at each start; `start.sh` doesn't. Single player isn't affected, and the crafting-table recipe
   and NEI hiding work either way.
 
 ## Quest data

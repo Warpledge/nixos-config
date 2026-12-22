@@ -12,7 +12,7 @@
   #--------------------------------------------------------------------#
   #--- The hostname comes from settings.nix (hostName, else the folder name)
 
-  #--- Minecraft servers (minecraft-servers/ is home-manager, so the port opens here)
+  #--- Minecraft servers, which Omni Server runs
   networking.firewall.allowedTCPPorts = [25566];
 
   #--- SSH and Sunshine from the desktop's LAN address only, not the whole network.
@@ -138,10 +138,4 @@
   #--- CUDA code for the RTX 4070 (Ada) alone, not every GPU generation:
   #--- llama.cpp's CUDA build (localModels.backend) compiles far faster
   nixpkgs.config.cudaCapabilities = ["8.9"];
-
-  #--- Laptop-specific home-manager modules (the servers live in the main
-  #--- user's ~/Documents)
-  home-manager.users.${machine.mainUser}.imports = [
-    ./minecraft-servers
-  ];
 }

@@ -94,8 +94,8 @@ generates a fresh one. The old `omniminer/omniminer_server.cfg` is left for 16-p
 migrate.
 
 The folder was copied to the laptop for testing on 2026-12-12. Keep its old 2.9.2 folder,
-which holds the old world, renamed rather than replaced; the `gtnh` launcher and Omni
-Server entry both point at this path.
+which holds the old world, renamed rather than replaced; the Omni Server entry
+points at this path.
 
 ## Sources
 
