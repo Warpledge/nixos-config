@@ -491,7 +491,7 @@
       "added": "2026-12-17"
     },
     {
-      "jar": "omniutilities-1.20.1-0.6.0.jar",
+      "jar": "omniutilities-1.20.1-0.7.0.jar",
       "modId": "omniutilities",
       "name": "Omni Utilities",
       "source": "own build: ~/Projects/omniutilities-modern",

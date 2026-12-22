@@ -151,10 +151,18 @@ one session each. UI goes through a design-picks page first.
   - Tested by script in the dev client and a copy of the Dev 37 pack with shaders on: every lesson,
     leaving halfway, and the offers on GregTech cables and a machine. Not tested: other players, a
     dedicated server, claims, performance, and Measure's controls after their last change.
-- [ ] **11. Performance and polish** (added 2026-12-22): measure first, then fix what's slow.
-  Client frame time with big ghosts, scans and plans on screen, server tick time during large
-  jobs, network traffic and memory. Also the gaps earlier phases left: a dedicated server with
-  two players, sounds, messages, and rough edges found in play.
+- [x] **11. Performance and polish** (0.7.0, 2026-12-22): measure first, then fix what's slow.
+  - Time per frame in a copy of the Dev 37 pack at 2560×1440, shaders off, before and after:
+    Building preview of 4,096 blocks 4.6 to 0.05 ms, paste preview 1.0 to 0.01, Inspect with 4,000
+    cables 7.5 to 1.3 and with 16,000 11.4 to 1.9. 4,096 cables joined in one network take 6.4 ms
+    (no figure from before). With shaders on, Inspect takes about a third longer.
+  - Inspect's scans and searches share 3 ms a tick between all players; one scan took up to 32.
+  - Undo keeps blocks in unloaded chunks for another try and says how many are too far away.
+  - Quiet tool sounds (`toolSounds` in the client config), and Inspect's refusals over the hotbar.
+  - Plans, building, traffic and memory measured fine and stay as they were.
+  - Tested by script on a dedicated server with two players on one PC: building, swapping and undo
+    side by side, two searches at once, one leaving mid-job, rejoining. Not tested: land claims (GTO
+    turns them off), a real connection's delay, and two players scanning cables at once.
 - [ ] **12. UI look** (added 2026-12-22): the wheel, HUD card, panels, editor and station screen look
   plain. Make them more expressive with a style of their own that still suits the game's UI, stop
   them overlapping each other and other mods' HUDs, and make moving between them smoother. This
