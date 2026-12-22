@@ -89,16 +89,26 @@ one session each. UI goes through a design-picks page first.
   by script in a Dev 37 copy, with every mod's keys and shaders; warpledge hasn't played it
   yet. It's on the Dev 37 client and the laptop's server.
 - [x] **6. Belt on Curios:** dropped (warpledge, 2026-12-22). The pack's ToolBelt mod does it.
-- [x] **7. Multiblock:** dropped, see above. The unported `MULTIBLOCK` mode is still in the
-  mod's code, hidden; take it out with Phase 8.
-- [ ] **8. 3D editor** (warpledge's idea, 2026-12-21; after every tool is back): one in-world
-  editor for Building and Select, simpler than GTNH's and doing more. Middle-click
-  in Building opens it at the cursor to add, move and resize shapes before placing them;
-  placing by clicks stays. It works in a box round the player whose radius grows with
-  upgrades. GTNH's `SelEditor` and `MbEditor` already share a panel framework
-  (`client/editor`) to start from. Round 1 of its picks page, "Omni Utilities 3D Editor
-  Picks" (2026-12-22, private: <https://claude.ai/artifact/Fgsivg8F13E27DmJCGy5uv>), waits
-  for warpledge's picks.
+- [x] **7. Multiblock:** dropped, see above; its unported mode is out of the code (`8785b3c`).
+- [x] **8. 3D editor** (2026-12-22, 0.4.0; warpledge's idea): one in-world editor for Building
+  and Select, simpler than GTNH's and doing more. Middle-click in either tool opens it at the
+  cursor; placing by clicks stays. Tested by script in the dev client and a Dev 37 copy, with
+  GregTech machines, shaders and a 32768-block plan; warpledge hasn't played it yet, and the
+  laptop's server still has 0.3.0. Round 1 of its picks page, "Omni Utilities 3D Editor
+  Picks" (2026-12-22, private: <https://claude.ai/artifact/Fgsivg8F13E27DmJCGy5uv>):
+  `Q1A Q2B Q3B Q4C Q5B Q6A Q7B radius=24 grow=12 Q8B Q9B`, extras sizes, guides, cost,
+  hints, repeat and drafts. In words:
+  - Orbit camera with a toggle to Fly; the world is dimmed behind the shapes.
+  - One panel on the right; shapes are added from a bar at the bottom with number keys. The
+    bar has the 7 solids, and a button opens the other 7 in a popup.
+  - Pull the faces to resize. Shapes add or cut, and later ones win.
+  - The build box is 24 blocks each way, plus 12 per Reach Upgrade.
+  - Build pins the plan as ghosts, and what's in normal reach is placed as the player walks.
+    A plan holds 4096/8192/16384/32768 blocks by upgrade (warpledge, 2026-12-22).
+  - Select has its own tab. Its paste also fills in as the player walks, while Select's own
+    keys still paste at once (warpledge, 2026-12-22).
+  - Size numbers, snap lines and the ground grid (off at first) are switched in a popup
+    behind one small button, so they take no room in the view.
 - [ ] **9. Progression:** ground the tools in survival so the full editing power isn't there
   from the start. One idea is a powered machine or block that the editor needs; until then
   the player opens it directly. Not designed yet.
