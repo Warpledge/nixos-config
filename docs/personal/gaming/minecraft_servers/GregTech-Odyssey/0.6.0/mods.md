@@ -129,6 +129,16 @@ moved and removed. On the Dev 37 client and the laptop's server, each with 0.4.1
 `mods.bak-2026-12-22-omniutilities-0.4.1/`. Only client code changed and the network version is
 still 9.
 
+**Omni Utilities 0.5.0 (2026-12-22).** Tools now need an Omni Wrist Unit (LV, MV or HV) and use its
+charge, 32 EU a block, and the 3D editor needs a linked Omni Station. Inspect, Measure and
+Building's Single and Line stay free. Both are made at a crafting table; the units fill in any
+GregTech charger and the station from cables. The Reach Upgrades can't be crafted any more, but
+learned ones still count. `[progression]` in the world's `serverconfig/omniutilities-server.toml`
+turns it off or changes the costs. On the Dev 37 client, with 0.4.2 in its
+`mods.bak-2026-12-22-omniutilities-0.4.2/`; the laptop's server still has 0.4.2. Network
+version 9 to 10, so the client can't join until the server has 0.5.0 too. New recipes, so
+`gtocore/cache` and `gtocore/hash` were cleared.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts

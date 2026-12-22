@@ -111,7 +111,7 @@ one session each. UI goes through a design-picks page first.
     behind one small button, so they take no room in the view.
   - 0.4.1 (2026-12-22), from warpledge's first try: Fly's drag, the bottom bar and the kept
     selection fixed, and break shapes slowed to the tool's own mining speed. Building's
-    Replace and Block Swap still take out blocks at once.
+    Replace and Block Swap followed in 0.5.0.
   - 0.4.2 (2026-12-22), also from playing it: the camera stops at blocks in Orbit and Fly, and
     any later view away from the player has to do the same (warpledge's rule).
 - [x] **Measure's tape list** (2026-12-22, 0.4.2): GTNH's list of tapes had not been ported, so
@@ -120,6 +120,18 @@ one session each. UI goes through a design-picks page first.
   dist and colour. The list is always right of the ring; right-click picks an end up and sets it
   down, Shift + left-click removes the tape, Shift + right-click starts a new one on a used
   block. Undo covers every change. No Clear all.
-- [ ] **9. Progression:** ground the tools in survival so the full editing power isn't there
-  from the start. One idea is a powered machine or block that the editor needs; until then
-  the player opens it directly. Not designed yet.
+- [x] **9. Progression** (2026-12-22, 0.5.0): tools are earned with a charged Omni Wrist Unit, and
+  the 3D editor with a powered Omni Station. Picks page "Omni Progression Picks" (private:
+  <https://claude.ai/artifact/WS5Cv8m3CSM8fNwGSKm3ey>):
+  `Q1B Q2A Q3A cost=32 EU Q4A Q5A Q6A Q7A | warn: left, low, cut, ring | panel: blocks, plan, users`.
+  - Free without a unit: Inspect, Measure, Building's Single and Line. LV adds the flat shapes,
+    modifiers, Farming and Logistics; MV the solid shapes, Block Swap and Pipes; HV Select and
+    the 3D editor.
+  - A unit works from the inventory or the Curios hands slot and pays 32 EU a block, crop or
+    item. It replaces the Reach Upgrades: learned ones still count, their recipes are gone.
+  - A station is linked once per dimension with an HV unit and pays for pinned plans, also with
+    its chunk unloaded. Without power the plan waits.
+  - Block Swap and every survival Replace now take as long as mining by hand, with the best tool
+    in the hotbar.
+  - Tested by script in the dev client and a copy of the Dev 37 pack (recipes, charger, cables,
+    Curios). Not tested: other players, a dedicated server, claims.
