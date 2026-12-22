@@ -108,6 +108,11 @@ mod's jar stay hidden until `gtocore/cache` and `gtocore/hash` are cleared. GTO 
 off all Open Parties and Claims protection (`ChunkProtectionMixin`), so anyone can build in
 anyone's claim, by hand or with Omni Utilities.
 
+**Omni Utilities Select, Pipes and Measure (2026-12-22).** `omniutilities-1.20.1-0.3.0.jar`
+is on the Dev 37 client only, with 0.2.1 in its `mods.bak-2026-12-22-select/`. The laptop's
+server still has 0.2.1. Network version 6 to 7, so the client can't join until the server
+has the same jar.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts

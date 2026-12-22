@@ -15,7 +15,7 @@ Added 2026-12-20.
   2026-12-13), from Phase 0 the mode registry, per-tool server switches and the GTO
   compile-only dependencies, from Phase 1 the Alt menu wheel, from Phase 2
   Inspect and from Phase 3 Block Swap and Farming. Its `CLAUDE.md` has the build and layout.
-- Test pack: Prism instance `GregTech.Odyssey-0.6.0-dev36` (Forge 47.4.29, Java 25). It
+- Test pack: Prism instance `GregTech.Odyssey-0.6.0-dev37` (Forge 47.4.29, Java 25). It
   ships its own GTCEu fork with no `BlockPattern`, AE2 15.2612.8, Curios, EMI only (no
   JEI), FTB Ultimine and Effortless Building Expanded (checked 2026-12-20).
 
@@ -77,7 +77,14 @@ one session each. UI goes through a design-picks page first.
   upgrades are crafting-table recipes, since GTO drops other mods' GregTech ones. Checked in
   GTO by warpledge. 0.2.1 is on the laptop's server. Left: take Effortless Building out of
   the pack once warpledge says so.
-- [ ] **5. Select, Pipes, Measure:** GT covers copied with Select.
+- [x] **5. Select, Pipes, Measure** (2026-12-22, `a68ab94`, 0.3.0): Select follows Building's reach
+  rule and caps, and copies GregTech settings and covers. The server keeps the copy, so
+  settings never pass through the client. Contents are never copied, and a cover's filter
+  costs a filter. One click swaps a whole pipe run (server limit 4096) if the clicked pipe is
+  in reach; Lay takes every point in reach. Select, Pipes and Building pay from the inventory,
+  then AE2 through a linked wireless terminal. The Selection editor waits for Phase 8. Tested
+  by script in a Dev 37 copy, with every mod's keys and shaders; warpledge hasn't played it
+  yet. It's on the Dev 37 client only: the laptop's server still has 0.2.1.
 - [ ] **6. Belt on Curios.**
 - [ ] **7. Multiblock:** the decision above.
 - [ ] **8. 3D editor** (warpledge's idea, 2026-12-21; after every tool is back): one in-world
