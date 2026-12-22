@@ -1,12 +1,12 @@
 # GTO's Jars and Forks
 
-From `gto.py map` on 0.6.0-dev36, 2026-12-20.
+From `gto.py map` on 0.6.0-dev37, 2026-12-21.
 
 ## GTO's own jars
 
 | Jar | Mod IDs | What it is |
 | --- | --- | --- |
-| `gtocore-forge-1.20.1-26.12.8.jar` | `gtocore`, `gtolib` | The pack's core: 465 mixins (341 common, 123 client, 1 server), 83 access transformer lines, 1700 sealed method bodies, commons-math3 as jar-in-jar |
+| `gtocore-forge-1.20.1-26.12.9.jar` | `gtocore`, `gtolib` | The pack's core: 471 mixins (347 common, 123 client, 1 server), 83 access transformer lines, 1707 sealed method bodies, commons-math3 as jar-in-jar |
 | `gto-seal-runtime-2.0.0.jar` | none | A ModLauncher `ITransformationService` with native loaders for Linux, Windows and macOS; runs the sealed bodies |
 | `gtoutils-forge-1.20.1-26.12.1.jar` | `gtoutils` | 6 mixins (4 common, 2 client); required by gtocore, Botania and Ars Nouveau |
 | `gtorenders-forge-1.20.1-26.12.1.jar` | `gtorenders` | 1 client mixin; required by gtocore, Botania and Ars Nouveau |
@@ -23,7 +23,7 @@ mixes into crashes at mixin apply unless the mixin's config plugin skips it (see
 
 gtocore's manifest marks the jar `GTO-Seal: 1` and `GTO-Core-Obfuscated: 1`. gtolib
 classes are ProGuard-renamed with a dictionary of `U+3164` plus combining marks, shuffled
-every build, so names differ between dev builds. 1700 method bodies sit encrypted in
+every build, so names differ between dev builds. 1707 method bodies sit encrypted in
 `native0/native/**.prod.bin` and are run by `gto-seal-runtime`'s native library. Only
 `com.gtolib.mixin.**`, the capability and machine-feature interfaces, and classes marked
 `@KeepName` keep their names (GTOCore-Main `docs/gtolib.md`).
@@ -37,14 +37,14 @@ GTO builds six mods from its own forks (GTOCore-Main `docs/forked-dependencies.m
 Each keeps the upstream mod ID, so a mod that depends on it loads, but its API is GTO's
 version.
 
-| Mod | Jar in dev36 | Fork | Ties to GTO |
+| Mod | Jar in dev37 | Fork | Ties to GTO |
 | --- | --- | --- | --- |
-| GregTech Modern | `gtceu-1.20.1-forge-1.20.1-26.12.8.jar` | [GregTech-Modern][gtm] | 52 own mixins; requires `ae2`, `ldlib`, `configuration` |
-| Applied Energistics 2 | `appliedenergistics2-forge-1.20.1-15.2612.8.jar` | [Applied-Energistics-2-gto][ae2] | 22 own mixins, 109 access transformer lines; requires EMI (the fork) and GTOUtils; holds AE2's EMI module and the merged ME Requester |
-| ExtendedAE (`expatternprovider`) | `extendedae-forge-1.20.1-1.2612.6.jar` | [ExtendedAE][eae] | 14 own mixins; built against the AE2 and EMI forks |
+| GregTech Modern | `gtceu-1.20.1-forge-1.20.1-26.12.9.jar` | [GregTech-Modern][gtm] | 52 own mixins; requires `ae2`, `ldlib`, `configuration` |
+| Applied Energistics 2 | `appliedenergistics2-forge-1.20.1-15.2612.9.jar` | [Applied-Energistics-2-gto][ae2] | 22 own mixins, 109 access transformer lines; requires EMI (the fork) and GTOUtils; holds AE2's EMI module and the merged ME Requester |
+| ExtendedAE (`expatternprovider`) | `extendedae-forge-1.20.1-1.2612.7.jar` | [ExtendedAE][eae] | 14 own mixins; built against the AE2 and EMI forks |
 | EMI | `emi-forge-1.20.1-1.26.1201.jar` | [EMI-gto][emi] | 29 own mixins, 40 access transformer lines; bundles EMI Trades (`emitrades`); never install upstream EMI or EMI Trades beside it |
-| Botania | `botania-forge-1.20.1-500.2611.7.jar` | [Botania-gto][bot] | Requires `gtceu`, `datasynclib`, `gtoutils`, `gtorenders` |
-| Ars Nouveau | `ars_nouveau-1.20.1-forge-1.20.1-4.12.31.jar` | [Ars-Nouveau-gto][ars] | 37 own mixins, 76 access transformer lines; requires `datasynclib`, `gtoutils`, `gtorenders`; bundles MixinExtras 0.2.0-beta.8 |
+| Botania | `Botania-forge-1.20.1-457.2612.1.jar` | [Botania-gto][bot] | 95 own mixins, 51 access transformer lines; bundles ExtraBotany and MythicBotany; requires `datasynclib`, `gtoutils`, `gtorenders` |
+| Ars Nouveau | `ars_nouveau-1.20.1-forge-1.20.1-4.12.32.jar` | [Ars-Nouveau-gto][ars] | 37 own mixins, 76 access transformer lines; requires `datasynclib`, `gtoutils`, `gtorenders`; bundles MixinExtras 0.2.0-beta.8 |
 
 Version numbers are date-based (`26.11.08`, `15.2611.1`), so an add-on's
 `versionRange` against the upstream numbering (`[1.6,)`, `[15.0,)`) passes even when

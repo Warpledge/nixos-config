@@ -1,7 +1,7 @@
 # GTO's Mixins
 
-0.6.0-dev27, read 2026-11-12; counts refreshed from 0.6.0-dev36 (`gtocore` 26.12.8)
-on 2026-12-20. gtocore's jar holds two mixin configs:
+0.6.0-dev27, read 2026-11-12; counts refreshed from 0.6.0-dev37 (`gtocore` 26.12.9)
+on 2026-12-21. gtocore's jar holds two mixin configs:
 `gtocore.mixins.json` (package `com.gtocore.mixin`, source public) and
 `gtolib.mixins.json` (`com.gtolib.mixin`, decompiles but calls sealed code). Both are
 `"required": true`. `gto.py map` prints every target class; this note says what the
@@ -11,7 +11,7 @@ groups do and which matter when adding a mod.
 
 | Target | Mixins | Classes | Of which exclusive |
 | --- | --- | --- | --- |
-| Minecraft | 149 | 119 | 48 |
+| Minecraft | 150 | 119 | 48 |
 | GregTech Modern (fork) | 73 | 70 | 30 |
 | AE2 (fork) | 72 | 69 | 27 |
 | EMI (fork) | 24 | 19 | 10 |
@@ -170,7 +170,7 @@ emptied and its wings and trails managers overwritten. Add-ons for Apotheosis af
 
 ## Sources
 
-- `gto.py map` on the dev27 and dev36 instances; mixin classes decompiled with CFR 0.152
+- `gto.py map` on the dev27, dev36 and dev37 instances; mixin classes decompiled with CFR 0.152
 - GTOCore-Main `0.6.0`: `com/gtocore/config/MixinConfigPlugin.java`,
   `com/gtocore/common/data/GTOLoots.java`, `GTOTags.java`,
   `com/gtocore/integration/emi/GTEMIPlugin.java`,

@@ -83,7 +83,7 @@ jars. It holds only generated `_s.png` maps, nothing copied from the jars. Rerun
 a GTO update, since a new or renamed texture has no map until then:
 
 ```bash
-nix-shell -p 'python3.withPackages(p: [p.pillow])' --run "python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Odyssey/tools/pbrpack.py ~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev36/minecraft/mods --replace"
+nix-shell -p 'python3.withPackages(p: [p.pillow])' --run "python3 -I /etc/nixos-config/docs/personal/gaming/minecraft_servers/GregTech-Odyssey/tools/pbrpack.py ~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev37/minecraft/mods --replace"
 ```
 
 `-n` counts without writing. The 2026-11-15 run gave 576 emissive, 644 metal and 34

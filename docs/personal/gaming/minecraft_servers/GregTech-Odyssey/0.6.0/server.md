@@ -3,25 +3,35 @@
 A dedicated server on the laptop (legion), LAN only, with its own world created there.
 The desktop instance stays the source of mods and configs.
 
-- **Folder:** `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server/` on
-  the desktop and the laptop, built 2026-12-20 for Dev 36 and repacked 2026-12-21
-  without StreamsReflowing or the terrain tuning datapack; its world is created on the
-  first start there. The Dev 34 folder stays with its world until it is backed up and
-  replaced
-- **Archive:** `GregTech.Odyssey-0.6.0-dev36-server.tar.xz` beside the folder in
-  `~/Documents/Minecraft_Servers/` on the desktop, 618 MB, for copying to the laptop.
-  It has a top-level `GregTech.Odyssey-0.6.0-dev36-server/` folder and leaves out
-  `world/`, `backups/`, `logs/`, `crash-reports/` and GTO's resource cache
+- **Folder:** `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev37-server/` on
+  the laptop only, 171 jars. It is the Dev 36 folder, updated in place on 2026-12-21 and
+  renamed, with its world (seed `7229772640773743074`). `GregTech.Odyssey-0.6.0-dev36-server`
+  is a symlink to it for Omni Server's entry and any `gtoserver` built before the rename
+- **Rollback:** `world-backups/GTO-dev36-2026-12-21-2323-before-dev37/` beside it has the
+  Dev 36 world, `mods/` and `config/`; the replaced jars are also in the folder's
+  `mods.bak-dev36/`
 - **Runs in:** `gtoserver` (`machines/legion/minecraft-servers/gto-server.nix`,
-  updated 2026-12-20 to the Dev 36 folder): persistent tmux session
+  updated 2026-12-21 to the Dev 37 folder): persistent tmux session
   `gregtech-odyssey`, Java 25 with 12 GB heap and the client's ZGC flags, restart on
-  crash. The old Omni Server entry `gregtech-odyssey-0-6-0-dev27` still points at the
-  dev27 folder; add a Dev 36 entry there if using Omni Server instead
+  crash. Omni Server's entry is `gregtech-odyssey-0-6-0-dev36-server`
 - **Port:** 25566, already open in `machines/legion/default.nix`. One server runs at a
   time, since the GTNH and TFG servers use it too
 - **Loader:** Forge 1.20.1-47.4.29, read from the instance's `mmc-pack.json`
 - **Java:** `pkgs.jdk25`, 12 GB heap, ZGC with compact object headers like the client
   ([java-and-launch.md](./java-and-launch.md))
+
+## Startup crash in gto-seal-runtime
+
+About 20 seconds into startup the server sometimes dies while mods load, before it
+touches the world: start it again. `gto-seal-runtime`'s native library is entered by two
+mod-loading threads at once (`GTOProvider.init_gtolib`, SIGSEGV in
+`unordered_map::operator[]`, `hs_err_pid*.log`). On 2026-12-21 it hit 1 of 11 Dev 37 boots
+on the laptop, and a Dev 36 start that morning died the same way at the same point; the
+Linux library is identical in both builds. Another of the 11 failed with
+`Unexpected error while registering entry gtocore:abyssalalloy_single_wire`, probably the
+same race. After that one Java hung instead of exiting, so restart-on-crash never fires
+and the process has to be killed. `maxThreads = 1` in `config/fml.toml` isn't a fix: GTO
+then fails every start with `Registry gtceu:sound cannot be set to unfrozen state`.
 
 ## Building the folder
 

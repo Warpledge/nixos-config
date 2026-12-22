@@ -1,8 +1,8 @@
 # GTO 0.6.0 Updating, Trials and Debugging
 
 Dev builds come out often and can corrupt saves, so nothing new reaches the real world
-(main is `GregTech.Odyssey-0.6.0-dev36` since 2026-12-20, built from Dev 34 with
-`gto carry`; Dev 34 stays until Dev 36 has two good sessions, and the commands below
+(main is `GregTech.Odyssey-0.6.0-dev37` since 2026-12-21, copied from Dev 36 with the
+new jars; Dev 36 stays until Dev 37 has two good sessions, and the commands below
 still show dev27's staging name, so swap in the current one) before it has passed in a
 copy. The copy is a staging instance, and [tools/gto.py](../tools/gto.py) does the
 copying, carrying and checking. Run it with the game closed:

@@ -5,7 +5,7 @@ it goes into staging. Most of this was read from 0.6.0-dev27 (`gtocore` 26.11.1,
 dated 2026-11-03) on 2026-11-12; [rules.md](./rules.md) is updated from Dev 34 on
 2026-12-17, and the jar and mixin counts in
 [jars-and-forks.md](./jars-and-forks.md) and [mixins.md](./mixins.md) are refreshed from
-Dev 36 (`gtocore` 26.12.8) on 2026-12-20. A new dev build can change any of it, so
+Dev 37 (`gtocore` 26.12.9) on 2026-12-21. A new dev build can change any of it, so
 rerun `gto.py map` after an update and check the counts below still hold.
 
 ## Sub-Notes
@@ -14,7 +14,7 @@ rerun `gto.py map` after an update and check the counts below still hold.
   mod, and the gotchas already found
 - [jars-and-forks.md](./jars-and-forks.md): GTO's own jars, the sealed code, and the
   six mods it ships as forks
-- [mixins.md](./mixins.md): what GTO's 465 mixins patch, grouped by target mod, with
+- [mixins.md](./mixins.md): what GTO's 471 mixins patch, grouped by target mod, with
   the hot spots for add-ons
 - [rules.md](./rules.md): all 105 world rules with their preset values
 - [content.md](./content.md): GTO's dimensions, worldgen, loot and tags, and where its
@@ -23,7 +23,7 @@ rerun `gto.py map` after an update and check the counts below still hold.
 ## Regenerating
 
 ```bash
-python3 -I ../../tools/gto.py map GregTech.Odyssey-0.6.0-dev36 > map.txt
+python3 -I ../../tools/gto.py map GregTech.Odyssey-0.6.0-dev37 > map.txt
 ```
 
 `map` lists every GTO jar and fork (mod IDs, dependencies, ModLauncher services,

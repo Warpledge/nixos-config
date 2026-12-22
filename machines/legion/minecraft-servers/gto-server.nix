@@ -12,7 +12,7 @@
 #-   gtoserver stop   — Send /stop to the running server
 #-   gtoserver status — Show whether the server session is running
 #-
-#- Server path: ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server
+#- Server path: ~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev37-server
 #- Session name: gregtech-odyssey
 #- Forge: 1.20.1-47.4.29
 #-
@@ -21,7 +21,7 @@
 #- One-time setup in it:
 #-   echo "eula=true" > eula.txt
 {pkgs, ...}: let
-  serverDir = "$HOME/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev36-server";
+  serverDir = "$HOME/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev37-server";
   sessionName = "gregtech-odyssey";
 
   startScript =

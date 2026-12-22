@@ -1,22 +1,20 @@
 # GTO 0.6.0
 
-Client instance: `GregTech.Odyssey-0.6.0-dev36` (Prism Launcher, CurseForge import,
-built 2026-12-20 from the release zip with `gto carry` from Dev 34)
-Path: `~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev36/minecraft/`
-World: `New Worldaaaaaaaaaaa` in the Dev 36 instance. The `warpledge-gto-terrain`
+Client instance: `GregTech.Odyssey-0.6.0-dev37` (Prism Launcher, copied 2026-12-21 from
+Dev 36 with Dev 37's jars, see [mods.md](./mods.md))
+Path: `~/.local/share/PrismLauncher/instances/GregTech.Odyssey-0.6.0-dev37/minecraft/`
+The played world is the laptop server's. The `warpledge-gto-terrain`
 tuning datapack was removed from the client and server on 2026-12-21, so Dreamwoods:
 Grand Terrain generates with its default density functions. The Luki, Sunken Spires
 and Structurify update on 2026-12-20 affects only chunks generated after it, so
 existing chunks keep their structures.
-`GregTech.Odyssey-0.6.0-dev34` stays until Dev 36 has two good sessions; Dev 27's
-instance is kept as
-`GregTech.Odyssey-0.6.0-dev27-old`, and the laptop server has its own world
-([server.md](./server.md)).
+`GregTech.Odyssey-0.6.0-dev36` stays until Dev 37 has two good sessions, and the laptop
+server has its own world ([server.md](./server.md)).
 
-Minecraft 1.20.1, Forge 47.4.29. The dev36 manifest lists 140 CurseForge files
-(Effortless Building is optional and left out), and the zip's overrides add 5 more jars
-(GTOCore, Botania, ExtendedAE, DataSyncLib and gto-seal-runtime). With the Dev 34
-overlay carried over, the instance has 223 enabled jars, with the 12 previously disabled
+Minecraft 1.20.1, Forge 47.4.29. The dev37 manifest lists 139 CurseForge files
+(Effortless Building is optional and left out), and the zip's overrides add 4 more jars
+(GTOCore, ExtendedAE, DataSyncLib and gto-seal-runtime). With the overlay, the instance
+has 221 enabled jars, with the 12 previously disabled
 biome jars no longer in its mods folder (Biomes O'
 Plenty, CorgiLib, Delightful, GlitchCore, MoreMoreLang, Oh The Biomes We've Gone, Oh
 The Trees You'll Grow, Terralith, TerraBlender 3.0.1.10, TerraBlender 3.0.1.11,

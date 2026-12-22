@@ -144,6 +144,19 @@ Dreamwoods: Grand Terrain. The jar is renamed `.jar.disabled`, its `overlay.json
 from `mods` to `removed`, and the Dev 36 server build leaves it out. `gto check` and the
 test checklist remain.
 
+**Dev 37 update (2026-12-21).** Dev 37 rolls Botania back from the stripped-down 500.2611.7 to the full fork, 457.2612.1, which bundles
+ExtraBotany and MythicBotany again. The rest of the pack moves to `gtocore` 26.12.9, `gtceu`
+26.12.9, `ae2` 15.2612.9, `ars_nouveau` 4.12.32 and `expatternprovider` 1.2612.7, and drops
+LibX and Event Wrapper. The release zips' configs are identical to Dev 36's, so the client
+is a copy of the Dev 36 instance with those jars swapped, and the server got the same swap.
+No other mod references a class or method the new jars lack (checked by scanning every
+jar). `pbrpack.py --replace` gave the same counts as Dev 36. The
+[changelog](https://gtodyssey.com/articles/1ddce277-29dc-442e-b5b7-308a7c77890d) says saves
+played on Dev 35 or 36 migrate their mechanized magic machines back to Botania blocks; the
+server's world had none. A copy of that world started twice on Dev 37 with no error its
+Dev 36 log lacked. Delightful and Maid Storage Manager's six Botania generators, both
+switched off for Botania 500, haven't been retried.
+
 **AmbientSounds 6.4.1 (2026-12-20).** Updated from 6.4.0 to 6.4.1
 after entering the Nether crashed the client with a `NullPointerException` in
 `AmbientSoundProperties.getFadeInVolume` because `engine` was null. The 6.4.1 changelog
