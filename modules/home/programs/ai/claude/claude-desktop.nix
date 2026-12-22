@@ -21,6 +21,10 @@
         old.postFixup
         + ''
           sed -i 's|^Exec=[^ ]*|Exec=claude-desktop|' $out/share/applications/*.desktop
+          # Electron can't spot the keyring under niri and falls back to plaintext
+          # secrets; keyring.nix always runs gnome-keyring
+          wrapProgramShell $out/bin/claude-desktop \
+            --add-flags "--password-store=gnome-libsecret"
         '';
     }
     // lib.optionalAttrs user.claudeDesktop.matugen {
