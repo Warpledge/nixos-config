@@ -1065,8 +1065,14 @@ log "task can not load" and "added for twice" lines at startup; both are harmles
 
 - `touhou_little_maid-common.toml`: `MaidWorkRange = 32` (default 12; the max is 64, but
   farm tasks scan every block in range) and `MaidNonHomeRange = 16` (default 8), for
-  GTO-size bases. `TTSEnabled` and `STTEnabled` are off: both expect the Player2 app.
-  `LLMEnabled` turns maid chat on and off.
+  GTO-size bases. `MaidFairySpawnProbability = 5` (default 70; zombie is 100, enderman
+  10); the client and server copies have the same value. Maid fairies drop only power
+  points, which also come from every chest (1/3 chance of 1-2 items), fishing junk
+  (1/10 chance) and the build-altar advancement (5 items), per Touhou Little Maid
+  1.5.3's loot tables and global loot modifiers read 2026-12-22; Youkai's
+  `small_fairy` drops 3-5 more when `smallFairyReplacement` is on. `TTSEnabled` and
+  `STTEnabled` are off: both expect the Player2 app. `LLMEnabled` turns maid chat on and
+  off.
 - `touhou_little_maid/sites/llm.json`: a `local` site for llama-swap
   (`127.0.0.1:8090`), first `gemma-4-12b-it-qat-instruct` (thinking off, from the
   desktop's `localModels`), then plain `gemma-4-12b-it-qat`. DeepSeek, the default, is
