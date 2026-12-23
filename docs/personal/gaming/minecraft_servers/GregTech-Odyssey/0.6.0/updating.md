@@ -155,7 +155,7 @@ Correcting` for each server config Forge fills in; that's normal.
 4. `gto diff <main> <new>` and read it. `!` lines are your jars that the pack now ships.
    Take them out of `overlay.json` and [mods.md](./mods.md). If gtceu or gtocore
    changed, rerun `pbrpack.py --replace` on the new instance's `mods/`
-   ([shaders.md](./shaders.md#the-pbr-pack)).
+   ([shaders.md](./shaders.md#the-pbr-packs)).
 5. Launch the new instance, run the checklist, then `gto check <new> --against <main>`.
 6. If it's clean, the new instance becomes main: `gto check <new> --save-baseline`, and
    update the instance name in this note and [index.md](./index.md). The world's rules

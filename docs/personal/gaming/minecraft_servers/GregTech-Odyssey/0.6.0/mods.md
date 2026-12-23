@@ -630,7 +630,7 @@ Frontiers, so they're in `overlay.json`'s `clientOnly` list ([server.md](./serve
 
 The Eclipse pack is `Eclipse-Shader Warpledge Edit.zip` in `shaderpacks/`, the Eclipse
 GTNH patch 1.2.0 build copied over on 2026-12-19 with GTO's own `.zip.txt` settings and
-the generated `Warpledge GT PBR.zip` resource pack ([shaders.md](./shaders.md)).
+the generated LabPBR specular and PBR resource packs ([shaders.md](./shaders.md)).
 
 ## Storage and weapons (2026-11-07)
 
