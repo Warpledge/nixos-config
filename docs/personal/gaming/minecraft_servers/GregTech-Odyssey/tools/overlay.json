@@ -594,6 +594,13 @@
       "name": "Zombie Variants Overhaul",
       "source": "https://modrinth.com/mod/zombie-variants",
       "added": "2026-12-20"
+    },
+    {
+      "jar": "natural-spawn-fix-1.0.0.jar",
+      "modId": "natural_spawn_fix",
+      "name": "Natural Spawn Fix",
+      "source": "own build: tools/spawnfix",
+      "added": "2026-12-22"
     }
   ],
   "removed": [

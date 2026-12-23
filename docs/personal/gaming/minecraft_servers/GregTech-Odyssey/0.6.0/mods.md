@@ -173,6 +173,23 @@ copied to the laptop server's `defaultconfigs/`. Other FTB Essentials commands s
 The existing server world's `world/serverconfig/ftbessentials.snbt` was left alone
 since the world will be remade; new worlds copy the default.
 
+**Natural Spawn Fix and Youkai weights (2026-12-22).** GTO's gtolib
+`ServerChunkCacheMixin` cancels `ServerChunkCache.tickChunks` on nine of every ten
+ticks with a random per-dimension offset, so natural monster spawns, structure
+`spawn_overrides` (Illager fort, Dungeons Enhanced camps and ships, Luki outposts,
+YUNG's dungeons, Sunken Spires) and `tickCustomSpawners` run 1/10 as often, and passive
+`CREATURE` animals only run when `gameTime % 400 == 0`, which most offsets never hit.
+`natural-spawn-fix-1.0.0.jar` built from [tools/spawnfix](../tools/spawnfix/) runs the
+vanilla natural and custom spawner pass on the cancelled ticks only, detected by the
+spawn state changing when GTO runs; GTO's jars are untouched. It is in `overlay.json`'s
+`mods` list on the Dev 37 client and laptop server and both cleared `gtocore/cache`
+and `hash`. [gregify.py](../tools/gregify.py) also
+overrides Youkai's boar and deer biome modifiers from weight 20 to 5
+(`YOUKAI_WEIGHT_DIVISOR = 4`) while keeping the Dreamwoods spawn tags; the regenerated
+`warpledge-gto` datapack is on both sides, and the weight change applies to new worlds.
+A headless copy of the Dev 37 server loaded `natural-spawn-fix` and stopped cleanly;
+spawn counts with a player are untested until the new world is played.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts

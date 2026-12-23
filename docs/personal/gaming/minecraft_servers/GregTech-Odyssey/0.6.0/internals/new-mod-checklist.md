@@ -56,6 +56,8 @@ facts behind each step are in the other notes in this folder.
    rules, half of mobs get extra health and damage, and bats and glow squids are
    deleted. Judge a mob mod's spawn rates in game, not from its own defaults; a mod that
    needs bats or glow squids loses them ([mixins.md](./mixins.md#entities-and-mobs)).
+   The `natural-spawn-fix` add-on ([tools/spawnfix](../../tools/spawnfix/)) restores
+   vanilla natural and custom spawner cadence on the nine skipped ticks.
 10. **Tags and datapacks:** with `misc.cacheResources: true`, tags come from an on-disk
     cache between launches. If a new datapack's tags or recipes don't show, set it to
     `false` for one launch.

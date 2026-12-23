@@ -13,10 +13,10 @@ datapack replaces the mod's recipe. Rerun after updating one of these mods. A re
 not matched by a rule is left to the mod. 0.6.0/mods.md explains the choices.
 
 It also writes Ad Astra's entity tags that let modded mobs live in the airless Nether
-and End (AIRLESS_*), Born in Chaos's spawn weights cut (BIC_WEIGHT_DIVISOR), Dreamwoods
-biome tag merges for variant and structure mods, and for Iron's Spells its mithril ore
-off, two loot tables fixed for 1.20.1 and a Reliable Remover rule in ../reliable/
-hiding its own mithril.
+and End (AIRLESS_*), Born in Chaos's and Youkai's spawn weights cut
+(BIC_WEIGHT_DIVISOR, YOUKAI_WEIGHT_DIVISOR), Dreamwoods biome tag merges for variant
+and structure mods, and for Iron's Spells its mithril ore off, two loot tables fixed
+for 1.20.1 and a Reliable Remover rule in ../reliable/ hiding its own mithril.
 
 The datapack also carries the hand-written Maid Spell structure gate in
 data/touhou_little_maid_spell/worldgen, Luki's empty outpost points pool and its two
@@ -31,7 +31,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "datapack" / "warpledge-gto"
 REMOVER = Path(__file__).resolve().parent.parent / "reliable" / "reliable_remover"
-PACK = {"pack": {"pack_format": 15, "description": "warpledge GTO recipe and structure overrides"}}
+PACK = {"pack": {"pack_format": 15, "description": "warpledge GTO recipe, structure and world-rule overrides"}}
 
 VACUUM_TUBE = {"item": "gtceu:vacuum_tube"}
 LV_CIRCUIT = {"item": "gtceu:basic_electronic_circuit"}
@@ -150,6 +150,11 @@ AIRLESS_TAGS = ["lives_without_oxygen", "can_survive_extreme_heat",
 # Each of its add_spawns biome modifiers is rewritten with the weight divided by this;
 # config/incontrol/spawn.json phases its mobs in on top (0.6.0/mods.md).
 BIC_WEIGHT_DIVISOR = 3
+
+# Youkai's boar and deer add 20 weight each to forests and plains, against vanilla's
+# cow 8 and sheep 12; the Dreamwoods tag merge adds those biomes too. Cut to 5 each.
+YOUKAI_WEIGHT_DIVISOR = 4
+YOUKAI_SPAWN_MODIFIERS = ("boar", "deer")
 
 #-- Zombie Variants biome tags
 
@@ -506,6 +511,17 @@ def main():
                 spawners = mod["spawners"]
                 for s in spawners if isinstance(spawners, list) else [spawners]:
                     s["weight"] = max(1, round(s["weight"] / BIC_WEIGHT_DIVISOR))
+                write(path, mod, written)
+
+    if any(mods.glob("youkaishomecoming-*.jar")):
+        youkai = find(mods, "youkaishomecoming-*.jar")
+        with zipfile.ZipFile(youkai) as z:
+            for name in YOUKAI_SPAWN_MODIFIERS:
+                path = f"data/youkaishomecoming/forge/biome_modifier/{name}.json"
+                mod = json.loads(z.read(path))
+                spawners = mod["spawners"]
+                for s in spawners if isinstance(spawners, list) else [spawners]:
+                    s["weight"] = max(1, round(s["weight"] / YOUKAI_WEIGHT_DIVISOR))
                 write(path, mod, written)
 
     mobs = {f"minecraft:{m}" for m in AIRLESS_VANILLA}

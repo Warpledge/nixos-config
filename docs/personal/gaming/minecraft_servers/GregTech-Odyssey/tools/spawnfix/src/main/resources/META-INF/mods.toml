@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+# Server-side effect; clients without it can still join a server running it.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mods]]
+modId="natural_spawn_fix"
+version="1.0.0"
+displayName="Natural Spawn Fix"
+authors="warpledge"
+description='''
+Runs vanilla natural mob spawning and custom spawners on the ticks GTOCore's
+ServerChunkCache mixin skips, restoring vanilla spawn cadence without changing
+GTOCore's jars. Does nothing on ticks GTOCore already runs.
+'''
+
+[[dependencies.natural_spawn_fix]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.natural_spawn_fix]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
