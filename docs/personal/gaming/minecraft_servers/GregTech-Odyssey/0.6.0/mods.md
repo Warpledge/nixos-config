@@ -177,8 +177,20 @@ were gone after the chunks unloaded. `entity-keep-fix-1.0.0.jar`, built from
 [tools/entitykeepfix](../tools/entitykeepfix/), marks a chunk as saved once it holds a pet, a
 villager, a named or leashed mob, or a vehicle such as a boat, minecart, rocket or lander. With it a
 wolf, horse, boat, rocket, lander and villager all came back and were in the world's files. It is on
-the Dev 37 client; the server needs it too, since that is where the world is saved, and doesn't have
-it yet.
+the Dev 37 client and the laptop's server, which is the side that needs it. In a copy of that server
+a wolf, horse, boat, villager, rocket and chest minecart also survived a restart, and a wild cow did
+not.
+
+**FastEvents crash fix (2026-12-23).** The second start of a copied server crashed five seconds after
+`Done` with `Cannot store to object array because "holder.restOriginal" is null` in FastEvents
+1.20-26.10.1, a pack jar. It keeps the listeners of each event call site in fields it fills without a
+lock, and the world generation threads of FastChunkGen or Distant Horizons can reach a new call site
+together. [classpatch.py](../tools/classpatch.py) now replaces `FastDispatch` from
+`tools/classpatch/fastevents/` with one that swaps the whole entry at once. Eight threads on one call
+site made the original throw the same error, send events to the wrong listener and lose a few; the
+patched one did none of that in 480,000 events of each kind. Both sides have it, with the client's
+original in `mods.bak-2026-12-23-omni/`. The crashed server process hung and had to be killed, so
+restart on crash doesn't fire after one of these. No report of it was found on GTO's tracker.
 
 **Effortless Building Expanded removed (2026-12-22).** Omni Utilities 0.8.0's
 Building replaces `effortlessbuildingexpanded-forge-1.20.1-7.1.1.jar`, and

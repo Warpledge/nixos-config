@@ -103,7 +103,8 @@ recipe classes removed in 500.2611.7
 chunk update cache leak
 ([mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20)), Maid Storage
 Manager Extension 1.4.5's render-thread terrain-cache save
-([mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20)), and
+([mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20)), FastEvents
+1.20-26.10.1's listener cache, which could crash a start ([mods.md](./mods.md)), and
 Supplemental Patches 1.0.2's duplicate `midCoord` insertion and `vec3(1.0)` default
 ([shaders.md](./shaders.md#supplemental-patches-102)). A fresh download or pack build
 needs it:

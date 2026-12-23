@@ -44,6 +44,9 @@ PATCHES = [
     # thread after 1200 dirty ticks, stalling the game for about a second; save a
     # thread-safe snapshot on one background thread instead.
     ("1.20.1-maid_storage_manager_extension-1.4.5.jar", "maid_storage_manager_extension"),
+    # Each call site's listener cache was written without a lock, so world generation
+    # threads could crash the game seconds after a start; swap it in whole instead.
+    ("fastevents-1.20-26.10.1.jar", "fastevents"),
 ]
 
 
@@ -96,6 +99,9 @@ def classpath(mods):
     jars += sorted((LIBS / "org/apache/maven/maven-artifact").glob("*/*.jar"))
     jars += sorted((LIBS / "com/google/guava/guava/32.1.2-jre").glob("*.jar"))
     jars += sorted((LIBS / "com/google/guava/failureaccess/1.0.1").glob("*.jar"))
+    for lib in ("net/minecraftforge/eventbus/6.2.33", "net/jodah/typetools", "org/ow2/asm",
+                "org/apache/logging/log4j/log4j-api"):
+        jars += sorted((LIBS / lib).rglob("*.jar"))
     missing = [str(j) for j in jars if not j.exists()]
     if missing or len(jars) < 3:
         sys.exit("missing compile jars (launch the instance once):\n" + "\n".join(missing))

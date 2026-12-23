@@ -389,6 +389,12 @@ motd=GregTech Odyssey {build}
 """
 
 
+def patched(jar):
+    """Whether classpatch.py changed this jar, so its hash can't match the pack's."""
+    with zipfile.ZipFile(jar) as z:
+        return "META-INF/warpledge-classpatch.sha256" in z.namelist()
+
+
 def sha1(path):
     h = hashlib.sha1()
     with open(path, "rb") as f:
@@ -438,7 +444,7 @@ def cmd_server(a):
             wanted.remove((name, algo, want))
         elif not src.is_file():
             bad.append(f"{name}: not in {inst.name}")
-        elif (sha1(src) if algo == "sha1" else digest(src)) != want:
+        elif not patched(src) and (sha1(src) if algo == "sha1" else digest(src)) != want:
             bad.append(f"{name}: hash differs from the pack index")
         elif not a.dry_run:
             shutil.copy2(src, out / "mods" / name)
