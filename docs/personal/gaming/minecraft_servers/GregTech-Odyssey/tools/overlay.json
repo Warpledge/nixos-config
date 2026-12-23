@@ -601,6 +601,13 @@
       "name": "Natural Spawn Fix",
       "source": "own build: tools/spawnfix",
       "added": "2026-12-22"
+    },
+    {
+      "jar": "youkai-region-fix-1.0.0.jar",
+      "modId": "youkai_region_fix",
+      "name": "Youkai Region Fix",
+      "source": "own build: tools/youkaifix",
+      "added": "2026-12-23"
     }
   ],
   "removed": [

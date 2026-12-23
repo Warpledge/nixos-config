@@ -14,9 +14,9 @@ server has its own world ([server.md](./server.md)).
 Minecraft 1.20.1, Forge 47.4.29. The dev37 manifest lists 139 CurseForge files
 (Effortless Building is optional and left out), and the zip's overrides add 4 more jars
 (GTOCore, ExtendedAE, DataSyncLib and gto-seal-runtime). With the overlay, the instance
-has 220 enabled jars (Effortless Building Expanded and Placement Fix were removed on
-2026-12-22; Natural Spawn Fix was added), with the 12 previously disabled
-biome jars no longer in its mods folder (Biomes O'
+has 223 enabled jars (Effortless Building Expanded and Placement Fix were removed on
+2026-12-22; Natural Spawn Fix and Youkai Region Fix were added), with the 12 previously
+disabled biome jars no longer in its mods folder (Biomes O'
 Plenty, CorgiLib, Delightful, GlitchCore, MoreMoreLang, Oh The Biomes We've Gone, Oh
 The Trees You'll Grow, Terralith, TerraBlender 3.0.1.10, TerraBlender 3.0.1.11,
 YUNG's Better Caves and YUNG's Better Witch Huts).
@@ -47,7 +47,7 @@ which is why this world runs on a dev build instead of waiting for beta.
   write the recipe, ban and structure files; `structures.py`, which lists structure
   sets and writes Structurify's config; `quarkblocks/`, the Quark block jar;
   `pbrpack.py`, the GT LabPBR specular and PBR resource packs; `spawnfix/`, the natural
-  spawn fix add-on
+  spawn fix add-on; `youkaifix/`, the Youkai region fix add-on
 
 ## Sources
 

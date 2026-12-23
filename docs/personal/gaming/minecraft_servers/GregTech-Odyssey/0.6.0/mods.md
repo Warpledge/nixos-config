@@ -190,6 +190,22 @@ overrides Youkai's boar and deer biome modifiers from weight 20 to 5
 A headless copy of the Dev 37 server loaded `natural-spawn-fix` and stopped cleanly;
 spawn counts with a player are untested until the new world is played.
 
+**Youkai Region Fix (2026-12-23).** Youkai's Homecoming registers TerraBlender
+overworld region `youkaishomecoming:overworld` (weight 2) and maps seven vanilla biomes,
+including `plains` to `youkaishomecoming:animal_path`; Dreamwoods does not use
+TerraBlender, so that ~1/6 of the overworld used a vanilla-layout biome table without
+Dreamwoods's biomes and made Animal Path common. `youkai-region-fix-1.0.0.jar` built
+from [tools/youkaifix](../tools/youkaifix/) replaces the region at server start with
+the six Sakura swaps and weight 2, dropping the plains mapping so plains stays plains;
+Youkai, TerraBlender, Dreamwoods and GTOCore jars are untouched. Animal Path has no
+unique spawns, crops, structures or loot, and Youkai crops and mobs still spawn in
+Dreamwoods through the `warpledge-gto` tags and Dreamwoods's vanilla biome tags. It is
+in `overlay.json`'s `mods` list on the Dev 37 client and laptop server, and both
+cleared `gtocore/cache` and `hash`. A headless copy of the Dev 37 server on a fresh
+world loaded `youkai_region_fix`, located `youkaishomecoming:sakura_forest` 1605 blocks
+away, and found no `youkaishomecoming:animal_path`; existing chunks keep Animal Path
+until the world is remade.
+
 **Dungeons Arise Small Blimp disabled (2026-12-22).** Structurify's `structures` list
 in `config/structurify.json` sets `is_disabled: true` on
 `dungeons_arise:small_blimp`, from `DISABLED_STRUCTURES` in

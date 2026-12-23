@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+# Server-side worldgen effect; clients without it can still join a server running it.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mods]]
+modId="youkai_region_fix"
+version="1.0.0"
+displayName="Youkai Region Fix"
+authors="warpledge"
+description='''
+Replaces Youkai's Homecoming's TerraBlender overworld region to keep its
+Sakura biome swaps without Animal Path. Youkai's jar stays untouched.
+'''
+
+[[dependencies.youkai_region_fix]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.youkai_region_fix]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
