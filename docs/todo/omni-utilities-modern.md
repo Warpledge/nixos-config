@@ -17,7 +17,8 @@ Added 2026-12-20.
   Inspect and from Phase 3 Block Swap and Farming. Its `CLAUDE.md` has the build and layout.
 - Test pack: Prism instance `GregTech.Odyssey-0.6.0-dev37` (Forge 47.4.29, Java 25). It
   ships its own GTCEu fork with no `BlockPattern`, AE2 15.2612.8, Curios, EMI only (no
-  JEI), FTB Ultimine and Effortless Building Expanded (checked 2026-12-20).
+  JEI), FTB Ultimine and Effortless Building Expanded (checked 2026-12-20; removed
+  2026-12-22).
 
 ## Scope
 
@@ -78,8 +79,8 @@ one session each. UI goes through a design-picks page first.
   Building: GTNH's far placing felt like god mode.
   Shapes are capped at 256/512/1024/2048 blocks and 16/32/48/64 a side by upgrade. The
   upgrades are crafting-table recipes, since GTO drops other mods' GregTech ones. Checked in
-  GTO by warpledge. 0.2.1 is on the laptop's server. Left: take Effortless Building out of
-  the pack once warpledge says so.
+  GTO by warpledge. 0.2.1 is on the laptop's server. Effortless Building Expanded and
+  Placement Fix were removed from the client and server on 2026-12-22.
 - [x] **5. Select, Pipes, Measure** (2026-12-22, `a68ab94`, 0.3.0): Select follows Building's reach
   rule and caps, and copies GregTech settings and covers. The server keeps the copy, so
   settings never pass through the client. Contents are never copied, and a cover's filter

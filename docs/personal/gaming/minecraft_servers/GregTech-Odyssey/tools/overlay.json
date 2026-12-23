@@ -316,13 +316,6 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "EffortlessBuilding-PlacementFix-1.0.jar",
-      "modId": "effortless_building_placement_fix",
-      "name": "Effortless Building - Placement Fix",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/effortless-building-placement-fix",
-      "added": "2026-11-20"
-    },
-    {
       "jar": "PlayerRevive_FORGE_v2.0.31_mc1.20.1.jar",
       "modId": "playerrevive",
       "name": "PlayerRevive",
@@ -397,13 +390,6 @@
       "modId": "maidbuilder",
       "name": "Maid Builder",
       "source": "https://www.curseforge.com/minecraft/mc-mods/maid-builder",
-      "added": "2026-11-20"
-    },
-    {
-      "jar": "effortlessbuildingexpanded-forge-1.20.1-7.1.1.jar",
-      "modId": "effortlessbuildingexpanded",
-      "name": "Effortless Building Expanded",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-expanded",
       "added": "2026-11-20"
     },
     {
@@ -1012,6 +998,18 @@
       "name": "StreamsReflowing",
       "reason": "Carved rivers through Dungeons Arise structures; its structure guard missed large layouts and it has no structure blacklist",
       "removed": "2026-12-21"
+    },
+    {
+      "modId": "effortlessbuildingexpanded",
+      "name": "Effortless Building Expanded",
+      "reason": "Replaced by Omni Utilities Building (0.8.0 on Dev 37)",
+      "removed": "2026-12-22"
+    },
+    {
+      "modId": "effortless_building_placement_fix",
+      "name": "Effortless Building - Placement Fix",
+      "reason": "Fixes Effortless Building placement; removed with Effortless Building Expanded",
+      "removed": "2026-12-22"
     }
   ],
   "carry": [
@@ -1036,6 +1034,7 @@
     "config/tlm_senju/task_filter.json",
     "config/tlm_maid_manager-common.toml",
     "defaultconfigs/maidbuilder-server.toml",
+    "defaultconfigs/ftbessentials-server.snbt",
     "options.txt",
     "config/sidebar_buttons.json",
     "resourcepacks/Warpledge GT PBR.zip",

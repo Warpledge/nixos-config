@@ -155,6 +155,24 @@ picks the tool to break with. On the Dev 37 client and the laptop's server, each
 `mods.bak-2026-12-22-omniutilities-0.7.0/`. Network version 10 to 11, so client and server need it
 together. The world backup from before it is `GTO-dev37-2026-12-22-1739-before-omniutilities-0.8.0/`.
 
+**Effortless Building Expanded removed (2026-12-22).** Omni Utilities 0.8.0's
+Building replaces `effortlessbuildingexpanded-forge-1.20.1-7.1.1.jar`, and
+`EffortlessBuilding-PlacementFix-1.0.jar` fixed placement for Effortless Building and
+Sophisticated Building, so both jars moved from the `overlay.json` `mods` list to
+`removed` and from the Dev 37 client and laptop server to
+`mods.bak-2026-12-22-remove-effortless/` (client 221 to 219 jars, server 171 to 169).
+`gtocore/cache` and `hash` were cleared on both. The pack's optional Effortless
+Building stays in `removed`; stale `config/effortlessbuildingexpanded-client.toml` and
+`-common.toml` files remain on both sides. Effortless Building Expanded's compressed
+blocks, randomizer bags, Reach Upgrades and Building Upgrades go with it.
+
+**FTB Essentials commands (2026-12-22).** `/back` and `/rtp` are switched off
+(`enabled: false` under `teleportation.back` and `teleportation.rtp`) in
+`defaultconfigs/ftbessentials-server.snbt`, now in `overlay.json`'s `carry` list and
+copied to the laptop server's `defaultconfigs/`. Other FTB Essentials commands stay on.
+The existing server world's `world/serverconfig/ftbessentials.snbt` was left alone
+since the world will be remade; new worlds copy the default.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts

@@ -4,8 +4,14 @@ A dedicated server on the laptop (legion), LAN only, with its own world created 
 The desktop instance stays the source of mods and configs.
 
 - **Folder:** `~/Documents/Minecraft_Servers/GregTech.Odyssey-0.6.0-dev37-server/` on
-  the laptop only, 171 jars. It is the Dev 36 folder, updated in place on 2026-12-21 and
+  the laptop only, 169 jars. It is the Dev 36 folder, updated in place on 2026-12-21 and
   renamed, with its world (seed `7229772640773743074`)
+- **Removed mods (2026-12-22):** Effortless Building Expanded 7.1.1 and Placement Fix
+  1.0 are in `mods.bak-2026-12-22-remove-effortless/`; `gtocore/cache` and `hash` were
+  cleared. Stale `config/effortlessbuildingexpanded-*.toml` files remain.
+- **FTB Essentials:** `/back` and `/rtp` are off in
+  `defaultconfigs/ftbessentials-server.snbt` for new worlds; the current world's
+  `world/serverconfig/ftbessentials.snbt` was left alone since the world will be remade
 - **Rollback:** `world-backups/GTO-dev36-2026-12-21-2323-before-dev37/` beside it has the
   Dev 36 world, `mods/` and `config/`; the replaced jars are also in the folder's
   `mods.bak-dev36/`
