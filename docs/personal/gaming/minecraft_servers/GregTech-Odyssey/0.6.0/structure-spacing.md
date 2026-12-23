@@ -32,6 +32,7 @@ loaded. The keys it uses, read from its 2.0.43 serializers and source:
 | `prevent_structure_overlap` | `general` | `true` |
 | `overlap_padding` | `general` | `1` chunk |
 | `is_disabled` | a `structure_namespaces` entry | `true` for `touhou_little_maid_spell` |
+| `is_disabled` | a `structures` entry | `true` for `dungeons_arise:small_blimp` (48-block ladder start shows as a solid pillar in Distant Horizons) |
 | `exclude_from_overlap_prevention` | a `structures` entry | `true` for the small pieces and the stronghold |
 | `override_global_flatness_check`, `enable_flatness_check` | a `structures` entry | both `true` for Luki's village and pillager outpost structures |
 | `override_global_spacing_and_separation_modifier`, `spacing`, `separation` | a `structure_sets` entry | the new spread |
@@ -67,10 +68,11 @@ listed in `exclude_from_overlap_prevention` with vanilla mineshafts, buried trea
 ruined portals, Nether fossils and the stronghold, so a small piece can't cancel a rare
 one and Eyes of Ender always resolve.
 
-`structures.py write` writes 35 structure sets respaced, 33 structure
-entries and 6 clean ground checks. The 33 entries are the 27 overlap-exempt structures
-plus the 6 clean ground structures. The disabled Touhou Little Maid Spell sets and the
-concentric stronghold ring set are left out of the spacing overrides.
+`structures.py write` writes 35 structure sets respaced, 34 structure
+entries and 6 clean ground checks. The 34 entries are the 27 overlap-exempt
+structures, the 6 clean ground structures and the disabled Small Blimp. The disabled
+Touhou Little Maid Spell sets and the concentric stronghold ring set are left out of
+the spacing overrides.
 
 ## Overlap
 
@@ -109,7 +111,8 @@ already carve or adapt terrain.
    sparse in `RARITY` by namespace rather than `KEEP`, so it still checks overlaps.
 3. Add small pieces to `KEEP` so they aren't respaced and don't cancel large builds.
    A mod whose structures shouldn't generate at all goes in `DISABLED_NAMESPACES`
-   (Structurify's `is_disabled` on its namespace).
+   (Structurify's `is_disabled` on its namespace); one structure in `DISABLED_STRUCTURES`
+   (`is_disabled` on that structure entry).
 4. Only add a structure to `CLEAN_GROUND` when it is a land structure with no terrain
    fit or with a terrain fit that still looks wrong on slopes. Never add ocean, swamp,
    underground, ship, airship or spire structures there. Prefer the structure's own

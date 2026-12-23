@@ -74,6 +74,9 @@ NO_OVERLAP = [
 # Mods whose structures never generate. Maid Spell's loot and mobs name Iron's Spells
 # items, so they're off whenever Iron's isn't installed.
 DISABLED_NAMESPACES = ["touhou_little_maid_spell"]
+# Small Blimp's start piece is a 48-block ladder column (small_blimp_ladders_0) that
+# Distant Horizons draws as a solid pillar. Disable it alone; other airships stay.
+DISABLED_STRUCTURES = {"dungeons_arise:small_blimp"}
 # Luki's Grand Capitals replaces the vanilla village and pillager outpost structures
 # with land jigsaw builds. Enable Structurify's flatness check only for these, with
 # AUTO tolerance; oceans, swamp huts, underground, ships, airships, spires and the
@@ -163,11 +166,12 @@ def spread(s):
     return new, min(round((se or 0) * f), new - 1)
 
 
-def config(all_sets):
+def config(all_sets, all_structures):
     by = {s["set"]: s for s in all_sets}
     names = {k.split(":")[0] for k in by}
     missing = [k for k in list(SPREAD) + sorted(NO_OVERLAP_SETS) if k not in by]
     missing += [k for k in RARITY if k not in by and k not in names]
+    missing += [k for k in sorted(DISABLED_STRUCTURES) if k not in all_structures]
     if missing:
         sys.exit(f"not in the pack any more, update the tables: {', '.join(missing)}")
     no_overlap = set(NO_OVERLAP)
@@ -183,6 +187,9 @@ def config(all_sets):
         entry = per_structure.setdefault(n, {"name": n})
         entry["override_global_flatness_check"] = True
         entry["enable_flatness_check"] = True
+    for n in sorted(DISABLED_STRUCTURES):
+        entry = per_structure.setdefault(n, {"name": n})
+        entry["is_disabled"] = True
     return {
         "general": {
             "prevent_structure_overlap": True,
@@ -230,7 +237,7 @@ def cmd_structures(mc):
 
 
 def cmd_write(mc):
-    cfg = config(sets(mc))
+    cfg = config(sets(mc), scan(mc, STRUCT_RX))
     out = mc / "config" / "structurify.json"
     out.write_text(json.dumps(cfg, indent=2) + "\n")
     print(f"wrote {out}: {len(cfg['structure_sets'])} sets respaced, "

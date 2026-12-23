@@ -190,6 +190,17 @@ overrides Youkai's boar and deer biome modifiers from weight 20 to 5
 A headless copy of the Dev 37 server loaded `natural-spawn-fix` and stopped cleanly;
 spawn counts with a player are untested until the new world is played.
 
+**Dungeons Arise Small Blimp disabled (2026-12-22).** Structurify's `structures` list
+in `config/structurify.json` sets `is_disabled: true` on
+`dungeons_arise:small_blimp`, from `DISABLED_STRUCTURES` in
+[tools/structures.py](../tools/structures.py). Its start piece `small_blimp_ladders_0`
+is a 48-block ladder column that Distant Horizons draws as a solid block pillar; the
+other Dungeons Arise airships have no ladder start piece and stay enabled. The client
+and laptop server configs have 35 respaced sets and 34 structure entries (27
+overlap-exempt, 6 clean-ground, 1 disabled), with the previous files kept as
+`config/structurify.json.bak-2026-12-22`. Existing chunks keep any Small Blimp already
+generated; new chunks require both game and server to restart with the config.
+
 **GTOCore leak mute (2026-12-19).** `gtocore-leakmute-1.0.0.jar` is a client-only
 Forge mod built from [tools/leakmute](../tools/leakmute/); `build.py <mods folder>`
 rebuilds it. GTOCore's client leak monitor has no config toggle and posts
@@ -350,8 +361,9 @@ Biomes O' Plenty, which is disabled. MTR brings its own stronghold and temple se
 with custom loot tables, so it would need an End Remastered check too.
 
 [structures.py](../tools/structures.py) writes `config/structurify.json` with 35
-structure sets respaced, 27 structures kept out of overlap prevention and 6 clean
-ground checks on Luki's five village structures and pillager outpost only. Overlap
+structure sets respaced, 27 structures kept out of overlap prevention, 6 clean
+ground checks on Luki's five village structures and pillager outpost only, and
+`dungeons_arise:small_blimp` disabled. Overlap
 padding is 1 chunk and the `touhou_little_maid_spell` namespace is disabled.
 Structurify's flatness check stays off by default; water, swamp, underground, ships,
 airships, spires and Sunken Spires' ocean sets stay exempt. The client has 223 enabled

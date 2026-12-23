@@ -90,8 +90,9 @@ After the build, the folder was adjusted before archiving:
   v1.0, Sunken Spires 1.0, Structurify 2.0.43 and YACL 3.6.6 run on both sides.
   YUNG's Better Witch Huts 3.0.3 is disabled on the client and absent from the server,
   so Luki's rebuilt swamp hut generates; a stale `config/betterwitchhuts-forge-1_20.toml`
-  remains. `config/structurify.json` has 35 sets respaced, overlap prevention and clean
-  ground checks only on Luki's five village structures and pillager outpost;
+  remains. `config/structurify.json` has 35 sets respaced, overlap prevention, clean
+  ground checks on Luki's five village structures and pillager outpost, and
+  `dungeons_arise:small_blimp` disabled;
   [mods.md](./mods.md#dev-36-structure-and-exploration-mods-2026-12-20) and
   [structure-spacing.md](./structure-spacing.md) have the details.
 - **StreamsReflowing:** removed from the server folder and archive on 2026-12-21, see
