@@ -188,7 +188,7 @@ sessions in staging before deciding.
 | Structurify 2.0.43, global flatness check | Added to main on 2026-11-08 with a global flatness check (structures skip steep ground), removed the same day for a reason not recorded. Its in-game screen didn't save. **Back on 2026-12-20** with Dev 36 spacing tables and selective clean ground on Luki's structures only ([structure-spacing.md](./structure-spacing.md)) |
 | spark 1.10.53 | Added to main on 2026-11-12 and removed the same day: leaving a world and loading another in the same session crashes the client, because dev27's FastEvents keeps calling spark's permission listener after spark unregisters it (`NullPointerException` in `ForgeServerSparkPlugin.onPermissionGather`, staging) |
 | From the Fog Reimagined's mods | Its horror mods (stalkers, horror structures and biomes, ambience) were looked at on 2026-11-12 and none are wanted |
-| Chunky | Distant Horizons 3.3.3 calls into Chunky while a new world's spawn chunks generate, before Chunky has started (on `ServerStartingEvent`), so creating a world crashes (staging, 2026-11-07). DH's `chunkGeneratorMode = "INTERNAL_SERVER"` with `SURFACE_THEN_CHUNKS` saves the chunks it generates, which does the pregen instead |
+| Chunky | Distant Horizons 3.3.3 calls into Chunky while a new world's spawn chunks generate, before Chunky has started (on `ServerStartingEvent`), so creating a world crashes (staging, 2026-11-07). DH's `chunkGeneratorMode = "INTERNAL_SERVER"` with `SURFACE_THEN_CHUNKS` saved the chunks it generated, which did the pregen instead; since 2026-12-23 the server uses `FEATURES` with `CHUNKS_ONLY` ([server.md](./server.md#distant-horizons)) |
 
 ## Sources
 

@@ -193,19 +193,32 @@ DH 3.4.1 runs on both sides and reads the same `config/DistantHorizons.toml`
 ([mods.md](./mods.md)). In multiplayer the laptop generates distant chunks and sends the
 LODs to the desktop.
 
-The server's copy is edited after `gto server` and differs from the desktop client in
-six values:
+Both sides use `chunkGeneratorMode = "FEATURES"` and
+`generatorPlan = "CHUNKS_ONLY"` since 2026-12-23. `FEATURES` builds LODs without
+structures and, unlike `INTERNAL_SERVER`, does not save generated chunks to the region
+files. `CHUNKS_ONLY` skips the rough surface pass, so LOD generation takes longer but
+the terrain is more accurate. The server previously used `INTERNAL_SERVER` with
+`SURFACE_THEN_CHUNKS`; its pregen saved real chunks with structure starts and pieces
+but no structure-template entities, so pillager windmills, illusioner towers and other
+structures that rely on baked-in template mobs were empty. On 2026-12-23 a throwaway
+server copy with the new values completed `dh pregen start minecraft:overworld 0 0 32`
+in 15 s with no saved chunks added (531 before and after), and normally generated
+chunks kept their template pillagers, vindicators and witches. Existing chunks from the
+old pregen stay empty; a new world or regenerated chunks get the template mobs. The old
+server file is kept as `config/DistantHorizons.toml.bak-2026-12-23`.
 
-- `numberOfThreads = 14` (client 8) with `threadRunTimeRatio = "1.0"`, giving
+The server's copy is edited after `gto server` and differs from the desktop client in
+eight values:
+
+- `numberOfThreads = 14` (client 12) with `threadRunTimeRatio = "1.0"`, giving
   pregeneration most of the CPU threads; lower it if ticks need more room.
 - `limitIfServerUnhealthy = false` (client true): pregen runs at full speed and can let
   ticks fall behind while playing. Set it to true to pause generation when ticks lag.
 - `pauseIfMovingQuickly = false` (client true), so generation continues while flying.
-- `chunkGeneratorMode = "INTERNAL_SERVER"` (client FEATURES) with
-  `generatorPlan = "SURFACE_THEN_CHUNKS"`, so generated chunks use the real generator,
-  save to the region files and fill the horizon with a rough surface first.
 - `playerBandwidthLimit = 0` (client 500) and `enableAdaptiveTransferSpeed = true`
   (client false), no LAN cap and adaptive pacing.
+- `verticalQuality` and `horizontalQuality` `MEDIUM` (client `HIGH`) with
+  `enableCaveCulling = true` (client false).
 
 `gto server` copies the client's file, so reapply these values after a rebuild and
 repack the archive.
@@ -216,6 +229,11 @@ Both sides use the `ChunkUpdateQueueManager` classpatch in
 mean overall tick time and 20 TPS.
 
 ## Pregeneration speed (2026-12-20)
+
+These runs used the old `INTERNAL_SERVER` with `SURFACE_THEN_CHUNKS` config; the server
+switched to `FEATURES` with `CHUNKS_ONLY` on 2026-12-23
+([Distant Horizons](#distant-horizons)). Re-measure before relying on them under the
+current settings.
 
 Four copies of the Dev 36 server folder were run on the desktop (eclipse, Ryzen 7
 5800X3D, 16 threads, 31 GB RAM, JDK 25) with the same 12 GB heap and ZGC flags as
