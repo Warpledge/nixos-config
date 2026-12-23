@@ -12,7 +12,7 @@
     warpledge = {
       gaming.retroshelf = false;
       fileBrowsers.dolphin = false;
-      wallpaper = "engine";
+      wallpaper = "carousel";
       editors.vscodium = false;
       localAi.edit = null;
       localAi.models = [];

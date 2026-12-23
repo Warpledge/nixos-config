@@ -29,8 +29,15 @@ Measure.
 
 **Cut:** chain mining and its settings (GTO tunes FTB Ultimine itself), tree felling,
 Minesweeper and Sudoku, Guide, Prospecting, the Rail, Strip and Carousel switchers, the
-second menu theme, the Look panel's other options, the settings previews, ModeCustom,
-the whitelist editor, and the Belt (the pack's ToolBelt mod stays; warpledge, 2026-12-22).
+second menu theme, the Look panel's other options, ModeCustom and the whitelist editor.
+
+**Brought back** (warpledge, 2026-12-23): the Belt, beside the pack's ToolBelt mod, and a
+planning layer for Multiblock on top of GTO's terminal. Mining stays with FTB Ultimine.
+
+**Split off** (warpledge, 2026-12-23): everything that's only visual goes in a second,
+client-only mod, Omni Visuals (`~/Projects/omnivisuals`), with its own settings window. It
+works without Omni Utilities and on servers without it. Omni Utilities' settings cover its
+own tools only.
 
 **The wheel is ported as it is, not redesigned** (warpledge, 2026-12-20). It's the 1.7.10
 Ring exactly as the GTNH 2.9.3 Omni client has it set in `config/omniutilities/
@@ -44,7 +51,8 @@ tied to cut tools (Mining, Games, Guide) go; a quick button or outer-ring action
 hidden until its tool or feature is ported. The round 1 and 2 picks pages (Rail, then a
 trimmed wheel) were dropped for this.
 
-**Dropped:** Multiblock (warpledge, 2026-12-22). GTO's GTCEu terminal already previews and
+**Multiblock, what GTO has** (dropped 2026-12-22 for this, back as phase 17 for what it
+lacks). GTO's GTCEu terminal already previews and
 builds multiblocks from the inventory or ME with mirror, replace and demolish modes. Going by
 GTO 26.12.9's jars (not tried in game), it also has replays of a machine's last plan, tier and
 hatch picks, structure diagnosis with in-world highlights, a missing-materials list, and a
@@ -188,3 +196,26 @@ one session each. UI goes through a design-picks page first.
     walkthrough steps. Pictures on sand and snow, at GUI scales 2 to 4 and with shaders on. The marks
     and figures take 0.1 to 0.2 ms a frame, from short samples. Not tested: other players, a
     dedicated server, and the 3D editor in a narrow window.
+- [ ] **13. Settings, pickups and movement** (0.9.0, with Omni Visuals 0.1.0): settings window for the
+  tools, picks page "Omni settings picks" (private:
+  <https://claude.ai/artifact/Jrf23odajg8uBjAtEyzjwf>), which also settles Omni Visuals' window.
+  - Pickups can fill the main inventory before the hotbar (off by default), players step up a block
+    unless they sneak, and climbing speeds up. The server's `[movement]` settings set the limits.
+    Replaces the KeepStepping jar.
+  - Omni Visuals starts with the GTNH inventory flair, at warpledge's GTNH picks: flash on changed
+    slots, edge on new items, hover highlight and pop, in vanilla, AE2 and GregTech windows.
+  - The network version is 12, so client and server need 0.9.0 together.
+  - Written and unit-tested 2026-12-23; not yet run in the game. The windows wait for the picks.
+- [ ] **14. Tool Belt** (0.10.0): Curios slot, double-tap a number to swap that tool, Sneak + wheel,
+  middle-click for the whole hotbar, a row in the inventory, a bronze-age recipe, and GregTech
+  maintenance hatches using its tools. Picks for the row and popup only.
+- [ ] **15. Harvest pops and loot summaries** (0.11.0): counts sent by the server for Farming, Block Swap
+  and Building, plus Ultimine without changing its limits, hunger or drops.
+- [ ] **16. Inspect base view and saved areas** (0.12.0): the camera stops at blocks; areas shared by FTB
+  team.
+- [ ] **17. Multiblock planning** (0.13.0): a Pin plan button on GTO's preview screen (tried first; if it
+  fails, ask before building the rest), several ghosts, a checklist, a team list, marks on needed
+  items. Building stays with GTO's terminal.
+
+Omni Visuals grows on its own after that, each with a picks page: block breaking animations, and
+in-world tooltips on what you look at (as Omni Ocular in GTNH).
