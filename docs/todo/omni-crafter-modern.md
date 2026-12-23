@@ -130,6 +130,13 @@ Added 2026-12-11.
   verified a stone axe head (loose granite ×2), unfired ingot mold ×2 (clay ×5) and flint
   axe head (flint ×2); no errors. Jar
   `a7c7525da7ab6bedb549998e90274a3124a10f97232edc50c4bcdec946a6c7ab`.
+- 1.20.1 Forge drawer look (2026-12-22, round 17): picks
+  `Q1C Q2C Q3A shade=70% Q4A Q5C Q6B Q7A Q8B Q9A Q10A Q11A Q12A speed=200ms | motion off:
+  none | helps: match, less, eta`. Notes: the tier stays left of the settings button; R and
+  U open EMI from the panel; the part's figures name its mod at the bottom; raw materials
+  get history's "+N"; a line divides Browse's categories from its grid. Asked with them:
+  errors, finished crafts and other messages must not push or warp the UI, so they share one
+  fixed row at the panel's foot. Picks page `design/round17-drawer-look-picks.html`.
 
 ## Steps left
 
