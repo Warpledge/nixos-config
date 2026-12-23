@@ -107,6 +107,11 @@ they don't until a staging run shows them in EMI.
   nothing; 30 every 10 ticks equals vanilla's 3 per tick, but natural spawn cycles run
   a tenth as often as vanilla's. On ticks with time to spare, `ChunkMapMixin` runs part
   of `ChunkMap.tick` only every 80th tick.
+- `DimensionChunkEdits` decides which chunks are saved: those a player changed or that were
+  force-loaded, those holding a structure, 23×23 chunks around spawn and 17×17 at the End's
+  centre. Any other chunk is generated again on the next visit, so a changed worldgen mod
+  changes it, and `EntityStorage` drops its entities. The `entity-keep-fix` add-on
+  ([tools/entitykeepfix](../../tools/entitykeepfix/)) keeps chunks with pets and vehicles.
 - `ServerLevelMixin` reports entity ticking off everywhere in void dimensions.
 - `OreConfigurationMixin` strips vanilla ore blocks from every `OreConfiguration`
   feature at construction, any mod's included. A mod whose ore feature targets vanilla

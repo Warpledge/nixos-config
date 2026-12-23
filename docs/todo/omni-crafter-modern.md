@@ -27,8 +27,8 @@ Added 2026-12-11.
   2026-12-11: wood recipes crafted, and items with no way to make them listed what was
   missing. `tools/run-client.sh` runs the dev client on NixOS.
 - UI slice 1, the drawer (2026-12-11): rounds 1, 3 and 5's drawer on crafting tables
-  and the inventory, with search, EMI-click and O targeting, the outline tree, Craft,
-  Stop (Esc) and pause on a slot click, and the rail. Checked in the dev client only,
+  and the inventory, with search, EMI-click (until 0.1.1, below) and O targeting, the
+  outline tree, Craft, Stop (Esc) and pause on a slot click, and the rail. Checked in the dev client only,
   not yet in Cosmic Frontiers.
 - UI slice 2, crafting feedback (2026-12-11): round 6's picks. Paced runs (a beat per
   fill, Shift skips it), flights that fill their rows, the progress strip, "✓ Made",
@@ -148,6 +148,8 @@ Added 2026-12-11.
        moves with the window.
      - When closed, it folds to a 30 px rail showing the target and run progress.
      - A search field and clicks in EMI's list set the target; the O hover key stays.
+       Dropped in 0.1.1 (2026-12-23): EMI keeps its own click, and C over an item in
+       EMI or a slot sets the target.
      - Key hints run along the bottom, clicking the inventory pauses a run, and a
        progress line sits on the result slot.
    - **Round 2, trees, browsing and plans (done 2026-12-11):** "Omni Crafter Tree
@@ -179,7 +181,7 @@ Added 2026-12-11.
      - At a machine step, Craft makes the machine's inputs, then a card says what
        to put in which machine. Continue lights up once the output is in the
        inventory; it doesn't continue on its own. The plan HUD shows the same step.
-     - An EMI click targets at once. Until the first craft, a note under the
+     - An EMI click targets at once (C since 0.1.1). Until the first craft, a note under the
        target says EMI's recipes are on R while the drawer is open.
      - A chip legend (have, craft, machine, short) sits above the tree until the
        first craft.

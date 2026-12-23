@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+# Client-only: a server without it must still accept the connection.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mods]]
+modId="emi_marker_fix"
+version="1.0.0"
+displayName="EMI Marker Fix"
+authors="warpledge"
+description='''
+Gives GTO's solar surface marker the icon it lacks on Dev 37, so EMI lists GregTech's
+machines on recipe pages again. GTO's own jars stay untouched.
+'''
+
+[[dependencies.emi_marker_fix]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.emi_marker_fix]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

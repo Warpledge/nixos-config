@@ -470,14 +470,14 @@
       "added": "2026-11-20"
     },
     {
-      "jar": "omnicrafter-1.20.1-0.1.0.jar",
+      "jar": "omnicrafter-1.20.1-0.1.1.jar",
       "modId": "omnicrafter",
       "name": "Omni Crafter",
       "source": "own build: ~/Projects/omnicrafter-1201 (1.20.1-forge)",
       "added": "2026-12-17"
     },
     {
-      "jar": "omniutilities-1.20.1-0.8.0.jar",
+      "jar": "omniutilities-1.20.1-0.8.1.jar",
       "modId": "omniutilities",
       "name": "Omni Utilities",
       "source": "own build: ~/Projects/omniutilities-modern",
@@ -607,6 +607,20 @@
       "modId": "youkai_region_fix",
       "name": "Youkai Region Fix",
       "source": "own build: tools/youkaifix",
+      "added": "2026-12-23"
+    },
+    {
+      "jar": "emi-marker-fix-1.0.0.jar",
+      "modId": "emi_marker_fix",
+      "name": "EMI Marker Fix",
+      "source": "own build: tools/emimarkerfix",
+      "added": "2026-12-23"
+    },
+    {
+      "jar": "entity-keep-fix-1.0.0.jar",
+      "modId": "entity_keep_fix",
+      "name": "Entity Keep Fix",
+      "source": "own build: tools/entitykeepfix",
       "added": "2026-12-23"
     }
   ],
@@ -1091,6 +1105,7 @@
     "cavedust",
     "chromapatch",
     "durabilitytooltip",
+    "emi_marker_fix",
     "entity_model_features",
     "entity_texture_features",
     "entityculling",

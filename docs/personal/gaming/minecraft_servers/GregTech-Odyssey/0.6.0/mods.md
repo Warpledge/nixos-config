@@ -155,6 +155,31 @@ picks the tool to break with. On the Dev 37 client and the laptop's server, each
 `mods.bak-2026-12-22-omniutilities-0.7.0/`. Network version 10 to 11, so client and server need it
 together. The world backup from before it is `GTO-dev37-2026-12-22-1739-before-omniutilities-0.8.0/`.
 
+**Omni Utilities 0.8.1 and Omni Crafter 0.1.1 (2026-12-23).** A quick Alt+Alt puts the Omni tool
+away and takes it out. The tutorial's stage now uses one fixed far spot, and Distant Horizons holds
+still while a lesson runs, so it no longer builds terrain around each lesson. Omni Crafter leaves
+clicks on EMI items to EMI; C over an item puts it in the plan. Both are client-only changes on the
+Dev 37 client, with the old jars in its `mods.bak-2026-12-23-omni/`. Omni Utilities' network version
+is still 11, so the server keeps 0.8.0.
+
+**EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
+surface's missing dimension icon, so machine recipes lose their categories and workstations.
+`emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),
+fills in the icon. In a copy of the pack the plugin then loads and 266 EMI categories list their
+machines. GTO fixed it on 2026-12-23
+(commit f48d890, [issue 2326](https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues/2326)), so drop the jar with
+the next dev build.
+
+**Entity Keep Fix (2026-12-23).** GTO only saves some chunks
+([internals/mixins.md](./internals/mixins.md#world-and-chunk-ticking)) and drops the entities in the
+rest. In a copy of the Dev 37 client a tamed wolf, a tamed horse and a boat left in untouched chunks
+were gone after the chunks unloaded. `entity-keep-fix-1.0.0.jar`, built from
+[tools/entitykeepfix](../tools/entitykeepfix/), marks a chunk as saved once it holds a pet, a
+villager, a named or leashed mob, or a vehicle such as a boat, minecart, rocket or lander. With it a
+wolf, horse, boat, rocket, lander and villager all came back and were in the world's files. It is on
+the Dev 37 client; the server needs it too, since that is where the world is saved, and doesn't have
+it yet.
+
 **Effortless Building Expanded removed (2026-12-22).** Omni Utilities 0.8.0's
 Building replaces `effortlessbuildingexpanded-forge-1.20.1-7.1.1.jar`, and
 `EffortlessBuilding-PlacementFix-1.0.jar` fixed placement for Effortless Building and
@@ -187,8 +212,8 @@ and `hash`. [gregify.py](../tools/gregify.py) also
 overrides Youkai's boar and deer biome modifiers from weight 20 to 5
 (`YOUKAI_WEIGHT_DIVISOR = 4`) while keeping the Dreamwoods spawn tags; the regenerated
 `warpledge-gto` datapack is on both sides, and the weight change applies to new worlds.
-A headless copy of the Dev 37 server loaded `natural-spawn-fix` and stopped cleanly;
-spawn counts with a player are untested until the new world is played.
+On 2026-12-23 a scripted night in a copy of the client held at 70 monsters, vanilla's cap for
+one player, with 37 to 40 animals and ticks around 5 ms.
 
 **Youkai Region Fix (2026-12-23).** Youkai's Homecoming registers TerraBlender
 overworld region `youkaishomecoming:overworld` (weight 2) and maps seven vanilla biomes,

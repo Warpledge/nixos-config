@@ -143,12 +143,16 @@ one session each. UI goes through a design-picks page first.
   rules: why, air, intro, hand, last, optional`.
   - Tap the Omni key for the wheel, hold it for a strip of the tool's settings and buttons,
     double-tap it for the tool's window. Right-click uses the tool, left-click goes back a step.
+    Since 0.8.1 (2026-12-23) a double tap puts the tool away or takes it out, and its window is a
+    button on the strip.
     Shift only sneaks. The old keys are still in the key settings, unbound.
   - Looking at a ripe crop, cable or machine offers the tool for it. A tool's first uses show what
     the mouse does, and a click that does nothing says why.
   - A walkthrough of 10 chapters, asked for with the picks: a pretend cursor plays each step in a
     small world of its own, then the player tries it there. Nothing real is changed or sent. A
     shader pack lights it too, except in dimensions without a sky.
+    Since 0.8.1 its world always sits at the same far spot (x and z 200,000) while a shader is on, and Distant Horizons
+    waits until the camera is back, so it no longer builds terrain at a new far spot each time.
   - Tested by script in the dev client and a copy of the Dev 37 pack with shaders on: every lesson,
     leaving halfway, and the offers on GregTech cables and a machine. Not tested: other players, a
     dedicated server, claims, performance, and Measure's controls after their last change.

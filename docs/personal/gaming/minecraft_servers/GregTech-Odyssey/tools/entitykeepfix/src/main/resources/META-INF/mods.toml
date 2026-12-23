@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+# Server-side effect; clients without it can still join a server running it.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mods]]
+modId="entity_keep_fix"
+version="1.0.0"
+displayName="Entity Keep Fix"
+authors="warpledge"
+description='''
+GTOCore only saves chunks a player has changed, and the entities in them. This makes
+it save the chunk a pet, villager, vehicle or rocket is in too, so they aren't lost.
+'''
+
+[[dependencies.entity_keep_fix]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.entity_keep_fix]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

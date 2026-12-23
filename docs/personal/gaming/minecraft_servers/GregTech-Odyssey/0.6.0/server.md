@@ -7,7 +7,7 @@ The desktop instance stays the source of mods and configs.
   the laptop only, 171 jars. It is the Dev 36 folder, updated in place on 2026-12-21 and
   renamed, with its world (seed `7229772640773743074`)
 - **Removed mods (2026-12-22):** Effortless Building Expanded 7.1.1 and Placement Fix
-  1.0 are in `mods.bak-2026-12-22-remove-effortless/`; `gtocore/cache` and `hash` were
+  1.0 are out; `gtocore/cache` and `hash` were
   cleared. Stale `config/effortlessbuildingexpanded-*.toml` files remain.
 - **Natural Spawn Fix (2026-12-22):** `natural-spawn-fix-1.0.0.jar` and the regenerated
   `warpledge-gto` datapack with Youkai boar and deer weight 5 are on both sides;
@@ -19,8 +19,8 @@ The desktop instance stays the source of mods and configs.
   `defaultconfigs/ftbessentials-server.snbt` for new worlds; the current world's
   `world/serverconfig/ftbessentials.snbt` was left alone since the world will be remade
 - **Rollback:** `world-backups/GTO-dev36-2026-12-21-2323-before-dev37/` beside it has the
-  Dev 36 world, `mods/` and `config/`; the replaced jars are also in the folder's
-  `mods.bak-dev36/`
+  Dev 36 world, `mods/` and `config/`. The `mods.bak-*` folders this note and
+  [mods.md](./mods.md) name were gone from the server on 2026-12-23
 - **Runs in:** Omni Server, for launching and managing it (warpledge, 2026-12-22): Java 25
   with a 12 GB heap, the ZGC preset and restart on crash. Its entry points at the Dev 37
   folder but keeps the ID `gregtech-odyssey-0-6-0-dev36-server`. The old `gtoserver`
@@ -101,8 +101,8 @@ After the build, the folder was adjusted before archiving:
 - **StreamsReflowing:** removed from the server folder and archive on 2026-12-21, see
   [mods.md](./mods.md#dev-34-overlay-carry-2026-12-17). Stale
   `config/streamsreflowing*` files remain.
-- **Omni Utilities:** `omniutilities-1.20.1-0.5.0.jar` (2026-12-22,
-  network version 10) is on the client and the laptop's server. Before it, the world,
+- **Omni Utilities:** the server has `omniutilities-1.20.1-0.8.0.jar` (2026-12-22, network
+  version 11) and the client 0.8.1, which can join it. Before 0.5.0, the world,
   `config/`, the 0.4.2 jar and the generated `gtocore/cache` and `hash` went to
   `world-backups/GTO-dev37-2026-12-22-1218-before-omniutilities-0.5.0/`; the backups from
   before 0.4.2 (`-1120-`), 0.4.1 (`-1044-`), 0.4.0 (`-1005-`) and 0.3.0 (`-0839-`) are beside it. The desktop's
