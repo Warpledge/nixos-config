@@ -118,7 +118,9 @@ at the top of the script):
   alpha (255 surface or no POM, lower recessed). Height comes from pixel brightness and
   the family's depth, blur and edge settings; ores raise chunks over sunk stone.
   Overlays, cutouts, glass and lamps get alpha 255 so cutout sampling does not break;
-  casings, machines, pipes, coils, stone, wood and the like get POM.
+  casings, machines, pipes, coils, stone, wood and the like get POM. Framed
+  shoji/sikkui textures match `INVERT`, so their dark wood frame is raised and the bright
+  paper sinks.
 - **Emission:** every `_emissive` and `_bloom` token writes only an `_s` map with
   emission 100 to 254 times the pixel alpha, as in KuramA's GTNH packs. Blank emissive
   placeholders are skipped. Lamp bodies get material maps only; Euphoria and Supplemental

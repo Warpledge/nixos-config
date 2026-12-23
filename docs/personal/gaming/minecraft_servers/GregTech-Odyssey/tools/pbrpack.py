@@ -93,6 +93,8 @@ COIL_RE = re.compile(r"(?<![a-z])coils?(?![a-z])|coil_block")
 CABLE_RE = re.compile(r"(?<![a-z])cables?(?![a-z])")
 ORE_CHUNK = re.compile(r"^material_sets/[^/]+/ore(?:_small)?(?:_layer\d+)?$")
 ORE_BLOCK = re.compile(r"(?<![a-z])ores?(?![a-z])|_ores?(?![a-z])|(?<![cmbt])ores?$")
+# Dark frames or lattice over bright infill: darkness is height, not depth.
+INVERT = re.compile(r"shoji|framed_sikkui")
 LAYER = re.compile(r"(_active|_paused)?(_glow)?$", re.IGNORECASE)
 CTM_PIECE = re.compile(r"/ctm/|-ctm(?:[_./]|$)|_ctm(?:[_./]|$)|-2x2(?:[_./]|$)")
 GEM_SETS = {"diamond", "emerald", "lapis", "quartz", "opal", "netherstar", "flint",
@@ -644,6 +646,8 @@ def build(mods, dry_run, sample_dir):
             counts["skipped, rule"] += 1
             continue
         fam = dict(fams[family])
+        if INVERT.search(rel_l):
+            fam["invert"] = True
         metal = metal_code(key)
         norm = tone(frames(rgba) + frames(rgba_sheet), fam)
         base_cutout = rgba[..., 3].min() < 255
@@ -768,6 +772,8 @@ def build(mods, dry_run, sample_dir):
             continue
 
         fam = dict(fams[family])
+        if INVERT.search(rel_l):
+            fam["invert"] = True
         metal = metal_code(key)
         stem = rel_l.rsplit("/", 1)[-1]
         if (family in ("stone", "sand", "polished")
