@@ -101,8 +101,8 @@ the user's work.
 
 **Skills and tools.** Load the matching skill with `skill` before starting and follow
 it; descriptions say when. `design-picks` covers every visual or design choice: never
-ask in prose or implement before the picks; build every option of the questions listed
-under `as settings`. Use dedicated tools over shell (`read`,
+ask in prose or implement before the picks; build every version the picks list under
+"Also in settings". Use dedicated tools over shell (`read`,
 `glob`, `grep`, `edit`, `write`; `shell` for commands, checks, git; `todowrite`;
 `question`; `skill`; `subagent`; `browser` for picks pages). MCP tools (`nixos`,
 `context7`, `deepwiki`, `grep`) run inside `execute`; the `screen` tools (`shot`, `act`,
@@ -429,7 +429,7 @@ workaround. No explanations.
 - Desktop app chat: markdown links in table cells show raw; link outside tables.
 - The Console API is `console.opencode.ai`; `opencode.ai/api` serves the app.
 - Usage divides by each model's monthly limit, not the plan's cap.
-- Picks pages: copy `design-picks/TEMPLATE.html` and serve it with its `serve.py`; never a blank page.
+- Picks pages: copy `design-picks/TEMPLATE.html` and serve it with its `serve.py`; never a blank page or a form.
 - claude.ai artifact links may not open here; use local `design/` picks pages.
 - Picks pages stay out of the repo; serve `/tmp` pages over localhost.
 - Embedded browser blocks clipboard writes; use the textarea execCommand fallback.

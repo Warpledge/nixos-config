@@ -1,609 +1,418 @@
-<title>Sketch Palette Picks</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hotbar and pickup playtest</title>
+<meta name="claude:search" content="A playable first-person block-mining scene for choosing how a Minecraft hotbar, pickup feed and low durability warning should move. You mine, scroll through slots, hover live versions to try them in the scene, run blind duels, pin notes on the screen and send the result. Dark graphite and copper controls under a sunny quarry. Also: HUD picks page, animation playground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <!--
-  design-picks template. No doctype or <head>: the Artifact tool adds them, and
-  serve.py adds them for opencode. Copy this file, then replace three blocks in
-  the script (each starts with a REPLACE comment):
-    1. CONFIG  - title, lede, views, parts and their questions, fixed notes.
-    2. MINI    - the small SVG mockup for each radio option's `mini` key.
-    3. SUBJECT - the live mock: palette, state, draw() or paint(), interactions, status.
-  Keep what the user relies on: preview in view beside the questions, picks bar,
-  Setting boxes, Compare, notes, Copy/Send picks, localStorage and Reset. The
-  rest is a starting point: restyle it, add question kinds, change the engine.
+  design-picks template: a playtest. Replace the title, the search text, PAGE and SUBJECT in the
+  script, and the colours in :root to suit the subject. The engine under them runs the versions,
+  Hold for today's look, blind duels, dragging, pinned notes, undo, true size and sending.
+  This file is a working example (a Minecraft HUD in a 3D scene); change the engine too if the
+  subject needs something it can't do.
 -->
 <style>
-/* Layout: sticky live preview left, the questions scroll on the right, picks bar
-   sticky at the bottom of the right column; one column under 1060px. */
-:root {
-  --bg: #eaefef; --surface: #ffffff; --ink: #142020; --muted: #566665; --line: #cfd9d9;
-  --accent: #0a7778; --accent-ink: #ffffff; --chip: #e1e9e9; --chip-on: #d2ecec;
-  --rec: #8a5a00; --rec-bg: #fbecc8;
-  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0e1415; --surface: #162021; --ink: #e2eded; --muted: #8ea2a1; --line: #283536;
-  --accent: #55dfde; --accent-ink: #052020; --chip: #1d2a2b; --chip-on: #173d3e;
-  --rec: #f3c76a; --rec-bg: #3a2e12; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0e1415; --surface: #162021; --ink: #e2eded; --muted: #8ea2a1; --line: #283536;
-  --accent: #55dfde; --accent-ink: #052020; --chip: #1d2a2b; --chip-on: #173d3e;
-  --rec: #f3c76a; --rec-bg: #3a2e12; color-scheme: dark }
-* { box-sizing: border-box }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px }
-.wrap { max-width: 1520px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px }
-header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between }
-header .text { min-width: 0; max-width: 92ch }
-.kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 4px }
-header h1 { font-size: 30px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em }
-header p { margin: 0 0 6px; color: var(--muted) }
-.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: start }
-@media (max-width: 1060px) { .grid { grid-template-columns: minmax(0, 1fr) } .previews { position: static !important; max-height: none !important; overflow: visible !important } }
-.previews { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; flex-direction: column; gap: 10px; min-width: 0;
-  max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; padding-right: 4px }
-.previews > * { flex-shrink: 0 }
-.cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
-.cap h2 { font-size: 17px; margin: 0 }
-.cap span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
-.stage { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) }
-.stage.cmp { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) }
-.screen { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #15171d }
-.screen svg, .screen canvas { display: block; width: 100%; height: auto; user-select: none; outline: none }
-.screen canvas { touch-action: pan-y }
-.screen svg:focus-visible, .screen canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
-.screen .tag { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line); cursor: pointer }
-.screen .tag[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
-.toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
-.toolbar .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px }
-.toolbar .gap { flex: 1 }
-button, select { font: inherit; font-size: 13px; color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer }
-button:hover, select:hover { border-color: var(--accent) }
-button[aria-pressed="true"] { background: var(--chip-on); border-color: var(--accent); font-weight: 600 }
-button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600 }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.picks { display: flex; flex-direction: column; gap: 18px; min-width: 0 }
-.part { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 16px }
-.part > h2 { font-size: 19px; margin: 0 }
-.part > p { margin: -10px 0 0; color: var(--muted); font-size: 13.5px }
-fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
-legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 2px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; width: 100% }
-legend .qid { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-weight: 400 }
-.qdesc { margin: 0; color: var(--muted); font-size: 13px }
-.qrow { display: flex; gap: 4px 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap }
-.qrow .qdesc { flex: 1 1 24ch; min-width: 0 }
-.asset { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 8px; cursor: pointer; white-space: nowrap }
-.asset:hover { border-color: var(--accent) }
-.asset:has(input:checked) { background: var(--chip-on); border-color: var(--accent); color: var(--ink); font-weight: 600 }
-.asset input { margin: 0; accent-color: var(--accent) }
-.allset { display: flex; gap: 6px 12px; align-items: center; justify-content: space-between; flex-wrap: wrap }
-.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
-.card { position: relative; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; cursor: pointer; background: var(--bg); min-width: 0 }
-.card:hover { border-color: var(--accent) }
-.card input { position: absolute; opacity: 0; pointer-events: none }
-.card:has(input:checked) { border-color: var(--accent); background: var(--chip-on); box-shadow: inset 0 0 0 1px var(--accent) }
-.card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
-.card .top { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap }
-.card b { font-size: 14px }
-.card .why { font-size: 12.5px; color: var(--muted); line-height: 1.35 }
-.card svg { width: 100%; height: auto; display: block; border-radius: 4px; background: #15171d }
-.badge { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; background: var(--rec-bg); color: var(--rec) }
-.badge.idea { background: var(--chip-on); color: var(--accent) }
-.slider { display: flex; gap: 12px; align-items: center }
-.slider input { flex: 1; accent-color: var(--accent); min-width: 0 }
-.slider output { font-family: var(--f-mono); font-size: 13px; min-width: 6ch; text-align: right; font-variant-numeric: tabular-nums }
-.slider .rec { font-size: 12px; color: var(--muted) }
-.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px }
-.checks label { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; padding: 3px 0; cursor: pointer }
-.checks input { margin-top: 3px; accent-color: var(--accent) }
-.checks small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3 }
-.optgroup { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px }
-.optgroup h3 { font-size: 14px; margin: 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
-.optgroup h3 small { font-weight: 400; color: var(--muted); font-size: 12.5px }
-.note summary { font-size: 12.5px; color: var(--muted); cursor: pointer; width: fit-content }
-.note[data-filled] summary { color: var(--accent); font-weight: 600 }
-.note textarea { width: 100%; margin-top: 6px; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; min-height: 2.6em }
-.settled { font-size: 13.5px; color: var(--muted); margin: 0; padding-left: 18px }
-.settled li { margin: 3px 0 }
-.out { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18) }
-.out code { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.45; word-break: break-word; color: var(--muted); max-height: 6.5em; overflow: auto; display: block }
-.out .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
-.out .btns { display: flex; gap: 8px }
-.hint { font-size: 13px; color: var(--muted); margin: 0 }
-#said { font-size: 12px; color: var(--accent) }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
-</style>
-
-<div class="wrap">
-  <header>
-    <div class="text">
-      <p class="kicker" id="kicker"></p>
-      <h1 id="title"></h1>
-      <p id="lede"></p>
-      <p id="howto"></p>
-    </div>
-    <button type="button" id="resetAll">Reset all picks</button>
-  </header>
-
-  <div class="grid">
-    <section class="previews" aria-label="Live preview">
-      <div class="cap"><h2 id="viewTitle"></h2><span id="status" aria-live="polite"></span></div>
-      <div class="stage" id="stage"></div>
-      <div class="toolbar" id="viewBar"></div>
-      <div class="toolbar">
-        <label class="lbl" for="compare">Compare</label>
-        <select id="compare"></select>
-        <span class="gap"></span>
-        <button type="button" id="replay">Replay</button>
-        <button type="button" id="resetView">Reset preview</button>
-      </div>
-      <p class="hint" id="viewCaption"></p>
-    </section>
-
-    <section class="picks" aria-label="Questions">
-      <div class="allset" id="allsetRow">
-        <p class="hint" id="allsetHint"></p>
-        <label class="asset"><input type="checkbox" id="allset">All as settings</label>
-      </div>
-      <div id="parts" class="picks"></div>
-      <div class="part" id="fixedPart">
-        <h2>Already settled</h2>
-        <ul class="settled" id="fixed"></ul>
-      </div>
-      <div class="out">
-        <div class="row"><b>Picks line</b><span id="said" aria-live="polite"></span></div>
-        <code id="line"></code>
-        <div class="row">
-          <span class="hint" id="outHint">Copy it into the chat.</span>
-          <span class="btns">
-            <button type="button" id="send" class="primary" hidden>Send picks</button>
-            <button type="button" id="copy">Copy picks</button>
-          </span>
-        </div>
-      </div>
-    </section>
-  </div>
+:root{color-scheme:dark;--bg:#231f20;--up:#302a2b;--line:#4a4142;--ink:#f5eee7;--dim:#b9aca5;--cu:#e58a5b;--cuink:#26120a;--ver:#7fd1b3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.35 Barlow,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1 1 0;min-height:230px;overflow:hidden;background:linear-gradient(#8fc3e6,#e9e2c8 60%,#7d8a5a);cursor:crosshair;touch-action:none;user-select:none;outline:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage:focus-visible{box-shadow:inset 0 0 0 3px var(--cu)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:32px;padding:0 11px;border:0;border-radius:6px;background:var(--up);cursor:pointer;font-weight:600}
+button:hover{background:#40383a}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+button.go{background:var(--cu);color:var(--cuink)}button.go:hover{background:#f2a277}
+button[aria-pressed=true]{background:var(--ver);color:#10231c}
+#top{position:absolute;inset:8px 8px auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#top h1{margin:0 auto 0 0;font-size:15px;line-height:1.1;font-weight:700;color:#fff;background:#231f20d9;padding:8px 11px;border-radius:6px;pointer-events:none}
+#top button{background:#231f20d9}#top button.go{background:var(--cu)}#top button[aria-pressed=true]{background:var(--ver)}
+#say{position:absolute;left:50%;top:50px;translate:-50% 0;background:#231f20e6;padding:6px 12px;border-radius:6px;max-width:calc(100% - 32px);text-align:center;pointer-events:none;transition:opacity .25s}
+#say.off{opacity:0}
+.pin{position:absolute;width:26px;height:26px;min-height:0;padding:0;translate:-4px -22px;border-radius:13px 13px 13px 2px;background:var(--ver);color:#10231c;font-size:14px}
+.pin:hover{background:#a5e6cd}
+#ask{position:absolute;width:260px;background:var(--bg);padding:10px;border-radius:8px;display:grid;gap:8px;cursor:auto}
+#ask[hidden]{display:none}
+#ask div{display:flex;gap:8px}#ask .go{flex:1}
+textarea{width:100%;min-height:70px;font-size:16px;font-weight:400;background:var(--up);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+#tray{flex:none;display:grid;grid-template-columns:172px minmax(0,1fr) 210px;height:218px;border-top:3px solid var(--cu)}
+#things{display:flex;flex-direction:column;padding:6px;gap:1px;overflow-y:auto;background:#1b1819}
+#things button{display:block;text-align:left;background:none;padding:2px 9px;min-height:28px;flex:1 0 auto;line-height:1.1}
+#things button:hover{background:var(--up)}
+#things button[aria-current=true]{background:var(--cu);color:var(--cuink)}
+#things small{display:block;font-size:12px;font-weight:500;color:var(--dim)}#things [aria-current=true] small{color:var(--cuink)}
+#takes{display:flex;gap:10px;overflow-x:auto;padding:10px;align-items:stretch}
+.take{flex:1 0 160px;max-width:270px;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:var(--up);position:relative}
+.take.on{box-shadow:0 0 0 3px var(--cu)}
+.take>button{flex:1;display:flex;flex-direction:column;padding:0;background:none;border-radius:0;text-align:left;align-items:stretch;min-height:0}
+.take>button:hover{background:#40383a}
+.take canvas{width:100%;flex:1;min-height:70px;display:block;background:#6d6a66}
+.take b{padding:5px 10px 0;font-size:14.5px;line-height:1.15}
+.take i{font-style:normal;font-weight:400;font-size:13px;line-height:1.2;color:var(--dim);padding:1px 10px 5px}
+.take label,.take p{margin:0;padding:0 10px;min-height:28px;display:flex;gap:7px;align-items:center;font-size:13px;color:var(--dim);border-top:1px solid var(--line);cursor:pointer}
+.take p{color:var(--cu);font-weight:600;cursor:default}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--ver);margin:0;flex:none}
+#tune{padding:10px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;background:#1b1819}
+#tune p{margin:0;font-weight:400;font-size:13.5px;color:var(--dim)}
+#tune label{display:block}#tune label.row{display:flex;gap:7px;align-items:center;min-height:26px}
+#tune output{float:right;color:var(--cu);font-weight:700}
+#tune input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--cu)}
+#tune button{margin-top:auto;flex:none}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(560px,calc(100% - 32px));padding:22px;max-height:88%}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 10px;font-size:21px;line-height:1.1}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px}dt{color:var(--dim)}dd{margin:0}
+dd small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;align-items:center}
+#sent{color:var(--ver)}
+@media(max-width:900px){
+#stage{min-height:200px}
+#tray{height:auto;max-height:54%;grid-template-columns:minmax(0,1fr);overflow-y:auto}
+#things{flex-direction:row;overflow-x:auto;padding:6px}#things button{flex:none;min-height:46px}
+#takes{padding:12px}.take{flex-basis:170px;min-height:200px}#tune button{margin:0}
+#top{inset:8px 8px auto;gap:6px}#say{top:50px}}
+@media(max-width:640px){#top h1,#full{display:none}#top button{min-height:40px;padding:0 10px;font-size:14px}#say{top:auto;bottom:84px}}
+@media(pointer:coarse){body{font-size:16px}button{min-height:44px;padding:0 13px}.take label,.take p{min-height:44px}.take b{font-size:16px}#tune input[type=range]{height:40px}input[type=checkbox]{width:20px;height:20px}#tray{height:auto;max-height:54%}}
+#stage:fullscreen{width:100vw;height:100vh}
+</style></head><body>
+<div id="app">
+ <main id="stage" tabindex="0" aria-label="Playable scene">
+  <div id="top"><h1></h1>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="close" aria-pressed="false" title="Larger than on your screen">Close up</button>
+   <button id="full">Full screen</button>
+   <button id="now" aria-pressed="false">Hold for today's look</button>
+   <button id="pin" aria-pressed="false">Pin a note</button>
+   <button id="undo">Undo</button>
+   <button id="review" class="go">Review and send</button></div>
+  <div id="say" role="status"></div><div id="pins"></div>
+  <form id="ask" hidden><textarea id="askText" aria-label="Your note" placeholder="What about this spot?"></textarea><div><button class="go">Pin it</button><button type="button" id="askNo">Remove</button></div></form>
+ </main>
+ <section id="tray" aria-label="Versions"><nav id="things" aria-label="What to decide"></nav><div id="takes"></div><div id="tune"></div></section>
 </div>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">What I'll build</h2><dl id="spec"></dl>
+ <div class="acts"><button id="send" class="go" hidden>Send to Claude</button><button id="copy">Copy</button><button id="back">Keep playing</button><span id="sent" role="status"></span></div></dialog>
 
-<script>
-(() => {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
 'use strict';
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const now = () => performance.now();
-const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,out=k=>1-(1-cl(k))**3,TAU=Math.PI*2;
+const back=k=>{k=cl(k);return 1+2.7*(k-1)**3+1.7*(k-1)**2};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(x,y,s=1)=>{let h=Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(s,83492791);h=Math.imul(h^h>>>15,-2048144789);h=Math.imul(h^h>>>13,-1028477387);return((h^h>>>16)>>>0)/4294967296};
 
-/* ======== REPLACE 1: CONFIG ========
-   Question kinds:
-     radio  { id, kind, title, desc, pick?, options: [{ value, label, why, mini, rec?, idea? }] }
-     slider { id, kind, title, desc, min, max, step, unit, rec, pick? }
-     checks { id, kind, title, desc, report: 'on' | 'off', groups: [{ title, note?, items: [[value, label, hint?, on?]] }] }
-   `pick` holds an earlier round's answer and wins over `rec`; mark that option idea: true.
-   report 'on' lists ticked items in the line, 'off' lists the unticked ones.
-   `settings` names the menu a choice can go in and gives every question a
-   Setting box: ticked, all its options get built, with the pick as the default.
-   Leave it '' for a subject with no settings; `setting: true` on a question
-   starts it ticked. A part's `view` is shown when one of its questions changes. */
-const CONFIG = {
-  key: 'picks-sketch-palette-r1',
-  settings: 'the palette\'s settings',
-  kicker: 'Sketch · round 1',
-  title: 'Tool palette',
-  lede: 'How the tool palette switches tools and how much it shows. The preview is the real palette at 1x on a 960 x 540 canvas.',
-  howto: 'Try it: click a tool, scroll over the palette to cycle, use the arrow keys once it has focus, and click a setting value on the Settings view to change it.',
-  views: [
-    { id: 'menu', label: 'Palette', caption: 'The palette over the canvas, with the picked tool working.' },
-    { id: 'panel', label: 'Settings', caption: 'The picked tool\'s settings panel. Click a value to cycle it.' },
-  ],
-  parts: [
-    { title: 'Switcher', desc: 'Where the tools sit and how the current one is marked.', questions: [
-      { id: 'Q1', kind: 'radio', title: 'Layout', desc: 'Rail suits long names; tabs keep the canvas tall.', options: [
-        { value: 'A', label: 'Side rail', why: 'Names and keys fit; costs 200 px of width.', mini: 'rail', rec: true },
-        { value: 'B', label: 'Top tabs', why: 'Keeps width; long tool lists scroll.', mini: 'tabs' },
-        { value: 'C', label: 'Tile grid', why: 'Big targets for touch; least text.', mini: 'grid' },
-      ] },
-      { id: 'Q2', kind: 'radio', title: 'Current tool marker', desc: 'Must read at a glance against the canvas.', options: [
-        { value: 'A', label: 'Filled pill', why: 'Loudest; tints the whole row.', mini: 'pill', rec: true },
-        { value: 'B', label: 'Accent bar', why: 'Quiet; a 3 px bar on the edge.', mini: 'bar' },
-        { value: 'C', label: 'Outline', why: 'Clear on busy canvases; thinner.', mini: 'outline' },
-      ] },
-      { id: 'size', kind: 'slider', title: 'Row size', desc: 'Height of one tool row or tab.', min: 24, max: 44, step: 2, unit: 'px', rec: 32 },
-    ] },
-    { title: 'Details', desc: 'Extras on each tool. These combine freely.', questions: [
-      { id: 'extras', kind: 'checks', title: 'Show on each tool', report: 'on', groups: [
-        { title: 'Labels', items: [['icons', 'Icons', 'Drawn from the tool\'s own icon', true], ['keys', 'Key hints', 'The shortcut letter', true], ['badges', 'Badges', 'Counts such as queued exports']] },
-        { title: 'Groups', items: [['headers', 'Group headers', 'Edit, Make, Check', true]] },
-      ] },
-      { id: 'settings', kind: 'checks', title: 'Settings the palette could have', desc: 'Untick what you do not want.', report: 'off', groups: [
-        { title: 'Palette', note: 'for the whole palette', items: [['side', 'Left or right edge', '', true], ['opacity', 'Opacity', '', true], ['autohide', 'Hide while drawing', '', true]] },
-        { title: 'Tools', items: [['cycle', 'Scroll cycles tools', '', true], ['recent', 'Recent tools first', '', true]] },
-      ] },
-    ] },
-  ],
-  fixed: ['Shortcuts stay as they are (V, B, G, M, E, X).', 'The palette keeps the app\'s dark theme.'],
+/* ======== REPLACE 1: PAGE ========
+   What there is to decide. A thing: { id, name, tip, takes: [[value, name, what it does]], tune? }.
+   The first take is how it is today. tune: [key, label, min, max, step, unit] is a slider,
+   [key, label] a tick box. `today` holds every value as it is now, `start` what you suggest
+   (or last round's picks). `screen` is the user's real screen in pixels, for true size.
+   `play` is the subject's own: which demo runs while nobody plays. */
+const PAGE = {
+ key: 'omni-hud-playtest-2',
+ title: 'Hotbar and pickups',
+ settings: true, // false when the subject has no settings menu to keep versions in
+ screen: [2560, 1440],
+ hint: 'Hold to mine, scroll to switch. Hover a version below to try it here.',
+ hintTouch: 'Hold to mine, tap a slot to switch. Tap a version below to use it here.',
+ things: [
+ {id:'move',name:'Slot marker',tip:'Scroll fast and slowly. It has to keep up with both.',play:'switch',takes:[
+  ['jump','Jumps','As it is now'],['glide','Glides','Slides to the new slot'],['stretch','Stretches','The front edge leaves first'],['hop','Hops','Shrinks away, pops up there']],
+  tune:[['speed','Time to arrive',40,300,10,' ms']]},
+ {id:'item',name:'Held item',tip:'How the item in the chosen slot stands out.',play:'switch',takes:[
+  ['still','Sits still','As it is now'],['lift','Lifts','Rises out of its slot'],['grow','Grows','A quarter larger'],['swing','Swings','Rocks once, then rests']]},
+ {id:'name',name:'Item name',tip:'You see this hundreds of times an hour, so quiet is good.',play:'switch',takes:[
+  ['fade','Fades','As it is now'],['slide','Slides in','From the side you scrolled'],['tag','Tag on the slot','Sits right above the item'],['off','No name','Only the icon']]},
+ {id:'slot',name:'Pickup in the slot',tip:'What the slot does when something lands in it.',play:'mine',takes:[
+  ['squash','Squashes','As it is now'],['drop','Drops in','Falls into place and bounces'],['ring','Lights up','A copper edge that fades'],['roll','Count rolls','Only the number moves']]},
+ {id:'feed',name:'Pickup list',tip:'Drag the list anywhere in the scene. It turns to face the nearer edge.',play:'mine',takes:[
+  ['off','No list','As it is now'],['list','List','Icon, name and amount'],['chips','Icons','Only icon and amount'],['cross','By the crosshair','Floats up and is gone']],
+  tune:[['stay','Stays for',1,8,.5,' s'],['total','Show how many you now have']]},
+ {id:'low',name:'Tool about to break',tip:'The pickaxe is nearly worn out here, so just keep mining.',play:'mine',takes:[
+  ['none','Only the bar','As it is now'],['pulse','Slot glows red','A slow pulse'],['crack','Icon cracks','More with each block'],['count','Blocks left','A number under the crosshair']],
+  tune:[['warn','Starts below',5,40,5,'%']]}],
+ today: {move:'jump',item:'still',name:'fade',slot:'squash',feed:'off',low:'none',speed:120,stay:3,total:false,warn:15,fx:.98,fy:.62},
+ start: { move: 'glide', item: 'lift', name: 'slide', slot: 'drop', feed: 'list', low: 'pulse', warn: 20, total: true },
 };
 
-/* ======== REPLACE 2: MINI ========
-   One SVG body per `mini` key, drawn in a 120 x 64 box with the subject's palette. */
-const MINI = {
-  rail: '<rect x="6" y="6" width="34" height="52" rx="3" fill="#232733"/><rect x="10" y="12" width="26" height="7" rx="2" fill="#e0a84a"/><rect x="10" y="23" width="26" height="5" rx="2" fill="#3a404d"/><rect x="10" y="32" width="26" height="5" rx="2" fill="#3a404d"/><rect x="10" y="41" width="26" height="5" rx="2" fill="#3a404d"/>',
-  tabs: '<rect x="6" y="6" width="108" height="14" rx="3" fill="#232733"/><rect x="10" y="9" width="20" height="8" rx="2" fill="#e0a84a"/><rect x="34" y="10" width="16" height="6" rx="2" fill="#3a404d"/><rect x="54" y="10" width="16" height="6" rx="2" fill="#3a404d"/><rect x="74" y="10" width="16" height="6" rx="2" fill="#3a404d"/>',
-  grid: '<rect x="6" y="6" width="50" height="52" rx="3" fill="#232733"/><rect x="10" y="10" width="13" height="13" rx="2" fill="#e0a84a"/><rect x="25" y="10" width="13" height="13" rx="2" fill="#3a404d"/><rect x="40" y="10" width="13" height="13" rx="2" fill="#3a404d"/><rect x="10" y="25" width="13" height="13" rx="2" fill="#3a404d"/><rect x="25" y="25" width="13" height="13" rx="2" fill="#3a404d"/>',
-  pill: '<rect x="10" y="14" width="100" height="16" rx="8" fill="#e0a84a" fill-opacity=".3"/><rect x="18" y="19" width="40" height="6" rx="2" fill="#e8eaf0"/><rect x="18" y="39" width="40" height="6" rx="2" fill="#5a6070"/>',
-  bar: '<rect x="10" y="14" width="4" height="16" fill="#e0a84a"/><rect x="20" y="19" width="40" height="6" rx="2" fill="#e8eaf0"/><rect x="20" y="39" width="40" height="6" rx="2" fill="#5a6070"/>',
-  outline: '<rect x="10" y="14" width="100" height="16" rx="4" fill="none" stroke="#e0a84a" stroke-width="2"/><rect x="18" y="19" width="40" height="6" rx="2" fill="#e8eaf0"/><rect x="18" y="39" width="40" height="6" rx="2" fill="#5a6070"/>',
-};
-
-/* ======== REPLACE 3: SUBJECT ========
-   The live mock. Keep its state (G) apart from the picks (P).
-   draw(p, g, view, t, anim) returns the SVG body for a 960 x 540 viewBox and is
-   pure: Compare calls it once per option with that option swapped into p.
-   Elements with data-act="<name>" plus data-* get clicks routed to act().
-   hover(id) gets data-hover ids; wheel(dir) and key(k) cycle; status() is the caption.
-   For 3D, pixels or many moving parts, return paint(canvas, p, g, view, t, anim)
-   instead of draw(): it gets one canvas per preview, 2D or WebGL, sized to the
-   viewBox times the screen's pixel ratio. pointer(g, type, x, y, p, view) then
-   gets 'pointerdown', 'pointermove' and 'pointerup' in viewBox units. */
+/* ======== REPLACE 2: SUBJECT ========
+   The playable thing. The engine below calls only what is in the returned object:
+     mount(stage)                 add your canvases or elements to the stage, once
+     size(w, h, k)                the stage in CSS pixels; k is stage pixels per real screen
+                                  pixel, so drawing at k is true size (Close up raises it)
+     step(dt, opts, auto, thing)  move on and draw; opts are the values to show now. auto counts
+                                  up while nobody plays: demo the thing, else it is -1
+     card(canvas, over, thing)    a small version with `over` on top of the picks
+     runCard(card, dt, pick, thing)
+     down(x, y, opts, set) -> 'drag' to keep moves, move(x, y, opts, set) -> cursor, up()
+                                  x and y run 0 to 1; set({key: value}) changes a pick by hand
+     wheel(dir, opts), key(key, down, opts) -> true if used
+     place(x, y)                  words for where a note sits
+     extra(thing, pick)           more words for the review, such as a dragged position
+   Use the same drawing code for the scene and the cards, so they can't disagree. */
 const SUBJECT = (() => {
-  const C = { canvas: '#15171d', grid: '#1d2028', panel: 'rgba(28,31,39,.94)', line: '#2c313c', row: '#232733',
-    text: '#e8eaf0', muted: '#8a909c', accent: '#e0a84a', shape: '#3a404d' };
-  const TOOLS = [
-    { id: 'select', name: 'Select', key: 'V', group: 'Edit', d: 'M3 2L3 13L6 10L8.5 14.5L10.5 13.5L8 9L12 9Z', rows: [['Mode', ['Box', 'Lasso'], 0], ['Snap', ['Off', 'On'], 1]] },
-    { id: 'erase', name: 'Erase', key: 'E', group: 'Edit', d: 'M2 11L8 5L13 10L9 14H4ZM6 8L11 13', rows: [['Size', ['8', '16', '32'], 1], ['Whole shapes', ['Off', 'On'], 0]] },
-    { id: 'draw', name: 'Draw', key: 'B', group: 'Make', d: 'M2 14L4 9L11 2L14 5L7 12ZM4 9L7 12', rows: [['Brush', ['2', '4', '8'], 1], ['Smoothing', ['Off', 'Low', 'High'], 1]] },
-    { id: 'fill', name: 'Fill', key: 'G', group: 'Make', d: 'M3 8L8 3L13 8L8 13ZM13 10Q15 13 13 14Q11 13 13 10', rows: [['Tolerance', ['0', '16', '32'], 1], ['Gaps', ['Leave', 'Close'], 1]], badge: 0 },
-    { id: 'measure', name: 'Measure', key: 'M', group: 'Check', d: 'M1 11L11 1L15 5L5 15ZM4 8L6 10M6 6L8 8M8 4L10 6', rows: [['Units', ['px', 'mm'], 0], ['Angles', ['Off', 'On'], 1]] },
-    { id: 'export', name: 'Export', key: 'X', group: 'Check', d: 'M8 2V10M5 7L8 10L11 7M3 12V14H13V12', rows: [['Format', ['PNG', 'SVG'], 0], ['Scale', ['1x', '2x'], 1]], badge: 2 },
-  ];
-  const LOOP = 2.4, ACT = 1.6;
-  const tw = (s, f) => s.length * f * .56;
-  const icon = (x, y, k, d, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
-  const txt = (x, y, s, c, f, a = 'start', w = 400) => `<text x="${x}" y="${y}" fill="${c}" font-size="${f}" font-weight="${w}" text-anchor="${a}" font-family="system-ui, sans-serif">${esc(s)}</text>`;
+const play=id=>PAGE.things.find(t=>t.id===id).play;
+// pixel art, all drawn here
+const canvas=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function px(fn,n=16){const c=canvas(n),x=c.getContext('2d');for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=fn(i,j);if(v){x.fillStyle=v;x.fillRect(i,j,1,1)}}return c}
+const pickOf=(a,s)=>a[cl(Math.floor(s*a.length),0,a.length-1)];
+const soft=(x,y,s)=>(rnd(x>>1,y>>1,s)*.6+rnd(x,y,s+1)*.4);
+const STONE=['#6f7072','#7a7b7d','#838486','#8d8e90'];
+const stone=(x,y)=>pickOf(STONE,soft(x,y>>0,3));
+const ore=(cols,s)=>px((x,y)=>{let b=0;for(const[p,q,r]of[[4,4,2.4],[11,3,1.9],[8,9,2.6],[3,12,1.8],[13,12,2.2]]){const a=s%2?p:15-p,c=(s>>1)%2?q:15-q;const d=Math.hypot((x-a)*.8,y-c)+rnd(x,y,s)*1.1;if(d<r)b=Math.max(b,1-d/r+.2)}return b?pickOf(cols,b*.8+rnd(x,y,9)*.25):stone(x,y)});
+const TEX={stone:px(stone),
+ cobble:px((x,y)=>{const r=y>>2,o=(r%2)*3,e=(x+o)%6===0||y%4===0;return e?'#55565a':pickOf(STONE,rnd((x+o)/6|0,r,5)*.7+rnd(x,y,6)*.3)}),
+ copper:ore(['#8a4a2c','#c56b3f','#e58a5b','#f7b98f'],21),tin:ore(['#7f95a3','#a9c0cc','#d3e4ec','#f3fbff'],22),coal:ore(['#3b3b40','#2a2a2f','#1c1c20','#4c4c55'],23),gem:ore(['#2a9aa0','#4fd2d2','#90f0ea','#dcfffb'],24),
+ dirt:px((x,y)=>pickOf(['#6b4a33','#7a563c','#866045','#936c50'],soft(x,y,31))),
+ grass:px((x,y)=>pickOf(['#5f8f3a','#6b9d42','#78ab4b','#84b655'],soft(x,y,41))),
+ side:px((x,y)=>y<3+rnd(x,1,42)*2.6?pickOf(['#5f8f3a','#6b9d42','#78ab4b'],soft(x,y,41)):pickOf(['#6b4a33','#7a563c','#866045','#936c50'],soft(x,y,31))),
+ leaf:px((x,y)=>pickOf(['#35602c','#3f7033','#4b803b','#5a9145'],soft(x,y,51))),
+ log:px((x,y)=>pickOf(['#4e3823','#5d442b','#6b5034'],rnd(x,0,61)*.7+rnd(x,y,62)*.3)),
+ hull:px((x,y)=>{const e=Math.min(x,y,15-x,15-y);return e===0?'#5e6468':e===1?'#b9c0c3':e===2?'#8d9599':(x+y)%2&&x>4&&x<11&&y>4&&y<11?'#3b4043':'#a3abaf'}),
+ front:px((x,y)=>{const e=Math.min(x,y,15-x,15-y),lamp=y>10&&y<13&&x>9&&x<13,port=Math.hypot(x-7.5,y-6.5);return lamp?'#ffb36b':e===0?'#5e6468':e===1?'#b9c0c3':port<3.4?port>2.4?'#4c5357':'#e58a5b':'#a3abaf'})};
+const lump=(cols,s)=>px((x,y)=>{const d=Math.min(Math.hypot(x-6,y-9.5)/4.6,Math.hypot(x-10,y-7)/4.2,Math.hypot(x-10.5,y-11)/3.2)+rnd(x,y,s)*.12;return d<1?d>.84?cols[0]:pickOf(cols.slice(1),cl(1-(x*.03+y*.055)+rnd(x,y,s+2)*.3-.15)):null});
+const diag=(x,y)=>[(x+15-y)/2,x-(15-y)];
+const ICON={
+ pick:px((x,y)=>{const[a,o]=diag(x,y),d=Math.hypot(x-3.6,y-12.4),g=Math.atan2(12.4-y,x-3.6),w=Math.abs(g-.785);if(w<1.02&&d>9.1+w*.7&&d<12.1-w*1.1)return d>10.7-w?'#eef3f6':d>9.9?'#c3ccd2':'#7e8a92';return a>1.4&&a<11.6&&(o===0||o===1)?o?'#5b3d22':'#8b6238':null}),
+ sword:px((x,y)=>{const[a,o]=diag(x,y);if(a>4.9&&a<14.6&&Math.abs(o)<2)return o===0?'#f3f8fa':o>0?'#9fb0ba':'#cbd7de';if(a>=3.9&&a<=4.9&&Math.abs(o)<6)return'#6b7780';return a>.6&&a<4&&Math.abs(o)<1.1?'#7a5531':null}),
+ wrench:px((x,y)=>{const[a,o]=diag(x,y),d=Math.hypot(x-11,y-4);if(d<4.4&&!(a>10.6&&Math.abs(o)<3))return d>3.2?'#7d8b94':'#cdd8de';return a>1&&a<9&&Math.abs(o)<2?o<0?'#dfe8ec':o>0?'#7d8b94':'#b3c0c7':null}),
+ torch:px((x,y)=>x>6&&x<9&&y>6&&y<15?x===7?'#9a7044':'#6d4b2a':x>5&&x<10&&y>2&&y<7?Math.abs(x-7.5)<1&&y>3?'#fff3b0':'#ffb13d':null),
+ copper:lump(['#6d3820','#a85a34','#d07a4b','#eda679'],71),tin:lump(['#657a87','#93aab7','#bfd3dd','#eef8fc'],72),coal:lump(['#141418','#222228','#34343c','#55555f'],73),
+ gem:px((x,y)=>{const w=y<6?3+(y-2)*1:8-(y-5);return y>2&&y<14&&Math.abs(x-7.5)<w?Math.abs(x-7.5)>w-1.2?'#1f7f86':x+y<13?'#c8fff9':y<7?'#7eeae4':'#46c9c9':null}),
+ cobble:(()=>{const c=canvas(48),g=c.getContext('2d');g.imageSmoothingEnabled=false;const f=(a,b,d,e,x,y,s)=>{g.setTransform(a,b,d,e,x,y);g.drawImage(TEX.cobble,0,0);g.fillStyle=`rgba(0,0,0,${s})`;g.fillRect(0,0,16,16)};f(1.31,.66,-1.31,.66,24,3,0);f(1.31,.66,0,1.45,3,13.5,.22);f(1.31,-.66,0,1.45,24,24,.42);return c})()};
+const NAME={pick:'Iron pickaxe',sword:'Iron sword',wrench:'Wrench',torch:'Torch',cobble:'Cobblestone',copper:'Raw copper',tin:'Raw tin',coal:'Coal',gem:'Diamond'};
 
-  function init() { return { tool: 'draw', hover: '', val: {}, t0: now(), from: null, markAt: 0 }; }
-  const tool = g => TOOLS.find(t => t.id === g.tool) || TOOLS[0];
-  const rowVal = (g, t, r) => t.rows[r][1][g.val[t.id + ':' + r] ?? t.rows[r][2]];
+// the HUD: one class draws the scene's and every small version
+const SANS='Barlow,"Segoe UI",sans-serif',MAXUSE=64;
+class Hud{
+ constructor(items,sel=0){this.it=items.map(i=>i?{...i}:null);this.sel=sel;this.t=9;this.selT=-9;this.from=sel;this.dir=1;this.feed=[];this.hitT=-9;this.use=12;this.box=null}
+ markX(o){const k=(this.t-this.selT)*1000/o.speed;return o.move==='jump'?this.sel:mix(this.from,this.sel,out(k))}
+ pickSlot(n,o){n=(n+9)%9;if(n===this.sel)return;this.from=this.markX(o);this.prev=this.sel;this.dir=n>this.sel?1:-1;this.sel=n;this.selT=this.t}
+ get tool(){return this.it.findIndex(i=>i&&i.id==='pick')}
+ gain(id,n){let i=this.it.findIndex(s=>s&&s.id===id);if(i<0)i=this.it.findIndex(s=>!s);if(i<0)return;const s=this.it[i]||(this.it[i]={id,n:0});s.old=s.n;s.n+=n;if(s.n>999)s.n=n;s.t=this.t;
+  const f=this.feed.find(f=>f.id===id&&this.t-f.t<this.last);f?(f.n+=n,f.t=this.t):this.feed.push({id,n,t:this.t,born:this.t})}
+ wear(){this.hitT=this.t;if(--this.use<1)this.use=MAXUSE*.22|0}
+ text(g,s,x,y,size,col='#fff',al='left',w=600){g.font=`${w} ${size}px ${SANS}`;g.textAlign=al;g.fillStyle='rgba(0,0,0,.62)';g.fillText(s,x+size*.07,y+size*.09);g.fillStyle=col;g.fillText(s,x,y)}
+ draw(g,W,H,o){
+  const t=this.t,x0=Math.round(W/2-91),y0=H-23,A=g.globalAlpha;this.last=o.stay;g.imageSmoothingEnabled=false;g.textBaseline='alphabetic';
+  const cx=W/2,cy=H/2,warn=this.use/MAXUSE*100<o.warn,ti=this.tool,holding=this.sel===ti;
+  // bar
+  g.fillStyle='rgba(20,18,18,.62)';g.fillRect(x0,y0,182,22);
+  for(let i=0;i<9;i++){g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x0+2+i*20,y0+2,18,18);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x0+2+i*20,y0+2,18,1)}
+  if(warn&&o.low==='pulse'&&ti>=0){const a=.5+.5*Math.sin(t*5);g.fillStyle=`rgba(255,62,42,${.25+.45*a})`;g.fillRect(x0+2+ti*20,y0+2,18,18)}
+  // marker
+  const ms=(t-this.selT)*1000,k=ms/o.speed,frame=(l,r,a=1,s=1)=>{const w=r-l+24,h=24,mx=x0-1+l+w/2,my=y0+11;g.save();g.translate(mx,my);g.scale(s,s);g.globalAlpha=A*a;g.lineJoin='miter';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3.4;g.strokeRect(-w/2+1.5,-h/2+1.5,w-3,h-3);g.strokeStyle='#f6f3ef';g.lineWidth=1.8;g.strokeRect(-w/2+1.5,-h/2+1.5,w-3,h-3);g.restore()};
+  const to=this.sel*20,fr=this.from*20;
+  if(o.move==='jump')frame(to,to);else if(o.move==='glide'){const m=mix(fr,to,out(k));frame(m,m)}
+  else if(o.move==='stretch'){const a=mix(fr,to,out(k*1.9)),b=mix(fr,to,out(k*1.05));frame(Math.min(a,b),Math.max(a,b))}
+  else{if(k<.6)frame(fr,fr,1-k/.6,1-k*.5);frame(to,to,cl(k*2),mix(.55,1,back(k)))}
+  // items
+  const ease=out(ms/(o.speed+70));
+  this.it.forEach((s,i)=>{if(!s)return;const a=i===this.sel?ease:i===this.prev?1-ease:0,p=(t-(s.t??-9))/.32;let dx=0,dy=0,sx=1,sy=1,r=0;
+   if(o.item==='lift')dy-=4.5*a;if(o.item==='grow')sx=sy=1+.28*a;if(o.item==='swing'&&i===this.sel){const q=ms/1000;r=Math.sin(q*17)*.42*Math.exp(-q*5.5)}
+   if(p<1){if(o.slot==='squash'){const q=1-p;sx*=1/(1+q*.7);sy*=1+q*.7}if(o.slot==='drop'){dy-=(1-Math.min(1,p*1.6))**2*15;if(p>.62){const q=Math.sin((p-.62)/.38*Math.PI);sy*=1-.2*q;sx*=1+.14*q}}}
+   const mx=x0+11+i*20+dx,my=y0+11+dy;
+   if(o.slot==='ring'){const q=(t-(s.t??-9))/.8;if(q<1){g.save();g.globalAlpha=A*(1-q);g.fillStyle='rgba(229,138,91,.5)';g.fillRect(x0+2+i*20,y0+2,18,18);g.strokeStyle='#ffb48a';g.lineWidth=1.4;const e=q*3;g.strokeRect(x0+2-e+i*20,y0+2-e,18+e*2,18+e*2);g.restore()}}
+   g.save();g.translate(mx,my+8);g.rotate(r);g.scale(sx,sy);g.drawImage(ICON[s.id],-8,-16,16,16);
+   if(i===ti&&warn&&o.low==='crack'){const n=mix(3,9,1-this.use/(MAXUSE*o.warn/100));g.beginPath();for(let c=0;c<n;c++){let ax=-1+rnd(c,1,8)*3,ay=-9+rnd(c,2,8)*3,an=c*2.4;g.moveTo(ax,ay);for(let e=0;e<3;e++){an+=rnd(c,e,9)-.5;ax+=Math.cos(an)*3;ay+=Math.sin(an)*3;g.lineTo(cl(ax,-7.5,7.5),cl(ay,-15.5,-.5))}}g.strokeStyle='#1a0f0d';g.lineWidth=1.3;g.stroke();g.strokeStyle='#ff6a4d';g.lineWidth=.55;g.stroke()}
+   g.restore();
+   if(i===ti){const f=this.use/MAXUSE;g.fillStyle='#000';g.fillRect(mx-6.5,my+5,13,2);g.fillStyle=f>.5?'#7fdc5a':f>.25?'#e8c23c':'#f0502f';g.fillRect(mx-6.5,my+5,Math.max(1,13*f),1)}
+   if(s.n>1){const roll=o.slot==='roll'&&p<1.4?out(p/1.4):1,rx=mx+8.6,ry=my+8.6;if(roll<1){g.save();g.beginPath();g.rect(mx-9,my+.5,19,9.5);g.clip();this.text(g,s.n,rx,ry+9*(1-roll),8.6,'#ffd2b8','right',700);this.text(g,s.old||'',rx,ry-9*roll,8.6,'#fff','right',700);g.restore()}else this.text(g,s.n,rx,ry,8.6,'#fff','right',700)}});
+  // name
+  const nm=this.it[this.sel],nt=ms/1000;if(nm&&nt<2&&o.name!=='off'){const a=cl((2-nt)*2.5),q=out(nt/.18);g.save();g.globalAlpha=A*a*(o.name==='fade'?1:q);
+   if(o.name==='tag'){g.font=`600 8.6px ${SANS}`;const w=g.measureText(NAME[nm.id]).width+8,tx=x0+11+this.sel*20;g.fillStyle='rgba(24,20,20,.88)';g.fillRect(tx-w/2,y0-19-q,w,12);g.beginPath();g.moveTo(tx-3,y0-7-q);g.lineTo(tx+3,y0-7-q);g.lineTo(tx,y0-4-q);g.fill();this.text(g,NAME[nm.id],tx,y0-10-q,8.6,'#fff','center')}
+   else this.text(g,NAME[nm.id],cx+(o.name==='slide'?this.dir*16*(1-q):0),y0-12,10,'#fff','center');g.restore()}
+  // pickup list
+  this.feed=this.feed.filter(f=>t-f.t<o.stay);this.box=null;
+  if(o.feed==='cross')this.feed.forEach(f=>{const q=(t-f.t)/1.1;if(q>=1)return;const j=this.feed.filter(e=>t-e.t<1.1).indexOf(f);g.globalAlpha=A*cl((1-q)*2.2);const y=cy-9-out(q)*13-j*11;g.drawImage(ICON[f.id],cx+9,y-8,10,10);this.text(g,'+'+f.n,cx+21,y,9.5,'#fff','left',700);g.globalAlpha=A});
+  if(o.feed==='list'||o.feed==='chips'){const right=o.fx>.5,ax=o.fx*W,ay=o.fy*H,chips=o.feed==='chips',rh=chips?17:16;let w=0;
+   [...this.feed].reverse().forEach((f,j)=>{if(j>5)return;const age=t-f.born,left=o.stay-(t-f.t),e=out(age/.2),bump=1+.16*Math.max(0,1-(t-f.t)/.18)*(f.t>f.born),y=ay-j*rh;g.save();g.globalAlpha=A*Math.min(e,cl(left*3));
+    const tail='+'+f.n,have=this.it.find(s=>s&&s.id===f.id)?.n??0,label=chips?'':NAME[f.id],sum=o.total?String(have):'';
+    g.font=`600 9px ${SANS}`;const lw=label?g.measureText(label).width+5:0;g.font=`700 9.5px ${SANS}`;const tw=g.measureText('+'+Math.max(10,f.n)).width+4;g.font=`500 8px ${SANS}`;const sw=sum?g.measureText(sum).width+6:0,full=17+lw+tw+sw+2;w=Math.max(w,full);
+    let x=(right?ax-full:ax)+(right?1:-1)*(1-e)*18;g.fillStyle=f.id==='gem'?'rgba(28,92,92,.86)':'rgba(24,20,20,.72)';g.fillRect(x,y-13,full,14.5);
+    g.save();g.translate(x+8.5,y-5.8);g.scale(bump,bump);g.drawImage(ICON[f.id],-6.5,-6.5,13,13);g.restore();x+=18;
+    if(label){this.text(g,label,x,y-2.8,9,'#fff');x+=lw}this.text(g,tail,x,y-2.6,9.5,'#ffc09c','left',700);x+=tw;if(sum)this.text(g,sum,x+1,y-2.8,8,'#c9beb8','left',500);g.restore()});
+   if(this.feed.length)this.box=[right?ax-w:ax,ay-Math.min(6,this.feed.length)*rh,w,Math.min(6,this.feed.length)*rh+3]}
+  // crosshair, last uses
+  if(!this.small){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(cx-4.5,cy-.5,9,1);g.fillRect(cx-.5,cy-4.5,1,9)}
+  if(holding&&warn&&o.low==='count'){const q=(t-this.hitT)/1.6;if(q<1){g.globalAlpha=A*cl((1-q)*3);this.text(g,this.use+(this.use===1?' block left':' blocks left'),cx,cy+17,9.5,'#ff8a70','center',700);g.globalAlpha=A}}
+ }}
 
-  /* Item rectangles for each layout, so the marker can slide between them. */
-  function layout(p) {
-    const S = p.size, ex = p.extras, items = [];
-    if (p.Q1 === 'B') {
-      let x = 36;
-      for (const t of TOOLS) { const w = (ex.has('icons') ? S * .6 + 8 : 0) + tw(t.name, 14) + (ex.has('keys') ? 22 : 0) + 24; items.push({ t, x, y: 30, w, h: S }); x += w + 4; }
-      return { panel: [24, 22, x - 4 + 12 - 24, S + 16], items, heads: [] };
-    }
-    if (p.Q1 === 'C') {
-      const T = Math.round(S * 1.9), heads = []; let i = 0;
-      for (const t of TOOLS) { items.push({ t, x: 36 + (i % 3) * (T + 6), y: 34 + Math.floor(i / 3) * (T + 6), w: T, h: T }); i++; }
-      return { panel: [24, 22, 3 * T + 12 + 24, 2 * T + 6 + 24], items, heads };
-    }
-    let y = 34; const heads = []; let last = '';
-    for (const t of TOOLS) {
-      if (ex.has('headers') && t.group !== last) { heads.push({ y: y + 12, name: t.group }); y += 20; last = t.group; }
-      items.push({ t, x: 34, y, w: 180, h: S }); y += S + 4;
-    }
-    return { panel: [24, 22, 200, y - 22 + 8], items, heads };
-  }
+const KIT=[{id:'pick'},{id:'sword'},{id:'wrench'},{id:'torch',n:23},{id:'cobble',n:41},{id:'copper',n:12},{id:'tin',n:5},{id:'coal',n:30},null];
+const main=new Hud(KIT);main.use=11;
 
-  function demo(t, f, X, Y, W, H) {
-    const c = C.accent; let o = '';
-    o += `<rect x="${X + 60}" y="${Y + 80}" width="140" height="110" rx="10" fill="${C.shape}"/><circle cx="${X + 380}" cy="${Y + 150}" r="70" fill="${C.shape}"/>`;
-    switch (t.id) {
-      case 'select': { const w = 420 * f, h = 210 * f; o += `<rect x="${X + 40}" y="${Y + 60}" width="${w}" height="${h}" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-dasharray="6 4"/>`; break; }
-      case 'erase': { const ex = X + 40 + 440 * f; o += `<rect x="${X + 40}" y="${Y + 60}" width="${Math.max(0, ex - X - 40)}" height="230" fill="${C.canvas}" fill-opacity=".78"/><circle cx="${ex}" cy="${Y + 150}" r="18" fill="none" stroke="${c}" stroke-width="2"/>`; break; }
-      case 'draw': o += `<path d="M${X + 40} ${Y + 260} C ${X + 140} ${Y + 120}, ${X + 260} ${Y + 320}, ${X + 480} ${Y + 90}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - f}"/>`; break;
-      case 'fill': { const h = 110 * f; o += `<rect x="${X + 60}" y="${Y + 190 - h}" width="140" height="${h}" rx="10" fill="${c}" fill-opacity=".85"/>`; break; }
-      case 'measure': { const x2 = X + 60 + 390 * f; o += `<line x1="${X + 60}" y1="${Y + 230}" x2="${x2}" y2="${Y + 230}" stroke="${c}" stroke-width="3"/>`;
-        for (let x = X + 60; x <= x2; x += 39) o += `<line x1="${x}" y1="${Y + 222}" x2="${x}" y2="${Y + 238}" stroke="${c}" stroke-width="2"/>`;
-        if (f >= 1) o += txt(X + 255, Y + 262, '390 px', c, 18, 'middle', 600); break; }
-      case 'export': { const y = Y + 60 + 200 * f; o += `<rect x="${X + 230}" y="${y}" width="60" height="76" rx="4" fill="${C.text}" opacity="${1 - f * .6}"/><rect x="${X + 200}" y="${Y + 290}" width="120" height="14" rx="4" fill="${c}"/>`; break; }
-    }
-    return o;
-  }
+// the scene
+const GUI=3; // the user's GUI scale
+let stage,worldC,hudC,hg;
+let U=3,GW=320,GH=180,scene3=null,look={x:0,y:0,tx:0,ty:0},mining=false,mineT=0,swing=9;
+function build(){
+ const R=new THREE.WebGLRenderer({canvas:worldC,antialias:true});R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(58,2,.05,140);sc.fog=new THREE.Fog('#d9dfd2',26,92);
+ const sky=canvas(4,256),q=sky.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#4f97cf');gr.addColorStop(.55,'#a9d2e6');gr.addColorStop(.8,'#f1e6c4');gr.addColorStop(1,'#d9dfd2');q.fillStyle=gr;q.fillRect(0,0,4,256);
+ const st=new THREE.CanvasTexture(sky);st.encoding=THREE.sRGBEncoding;const dome=new THREE.Mesh(new THREE.SphereGeometry(120,24,16),new THREE.MeshBasicMaterial({map:st,side:THREE.BackSide,fog:false}));sc.add(dome);
+ sc.add(new THREE.HemisphereLight('#cfe6ff','#8a7a58',.78));const sun=new THREE.DirectionalLight('#ffe3b0',1.05);sun.position.set(-11,17,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:18,bottom:-14,far:60});sun.shadow.bias=-.0006;sc.add(sun);
+ const mat=c=>{const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.encoding=THREE.sRGBEncoding;return new THREE.MeshLambertMaterial({map:t})};
+ const M=Object.fromEntries(Object.entries(TEX).map(([k,c])=>[k,mat(c)])),cube=new THREE.BoxGeometry(1,1,1),put={},add=(k,x,y,z)=>(put[k]||(put[k]=[])).push([x,y,z]);
+ // ground and hills; the player stands at 0,0 facing -z
+ const cut=(x,z)=>z<-5&&z>-11&&Math.abs(x)<7-Math.max(0,-z-8);
+ const top=(x,z)=>{const d=Math.hypot(x,z);if(d<8)return 0;const h=Math.sin(x*.21+1)*1.7+Math.cos(z*.17)*1.9+Math.sin((x+z)*.09)*2.8+cl((d-16)/9,0,3)*2.6;return Math.round(cl((d-8)/7)*Math.max(-.4,h))};
+ for(let x=-34;x<=34;x++)for(let z=-44;z<=9;z++){if(cut(x,z)){const h=Math.round(z===-6?2:2.5+Math.sin(x*.8)*.7+Math.sin(z)*.5-Math.max(0,Math.abs(x)-4)*.7);for(let y=0;y<=h;y++)if(!(z===-6&&Math.abs(x)<=4&&y<=2))add(y===h?'grassB':'stone',x,y,z);continue}
+  const h=top(x,z);add('grassB',x,h-1,z);for(let k=2;k<4;k++)if(top(x+1,z)<h||top(x-1,z)<h||top(x,z+1)<h||top(x,z-1)<h)add('dirt',x,h-k,z)}
+ for(const[x,z,h]of[[-8,-6,4],[10,-9,5],[-14,-14,6],[15,-17,7],[-4,-19,6],[5,-22,6],[1,-30,7],[-20,-24,7],[23,-27,7]]){const b=cut(x,z)?4:top(x,z);for(let y=0;y<h;y++)add('log',x,b+y,z);for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++)for(let y=-1;y<3;y++){const r=y>0?1.6:2.6;if(Math.hypot(a,c)<r+rnd(a+x,c+y,5)*.5)add('leaf',x+a,b+h+y-1,z+c)}}
+ const six=(a,b,c,d,e,f)=>[a,b,c,d,e,f],MATS={grassB:six(M.side,M.side,M.grass,M.dirt,M.side,M.side)},m4=new THREE.Matrix4();
+ for(const k in put){const I=new THREE.InstancedMesh(cube,MATS[k]||M[k],put[k].length);put[k].forEach((p,i)=>I.setMatrixAt(i,m4.makeTranslation(p[0],p[1]+.5,p[2])));I.castShadow=I.receiveShadow=true;I.frustumCulled=false;sc.add(I)}
+ const mach=new THREE.Mesh(cube,six(M.hull,M.hull,M.hull,M.hull,M.front,M.hull));mach.position.set(3.6,.5,-3.9);mach.rotation.y=-.0;mach.castShadow=mach.receiveShadow=true;sc.add(mach);const lamp=new THREE.PointLight('#ff9a55',.7,4);lamp.position.set(3.6,.7,-3);sc.add(lamp);
+ // the wall to mine: each its own mesh, so it can break and come back
+ const kinds=['copper','copper','tin','tin','coal','coal','cobble','gem'],wall=[],backM=[];
+ for(let x=-4;x<=4;x++)for(let y=0;y<=2;y++){const r=rnd(x,y,77),k=x===2&&y===1?'gem':r>.42?kinds[Math.floor(rnd(x,y,79)*6)]:'cobble',b=new THREE.Mesh(cube,k==='cobble'?M.stone:M[k]);b.position.set(x,y+.5,-6);b.castShadow=b.receiveShadow=true;b.userData={k,hp:0,gone:0};sc.add(b);wall.push(b);const c=new THREE.Mesh(cube,M.stone);c.position.set(x,y+.5,-7);c.receiveShadow=true;sc.add(c)}
+ const line=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0,transparent:true,opacity:.7}));sc.add(line);
+ const crackT=[0,1,2,3].map(n=>{const c=canvas(16),g=c.getContext('2d');g.fillStyle='rgba(10,8,8,.8)';for(let a=0;a<3+n*2;a++){let x=8,y=8,an=a*2.1+n;for(let i=0;i<4+n*2;i++){g.fillRect(x|0,y|0,1,1);an+=(rnd(a,i,4)-.5)*1.5;x+=Math.cos(an);y+=Math.sin(an)}}const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t});
+ const crack=new THREE.Mesh(new THREE.BoxGeometry(1.003,1.003,1.003),new THREE.MeshBasicMaterial({map:crackT[0],transparent:true,depthWrite:false}));crack.visible=false;sc.add(crack);
+ // held item: every pixel of its icon becomes a small block
+ const hand=new THREE.Group();cam.add(hand);sc.add(cam);const made={};
+ const model=id=>{if(made[id])return made[id];let o;if(id==='cobble'){o=new THREE.Mesh(cube,M.cobble);o.scale.setScalar(.42);o.rotation.y=.8}else{const d=ICON[id].getContext('2d').getImageData(0,0,16,16).data,P=[];for(let i=0;i<256;i++)if(d[i*4+3]>9)P.push(i);o=new THREE.InstancedMesh(new THREE.BoxGeometry(1/16,1/16,1/16),new THREE.MeshLambertMaterial(),P.length);const c=new THREE.Color();P.forEach((i,n)=>{o.setMatrixAt(n,m4.makeTranslation((i%16)/16-.47,.47-(i>>4)/16,0));o.setColorAt(n,c.setRGB(d[i*4]/255,d[i*4+1]/255,d[i*4+2]/255).convertSRGBToLinear().multiplyScalar(.62))});o.frustumCulled=false;o.scale.setScalar(id==='pick'||id==='sword'||id==='wrench'?.66:.34);o.rotation.y=-1.15}return made[id]=o};
+ const bits=[],drops=[],small=new THREE.BoxGeometry(.09,.09,.09),ray=new THREE.Raycaster(),mid=new THREE.Vector2(),v=new THREE.Vector3();let shown='',down=0;
+ const puff=(b,n)=>{for(let i=0;i<n;i++){const m=new THREE.Mesh(small,b.material);m.position.copy(b.position).add(v.set((Math.random()-.5)*.9,(Math.random()-.5)*.9,.52));m.scale.setScalar(.6+Math.random()*1.1);sc.add(m);bits.push({m,l:.7,v:new THREE.Vector3((Math.random()-.5)*2.2,1+Math.random()*2,1+Math.random()*1.5)})}};
+ return{size(w,h){R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=Math.min(84,2*Math.atan(Math.tan(35/57.3)*16/9/cam.aspect)*57.3);cam.updateProjectionMatrix()},
+  step(dt,time){look.x+=(look.tx-look.x)*Math.min(1,dt*9);look.y+=(look.ty-look.y)*Math.min(1,dt*9);cam.position.set(0,1.72,-.55);cam.rotation.order='YXZ';cam.rotation.set(.03-look.y*.32,-look.x*.6,0);cam.updateMatrixWorld();
+   ray.setFromCamera(mid,cam);const hit=ray.intersectObjects(wall.filter(b=>!b.userData.gone))[0],b=hit&&hit.object;line.visible=!!b;if(b)line.position.copy(b.position);
+   const tool=main.sel===main.tool;swing+=dt;if(mining){if(swing>.27){swing=0;if(b){puff(b,3);if(tool)b.userData.hp+=.34;else b.userData.hp+=.06;if(b.userData.hp>=1){puff(b,14);const k=b.userData.k;b.userData.gone=time;b.userData.hp=0;b.visible=false;const d=new THREE.Mesh(small,b.material);d.scale.setScalar(2.6);d.position.copy(b.position);sc.add(d);drops.push({m:d,k,t:0});if(tool)main.wear()}}}}
+   crack.visible=!!b&&b.userData.hp>0;if(crack.visible){crack.position.copy(b.position);crack.material.map=crackT[Math.min(3,b.userData.hp*4|0)]}
+   for(const w of wall)if(w.userData.gone){const a=time-w.userData.gone;if(a>4.5){w.visible=true;w.scale.setScalar(back((a-4.5)/.3));if(a>4.8){w.userData.gone=0;w.scale.setScalar(1)}}}
+   for(let i=bits.length;i--;){const p=bits[i];p.l-=dt;p.v.y-=9*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=dt*6;p.m.rotation.z+=dt*5;if(p.l<.2)p.m.scale.multiplyScalar(1-dt*8);if(p.l<0){sc.remove(p.m);bits.splice(i,1)}}
+   for(let i=drops.length;i--;){const d=drops[i];d.t+=dt;d.m.rotation.y+=dt*4;const k=cl((d.t-.3)/.32);if(k<=0)d.m.position.z+=dt*1.2;else d.m.position.lerp(v.set(cam.position.x,cam.position.y-.6,cam.position.z),k*k);if(k>=1){sc.remove(d.m);drops.splice(i,1);main.gain(d.k,d.k==='cobble'||d.k==='gem'?1:1+(Math.random()*3|0))}}
+   const id=main.it[main.sel]?.id||'';if(id!==shown){down+=dt*9;if(down>=1){hand.clear();if(id)hand.add(model(id));shown=id}}else down=Math.max(0,down-dt*7);
+   const s=swing<.27?Math.sin(swing/.27*Math.PI):0,wd=cl((cam.aspect-.6)/1.1);hand.position.set(mix(.3,.74,wd)-s*.26,-.52-(Math.tan(cam.fov/114.6)-.7)*1.05-down*.7+s*.1,-1.05-s*.22);hand.rotation.set(-s*.95,0,s*.25);
+   R.render(sc,cam)}}}
+// small versions, each a real HUD on a loop
+function card(cv,over,thing){const pickMid=thing==='low',k=pickMid?[null,{id:'sword'},{id:'torch',n:23},{id:'cobble',n:41},{id:'pick'},{id:'copper',n:12},{id:'tin',n:5},{id:'coal',n:30},null]:[{id:'pick'},{id:'sword'},{id:'cobble',n:41},{id:'copper',n:12},{id:'wrench'},{id:'torch',n:23},{id:'tin',n:5},{id:'coal',n:30},null];
+ const h=new Hud(k,4);h.use=11;return{cv,over,h,next:.4+Math.random()*.3,n:0,play:play(thing)}}
+const BEAT=[['copper',2],['copper',1],['tin',3],['coal',1]];
+function runCard(c,dt,pick,thing){const o={...pick,...(thing==='feed'?{}:{feed:'off'}),...(thing==='name'?{}:{name:'off'}),...c.over,stay:Math.min(pick.stay,3)},h=c.h;h.t+=dt;if(h.t-9>c.next){const n=c.n++;if(c.play==='switch'){h.pickSlot([3,2,3,4,5,6,5,4][n%8],o);c.next+=n%4===3?1.5:.62}else{const b=BEAT[n%4];if(thing==='low')h.wear();else h.gain(...b);if(h.it[3]?.n>200)h.it[3].n=12;c.next+=n%4===3?(thing==='feed'?3:1.4):.75}}
+ const r=c.cv.getBoundingClientRect();if(r.width<2)return;const d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),H=Math.round(r.height*d);if(c.cv.width!==w||c.cv.height!==H){c.cv.width=w;c.cv.height=H}
+ const vis=thing==='feed'||(thing==='low'&&o.low==='count')?132:thing==='name'?104:86,u=w/vis,g=c.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#8b9a93');s.addColorStop(1,'#62665c');g.fillStyle=s;g.fillRect(0,0,w,H);g.setTransform(u,0,0,u,0,0);const gh=H/u,mid=/move|item|slot/.test(thing)||thing==='low'&&o.low!=='count';if(mid)g.translate(0,-Math.max(0,(gh-30)/2));h.small=thing!=='feed'&&o.low!=='count'||thing!=='feed'&&thing!=='low';h.draw(g,vis,Math.max(gh,40),thing==='feed'?{...o,fy:.6,fx:o.fx>.5?.97:.03}:o)}
 
-  function draw(p, g, view, t, anim) {
-    const L = layout(p), cur = tool(g), ex = p.extras, S = p.size;
-    let o = `<rect width="960" height="540" fill="${C.canvas}"/>`;
-    for (let x = 0; x <= 960; x += 40) o += `<line x1="${x}" y1="0" x2="${x}" y2="540" stroke="${C.grid}"/>`;
-    for (let y = 0; y <= 540; y += 40) o += `<line x1="0" y1="${y}" x2="960" y2="${y}" stroke="${C.grid}"/>`;
-    const f = Math.min(1, t / ACT);
-    if (view === 'menu') o += demo(cur, f, 330, 150, 600, 360);
-    const [px, py, pw, ph] = L.panel;
-    o += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="8" fill="${C.panel}" stroke="${C.line}"/>`;
-    for (const h of L.heads) o += txt(px + 12, h.y, h.name.toUpperCase(), C.muted, 11, 'start', 600);
-    const it = L.items.find(i => i.t.id === g.tool);
-    if (it) {
-      let r = [it.x, it.y, it.w, it.h];
-      const k = anim && g.from ? Math.min(1, (now() - g.markAt) / 160) : 1;
-      if (k < 1) r = r.map((v, i) => g.from[i] + (v - g.from[i]) * (1 - Math.pow(1 - k, 3)));
-      const [x, y, w, h] = r;
-      if (p.Q2 === 'B') o += p.Q1 === 'B' ? `<rect x="${x}" y="${y + h - 3}" width="${w}" height="3" fill="${C.accent}"/>` : `<rect x="${x}" y="${y}" width="3" height="${h}" fill="${C.accent}"/>`;
-      else if (p.Q2 === 'C') o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${C.accent}" stroke-width="2"/>`;
-      else o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${p.Q1 === 'C' ? 8 : h / 2}" fill="${C.accent}" fill-opacity=".28"/>`;
-    }
-    for (const i of L.items) {
-      const on = i.t.id === g.tool, hov = g.hover === i.t.id, col = on ? C.text : hov ? C.text : C.muted;
-      o += `<g data-act="pick" data-id="${i.t.id}" data-hover="${i.t.id}" style="cursor:pointer">`;
-      o += `<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="6" fill="${hov && !on ? C.row : 'transparent'}"/>`;
-      const fs = Math.max(12, Math.min(16, S * .42)), ik = S * .6 / 16;
-      if (p.Q1 === 'C') {
-        if (ex.has('icons')) o += icon(i.x + i.w / 2 - 8 * ik * 1.3, i.y + i.h * .2, ik * 1.3, i.t.d, on ? C.accent : col);
-        o += txt(i.x + i.w / 2, i.y + i.h - 10, i.t.name, col, fs * .85, 'middle', on ? 600 : 400);
-        if (ex.has('keys')) o += txt(i.x + i.w - 6, i.y + 14, i.t.key, C.muted, 11, 'end');
-      } else {
-        let x = i.x + 10;
-        if (ex.has('icons')) { o += icon(x, i.y + (i.h - 16 * ik) / 2, ik, i.t.d, on ? C.accent : col); x += S * .6 + 8; }
-        o += txt(x, i.y + i.h / 2 + fs * .36, i.t.name, col, fs, 'start', on ? 600 : 400);
-        if (ex.has('keys')) o += txt(i.x + i.w - 10, i.y + i.h / 2 + 4, i.t.key, C.muted, 12, 'end');
-      }
-      if (ex.has('badges') && i.t.badge) o += `<circle cx="${i.x + i.w - (p.Q1 === 'A' ? 34 : 6)}" cy="${i.y + 6}" r="8" fill="${C.accent}"/>` + txt(i.x + i.w - (p.Q1 === 'A' ? 34 : 6), i.y + 10, String(i.t.badge), '#15171d', 11, 'middle', 700);
-      o += '</g>';
-    }
-    if (view === 'panel') {
-      const X = 600, Y = 110, W = 330, rh = 44;
-      o += `<rect x="${X}" y="${Y}" width="${W}" height="${70 + cur.rows.length * rh}" rx="8" fill="${C.panel}" stroke="${C.line}"/>`;
-      o += icon(X + 18, Y + 20, 1.3, cur.d, C.accent) + txt(X + 50, Y + 38, cur.name, C.text, 20, 'start', 600);
-      cur.rows.forEach((r, k) => {
-        const y = Y + 60 + k * rh, v = rowVal(g, cur, k), hv = g.hover === 'row' + k;
-        o += `<g data-act="cycle" data-row="${k}" data-hover="row${k}" style="cursor:pointer"><rect x="${X + 10}" y="${y}" width="${W - 20}" height="${rh - 6}" rx="6" fill="${hv ? C.row : 'transparent'}"/>`;
-        o += txt(X + 22, y + 25, r[0], C.muted, 15) + txt(X + W - 22, y + 25, v, C.text, 15, 'end', 600) + '</g>';
-      });
-    }
-    return o;
-  }
-
-  function act(g, name, data, p) {
-    if (name === 'pick') pick(g, data.id, p);
-    if (name === 'cycle') { const t = tool(g), k = +data.row, key = t.id + ':' + k; g.val[key] = ((g.val[key] ?? t.rows[k][2]) + 1) % t.rows[k][1].length; }
-  }
-  function pick(g, id, p) {
-    const L = layout(p), a = L.items.find(i => i.t.id === g.tool);
-    g.from = a ? [a.x, a.y, a.w, a.h] : null; g.markAt = now(); g.tool = id; g.t0 = now();
-  }
-  function wheel(g, dir, p) { const i = TOOLS.findIndex(t => t.id === g.tool); pick(g, TOOLS[(i + dir + TOOLS.length) % TOOLS.length].id, p); }
-  function key(g, k, p) { if (k === 'ArrowDown' || k === 'ArrowRight') { wheel(g, 1, p); return true; } if (k === 'ArrowUp' || k === 'ArrowLeft') { wheel(g, -1, p); return true; } const t = TOOLS.find(t => t.key.toLowerCase() === k.toLowerCase()); if (t) { pick(g, t.id, p); return true; } return false; }
-  function status(g) { const t = tool(g); return `${t.name} · ${t.key} · ${t.rows.map((r, k) => r[0] + ' ' + rowVal(g, t, k)).join(' · ')}`; }
-  const time = g => reduce ? LOOP : ((now() - g.t0) / 1000) % LOOP;
-  return { init, draw, act, wheel, key, status, time, viewBox: '0 0 960 540', label: 'Preview of the tool palette with the current picks' };
+// playing
+let grab=null,gn=0,gNext=0,clock=0;
+return{
+ mount(el){stage=el;worldC=document.createElement('canvas');hudC=document.createElement('canvas');stage.prepend(worldC,hudC);hg=hudC.getContext('2d');try{if(window.THREE)scene3=build()}catch(e){console.warn(e)}},
+ size(w,h,k){const d=Math.min(2,devicePixelRatio||1);hudC.width=w*d;hudC.height=h*d;U=Math.min(GUI*k,w/192);GW=w/U;GH=h/U;hg.setTransform(U*d,0,0,U*d,0,0);scene3?.size(w,h)},
+ step(dt,opts,auto,thing){clock+=dt;
+  if(auto===0){gn=0;gNext=clock}
+  if(auto>=0){if(play(thing)==='switch'){mining=false;if(clock>=gNext){main.pickSlot([1,2,3,4,5,4,3,2][gn%8],opts);gn++;gNext=clock+(gn%4?.6:1.3)}}
+   else{if(main.sel!==main.tool)main.pickSlot(main.tool,opts);mining=true;const a=clock*.42;look.tx=Math.sin(a)*.5;look.ty=Math.sin(a*1.7)*.28-.02}}
+  else if(auto===-2)mining=false;
+  main.t+=dt;scene3?.step(dt,clock+1);hg.clearRect(0,0,GW,GH);main.draw(hg,GW,GH,opts)},
+ card,runCard,
+ down(x,y,opts,set){const gx=x*GW,gy=y*GH,b=main.box;if(b&&gx>b[0]-4&&gx<b[0]+b[2]+4&&gy>b[1]-4&&gy<b[1]+b[3]+6){grab={dx:opts.fx-x,dy:opts.fy-y};return'drag'}
+  const i=Math.floor((gx-(GW/2-90))/20);if(gy>GH-25&&i>=0&&i<9)main.pickSlot(i,opts);else mining=true},
+ move(x,y,opts,set){if(grab){set({fx:cl(x+grab.dx,.02,.98),fy:cl(y+grab.dy,.14,.86)});return'grabbing'}look.tx=(x-.5)*1.5;look.ty=(y-.5)*1.5;const b=main.box;return b&&x*GW>b[0]&&x*GW<b[0]+b[2]&&y*GH>b[1]&&y*GH<b[1]+b[3]?'grab':''},
+ up(){mining=false;grab=null},
+ wheel(dir,opts){main.pickSlot(main.sel+dir,opts)},
+ key(k,down,opts){if(k===' '){mining=down;return true}if(down&&/^[1-9]$/.test(k)){main.pickSlot(+k-1,opts);return true}return false},
+ place:(x,y)=>Math.abs(x-.5)*GW<92&&y*GH>GH-26?'on the hotbar':Math.hypot((x-.5)*GW,(y-.5)*GH)<26?'at the crosshair':(y<.33?'top ':y<.67?'middle ':'bottom ')+(x<.35?'left':x>.65?'right':'centre'),
+ extra:(id,p)=>id==='feed'&&/list|chips/.test(p.feed)?[`${Math.round(p.fx*100)}% across, ${Math.round(p.fy*100)}% down`]:[],
+ debug:()=>({main,U,GW}),
+};
 })();
 
-/* ======== Picks engine: no project content below this line ======== */
-const QS = CONFIG.parts.flatMap(p => p.questions);
-const defaults = () => {
-  const P = {};
-  for (const q of QS) {
-    if (q.kind === 'radio') P[q.id] = q.pick || (q.options.find(o => o.rec) || q.options[0]).value;
-    else if (q.kind === 'slider') P[q.id] = q.pick ?? q.rec ?? q.min;
-    else P[q.id] = new Set(q.pick || q.groups.flatMap(g => g.items.filter(i => i[3]).map(i => i[0])));
-  }
-  return P;
-};
-const asked = () => new Set(CONFIG.settings ? QS.filter(q => q.setting).map(q => q.id) : []);
-let P = defaults(), N = {}, S = asked(), view = CONFIG.views[0].id, cmp = '', G = SUBJECT.init();
-try {
-  const s = JSON.parse(localStorage.getItem(CONFIG.key) || 'null');
-  if (s) {
-    for (const q of QS) if (q.id in (s.P || {})) P[q.id] = q.kind === 'checks' ? new Set(s.P[q.id]) : s.P[q.id];
-    if (CONFIG.settings && s.S) S = new Set(s.S.filter(id => QS.some(q => q.id === id)));
-    N = s.N || {}; if (CONFIG.views.some(v => v.id === s.view)) view = s.view; if (QS.some(q => q.id === s.cmp)) cmp = s.cmp;
-  }
-} catch (e) {}
-const save = () => { try { const o = {}; for (const k in P) o[k] = P[k] instanceof Set ? [...P[k]] : P[k]; localStorage.setItem(CONFIG.key, JSON.stringify({ P: o, N, S: [...S], view, cmp })); } catch (e) {} };
+/* ======== Engine: nothing about the subject below this line ======== */
+const THINGS=PAGE.things,TODAY=PAGE.today,START={...TODAY,...PAGE.start},stage=$('#stage');
+const all=()=>Object.fromEntries(THINGS.map(t=>[t.id,t.takes.map(v=>v[0])]));
+let S={pick:{...START},offer:all(),notes:[]},past=[],thing='move',tryOut=null,held=false,duel=null;
+const KEY=PAGE.key;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={pick:{...START,...o.pick},offer:{...all(),...o.offer},notes:o.notes||[]}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mark=()=>{past.push(JSON.stringify(S));if(past.length>60)past.shift()};
+const opts=()=>held?TODAY:tryOut?{...S.pick,...tryOut}:S.pick;
+const T=()=>THINGS.find(t=>t.id===thing);
 
-function line() {
-  const head = [], tail = [];
-  for (const q of QS) {
-    if (q.kind === 'radio') head.push(q.id + P[q.id]);
-    else if (q.kind === 'slider') head.push(`${q.id}=${P[q.id]}${q.unit || ''}`);
-    else {
-      const all = q.groups.flatMap(g => g.items.map(i => i[0]));
-      const list = q.report === 'off' ? all.filter(v => !P[q.id].has(v)) : all.filter(v => P[q.id].has(v));
-      tail.push(`${q.id}${q.report === 'off' ? ' off' : ''}: ${list.join(', ') || 'none'}`);
-    }
-  }
-  if (S.size) tail.push('as settings: ' + (S.size === QS.length ? 'all' : QS.filter(q => S.has(q.id)).map(q => q.id).join(', ')));
-  const notes = QS.filter(q => (N[q.id] || '').trim()).map(q => `${q.id}: ${N[q.id].trim().replace(/\s+/g, ' ')}`);
-  if (notes.length) tail.push('notes: ' + notes.join('; '));
-  return [head.join(' ')].concat(tail).join(' | ');
-}
+/* ---------- controls under the scene ---------- */
+const label=(t,v)=>t.takes.find(x=>x[0]===v)[1];
+let cards=[];const add=(c,over)=>cards.push(SUBJECT.card(c,over,thing));
+function things(){$('#things').innerHTML=THINGS.map(t=>`<button id="t-${t.id}" aria-current="${t.id===thing}">${t.name}<small>${label(t,S.pick[t.id])}</small></button>`).join('')}
+function takes(){cards=[];const t=T(),box=$('#takes');
+ if(duel){box.innerHTML=[duel.a,duel.b].map((v,i)=>`<div class="take"><button data-duel="${v}" data-try="${v}"><canvas></canvas><b>${i?'Second':'First'}</b><i>Hover to try it in the scene, click to keep it</i></button></div>`).join('');box.querySelectorAll('canvas').forEach((c,i)=>add(c,{[t.id]:i?duel.b:duel.a}))}
+ else{box.innerHTML=t.takes.map(([v,n,d])=>{const on=S.pick[t.id]===v;return`<div class="take${on?' on':''}"><button data-pick="${v}" data-try="${v}" aria-pressed="${on}" style="color:inherit"><canvas></canvas><b>${n}</b><i>${d}</i></button>${on?'<p>On by default</p>':!PAGE.settings?'':`<label><input type="checkbox" id="o-${t.id}-${v}" data-offer="${v}"${S.offer[t.id].includes(v)?' checked':''}>Keep in the settings</label>`}</div>`}).join('');box.querySelectorAll('canvas').forEach((c,i)=>add(c,{[t.id]:t.takes[i][0]}))}
+ $('#tune').innerHTML=duel?`<p>Names are hidden so you judge the feel. ${duel.rest.length?`${duel.rest.length} more to come.`:'Last round.'}</p><button id="stop">Stop the duel</button>`
+  :`<p>${t.tip}</p>${(t.tune||[]).map(([k,n,a,b,s,un])=>a===undefined?`<label class="row"><input type="checkbox" id="f-${k}" data-flag="${k}"${S.pick[k]?' checked':''}>${n}</label>`:`<label>${n}<output id="v-${k}">${S.pick[k]}${un}</output><input type="range" id="f-${k}" data-val="${k}" data-un="${un}" min="${a}" max="${b}" step="${s}" value="${S.pick[k]}"></label>`).join('')}<button id="duel">Can't decide? Blind duel</button>`}
+const paint=()=>{things();takes();pins();$('#undo').disabled=!past.length;store()};
+let sayT;const say=(m,ms=3200)=>{const s=$('#say');s.textContent=m;s.classList.remove('off');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.add('off'),ms)};
+function choose(v){mark();S.pick[thing]=v;if(!S.offer[thing].includes(v))S.offer[thing].push(v);tryOut=null;paint()}
+let autoAt=calm?1e9:0,auto=0,clock=0;
+const ghostSoon=()=>{if(!calm){autoAt=clock;auto=0}};
+$('#things').onclick=e=>{const b=e.target.closest('button');if(!b)return;thing=b.id.slice(2);duel=null;tryOut=null;paint();$('#t-'+thing).focus();ghostSoon()};
+$('#takes').onclick=e=>{const p=e.target.closest('[data-pick]'),d=e.target.closest('[data-duel]');if(p){const v=p.dataset.pick;choose(v);$(`[data-pick="${v}"]`).focus()}
+ if(d){const w=d.dataset.duel,l=duel.a===w?duel.b:duel.a;duel.out.push(l);if(!duel.rest.length){duel=null;choose(w);say(`You kept "${label(T(),w)}".`)}else{const c=duel.rest.shift();[duel.a,duel.b]=Math.random()<.5?[w,c]:[c,w];tryOut=null;takes()}}};
+const tryIt=e=>{const b=e.target.closest?.('[data-try]');const v=b&&b.dataset.try;if(!v){if(tryOut){tryOut=null}return}if(tryOut?.[thing]===v)return;tryOut={[thing]:v};ghostSoon()};
+$('#takes').addEventListener('pointermove',e=>e.pointerType!=='touch'&&tryIt(e));$('#takes').addEventListener('pointerleave',()=>tryOut=null);$('#takes').addEventListener('focusin',tryIt);$('#takes').addEventListener('focusout',()=>tryOut=null);
+$('#takes').onchange=e=>{const v=e.target.dataset.offer;if(!v)return;mark();const s=new Set(S.offer[thing]);e.target.checked?s.add(v):s.delete(v);S.offer[thing]=[...s];$('#undo').disabled=false;store()};
+$('#tune').addEventListener('pointerdown',e=>e.target.dataset.val&&mark());$('#tune').addEventListener('keydown',e=>e.target.dataset.val&&mark());
+$('#tune').oninput=e=>{const d=e.target.dataset;if(d.val){S.pick[d.val]=+e.target.value;$('#v-'+d.val).textContent=e.target.value+d.un;$('#undo').disabled=!past.length;store();ghostSoon()}if(d.flag){mark();S.pick[d.flag]=e.target.checked;$('#undo').disabled=false;store()}};
+$('#tune').onclick=e=>{if(e.target.id==='duel'){const l=T().takes.map(t=>t[0]).sort(()=>Math.random()-.5);duel={a:l[0],b:l[1],rest:l.slice(2),out:[]};takes()}if(e.target.id==='stop'){duel=null;takes()}};
 
-/* ---- right column ---- */
-const noteHtml = q => `<details class="note"${N[q.id] ? ' data-filled open' : ''}><summary>${N[q.id] ? 'Note' : 'Add a note'}</summary><textarea id="note-${q.id}" data-note="${q.id}" rows="2" aria-label="Note on ${esc(q.title)}">${esc(N[q.id] || '')}</textarea></details>`;
-function qHtml(q) {
-  let h = `<fieldset><legend>${esc(q.title)} <span class="qid">${esc(q.id)}</span></legend>`;
-  const box = CONFIG.settings ? `<label class="asset" title="Keep every option as a choice in ${esc(CONFIG.settings)}"><input type="checkbox" id="set-${q.id}" data-set="${q.id}" aria-label="${esc(q.title)} as a setting"${S.has(q.id) ? ' checked' : ''}>Setting</label>` : '';
-  if (q.desc || box) h += `<div class="qrow">${q.desc ? `<p class="qdesc">${esc(q.desc)}</p>` : ''}${box}</div>`;
-  if (q.kind === 'radio') {
-    h += '<div class="opts">';
-    for (const o of q.options) h += `<label class="card"><input type="radio" id="${q.id}-${o.value}" name="${q.id}" value="${esc(o.value)}"${P[q.id] === o.value ? ' checked' : ''}>`
-      + (MINI[o.mini] ? `<svg viewBox="0 0 120 64" aria-hidden="true">${MINI[o.mini]}</svg>` : '')
-      + `<span class="top"><b>${esc(o.value)} · ${esc(o.label)}</b>${o.rec ? '<span class="badge">Rec</span>' : ''}${o.idea ? '<span class="badge idea">Your idea</span>' : ''}</span>`
-      + `<span class="why">${esc(o.why || '')}</span></label>`;
-    h += '</div>';
-  } else if (q.kind === 'slider') {
-    h += `<div class="slider"><input type="range" id="${q.id}" name="${q.id}" min="${q.min}" max="${q.max}" step="${q.step || 1}" value="${P[q.id]}"><output id="${q.id}-out" for="${q.id}">${P[q.id]}${esc(q.unit || '')}</output></div>`;
-    if (q.rec != null) h += `<span class="slider"><span class="rec">Recommended ${q.rec}${esc(q.unit || '')}</span></span>`;
-  } else {
-    for (const g of q.groups) {
-      h += `<div class="optgroup"><h3>${esc(g.title)}${g.note ? ` <small>${esc(g.note)}</small>` : ''}</h3><div class="checks">`;
-      for (const i of g.items) h += `<label><input type="checkbox" id="${q.id}-${esc(i[0])}" data-q="${q.id}" value="${esc(i[0])}"${P[q.id].has(i[0]) ? ' checked' : ''}><span>${esc(i[1])}${i[2] ? `<small>${esc(i[2])}</small>` : ''}</span></label>`;
-      h += '</div></div>';
-    }
-  }
-  return h + noteHtml(q) + '</fieldset>';
-}
-function renderParts() {
-  $('#parts').innerHTML = CONFIG.parts.map(p => `<div class="part"><h2>${esc(p.title)}</h2>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}${p.questions.map(qHtml).join('')}</div>`).join('');
-  $('#fixed').innerHTML = CONFIG.fixed.map(f => `<li>${esc(f)}</li>`).join('');
-  $('#fixedPart').hidden = !CONFIG.fixed.length;
-  $('#allsetRow').hidden = !CONFIG.settings;
-  $('#allsetHint').textContent = `Tick Setting to keep a question's other options in ${CONFIG.settings}. Your pick is the default.`;
-  paintSet();
-}
-/* "All as settings" follows the single boxes: ticked, empty or in between. */
-function paintSet() {
-  const all = $('#allset');
-  all.checked = S.size === QS.length; all.indeterminate = S.size > 0 && S.size < QS.length;
-}
-/* Show the view a question is about as soon as it's touched. */
-function goTo(id) {
-  const p = CONFIG.parts.find(p => p.questions.some(q => q.id === id));
-  if (p && p.view && p.view !== view) { view = p.view; renderStage(); }
-}
+/* ---------- playing ---------- */
+let pinning=false,drag=false;
+// Someone plays: the demo stops, and starts again after a while without input.
+const took=()=>{if(autoAt<=clock)auto=-2;autoAt=calm?1e9:clock+7};
+const set=v=>Object.assign(S.pick,v);
+const at=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+const onScene=e=>!e.target.closest('#top,#pins,#ask');
+stage.addEventListener('pointerdown',e=>{if(!onScene(e)||e.button)return;took();const[x,y]=at(e);if(pinning){openNote({x,y,text:''});e.preventDefault();return}
+ try{stage.setPointerCapture(e.pointerId)}catch(_){}const was=JSON.stringify(S);if(SUBJECT.down(x,y,opts(),set)==='drag'){past.push(was);drag=true}});
+let mx=-1,my=-1;stage.addEventListener('pointermove',e=>{if(!onScene(e)&&!drag)return;if(e.clientX===mx&&e.clientY===my)return;mx=e.clientX;my=e.clientY;took();const c=SUBJECT.move(...at(e),opts(),set);if(!pinning)stage.style.cursor=c||''});
+for(const n of['pointerup','pointercancel'])stage.addEventListener(n,()=>{SUBJECT.up();if(drag){drag=false;paint()}});
+let wheel=0;stage.addEventListener('wheel',e=>{e.preventDefault();took();wheel+=e.deltaY;if(Math.abs(wheel)>=30){SUBJECT.wheel?.(Math.sign(wheel),opts());wheel=0}},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='Escape'){pinning=false;$('#ask').hidden=true;pinBtn();return}if($('#dlg').open||/TEXTAREA|INPUT/.test(e.target.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click();return}if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('button')&&/^( |Enter|Tab)$/.test(e.key))return;if(SUBJECT.key?.(e.key,true,opts())){took();e.preventDefault()}});
+addEventListener('keyup',e=>SUBJECT.key?.(e.key,false,opts()));addEventListener('blur',()=>{SUBJECT.up();hold(false)});
 
-/* ---- left column ---- */
-const [, , VW, VH] = SUBJECT.viewBox.split(' ').map(Number);
-const surface = attrs => SUBJECT.paint
-  ? `<canvas width="${Math.round(VW * Math.min(2, devicePixelRatio || 1))}" height="${Math.round(VH * Math.min(2, devicePixelRatio || 1))}" ${attrs}></canvas>`
-  : `<svg viewBox="${SUBJECT.viewBox}" ${attrs}></svg>`;
-const pressed = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
-function renderChrome() {
-  $('#kicker').textContent = CONFIG.kicker; $('#title').textContent = CONFIG.title;
-  $('#lede').textContent = CONFIG.lede; $('#howto').textContent = CONFIG.howto;
-  $('#viewBar').innerHTML = CONFIG.views.length > 1 ? '<span class="lbl">View</span>' + CONFIG.views.map(v => `<button type="button" data-view="${v.id}">${esc(v.label)}</button>`).join('') : '';
-  $('#compare').innerHTML = '<option value="">Off</option>' + QS.filter(q => q.kind === 'radio').map(q => `<option value="${q.id}">${esc(q.id)} · ${esc(q.title)}</option>`).join('');
-}
-function renderStage() {
-  const st = $('#stage'), v = CONFIG.views.find(x => x.id === view);
-  const q = QS.find(x => x.id === cmp);
-  st.classList.toggle('cmp', !!q);
-  if (q) st.innerHTML = q.options.map(o => `<div class="screen">${surface(`data-p="${esc(o.value)}" role="img" aria-label="${esc(q.title)} ${esc(o.label)}"`)}<button type="button" class="tag" data-pickq="${q.id}" data-pickv="${esc(o.value)}">${esc(o.value)} · ${esc(o.label)}</button></div>`).join('');
-  else st.innerHTML = `<div class="screen">${surface(`tabindex="0" role="img" aria-label="${esc(SUBJECT.label)}"`)}</div>`;
-  $('#viewTitle').textContent = v.label; $('#viewCaption').textContent = v.caption || '';
-  document.querySelectorAll('[data-view]').forEach(b => pressed(b, b.dataset.view === view));
-  $('#compare').value = cmp;
-  draw();
-}
-function draw() {
-  const t = SUBJECT.time(G);
-  document.querySelectorAll('#stage svg, #stage canvas').forEach(el => {
-    const alt = el.dataset.p, p = alt ? Object.assign({}, P, { [cmp]: alt }) : P;
-    if (SUBJECT.paint) SUBJECT.paint(el, p, G, view, t, !alt);
-    else el.innerHTML = SUBJECT.draw(p, G, view, t, !alt);
-  });
-  document.querySelectorAll('#stage .tag').forEach(b => pressed(b, P[b.dataset.pickq] === b.dataset.pickv));
-  $('#status').textContent = SUBJECT.status(G);
-}
-function sync() { $('#line').textContent = line(); save(); draw(); }
+/* ---------- size: true to the user's screen, or close up ---------- */
+let close=null;
+function fit(){const w=stage.clientWidth,h=stage.clientHeight,near=close??w<700,k=w/PAGE.screen[0];SUBJECT.size(w,h,near?Math.max(k*2.4,.62):k);$('#close').setAttribute('aria-pressed',near);pins()}
+$('#close').onclick=()=>{close=$('#close').getAttribute('aria-pressed')!=='true';fit()};
+$('#full').hidden=!document.fullscreenEnabled;$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>say('Full screen is blocked here.'));
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('#full').textContent=on?'Leave full screen':'Full screen'});
 
-/* ---- animation: one loop while the page is visible ---- */
-let raf = 0;
-const loop = () => { raf = 0; if (document.hidden) return; draw(); if (!reduce) raf = requestAnimationFrame(loop); };
-const kick = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); else if (reduce) draw(); };
-document.addEventListener('visibilitychange', kick);
+/* ---------- buttons over the scene ---------- */
+let rate=1;$('#slow').onclick=e=>{rate=rate===1?.2:1;e.target.setAttribute('aria-pressed',rate!==1)};
+const hold=v=>{held=v;$('#now').setAttribute('aria-pressed',v)};$('#now').addEventListener('pointerdown',e=>{try{e.target.setPointerCapture(e.pointerId)}catch(_){}hold(true);ghostSoon()});for(const n of['pointerup','pointercancel','blur','keyup'])$('#now').addEventListener(n,()=>hold(false));$('#now').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)}});
+$('#undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());duel=null;paint()}};
+const pinBtn=()=>{$('#pin').setAttribute('aria-pressed',pinning);stage.style.cursor=pinning?'copy':''};
+$('#pin').onclick=()=>{pinning=!pinning;pinBtn();if(pinning)say('Click the spot your note is about.')};
+const place=n=>n.where;
+function pins(){$('#pins').innerHTML=S.notes.map((n,i)=>`<button class="pin" data-i="${i}" title="${esc(n.text)}" aria-label="Note ${i+1}: ${esc(n.text)}" style="left:${n.x*100}%;top:${n.y*100}%">${i+1}</button>`).join('')}
+let note=null,ni=-1;function openNote(n,i=-1){note=n;ni=i;const a=$('#ask');a.hidden=false;a.style.left=cl(n.x*stage.clientWidth,8,stage.clientWidth-268)+'px';a.style.top=cl(n.y*stage.clientHeight,8,stage.clientHeight-150)+'px';$('#askText').value=n.text;$('#askNo').textContent=i<0?'Cancel':'Remove';setTimeout(()=>$('#askText').focus())}
+$('#pins').onclick=e=>{const i=e.target.dataset.i;if(i)openNote(S.notes[i],+i)};
+$('#ask').onsubmit=e=>{e.preventDefault();const t=$('#askText').value.trim();if(t){mark();const n={x:note.x,y:note.y,text:t,about:T().name,where:SUBJECT.place(note.x,note.y)};ni<0?S.notes.push(n):S.notes[ni]=n}$('#ask').hidden=true;pinning=false;pinBtn();paint()};
+$('#askNo').onclick=()=>{if(ni>=0){mark();S.notes.splice(ni,1)}$('#ask').hidden=true;pinning=false;pinBtn();paint()};
 
-/* ---- events ---- */
-$('#parts').addEventListener('change', e => {
-  const el = e.target;
-  if (el.dataset.set) { el.checked ? S.add(el.dataset.set) : S.delete(el.dataset.set); paintSet(); sync(); return; }
-  goTo(el.dataset.q || el.name);
-  if (el.type === 'radio') P[el.name] = el.value;
-  else if (el.type === 'checkbox') { const s = P[el.dataset.q]; el.checked ? s.add(el.value) : s.delete(el.value); }
-  else return;
-  sync();
-});
-$('#parts').addEventListener('input', e => {
-  const el = e.target;
-  if (el.type === 'range') { const q = QS.find(x => x.id === el.id); goTo(q.id); P[q.id] = +el.value; $(`#${q.id}-out`).textContent = el.value + (q.unit || ''); sync(); }
-  if (el.dataset.note) { N[el.dataset.note] = el.value; const d = el.closest('details'); d.toggleAttribute('data-filled', !!el.value.trim()); d.querySelector('summary').textContent = el.value.trim() ? 'Note' : 'Add a note'; $('#line').textContent = line(); save(); }
-});
-$('#allset').addEventListener('change', e => {
-  S = new Set(e.target.checked ? QS.map(q => q.id) : []);
-  document.querySelectorAll('[data-set]').forEach(b => { b.checked = S.has(b.dataset.set); });
-  paintSet(); sync();
-});
-const stage = $('#stage');
-if (SUBJECT.paint && SUBJECT.pointer) for (const type of ['pointerdown', 'pointermove', 'pointerup']) stage.addEventListener(type, e => {
-  const c = e.target.closest('canvas'); if (!c) return;
-  const r = c.getBoundingClientRect();
-  SUBJECT.pointer(G, type, (e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH, P, view);
-  if (reduce) draw();
-});
-stage.addEventListener('click', e => {
-  const tag = e.target.closest('[data-pickq]');
-  if (tag) { P[tag.dataset.pickq] = tag.dataset.pickv; const r = document.getElementById(`${tag.dataset.pickq}-${tag.dataset.pickv}`); if (r) r.checked = true; sync(); }
-});
-// pointerdown, not click: the animation loop replaces the SVG body between
-// press and release, which would swallow the click.
-stage.addEventListener('pointerdown', e => {
-  const a = e.target.closest('[data-act]');
-  if (a && e.button === 0) { SUBJECT.act(G, a.dataset.act, a.dataset, P); draw(); }
-});
-stage.addEventListener('pointermove', e => { const h = e.target.closest('[data-hover]'); const id = h ? h.dataset.hover : ''; if (id !== G.hover) { G.hover = id; draw(); } });
-stage.addEventListener('pointerleave', () => { G.hover = ''; draw(); });
-stage.addEventListener('wheel', e => { if (!SUBJECT.wheel || !e.target.closest('svg, canvas')) return; e.preventDefault(); SUBJECT.wheel(G, e.deltaY > 0 ? 1 : -1, P); draw(); }, { passive: false });
-stage.addEventListener('keydown', e => { if (SUBJECT.key && SUBJECT.key(G, e.key, P)) { e.preventDefault(); draw(); } });
-$('#viewBar').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { view = b.dataset.view; save(); renderStage(); } });
-$('#viewBar').addEventListener('keydown', e => {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const i = CONFIG.views.findIndex(v => v.id === view), n = CONFIG.views.length;
-  view = CONFIG.views[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id; save(); renderStage();
-  const b = document.querySelector(`[data-view="${view}"]`); if (b) b.focus();
-});
-$('#compare').addEventListener('change', e => { cmp = e.target.value; goTo(cmp); save(); renderStage(); });
-$('#replay').addEventListener('click', () => { G.t0 = now(); kick(); draw(); });
-$('#resetView').addEventListener('click', () => { G = SUBJECT.init(); draw(); });
-$('#resetAll').addEventListener('click', () => {
-  P = defaults(); N = {}; S = asked(); view = CONFIG.views[0].id; cmp = ''; G = SUBJECT.init();
-  try { localStorage.removeItem(CONFIG.key); } catch (e) {}
-  renderParts(); renderStage(); sync(); say('Picks reset to the recommended defaults.');
-});
+/* ---------- result ---------- */
+const extra=t=>(t.tune||[]).map(([k,n,a,b,s,un])=>a===undefined?(S.pick[k]?'':'not: ')+n.toLowerCase():`${n.toLowerCase()} ${S.pick[k]}${un}`).concat(SUBJECT.extra?.(t.id,S.pick)||[]).join(', ');
+const others=t=>!PAGE.settings?[]:S.offer[t.id].filter(v=>v!==S.pick[t.id]).map(v=>label(t,v));
+const text=()=>THINGS.map(t=>`${t.name}: ${label(t,S.pick[t.id])}${extra(t)?` (${extra(t)})`:''}.${PAGE.settings?` Also in settings: ${others(t).join(', ')||'nothing else'}.`:''}`).concat(S.notes.map((n,i)=>`Note ${i+1}, ${place(n)}, while on ${n.about}: ${n.text}`)).join('\n');
+$('#review').onclick=()=>{$('#spec').innerHTML=THINGS.map(t=>`<dt>${t.name}</dt><dd>${label(t,S.pick[t.id])}${extra(t)?', '+extra(t):''}${PAGE.settings?`<small>${others(t).length?'Settings also offer: '+others(t).join(', '):'No other choice in the settings'}</small>`:''}</dd>`).join('')+S.notes.map((n,i)=>`<dt>Note ${i+1}</dt><dd>${esc(n.text)}<small>${place(n)}</small></dd>`).join('');$('#sent').textContent='';$('#dlg').showModal();check()};
+$('#back').onclick=()=>$('#dlg').close();
+$('#copy').onclick=()=>{const a=document.createElement('textarea');a.value=text();$('#dlg').append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(ok)$('#sent').textContent='Copied.';else navigator.clipboard?.writeText(text()).then(()=>$('#sent').textContent='Copied.',()=>$('#sent').textContent='Copying is blocked here.')};
+// Send: on claude.ai to the viewer's own Claude; from serve.py on this computer into a file.
+const LOCAL=location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const data=()=>({label:PAGE.title+' picks',line:text(),picks:S.pick,settings:PAGE.settings?S.offer:null,notes:S.notes});
+let room=null,can='none';async function check(){if(room)try{can=await room.canSendToClaudeSession()}catch(e){can='none'}$('#send').hidden=!LOCAL&&!['available','available_if_summoned','available_if_opened'].includes(can)}
+$('#send').onclick=()=>{const told=m=>$('#sent').textContent=m,no=()=>told('Could not send. Copy it instead.');
+ if(LOCAL)fetch('/picks?page='+encodeURIComponent(location.pathname),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data())}).then(r=>r.ok?told('Saved. Tell the agent you sent it.'):no(),no);
+ else room.sendToClaudeSession(data(),{deliver:can==='available_if_summoned'?'send':'stage',attachPresence:false}).then(r=>told(r?.to==='pane'?'In your chat. Press send there.':'Sent to Claude.'),no)};
+if(!LOCAL&&window.claude?.use)window.claude.use('room').then(r=>{room=r;check()}).catch(()=>{});
 
-/* ---- Copy and Send ---- */
-let sayTimer = 0;
-function say(msg) { $('#said').textContent = msg; clearTimeout(sayTimer); sayTimer = setTimeout(() => { $('#said').textContent = ''; }, 6000); }
-$('#copy').addEventListener('click', () => {
-  const text = line();
-  const manual = () => { const r = document.createRange(); r.selectNodeContents($('#line')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Selected. Press Ctrl+C.'); };
-  const area = document.createElement('textarea');
-  area.value = text; area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
-  document.body.appendChild(area); area.select();
-  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-  area.remove();
-  if (ok) { say('Copied.'); return; }
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => say('Copied.'), manual);
-  else manual();
-});
-
-/* Send: on claude.ai the room capability hands the picks to the viewer's own
-   Claude; served by serve.py on localhost it POSTs them to a file opencode reads. */
-const LOCAL = location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
-const OK = ['available', 'available_if_summoned', 'available_if_opened'];
-let room = null, sendState = LOCAL ? 'local' : 'none';
-function paintSend() {
-  const on = sendState === 'local' || OK.includes(sendState);
-  $('#send').hidden = !on;
-  $('#outHint').textContent = on ? 'Send it, or copy it into the chat.' : 'Copy it into the chat.';
-}
-async function checkSend() {
-  if (LOCAL || !room) return paintSend();
-  try { sendState = await room.canSendToClaudeSession(); } catch (e) { sendState = 'none'; }
-  paintSend();
-}
-const payload = () => {
-  const picks = {}; for (const k in P) picks[k] = P[k] instanceof Set ? [...P[k]] : P[k];
-  const notes = {}; for (const k in N) if ((N[k] || '').trim()) notes[k] = N[k].trim();
-  return { label: `${CONFIG.title} picks`, key: CONFIG.key, line: line(), picks, settings: [...S], notes };
-};
-$('#send').addEventListener('click', () => {
-  if (sendState === 'local') {
-    fetch('/picks?page=' + encodeURIComponent(location.pathname), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload()) })
-      .then(r => { if (!r.ok) throw new Error(r.status); say('Saved for the agent. Tell it "sent".'); })
-      .catch(() => say('Send failed. Copy the picks instead.'));
-    return;
-  }
-  if (!room) return;
-  // Called straight from the click: the platform needs the viewer's gesture.
-  room.sendToClaudeSession(payload(), { deliver: sendState === 'available_if_summoned' ? 'send' : 'stage', attachPresence: false })
-    .then(r => say(r && r.to === 'pane' ? 'In your chat. Press send when ready.' : 'Sent to Claude.'))
-    .catch(e => { say(e && e.code === 'rate_limited' ? 'Wait a moment, then send again.' : 'Could not send. Copy the picks instead.'); checkSend(); });
-});
-window.addEventListener('focus', checkSend);
-if (!LOCAL && window.claude && typeof window.claude.use === 'function') {
-  window.claude.use('room').then(r => { room = r; checkSend(); }).catch(() => {});
-}
-
-renderChrome(); renderParts(); renderStage(); sync(); paintSend(); kick();
-})();
-</script>
+/* ---------- one loop ---------- */
+let last=0;
+function step(dt){clock+=dt;const on=autoAt<=clock&&!pinning&&!$('#dlg').open;SUBJECT.step(dt,opts(),on?Math.max(0,auto):auto===-2?-2:-1,thing);auto=on?Math.max(0,auto)+1:-1;for(const c of cards)SUBJECT.runCard(c,dt,S.pick,thing)}
+function frame(ms){const dt=Math.min(.05,(ms-last)/1000)*rate;last=ms;if(!document.hidden)step(dt);requestAnimationFrame(frame)}
+$('h1').textContent=PAGE.title;SUBJECT.mount(stage);new ResizeObserver(fit).observe(stage);fit();paint();
+say(matchMedia('(hover:none)').matches?PAGE.hintTouch:PAGE.hint,9000);
+document.fonts?.load('600 12px Barlow').catch(()=>{});requestAnimationFrame(t=>{last=t;frame(t)});
+// For a test in a hidden pane, where animation frames stall: playtest.run(seconds).
+window.playtest={S:()=>S,text,debug:SUBJECT.debug,run:s=>{for(let i=0;i<s*30;i++)step(1/30)}};
+}</script></body></html>
