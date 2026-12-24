@@ -162,6 +162,14 @@ clicks on EMI items to EMI; C over an item puts it in the plan. Both are client-
 Dev 37 client, with the old jars in its `mods.bak-2026-12-23-omni/`. Omni Utilities' network version
 is still 11, so the server keeps 0.8.0.
 
+**Omni Utilities 0.9.0 and Omni Visuals 0.1.0 (2026-12-23).** Omni Utilities gets a settings window
+(from the wheel or the mod list), step-up that replaces Keep Stepping, and pickups that can fill the
+main inventory first (off by default). Its faster climbing stands aside while Better Climbing is
+installed. Omni Visuals is a new client-only mod with the inventory effects from GTNH. Both are on
+the Dev 37 client, with 0.8.1 and the Keep Stepping jar in its
+`mods.bak-2026-12-23-omniutilities-0.8.1/`. The network version went from 11 to 12, so this client
+can't join the laptop's server until that has 0.9.0 too.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

@@ -8,13 +8,6 @@
       "added": "2026-11-07"
     },
     {
-      "jar": "KeepStepping-Forge-1.20.1-1.0.0.jar",
-      "modId": "keep_stepping",
-      "name": "Keep Stepping",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/keep-stepping",
-      "added": "2026-11-07"
-    },
-    {
       "jar": "Resourcify (1.20.1-forge)-1.8.8.jar",
       "modId": "resourcify",
       "name": "Resourcify",
@@ -477,11 +470,18 @@
       "added": "2026-12-17"
     },
     {
-      "jar": "omniutilities-1.20.1-0.8.1.jar",
+      "jar": "omniutilities-1.20.1-0.9.0.jar",
       "modId": "omniutilities",
       "name": "Omni Utilities",
       "source": "own build: ~/Projects/omniutilities-modern",
       "added": "2026-12-17"
+    },
+    {
+      "jar": "omnivisuals-1.20.1-0.1.0.jar",
+      "modId": "omnivisuals",
+      "name": "Omni Visuals",
+      "source": "own build: ~/Projects/omnivisuals",
+      "added": "2026-12-23"
     },
     {
       "jar": "maid_odyssey-1.0.8+mc1.20.1.jar",
@@ -1038,6 +1038,12 @@
       "name": "Effortless Building - Placement Fix",
       "reason": "Fixes Effortless Building placement; removed with Effortless Building Expanded",
       "removed": "2026-12-22"
+    },
+    {
+      "modId": "keep_stepping",
+      "name": "Keep Stepping",
+      "reason": "Replaced by Omni Utilities step-up (0.9.0 on Dev 37)",
+      "removed": "2026-12-23"
     }
   ],
   "carry": [
@@ -1052,6 +1058,7 @@
     "config/gtomaid-mixin.properties",
     "config/maid_odyssey-common.toml",
     "config/omniutilities-client.toml",
+    "config/omnivisuals-client.toml",
     "config/omnicrafter-client.toml",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
@@ -1114,10 +1121,10 @@
     "gtocore_leakmute",
     "highlighter",
     "iceberg",
-    "keep_stepping",
     "moreoverlays",
     "ok_zoomer",
     "omnicrafter",
+    "omnivisuals",
     "presencefootsteps",
     "resourcify",
     "shouldersurfing",

@@ -196,7 +196,7 @@ one session each. UI goes through a design-picks page first.
     walkthrough steps. Pictures on sand and snow, at GUI scales 2 to 4 and with shaders on. The marks
     and figures take 0.1 to 0.2 ms a frame, from short samples. Not tested: other players, a
     dedicated server, and the 3D editor in a narrow window.
-- [ ] **13. Settings, pickups and movement** (0.9.0, with Omni Visuals 0.1.0): settings window for the
+- [x] **13. Settings, pickups and movement** (2026-12-23, 0.9.0, with Omni Visuals 0.1.0): settings window for the
   tools, picks page "Omni settings picks" (private:
   <https://claude.ai/artifact/Jrf23odajg8uBjAtEyzjwf>), which also settles Omni Visuals' window.
   - Pickups can fill the main inventory before the hotbar (off by default), players step up a block
@@ -205,7 +205,18 @@ one session each. UI goes through a design-picks page first.
   - Omni Visuals starts with the GTNH inventory flair, at warpledge's GTNH picks: flash on changed
     slots, edge on new items, hover highlight and pop, in vanilla, AE2 and GregTech windows.
   - The network version is 12, so client and server need 0.9.0 together.
-  - Written and unit-tested 2026-12-23; not yet run in the game. The windows wait for the picks.
+  - Picks (2026-12-23): `Q1A width=70% text=90% Q2A Q3A Q8B Q4A Q5A Q6A Q7A | parts: search, reset,
+    dot, heads`. A centred window with lit corners, a named sidebar, choices on one joined track (a
+    switch where they don't fit) in Omni Crafter's soft style with no corner marks, the hovered
+    setting explained at the bottom, a live preview strip above the rows, server limits on their own
+    page, and gold for Omni Visuals.
+  - Better Climbing is in the pack and climbs faster than ours (0.28 blocks a tick from the start), so
+    ours stands aside and its setting is greyed out while that mod is installed.
+  - Tested by script in a copy of the Dev 37 pack: pickups, step-up, climbing with and without Better
+    Climbing, every settings page, saving, reset, refused server changes, and the flair in the
+    inventory, a chest, an ME Drive and a GregTech machine. On the Dev 37 client; the laptop's server
+    still has 0.8.0. Not tested: other players, a dedicated server, frame time with the flair on, and
+    warpledge hasn't played it yet.
 - [ ] **14. Tool Belt** (0.10.0): Curios slot, double-tap a number to swap that tool, Sneak + wheel,
   middle-click for the whole hotbar, a row in the inventory, a bronze-age recipe, and GregTech
   maintenance hatches using its tools. Picks for the row and popup only.
@@ -217,5 +228,7 @@ one session each. UI goes through a design-picks page first.
   fails, ask before building the rest), several ghosts, a checklist, a team list, marks on needed
   items. Building stays with GTO's terminal.
 
-Omni Visuals grows on its own after that, each with a picks page: block breaking animations, and
-in-world tooltips on what you look at (as Omni Ocular in GTNH).
+Omni Visuals grows on its own after that (picked 2026-12-23), each with a picks page first: block
+breaking animations, in-world tooltips on what you look at (as Omni Ocular in GTNH), block placing
+animations, dropped items, damage numbers, screen transitions, and a blur behind open windows like
+recent Angelica versions have.
