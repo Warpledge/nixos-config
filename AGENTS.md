@@ -101,7 +101,8 @@ the user's work.
 
 **Skills and tools.** Load the matching skill with `skill` before starting and follow
 it; descriptions say when. `design-picks` covers every visual or design choice: never
-ask in prose or implement before the picks. Use dedicated tools over shell (`read`,
+ask in prose or implement before the picks; build every option of the questions listed
+under `as settings`. Use dedicated tools over shell (`read`,
 `glob`, `grep`, `edit`, `write`; `shell` for commands, checks, git; `todowrite`;
 `question`; `skill`; `subagent`; `browser` for picks pages). MCP tools (`nixos`,
 `context7`, `deepwiki`, `grep`) run inside `execute`; the `screen` tools (`shot`, `act`,

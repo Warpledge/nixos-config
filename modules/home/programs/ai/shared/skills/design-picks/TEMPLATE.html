@@ -6,9 +6,10 @@
   the script (each starts with a REPLACE comment):
     1. CONFIG  - title, lede, views, parts and their questions, fixed notes.
     2. MINI    - the small SVG mockup for each radio option's `mini` key.
-    3. SUBJECT - the live mock: palette, state, draw(), interactions, status.
-  Keep the layout (sticky live preview left, scrolling questions right, picks
-  bar), Compare, notes, Copy/Send picks, localStorage and Reset.
+    3. SUBJECT - the live mock: palette, state, draw() or paint(), interactions, status.
+  Keep what the user relies on: preview in view beside the questions, picks bar,
+  Setting boxes, Compare, notes, Copy/Send picks, localStorage and Reset. The
+  rest is a starting point: restyle it, add question kinds, change the engine.
 -->
 <style>
 /* Layout: sticky live preview left, the questions scroll on the right, picks bar
@@ -48,8 +49,9 @@ header p { margin: 0 0 6px; color: var(--muted) }
 .stage { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) }
 .stage.cmp { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) }
 .screen { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #15171d }
-.screen svg { display: block; width: 100%; height: auto; user-select: none; outline: none }
-.screen svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.screen svg, .screen canvas { display: block; width: 100%; height: auto; user-select: none; outline: none }
+.screen canvas { touch-action: pan-y }
+.screen svg:focus-visible, .screen canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
 .screen .tag { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line); cursor: pointer }
 .screen .tag[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
@@ -69,6 +71,13 @@ fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: colu
 legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 2px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; width: 100% }
 legend .qid { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-weight: 400 }
 .qdesc { margin: 0; color: var(--muted); font-size: 13px }
+.qrow { display: flex; gap: 4px 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap }
+.qrow .qdesc { flex: 1 1 24ch; min-width: 0 }
+.asset { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 8px; cursor: pointer; white-space: nowrap }
+.asset:hover { border-color: var(--accent) }
+.asset:has(input:checked) { background: var(--chip-on); border-color: var(--accent); color: var(--ink); font-weight: 600 }
+.asset input { margin: 0; accent-color: var(--accent) }
+.allset { display: flex; gap: 6px 12px; align-items: center; justify-content: space-between; flex-wrap: wrap }
 .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
 .card { position: relative; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; cursor: pointer; background: var(--bg); min-width: 0 }
 .card:hover { border-color: var(--accent) }
@@ -133,6 +142,10 @@ legend .qid { font-family: var(--f-mono); font-size: 12px; color: var(--muted); 
     </section>
 
     <section class="picks" aria-label="Questions">
+      <div class="allset" id="allsetRow">
+        <p class="hint" id="allsetHint"></p>
+        <label class="asset"><input type="checkbox" id="allset">All as settings</label>
+      </div>
       <div id="parts" class="picks"></div>
       <div class="part" id="fixedPart">
         <h2>Already settled</h2>
@@ -167,9 +180,14 @@ const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce
      slider { id, kind, title, desc, min, max, step, unit, rec, pick? }
      checks { id, kind, title, desc, report: 'on' | 'off', groups: [{ title, note?, items: [[value, label, hint?, on?]] }] }
    `pick` holds an earlier round's answer and wins over `rec`; mark that option idea: true.
-   report 'on' lists ticked items in the line, 'off' lists the unticked ones. */
+   report 'on' lists ticked items in the line, 'off' lists the unticked ones.
+   `settings` names the menu a choice can go in and gives every question a
+   Setting box: ticked, all its options get built, with the pick as the default.
+   Leave it '' for a subject with no settings; `setting: true` on a question
+   starts it ticked. A part's `view` is shown when one of its questions changes. */
 const CONFIG = {
   key: 'picks-sketch-palette-r1',
+  settings: 'the palette\'s settings',
   kicker: 'Sketch · round 1',
   title: 'Tool palette',
   lede: 'How the tool palette switches tools and how much it shows. The preview is the real palette at 1x on a 960 x 540 canvas.',
@@ -222,7 +240,11 @@ const MINI = {
    draw(p, g, view, t, anim) returns the SVG body for a 960 x 540 viewBox and is
    pure: Compare calls it once per option with that option swapped into p.
    Elements with data-act="<name>" plus data-* get clicks routed to act().
-   hover(id) gets data-hover ids; wheel(dir) and key(k) cycle; status() is the caption. */
+   hover(id) gets data-hover ids; wheel(dir) and key(k) cycle; status() is the caption.
+   For 3D, pixels or many moving parts, return paint(canvas, p, g, view, t, anim)
+   instead of draw(): it gets one canvas per preview, 2D or WebGL, sized to the
+   viewBox times the screen's pixel ratio. pointer(g, type, x, y, p, view) then
+   gets 'pointerdown', 'pointermove' and 'pointerup' in viewBox units. */
 const SUBJECT = (() => {
   const C = { canvas: '#15171d', grid: '#1d2028', panel: 'rgba(28,31,39,.94)', line: '#2c313c', row: '#232733',
     text: '#e8eaf0', muted: '#8a909c', accent: '#e0a84a', shape: '#3a404d' };
@@ -357,15 +379,17 @@ const defaults = () => {
   }
   return P;
 };
-let P = defaults(), N = {}, view = CONFIG.views[0].id, cmp = '', G = SUBJECT.init();
+const asked = () => new Set(CONFIG.settings ? QS.filter(q => q.setting).map(q => q.id) : []);
+let P = defaults(), N = {}, S = asked(), view = CONFIG.views[0].id, cmp = '', G = SUBJECT.init();
 try {
   const s = JSON.parse(localStorage.getItem(CONFIG.key) || 'null');
   if (s) {
     for (const q of QS) if (q.id in (s.P || {})) P[q.id] = q.kind === 'checks' ? new Set(s.P[q.id]) : s.P[q.id];
+    if (CONFIG.settings && s.S) S = new Set(s.S.filter(id => QS.some(q => q.id === id)));
     N = s.N || {}; if (CONFIG.views.some(v => v.id === s.view)) view = s.view; if (QS.some(q => q.id === s.cmp)) cmp = s.cmp;
   }
 } catch (e) {}
-const save = () => { try { const o = {}; for (const k in P) o[k] = P[k] instanceof Set ? [...P[k]] : P[k]; localStorage.setItem(CONFIG.key, JSON.stringify({ P: o, N, view, cmp })); } catch (e) {} };
+const save = () => { try { const o = {}; for (const k in P) o[k] = P[k] instanceof Set ? [...P[k]] : P[k]; localStorage.setItem(CONFIG.key, JSON.stringify({ P: o, N, S: [...S], view, cmp })); } catch (e) {} };
 
 function line() {
   const head = [], tail = [];
@@ -378,6 +402,7 @@ function line() {
       tail.push(`${q.id}${q.report === 'off' ? ' off' : ''}: ${list.join(', ') || 'none'}`);
     }
   }
+  if (S.size) tail.push('as settings: ' + (S.size === QS.length ? 'all' : QS.filter(q => S.has(q.id)).map(q => q.id).join(', ')));
   const notes = QS.filter(q => (N[q.id] || '').trim()).map(q => `${q.id}: ${N[q.id].trim().replace(/\s+/g, ' ')}`);
   if (notes.length) tail.push('notes: ' + notes.join('; '));
   return [head.join(' ')].concat(tail).join(' | ');
@@ -387,7 +412,8 @@ function line() {
 const noteHtml = q => `<details class="note"${N[q.id] ? ' data-filled open' : ''}><summary>${N[q.id] ? 'Note' : 'Add a note'}</summary><textarea id="note-${q.id}" data-note="${q.id}" rows="2" aria-label="Note on ${esc(q.title)}">${esc(N[q.id] || '')}</textarea></details>`;
 function qHtml(q) {
   let h = `<fieldset><legend>${esc(q.title)} <span class="qid">${esc(q.id)}</span></legend>`;
-  if (q.desc) h += `<p class="qdesc">${esc(q.desc)}</p>`;
+  const box = CONFIG.settings ? `<label class="asset" title="Keep every option as a choice in ${esc(CONFIG.settings)}"><input type="checkbox" id="set-${q.id}" data-set="${q.id}" aria-label="${esc(q.title)} as a setting"${S.has(q.id) ? ' checked' : ''}>Setting</label>` : '';
+  if (q.desc || box) h += `<div class="qrow">${q.desc ? `<p class="qdesc">${esc(q.desc)}</p>` : ''}${box}</div>`;
   if (q.kind === 'radio') {
     h += '<div class="opts">';
     for (const o of q.options) h += `<label class="card"><input type="radio" id="${q.id}-${o.value}" name="${q.id}" value="${esc(o.value)}"${P[q.id] === o.value ? ' checked' : ''}>`
@@ -411,9 +437,26 @@ function renderParts() {
   $('#parts').innerHTML = CONFIG.parts.map(p => `<div class="part"><h2>${esc(p.title)}</h2>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}${p.questions.map(qHtml).join('')}</div>`).join('');
   $('#fixed').innerHTML = CONFIG.fixed.map(f => `<li>${esc(f)}</li>`).join('');
   $('#fixedPart').hidden = !CONFIG.fixed.length;
+  $('#allsetRow').hidden = !CONFIG.settings;
+  $('#allsetHint').textContent = `Tick Setting to keep a question's other options in ${CONFIG.settings}. Your pick is the default.`;
+  paintSet();
+}
+/* "All as settings" follows the single boxes: ticked, empty or in between. */
+function paintSet() {
+  const all = $('#allset');
+  all.checked = S.size === QS.length; all.indeterminate = S.size > 0 && S.size < QS.length;
+}
+/* Show the view a question is about as soon as it's touched. */
+function goTo(id) {
+  const p = CONFIG.parts.find(p => p.questions.some(q => q.id === id));
+  if (p && p.view && p.view !== view) { view = p.view; renderStage(); }
 }
 
 /* ---- left column ---- */
+const [, , VW, VH] = SUBJECT.viewBox.split(' ').map(Number);
+const surface = attrs => SUBJECT.paint
+  ? `<canvas width="${Math.round(VW * Math.min(2, devicePixelRatio || 1))}" height="${Math.round(VH * Math.min(2, devicePixelRatio || 1))}" ${attrs}></canvas>`
+  : `<svg viewBox="${SUBJECT.viewBox}" ${attrs}></svg>`;
 const pressed = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
 function renderChrome() {
   $('#kicker').textContent = CONFIG.kicker; $('#title').textContent = CONFIG.title;
@@ -425,8 +468,8 @@ function renderStage() {
   const st = $('#stage'), v = CONFIG.views.find(x => x.id === view);
   const q = QS.find(x => x.id === cmp);
   st.classList.toggle('cmp', !!q);
-  if (q) st.innerHTML = q.options.map(o => `<div class="screen"><svg viewBox="${SUBJECT.viewBox}" data-p="${o.value}" role="img" aria-label="${esc(q.title)} ${esc(o.label)}"></svg><button type="button" class="tag" data-pickq="${q.id}" data-pickv="${esc(o.value)}">${esc(o.value)} · ${esc(o.label)}</button></div>`).join('');
-  else st.innerHTML = `<div class="screen"><svg viewBox="${SUBJECT.viewBox}" tabindex="0" role="img" aria-label="${esc(SUBJECT.label)}"></svg></div>`;
+  if (q) st.innerHTML = q.options.map(o => `<div class="screen">${surface(`data-p="${esc(o.value)}" role="img" aria-label="${esc(q.title)} ${esc(o.label)}"`)}<button type="button" class="tag" data-pickq="${q.id}" data-pickv="${esc(o.value)}">${esc(o.value)} · ${esc(o.label)}</button></div>`).join('');
+  else st.innerHTML = `<div class="screen">${surface(`tabindex="0" role="img" aria-label="${esc(SUBJECT.label)}"`)}</div>`;
   $('#viewTitle').textContent = v.label; $('#viewCaption').textContent = v.caption || '';
   document.querySelectorAll('[data-view]').forEach(b => pressed(b, b.dataset.view === view));
   $('#compare').value = cmp;
@@ -434,9 +477,10 @@ function renderStage() {
 }
 function draw() {
   const t = SUBJECT.time(G);
-  document.querySelectorAll('#stage svg').forEach(svg => {
-    const alt = svg.dataset.p, p = alt ? Object.assign({}, P, { [cmp]: alt }) : P;
-    svg.innerHTML = SUBJECT.draw(p, G, view, t, !alt);
+  document.querySelectorAll('#stage svg, #stage canvas').forEach(el => {
+    const alt = el.dataset.p, p = alt ? Object.assign({}, P, { [cmp]: alt }) : P;
+    if (SUBJECT.paint) SUBJECT.paint(el, p, G, view, t, !alt);
+    else el.innerHTML = SUBJECT.draw(p, G, view, t, !alt);
   });
   document.querySelectorAll('#stage .tag').forEach(b => pressed(b, P[b.dataset.pickq] === b.dataset.pickv));
   $('#status').textContent = SUBJECT.status(G);
@@ -452,6 +496,8 @@ document.addEventListener('visibilitychange', kick);
 /* ---- events ---- */
 $('#parts').addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset.set) { el.checked ? S.add(el.dataset.set) : S.delete(el.dataset.set); paintSet(); sync(); return; }
+  goTo(el.dataset.q || el.name);
   if (el.type === 'radio') P[el.name] = el.value;
   else if (el.type === 'checkbox') { const s = P[el.dataset.q]; el.checked ? s.add(el.value) : s.delete(el.value); }
   else return;
@@ -459,10 +505,21 @@ $('#parts').addEventListener('change', e => {
 });
 $('#parts').addEventListener('input', e => {
   const el = e.target;
-  if (el.type === 'range') { const q = QS.find(x => x.id === el.id); P[q.id] = +el.value; $(`#${q.id}-out`).textContent = el.value + (q.unit || ''); sync(); }
+  if (el.type === 'range') { const q = QS.find(x => x.id === el.id); goTo(q.id); P[q.id] = +el.value; $(`#${q.id}-out`).textContent = el.value + (q.unit || ''); sync(); }
   if (el.dataset.note) { N[el.dataset.note] = el.value; const d = el.closest('details'); d.toggleAttribute('data-filled', !!el.value.trim()); d.querySelector('summary').textContent = el.value.trim() ? 'Note' : 'Add a note'; $('#line').textContent = line(); save(); }
 });
+$('#allset').addEventListener('change', e => {
+  S = new Set(e.target.checked ? QS.map(q => q.id) : []);
+  document.querySelectorAll('[data-set]').forEach(b => { b.checked = S.has(b.dataset.set); });
+  paintSet(); sync();
+});
 const stage = $('#stage');
+if (SUBJECT.paint && SUBJECT.pointer) for (const type of ['pointerdown', 'pointermove', 'pointerup']) stage.addEventListener(type, e => {
+  const c = e.target.closest('canvas'); if (!c) return;
+  const r = c.getBoundingClientRect();
+  SUBJECT.pointer(G, type, (e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH, P, view);
+  if (reduce) draw();
+});
 stage.addEventListener('click', e => {
   const tag = e.target.closest('[data-pickq]');
   if (tag) { P[tag.dataset.pickq] = tag.dataset.pickv; const r = document.getElementById(`${tag.dataset.pickq}-${tag.dataset.pickv}`); if (r) r.checked = true; sync(); }
@@ -475,8 +532,8 @@ stage.addEventListener('pointerdown', e => {
 });
 stage.addEventListener('pointermove', e => { const h = e.target.closest('[data-hover]'); const id = h ? h.dataset.hover : ''; if (id !== G.hover) { G.hover = id; draw(); } });
 stage.addEventListener('pointerleave', () => { G.hover = ''; draw(); });
-stage.addEventListener('wheel', e => { if (!e.target.closest('svg')) return; e.preventDefault(); SUBJECT.wheel(G, e.deltaY > 0 ? 1 : -1, P); draw(); }, { passive: false });
-stage.addEventListener('keydown', e => { if (SUBJECT.key(G, e.key, P)) { e.preventDefault(); draw(); } });
+stage.addEventListener('wheel', e => { if (!SUBJECT.wheel || !e.target.closest('svg, canvas')) return; e.preventDefault(); SUBJECT.wheel(G, e.deltaY > 0 ? 1 : -1, P); draw(); }, { passive: false });
+stage.addEventListener('keydown', e => { if (SUBJECT.key && SUBJECT.key(G, e.key, P)) { e.preventDefault(); draw(); } });
 $('#viewBar').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { view = b.dataset.view; save(); renderStage(); } });
 $('#viewBar').addEventListener('keydown', e => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -484,11 +541,11 @@ $('#viewBar').addEventListener('keydown', e => {
   view = CONFIG.views[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id; save(); renderStage();
   const b = document.querySelector(`[data-view="${view}"]`); if (b) b.focus();
 });
-$('#compare').addEventListener('change', e => { cmp = e.target.value; save(); renderStage(); });
+$('#compare').addEventListener('change', e => { cmp = e.target.value; goTo(cmp); save(); renderStage(); });
 $('#replay').addEventListener('click', () => { G.t0 = now(); kick(); draw(); });
 $('#resetView').addEventListener('click', () => { G = SUBJECT.init(); draw(); });
 $('#resetAll').addEventListener('click', () => {
-  P = defaults(); N = {}; view = CONFIG.views[0].id; cmp = ''; G = SUBJECT.init();
+  P = defaults(); N = {}; S = asked(); view = CONFIG.views[0].id; cmp = ''; G = SUBJECT.init();
   try { localStorage.removeItem(CONFIG.key); } catch (e) {}
   renderParts(); renderStage(); sync(); say('Picks reset to the recommended defaults.');
 });
@@ -527,7 +584,7 @@ async function checkSend() {
 const payload = () => {
   const picks = {}; for (const k in P) picks[k] = P[k] instanceof Set ? [...P[k]] : P[k];
   const notes = {}; for (const k in N) if ((N[k] || '').trim()) notes[k] = N[k].trim();
-  return { label: `${CONFIG.title} picks`, key: CONFIG.key, line: line(), picks, notes };
+  return { label: `${CONFIG.title} picks`, key: CONFIG.key, line: line(), picks, settings: [...S], notes };
 };
 $('#send').addEventListener('click', () => {
   if (sendState === 'local') {
