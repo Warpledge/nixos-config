@@ -147,6 +147,8 @@ const PAGE = {
                                   up while nobody plays: demo the thing, else it is -1
      card(canvas, over, thing)    a small version with `over` on top of the picks
      runCard(card, dt, pick, thing)
+     frame()                      optional, after the cards: draw the scene here when the cards
+                                  borrow its WebGL canvas
      down(x, y, opts, set) -> 'drag' to keep moves, move(x, y, opts, set) -> cursor, up()
                                   x and y run 0 to 1; set({key: value}) changes a pick by hand
      wheel(dir, opts), key(key, down, opts) -> true if used
@@ -322,7 +324,7 @@ return{
 /* ======== Engine: nothing about the subject below this line ======== */
 const THINGS=PAGE.things,TODAY=PAGE.today,START={...TODAY,...PAGE.start},stage=$('#stage');
 const all=()=>Object.fromEntries(THINGS.map(t=>[t.id,t.takes.map(v=>v[0])]));
-let S={pick:{...START},offer:all(),notes:[]},past=[],thing='move',tryOut=null,held=false,duel=null;
+let S={pick:{...START},offer:all(),notes:[]},past=[],thing=PAGE.things[0].id,tryOut=null,held=false,duel=null;
 const KEY=PAGE.key;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={pick:{...START,...o.pick},offer:{...all(),...o.offer},notes:o.notes||[]}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -408,7 +410,7 @@ if(!LOCAL&&window.claude?.use)window.claude.use('room').then(r=>{room=r;check()}
 
 /* ---------- one loop ---------- */
 let last=0;
-function step(dt){clock+=dt;const on=autoAt<=clock&&!pinning&&!$('#dlg').open;SUBJECT.step(dt,opts(),on?Math.max(0,auto):auto===-2?-2:-1,thing);auto=on?Math.max(0,auto)+1:-1;for(const c of cards)SUBJECT.runCard(c,dt,S.pick,thing)}
+function step(dt){clock+=dt;const on=autoAt<=clock&&!pinning&&!$('#dlg').open;SUBJECT.step(dt,opts(),on?Math.max(0,auto):auto===-2?-2:-1,thing);auto=on?Math.max(0,auto)+1:-1;for(const c of cards)SUBJECT.runCard(c,dt,S.pick,thing);SUBJECT.frame?.()}
 function frame(ms){const dt=Math.min(.05,(ms-last)/1000)*rate;last=ms;if(!document.hidden)step(dt);requestAnimationFrame(frame)}
 $('h1').textContent=PAGE.title;SUBJECT.mount(stage);new ResizeObserver(fit).observe(stage);fit();paint();
 say(matchMedia('(hover:none)').matches?PAGE.hintTouch:PAGE.hint,9000);
