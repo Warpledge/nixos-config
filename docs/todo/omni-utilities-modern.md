@@ -228,7 +228,31 @@ one session each. UI goes through a design-picks page first.
   fails, ask before building the rest), several ghosts, a checklist, a team list, marks on needed
   items. Building stays with GTO's terminal.
 
-Omni Visuals grows on its own after that (picked 2026-12-23), each with a picks page first: block
-breaking animations, in-world tooltips on what you look at (as Omni Ocular in GTNH), block placing
-animations, dropped items, damage numbers, screen transitions, and a blur behind open windows like
-recent Angelica versions have.
+Omni Visuals grows on its own after that (picked 2026-12-23), each with a picks page first, a switch of
+its own, and its frame time measured with it on and off, with shaders too, before it's installed:
+
+- **First picks:** block breaking animations, in-world tooltips on what you look at (as Omni Ocular in
+  GTNH), block placing animations, dropped items (rare ones with a light beam), damage numbers, screen
+  transitions, and a blur behind open windows like recent Angelica versions have.
+- **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
+  forms, heat shimmer. Check first what machine state reaches the client.
+- **HUD:** hotbar motion, a pickup feed, a low durability warning. Dropped by warpledge: smooth bars.
+- **World:** block outline, sparks and landing dust. Dropped by warpledge: chunk fade-in.
+- **Camera, hands, menus:** hand sway, camera weight (off by default), button, scroll and chat motion.
+- **Tool animations:** an equip animation per tool type, and a mining swing per tool. First person
+  only at first: Better Combat animates weapon attacks and Yes Steve Model replaces the player model.
+- **New-item mark:** in 0.1.0 already, on the player's own 36 slots only, but also while a chest or
+  machine is open. Wanted subtle, and only in the inventory.
+- **Dark mode for every window:** recolour the textures as they load, light greys only, and lighten dark
+  text and flat fills to match. Dark Mode Everywhere's shader divides every grey pixel by up to 5.5,
+  dark ones included, which is why dark mod windows vanish. Of 1,109 GUI textures in the Dev 37 mods,
+  about 146 look like light grey panels (55 of them GTCEu's) and 198 are dark already (rough count,
+  2026-12-23). Needs a list of windows to leave alone. Try it on a few windows before the rest.
+- **Durability and charge on the icon:** numbers or a bar, as DuraDisplay in GTNH. The pack's Durability
+  Tooltip only covers the tooltip.
+- **Holo glasses:** a container's contents floating over it, as HoloInventory in GTNH. Can be client only
+  where the server has Jade, as the laptop's does: Jade 11.13.3 sends the contents of what the player
+  looks at, up to 54 kinds of item, and hides locked containers and unopened loot.
+
+Not decided, from GTNH and missing in GTO: dynamic lights (Angelica), mob health display (ToroHealth),
+leaves and grass (Better Foliage), fog by biome and weather (Dynamic Surroundings).
