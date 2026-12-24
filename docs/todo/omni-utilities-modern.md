@@ -233,7 +233,10 @@ its own, and its frame time measured with it on and off, with shaders too, befor
 
 - **First picks:** block breaking animations, in-world tooltips on what you look at (as Omni Ocular in
   GTNH), block placing animations, dropped items (rare ones with a light beam), damage numbers, screen
-  transitions, and a blur behind open windows like recent Angelica versions have.
+  transitions, and a blur behind open windows like recent Angelica versions have. Picks page "Omni
+  Visuals world picks" (private: <https://claude.ai/artifact/HcQaUjK3CPcPp4xESWMQw3>), waiting for
+  picks. Modern UI already blurs behind windows in the pack, at a radius of 2, so that only needs its
+  setting driven. Jade 11.13.3's before-render callback can stop its box and hands over the contents.
 - **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
   forms, heat shimmer. Check first what machine state reaches the client.
 - **HUD:** hotbar motion, a pickup feed, a low durability warning. Dropped by warpledge: smooth bars.

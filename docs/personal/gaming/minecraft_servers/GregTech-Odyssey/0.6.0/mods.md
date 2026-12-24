@@ -174,7 +174,8 @@ settings in `mods.bak-2026-12-23-omniutilities-0.8.0/`; Omni Visuals stays off i
 **Omni Visuals 0.2.0 (2026-12-23).** Adds dark mode for light windows from any mod. The moon beside a
 window switches it, and Shift-click leaves that window alone; whole mods are left alone on the settings
 page. GTO's machines go dark whichever light scheme is picked in GTO's own menu, and that choice isn't
-changed. On the Dev 37 client, with 0.1.0 in its `mods.bak-2026-12-23-omnivisuals-0.1.0/`.
+changed. 0.2.1 adds a button under the moon in the inventory that opens the settings. On the Dev 37
+client, with the older jars in its `mods.bak-2026-12-23-omnivisuals-0.1.0/` and `-0.2.0/`.
 
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
