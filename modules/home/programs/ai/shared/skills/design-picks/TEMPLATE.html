@@ -52,6 +52,7 @@ textarea{width:100%;min-height:70px;font-size:16px;font-weight:400;background:va
 .take canvas{width:100%;flex:1;min-height:70px;display:block;background:#6d6a66}
 .take b{padding:5px 10px 0;font-size:14.5px;line-height:1.15}
 .take i{font-style:normal;font-weight:400;font-size:13px;line-height:1.2;color:var(--dim);padding:1px 10px 5px}
+.take em{position:absolute;top:6px;right:6px;padding:2px 7px;border-radius:5px;background:var(--ver);color:#10231c;font:700 12px/1.3 Barlow,"Segoe UI",sans-serif}
 .take label,.take p{margin:0;padding:0 10px;min-height:28px;display:flex;gap:7px;align-items:center;font-size:13px;color:var(--dim);border-top:1px solid var(--line);cursor:pointer}
 .take p{color:var(--cu);font-weight:600;cursor:default}
 input[type=checkbox]{width:15px;height:15px;accent-color:var(--ver);margin:0;flex:none}
@@ -109,7 +110,8 @@ const rnd=(x,y,s=1)=>{let h=Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Ma
    What there is to decide. A thing: { id, name, tip, takes: [[value, name, what it does]], tune? }.
    The first take is how it is today. tune: [key, label, min, max, step, unit] is a slider,
    [key, label] a tick box. `today` holds every value as it is now, `start` what you suggest
-   (or last round's picks). `screen` is the user's real screen in pixels, for true size.
+   (or last round's picks). The green Recommended badge goes on what `rec` holds, or `start`
+   without one; give `rec` when `start` is last round's picks. `screen` is the user's real screen in pixels, for true size.
    `play` is the subject's own: which demo runs while nobody plays. */
 const PAGE = {
  key: 'omni-hud-playtest-2',
@@ -338,7 +340,7 @@ let cards=[];const add=(c,over)=>cards.push(SUBJECT.card(c,over,thing));
 function things(){$('#things').innerHTML=THINGS.map(t=>`<button id="t-${t.id}" aria-current="${t.id===thing}">${t.name}<small>${label(t,S.pick[t.id])}</small></button>`).join('')}
 function takes(){cards=[];const t=T(),box=$('#takes');
  if(duel){box.innerHTML=[duel.a,duel.b].map((v,i)=>`<div class="take"><button data-duel="${v}" data-try="${v}"><canvas></canvas><b>${i?'Second':'First'}</b><i>Hover to try it in the scene, click to keep it</i></button></div>`).join('');box.querySelectorAll('canvas').forEach((c,i)=>add(c,{[t.id]:i?duel.b:duel.a}))}
- else{box.innerHTML=t.takes.map(([v,n,d])=>{const on=S.pick[t.id]===v;return`<div class="take${on?' on':''}"><button data-pick="${v}" data-try="${v}" aria-pressed="${on}" style="color:inherit"><canvas></canvas><b>${n}</b><i>${d}</i></button>${on?'<p>On by default</p>':!PAGE.settings?'':`<label><input type="checkbox" id="o-${t.id}-${v}" data-offer="${v}"${S.offer[t.id].includes(v)?' checked':''}>Keep in the settings</label>`}</div>`}).join('');box.querySelectorAll('canvas').forEach((c,i)=>add(c,{[t.id]:t.takes[i][0]}))}
+ else{box.innerHTML=t.takes.map(([v,n,d])=>{const on=S.pick[t.id]===v;return`<div class="take${on?' on':''}"><button data-pick="${v}" data-try="${v}" aria-pressed="${on}" style="color:inherit"><canvas></canvas><b>${n}</b><i>${d}</i>${v===(PAGE.rec??PAGE.start)[t.id]?'<em>Recommended</em>':''}</button>${on?'<p>On by default</p>':!PAGE.settings?'':`<label><input type="checkbox" id="o-${t.id}-${v}" data-offer="${v}"${S.offer[t.id].includes(v)?' checked':''}>Keep in the settings</label>`}</div>`}).join('');box.querySelectorAll('canvas').forEach((c,i)=>add(c,{[t.id]:t.takes[i][0]}))}
  $('#tune').innerHTML=duel?`<p>Names are hidden so you judge the feel. ${duel.rest.length?`${duel.rest.length} more to come.`:'Last round.'}</p><button id="stop">Stop the duel</button>`
   :`<p>${t.tip}</p>${(t.tune||[]).map(([k,n,a,b,s,un])=>a===undefined?`<label class="row"><input type="checkbox" id="f-${k}" data-flag="${k}"${S.pick[k]?' checked':''}>${n}</label>`:`<label>${n}<output id="v-${k}">${S.pick[k]}${un}</output><input type="range" id="f-${k}" data-val="${k}" data-un="${un}" min="${a}" max="${b}" step="${s}" value="${S.pick[k]}"></label>`).join('')}<button id="duel">Can't decide? Blind duel</button>`}
 const paint=()=>{things();takes();pins();$('#undo').disabled=!past.length;store()};

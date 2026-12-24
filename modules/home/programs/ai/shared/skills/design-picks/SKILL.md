@@ -35,8 +35,9 @@ Copy `TEMPLATE.html`, set `<title>` and the `claude:search` text, then:
 
 1. **`PAGE`**: storage key (bump it each round), title, screen size, hints, the
    things with their versions, `today` (how it is now) and `start` (your
-   suggestions, or last round's picks). The first version of each thing is how it
-   is today. A slider or tick box goes in the thing's `tune`. Set
+   suggestions, or last round's picks). Your recommended version of each thing
+   gets a green badge, from `start` or from `rec` when `start` is last round's
+   picks. The first version of each thing is how it is today. A slider or tick box goes in the thing's `tune`. Set
    `settings: false` when the subject has no settings menu.
 2. **`SUBJECT`**: the playable thing, behind the small set of functions the
    comment above it lists. This is most of the work. It can be 3D, a canvas, or
