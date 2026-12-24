@@ -171,6 +171,11 @@ the Dev 37 client, with 0.8.1 and the Keep Stepping jar in its
 client and server need it together. The laptop's server has 0.9.0 too, with 0.8.0 and its server
 settings in `mods.bak-2026-12-23-omniutilities-0.8.0/`; Omni Visuals stays off it.
 
+**Omni Visuals 0.2.0 (2026-12-23).** Adds dark mode for light windows from any mod. The moon beside a
+window switches it, and Shift-click leaves that window alone; whole mods are left alone on the settings
+page. GTO's machines go dark whichever light scheme is picked in GTO's own menu, and that choice isn't
+changed. On the Dev 37 client, with 0.1.0 in its `mods.bak-2026-12-23-omnivisuals-0.1.0/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

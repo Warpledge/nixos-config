@@ -243,11 +243,20 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   only at first: Better Combat animates weapon attacks and Yes Steve Model replaces the player model.
 - **New-item mark:** in 0.1.0 already, on the player's own 36 slots only, but also while a chest or
   machine is open. Wanted subtle, and only in the inventory.
-- **Dark mode for every window:** recolour the textures as they load, light greys only, and lighten dark
-  text and flat fills to match. Dark Mode Everywhere's shader divides every grey pixel by up to 5.5,
-  dark ones included, which is why dark mod windows vanish. Of 1,109 GUI textures in the Dev 37 mods,
-  about 146 look like light grey panels (55 of them GTCEu's) and 198 are dark already (rough count,
-  2026-12-23). Needs a list of windows to leave alone. Try it on a few windows before the rest.
+- [x] **Dark mode for every window** (2026-12-23, Omni Visuals 0.2.0): a light window's texture gets a
+  dark copy the first time it's shown, and dark text and light fills change to match. GTO's machines
+  get their colours from a list instead, which is swapped without changing the scheme picked in GTO.
+  - Picks, from the page "Omni dark mode picks" (private:
+    <https://claude.ai/artifact/4jXzAHaB1zH8AoXwQTQBF6>): `Q1A dark=46 text=86% Q2B Q3B Q4A Q5A Q6A Q7B |
+    extras: skip, skipmod, sliders, fields, creative, adv`. Slate, sunken slots, flat edges, lighter
+    side buttons, dark metal for steam machines, dark parchment and a moon button beside the window.
+    Text, slots, edges and the button are settings too, at warpledge's request.
+  - Tested by script in a copy of the Dev 37 pack: about 65 windows, the moon button, exceptions, the
+    settings pages and EMI's recipes. Drawing a window takes up to 0.08 ms a frame longer (0.05 ms with
+    plain Complementary Unbound), and a texture about 3 ms once, when first shown. Not tested:
+    warpledge's own shader edit, the two keys, FTB Quests, and most maid windows.
+  - Vanilla's grey buttons stay as they are, and so do Ad Astra's middle-grey windows other than the
+    coal generator's.
 - **Durability and charge on the icon:** numbers or a bar, as DuraDisplay in GTNH. The pack's Durability
   Tooltip only covers the tooltip.
 - **Holo glasses:** a container's contents floating over it, as HoloInventory in GTNH. Can be client only
