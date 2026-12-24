@@ -245,7 +245,12 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   Fresh Animations and other Entity Model Features packs. Yes Steve Model players are untested.
 - **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
   forms, heat shimmer. Check first what machine state reaches the client.
-- **HUD:** hotbar motion, a pickup feed, a low durability warning. Dropped by warpledge: smooth bars.
+- **HUD, built in 0.5.0 (2026-12-23):** picked on "Hotbar and pickup playtest" (private:
+  <https://claude.ai/artifact/PTvjeuRdrSPtJTeUn7gYMC>). Marker glides in 200 ms (or jumps, hops); item
+  swings (still, grows); name on a tag (fades, slides); count rolls (squashes, lights up); pickup list
+  for 3 s with totals, 97% across and 63% down (off, icons, by the crosshair); red pulse below 10%
+  durability (off). The tag sits above the hearts, so it never hides them. Dropped by warpledge: smooth
+  bars, a stretching marker, a lifting item, no name, dropping in, cracks on the icon, blocks left.
 - **World:** sparks and landing dust. Dropped by warpledge: chunk fade-in.
 - **Camera, hands, menus:** hand sway, camera weight (off by default), button, scroll and chat motion.
 - **Tool animations:** an equip animation per tool type, and a mining swing per tool. First person

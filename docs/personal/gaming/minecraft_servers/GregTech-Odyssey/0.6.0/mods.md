@@ -197,6 +197,13 @@ pack's 241 living mob types came apart. The server mixes effect colours, so pois
 only show on a mob that has no other effect. Yes Steve Model players are untested. On the Dev 37 client,
 with the older jar in its `mods.bak-2026-12-23-omnivisuals-0.3.1/`.
 
+**Omni Visuals 0.5.0 (2026-12-23).** The hotbar's marker glides, the chosen item swings, its name shows
+on a tag above the slot, counts roll after a pickup, and a slot pulses red below 10% durability. A list
+on the right shows what you pick up and how many you have. Items that arrive without flying to you (a
+mod's harvest, a command) are found by comparing the inventory while no window is open, and creative
+stays quiet. Six lines took 0.15 ms a frame in a pack copy. Playing on a server is untested. On the
+Dev 37 client, with the older jar in its `mods.bak-2026-12-23-omnivisuals-0.4.0/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),
