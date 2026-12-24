@@ -231,8 +231,8 @@ one session each. UI goes through a design-picks page first.
 Omni Visuals grows on its own after that (picked 2026-12-23), each with a picks page first, a switch of
 its own, and its frame time measured with it on and off, with shaders too, before it's installed:
 
-- **First picks:** block breaking animations, in-world tooltips on what you look at (as Omni Ocular in
-  GTNH), block placing animations, dropped items (rare ones with a light beam), damage numbers, screen
+- **First picks:** block breaking animations, a tooltip floating over the dropped item you look at (as
+  World Tooltips 1.2.3 in GTNH, not Omni Ocular), block placing animations, dropped items (rare ones with a light beam), damage numbers, screen
   transitions, and a blur behind open windows like recent Angelica versions have. Picks page "Omni
   Visuals world picks" (private: <https://claude.ai/artifact/HcQaUjK3CPcPp4xESWMQw3>), waiting for
   picks. Modern UI already blurs behind windows in the pack, at a radius of 2, so that only needs its
