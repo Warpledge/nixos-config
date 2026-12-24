@@ -3,10 +3,10 @@
 
 Usage: python3 serve.py <folder> [port]
 
-GET serves the folder; an .html page without a doctype (the template's shape,
-which the Artifact tool wraps on claude.ai) gets the same skeleton here.
+GET serves the folder; an .html page without a doctype (older picks pages) gets a
+skeleton.
 POST /picks?page=<path> writes the page's Send picks payload beside it as
-<page>.picks.txt (the line first, then the JSON), for the agent to read.
+<page>.picks.txt (the text first, then the JSON), for the agent to read.
 """
 
 import json
