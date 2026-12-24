@@ -371,11 +371,13 @@ restart it. Mod versions and changelogs come from the mod's GitHub, Modrinth or
 CurseForge page, never memory; quote version and date. Update that game's note in
 the same commit (rule 7).
 
-**Minecraft mod projects:** `~/Projects/ezminer-balanced` (Omni Utilities, private
-`Warpledge/omni-hand`), `~/Projects/omnicrafter` (Omni Crafter, private
-`Warpledge/omnicrafter`, shared with votex09), `~/Projects/omnicrafter-modern`
-(NeoForge 1.21.1 port, no remote). Each has its own `AGENTS.md`; read it before
-editing. Shared stack: Minecraft 1.7.10, Forge 10.13.4.1614, GTNH 2.9.x, MCP
+**Minecraft mod projects:** `~/Projects/ezminer-balanced` (GTNH Omni Utilities,
+private `Warpledge/omniutilities-GTNH`), `~/Projects/omnicrafter` (GTNH Omni Crafter,
+private `Warpledge/omnicrafter-GTNH`, shared with votex09), and the modern versions, each
+with a private repo of the folder's name: `~/Projects/omnicrafter-modern` (NeoForge
+1.21.1, with its Forge 1.20.1 branch in `~/Projects/omnicrafter-1201`),
+`~/Projects/omniutilities-modern` and `~/Projects/omnivisuals` (Forge 1.20.1). Read a
+project's `AGENTS.md` or `CLAUDE.md` before editing. The two GTNH ones share a stack: Minecraft 1.7.10, Forge 10.13.4.1614, GTNH 2.9.x, MCP
 stable_12, Jabel (Java 17 syntax, Java 8 runtime); exact GT5U/NEI pins are in each
 `dependencies.gradle`, never bump unasked. 1.7.10 dialect: `cpw.mods.fml.*` and
 `net.minecraftforge.*`, no `net.neoforged.*`, Fabric or JEI; NEI means NotEnoughItems
