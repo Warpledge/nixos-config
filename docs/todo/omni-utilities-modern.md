@@ -214,9 +214,9 @@ one session each. UI goes through a design-picks page first.
     ours stands aside and its setting is greyed out while that mod is installed.
   - Tested by script in a copy of the Dev 37 pack: pickups, step-up, climbing with and without Better
     Climbing, every settings page, saving, reset, refused server changes, and the flair in the
-    inventory, a chest, an ME Drive and a GregTech machine. On the Dev 37 client; the laptop's server
-    still has 0.8.0. Not tested: other players, a dedicated server, frame time with the flair on, and
-    warpledge hasn't played it yet.
+    inventory, a chest, an ME Drive and a GregTech machine. A copy of the laptop's server
+    started and stopped with it. On the Dev 37 client and the laptop's server. Not tested: joining a
+    dedicated server, other players, frame time with the flair on, and warpledge hasn't played it yet.
 - [ ] **14. Tool Belt** (0.10.0): Curios slot, double-tap a number to swap that tool, Sneak + wheel,
   middle-click for the whole hotbar, a row in the inventory, a bronze-age recipe, and GregTech
   maintenance hatches using its tools. Picks for the row and popup only.

@@ -167,8 +167,9 @@ is still 11, so the server keeps 0.8.0.
 main inventory first (off by default). Its faster climbing stands aside while Better Climbing is
 installed. Omni Visuals is a new client-only mod with the inventory effects from GTNH. Both are on
 the Dev 37 client, with 0.8.1 and the Keep Stepping jar in its
-`mods.bak-2026-12-23-omniutilities-0.8.1/`. The network version went from 11 to 12, so this client
-can't join the laptop's server until that has 0.9.0 too.
+`mods.bak-2026-12-23-omniutilities-0.8.1/`. The network version went from 11 to 12, so
+client and server need it together. The laptop's server has 0.9.0 too, with 0.8.0 and its server
+settings in `mods.bak-2026-12-23-omniutilities-0.8.0/`; Omni Visuals stays off it.
 
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
