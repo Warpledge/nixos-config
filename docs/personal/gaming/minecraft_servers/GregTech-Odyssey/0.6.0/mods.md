@@ -212,6 +212,11 @@ moving blocks took 0.5 ms a frame after one 17 ms frame at the start. Machine st
 were set by the test, so real recipes and playing on a server are untested. On the Dev 37 client, with
 the older jar in its `mods.bak-2026-12-23-omnivisuals-0.5.0/`.
 
+**Omni Enhancements 0.7.0 (2026-12-24).** Omni Visuals under a new name, with nothing else changed. Its
+mod id, jar and settings file are new too (`config/omnienhancements-client.toml`, moved over by hand).
+Tested in a pack copy. On the Dev 37 client, with the older jar and settings in its
+`mods.bak-2026-12-24-omnivisuals-0.6.0/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

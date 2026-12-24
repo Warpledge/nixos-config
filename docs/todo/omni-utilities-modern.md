@@ -35,7 +35,7 @@ second menu theme, the Look panel's other options, ModeCustom and the whitelist 
 planning layer for Multiblock on top of GTO's terminal. Mining stays with FTB Ultimine.
 
 **Split off** (warpledge, 2026-12-23): everything that's only visual goes in a second,
-client-only mod, Omni Visuals (`~/Projects/omnivisuals`), with its own settings window. It
+client-only mod, Omni Enhancements (`~/Projects/omnienhancements`), with its own settings window. It
 works without Omni Utilities and on servers without it. Omni Utilities' settings cover its
 own tools only.
 
@@ -196,20 +196,20 @@ one session each. UI goes through a design-picks page first.
     walkthrough steps. Pictures on sand and snow, at GUI scales 2 to 4 and with shaders on. The marks
     and figures take 0.1 to 0.2 ms a frame, from short samples. Not tested: other players, a
     dedicated server, and the 3D editor in a narrow window.
-- [x] **13. Settings, pickups and movement** (2026-12-23, 0.9.0, with Omni Visuals 0.1.0): settings window for the
+- [x] **13. Settings, pickups and movement** (2026-12-23, 0.9.0, with Omni Enhancements 0.1.0): settings window for the
   tools, picks page "Omni settings picks" (private:
-  <https://claude.ai/artifact/Jrf23odajg8uBjAtEyzjwf>), which also settles Omni Visuals' window.
+  <https://claude.ai/artifact/Jrf23odajg8uBjAtEyzjwf>), which also settles Omni Enhancements' window.
   - Pickups can fill the main inventory before the hotbar (off by default), players step up a block
     unless they sneak, and climbing speeds up. The server's `[movement]` settings set the limits.
     Replaces the KeepStepping jar.
-  - Omni Visuals starts with the GTNH inventory flair, at warpledge's GTNH picks: flash on changed
+  - Omni Enhancements starts with the GTNH inventory flair, at warpledge's GTNH picks: flash on changed
     slots, edge on new items, hover highlight and pop, in vanilla, AE2 and GregTech windows.
   - The network version is 12, so client and server need 0.9.0 together.
   - Picks (2026-12-23): `Q1A width=70% text=90% Q2A Q3A Q8B Q4A Q5A Q6A Q7A | parts: search, reset,
     dot, heads`. A centred window with lit corners, a named sidebar, choices on one joined track (a
     switch where they don't fit) in Omni Crafter's soft style with no corner marks, the hovered
     setting explained at the bottom, a live preview strip above the rows, server limits on their own
-    page, and gold for Omni Visuals.
+    page, and gold for Omni Enhancements.
   - Better Climbing is in the pack and climbs faster than ours (0.28 blocks a tick from the start), so
     ours stands aside and its setting is greyed out while that mod is installed.
   - Tested by script in a copy of the Dev 37 pack: pickups, step-up, climbing with and without Better
@@ -228,11 +228,10 @@ one session each. UI goes through a design-picks page first.
   fails, ask before building the rest), several ghosts, a checklist, a team list, marks on needed
   items. Building stays with GTO's terminal.
 
-With music and an interface editor in the plan, the name Omni Visuals no longer fits; warpledge
-suggested Omni Enhancements (2026-12-24, not renamed yet).
-
-Omni Visuals grows on its own after that (picked 2026-12-23, more ideas added 2026-12-24), each with a picks page first, a switch of
-its own, and its frame time measured with it on and off, with shaders too, before it's installed:
+Omni Enhancements (Omni Visuals until 0.6.0, renamed 2026-12-24 as music and interface tools joined the
+plan) grows on its own after that (picked 2026-12-23, more ideas added 2026-12-24). Each feature gets a
+picks page first, a switch of its own, and its frame time measured with it on and off, with shaders too,
+before it's installed:
 
 - **First picks, built in 0.3.0 (2026-12-23):** mining, breaking and placing animations, marks and a
   tooltip on dropped items (as World Tooltips 1.2.3 in GTNH, not Omni Ocular), damage numbers, window
@@ -283,7 +282,7 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   the screen (it takes over the pickup list's position sliders), and an exact GUI scale with a preview.
 - **Music:** control over the game's music, with continuous play, and a small player at the bottom of the
   inventory, left of the trash slot. That slot is Omni Utilities', so it has to look right without it.
-- [x] **Dark mode for every window** (2026-12-23, Omni Visuals 0.2.0): a light window's texture gets a
+- [x] **Dark mode for every window** (2026-12-23, Omni Enhancements 0.2.0): a light window's texture gets a
   dark copy the first time it's shown, and dark text and light fills change to match. GTO's machines
   get their colours from a list instead, which is swapped without changing the scheme picked in GTO.
   - Picks, from the page "Omni dark mode picks" (private:

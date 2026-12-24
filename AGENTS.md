@@ -377,7 +377,7 @@ private `Warpledge/omniutilities-GTNH`), `~/Projects/omnicrafter` (GTNH Omni Cra
 private `Warpledge/omnicrafter-GTNH`, shared with votex09), and the modern versions, each
 with a private repo of the folder's name: `~/Projects/omnicrafter-modern` (NeoForge
 1.21.1, with its Forge 1.20.1 branch in `~/Projects/omnicrafter-1201`),
-`~/Projects/omniutilities-modern` and `~/Projects/omnivisuals` (Forge 1.20.1). Read a
+`~/Projects/omniutilities-modern` and `~/Projects/omnienhancements` (Forge 1.20.1). Read a
 project's `AGENTS.md` or `CLAUDE.md` before editing. The two GTNH ones share a stack: Minecraft 1.7.10, Forge 10.13.4.1614, GTNH 2.9.x, MCP
 stable_12, Jabel (Java 17 syntax, Java 8 runtime); exact GT5U/NEI pins are in each
 `dependencies.gradle`, never bump unasked. 1.7.10 dialect: `cpw.mods.fml.*` and

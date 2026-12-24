@@ -477,10 +477,10 @@
       "added": "2026-12-17"
     },
     {
-      "jar": "omnivisuals-1.20.1-0.6.0.jar",
-      "modId": "omnivisuals",
-      "name": "Omni Visuals",
-      "source": "own build: ~/Projects/omnivisuals",
+      "jar": "omnienhancements-1.20.1-0.7.0.jar",
+      "modId": "omnienhancements",
+      "name": "Omni Enhancements",
+      "source": "own build: ~/Projects/omnienhancements",
       "added": "2026-12-23"
     },
     {
@@ -1058,7 +1058,7 @@
     "config/gtomaid-mixin.properties",
     "config/maid_odyssey-common.toml",
     "config/omniutilities-client.toml",
-    "config/omnivisuals-client.toml",
+    "config/omnienhancements-client.toml",
     "config/omnicrafter-client.toml",
     "config/gtocore-rules.txt",
     "config/gtocore.yaml",
@@ -1124,7 +1124,7 @@
     "moreoverlays",
     "ok_zoomer",
     "omnicrafter",
-    "omnivisuals",
+    "omnienhancements",
     "presencefootsteps",
     "resourcify",
     "shouldersurfing",
