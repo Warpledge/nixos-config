@@ -228,7 +228,10 @@ one session each. UI goes through a design-picks page first.
   fails, ask before building the rest), several ghosts, a checklist, a team list, marks on needed
   items. Building stays with GTO's terminal.
 
-Omni Visuals grows on its own after that (picked 2026-12-23), each with a picks page first, a switch of
+With music and an interface editor in the plan, the name Omni Visuals no longer fits; warpledge
+suggested Omni Enhancements (2026-12-24, not renamed yet).
+
+Omni Visuals grows on its own after that (picked 2026-12-23, more ideas added 2026-12-24), each with a picks page first, a switch of
 its own, and its frame time measured with it on and off, with shaders too, before it's installed:
 
 - **First picks, built in 0.3.0 (2026-12-23):** mining, breaking and placing animations, marks and a
@@ -260,12 +263,26 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   for 3 s with totals, 97% across and 63% down (off, icons, by the crosshair); red pulse below 10%
   durability (off). The tag sits above the hearts, so it never hides them. Dropped by warpledge: smooth
   bars, a stretching marker, a lifting item, no name, dropping in, cracks on the icon, blocks left.
-- **World:** sparks and landing dust. Dropped by warpledge: chunk fade-in.
+- **World effects:** sparks and landing dust, better explosions, and particles that suit the block, both
+  when you touch it and when you place it. Falling leaves, kept cheap: Cull Less Leaves and Leaves Be
+  Gone in the pack don't add any. Dropped by warpledge: chunk fade-in.
+- **Your own death:** the player falls as a ragdoll, seen in first person. Builds on the pieces from mob
+  deaths (0.4.0). Yes Steve Model replaces the player's model, so it needs its own check.
 - **Camera, hands, menus:** hand sway, camera weight (off by default), button, scroll and chat motion.
+  Anything that makes the camera jump moves it smoothly instead.
 - **Tool animations:** an equip animation per tool type, and a mining swing per tool. First person
   only at first: Better Combat animates weapon attacks and Yes Steve Model replaces the player model.
+- **Items moving in the inventory:** an own take on Smooth Swapping with more to choose from. The pack's
+  Smooth Swapping 0.9.3.2 leaves once this works.
 - **New-item mark:** in 0.1.0 already, on the player's own 36 slots only, but also while a chest or
-  machine is open. Wanted subtle, and only in the inventory.
+  machine is open. Wanted subtle, and only in the inventory. Goes with the group above.
+- **Health bars:** over the mob or player you look at, also when it's hurt, with the lost part chipping
+  away and healing filling up. Jade 11.13.3's Entity Health line has to be off with it, or health shows
+  twice; that's an option in Jade's settings.
+- **HUD and interface:** a hotbar overhaul on top of 0.5.0, an editor to place everything the mod adds to
+  the screen (it takes over the pickup list's position sliders), and an exact GUI scale with a preview.
+- **Music:** control over the game's music, with continuous play, and a small player at the bottom of the
+  inventory, left of the trash slot. That slot is Omni Utilities', so it has to look right without it.
 - [x] **Dark mode for every window** (2026-12-23, Omni Visuals 0.2.0): a light window's texture gets a
   dark copy the first time it's shown, and dark text and light fills change to match. GTO's machines
   get their colours from a list instead, which is swapped without changing the scheme picked in GTO.
@@ -286,5 +303,5 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   where the server has Jade, as the laptop's does: Jade 11.13.3 sends the contents of what the player
   looks at, up to 54 kinds of item, and hides locked containers and unopened loot.
 
-Not decided, from GTNH and missing in GTO: dynamic lights (Angelica), mob health display (ToroHealth),
-leaves and grass (Better Foliage), fog by biome and weather (Dynamic Surroundings).
+Not decided, from GTNH and missing in GTO: dynamic lights (Angelica), fuller leaves and grass (Better
+Foliage), fog by biome and weather (Dynamic Surroundings).
