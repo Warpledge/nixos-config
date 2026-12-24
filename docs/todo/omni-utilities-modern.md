@@ -244,8 +244,9 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   breathing outline, bosses, a white flash. Mob pieces are cut from the vertices as drawn, so they fit
   Fresh Animations and other Entity Model Features packs. Yes Steve Model players are untested.
 - **GregTech and AE2:** status light, stuck machine, out of work, multiblock forming, hot coils and
-  AE2 craft done. Waiting for picks on "Machines playtest" (2026-12-23, private:
-  <https://claude.ai/artifact/6YCaqZuop1Ct6iGFyRSnQM>). GTO's GTCEu 26.12.9 sends the client
+  AE2 craft done. Waiting for picks on "Machines playtest" (2026-12-23:
+  <https://claude.ai/artifact/6YCaqZuop1Ct6iGFyRSnQM>). Every effect stays on or in front of the front
+  face, since machines get built into walls: nothing above, behind or around the block. GTO's GTCEu 26.12.9 sends the client
   `RecipeLogic.status` (idle, working, waiting, suspended), `isActive`, a multiblock's `isFormed`,
   `partPositions` and `activeBlocks`, but not recipe progress or why a machine stopped, so a pulse can
   only follow the last recipe. AE2 sends a craft's item and count to the crafting monitor only.
