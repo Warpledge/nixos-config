@@ -187,6 +187,16 @@ moving blocks as terrain, since the Complementary edit's block program has no sm
 `RP_MODE=3` and made them look lit up until they landed. On the Dev 37 client, with the older jars in
 its `mods.bak-2026-12-23-omnivisuals-0.2.1/` and `-0.3.0/`.
 
+**Omni Visuals 0.4.0 (2026-12-23).** Mining cuts a hole where you aim, a block outline of its own wraps
+what's left, and mobs and players fall apart when they die. Mobs lean back and lose bits when hit, char,
+drip or frost over with their effects, and climb out of the ground when they appear. Only the picture
+changes, and each part has its styles and switches on four new settings pages. GregTech's area outline
+and grid stay. In a pack copy with the Complementary edit a hole took 0.08 ms to cut, 83 mob pieces
+0.72 ms a frame and a coat of frost 0.36 ms a mob; without shaders the pieces took 0.18 ms. 238 of the
+pack's 241 living mob types came apart. The server mixes effect colours, so poison, wither and slowness
+only show on a mob that has no other effect. Yes Steve Model players are untested. On the Dev 37 client,
+with the older jar in its `mods.bak-2026-12-23-omnivisuals-0.3.1/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

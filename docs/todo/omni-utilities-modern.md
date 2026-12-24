@@ -237,12 +237,12 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   <https://claude.ai/artifact/HcQaUjK3CPcPp4xESWMQw3>); the other options are in the settings. Jade's
   box stays as it is. If it's ever moved, Jade 11.13.3's before-render callback can stop its box and
   hands over the contents.
-- **Digging in, outline, mob deaths** (asked 2026-12-23): mining cuts into the block from the spot
-  that's hit, a block outline of our own that follows the moving block, deaths that shatter or fall
-  apart, and effects on hurt mobs. Picks page "Omni Visuals dig and death picks" (private:
-  <https://claude.ai/artifact/DA5CvWWSJqurXjMLVKHGyE>), waiting for picks. Mob pieces should be cut from
-  the vertices as drawn, so they fit Entity Model Features packs; that's untested, as are Yes Steve
-  Model players.
+- **Digging in, outline, mob deaths, built in 0.4.0 (2026-12-23):** picked on "Omni Visuals dig and
+  death picks" (private: <https://claude.ai/artifact/DA5CvWWSJqurXjMLVKHGyE>):
+  `Q1A Q2B Q3A Q4A depth=90% Q5A Q6B Q7A width=2px strength=70% Q8B stay=3s`, with every option as a
+  setting and blood as a choice for what flies out of a hit mob. Off by default: the game's cracks, a
+  breathing outline, bosses, a white flash. Mob pieces are cut from the vertices as drawn, so they fit
+  Fresh Animations and other Entity Model Features packs. Yes Steve Model players are untested.
 - **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
   forms, heat shimmer. Check first what machine state reaches the client.
 - **HUD:** hotbar motion, a pickup feed, a low durability warning. Dropped by warpledge: smooth bars.
