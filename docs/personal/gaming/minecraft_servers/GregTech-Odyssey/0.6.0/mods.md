@@ -177,6 +177,14 @@ page. GTO's machines go dark whichever light scheme is picked in GTO's own menu,
 changed. 0.2.1 adds a button under the moon in the inventory that opens the settings. On the Dev 37
 client, with the older jars in its `mods.bak-2026-12-23-omnivisuals-0.1.0/` and `-0.2.0/`.
 
+**Omni Visuals 0.3.0 (2026-12-23).** Blocks shake and shed chips while mined, burst into bits and drop
+into place; rare drops glow on the ground and show their tooltip when looked at; damage and healing
+show as numbers; windows rise and fade in. It sets Modern UI's window blur to 7, in place of Modern
+UI's own number, until "Set the blur" is off. Everything has other styles and an off switch in its
+settings. In a pack copy the drawing took at most 0.42 ms a frame with ComplementaryUnbound r5.10.1 and
+0.12 ms without, both with 400 bits in the air, and about 0.1 ms for drops and tooltip. On the Dev 37
+client, with the older jar in its `mods.bak-2026-12-23-omnivisuals-0.2.1/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

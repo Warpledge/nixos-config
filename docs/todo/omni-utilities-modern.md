@@ -231,12 +231,12 @@ one session each. UI goes through a design-picks page first.
 Omni Visuals grows on its own after that (picked 2026-12-23), each with a picks page first, a switch of
 its own, and its frame time measured with it on and off, with shaders too, before it's installed:
 
-- **First picks:** block breaking animations, a tooltip floating over the dropped item you look at (as
-  World Tooltips 1.2.3 in GTNH, not Omni Ocular), block placing animations, dropped items (rare ones with a light beam), damage numbers, screen
-  transitions, and a blur behind open windows like recent Angelica versions have. Picks page "Omni
-  Visuals world picks" (private: <https://claude.ai/artifact/HcQaUjK3CPcPp4xESWMQw3>), waiting for
-  picks. Modern UI already blurs behind windows in the pack, at a radius of 2, so that only needs its
-  setting driven. Jade 11.13.3's before-render callback can stop its box and hands over the contents.
+- **First picks, built in 0.3.0 (2026-12-23):** mining, breaking and placing animations, marks and a
+  tooltip on dropped items (as World Tooltips 1.2.3 in GTNH, not Omni Ocular), damage numbers, window
+  transitions and blur. Picked on "Omni Visuals world picks" (private:
+  <https://claude.ai/artifact/HcQaUjK3CPcPp4xESWMQw3>); the other options are in the settings. Jade's
+  box stays as it is. If it's ever moved, Jade 11.13.3's before-render callback can stop its box and
+  hands over the contents.
 - **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
   forms, heat shimmer. Check first what machine state reaches the client.
 - **HUD:** hotbar motion, a pickup feed, a low durability warning. Dropped by warpledge: smooth bars.
