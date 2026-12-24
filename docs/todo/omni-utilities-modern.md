@@ -237,10 +237,16 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   <https://claude.ai/artifact/HcQaUjK3CPcPp4xESWMQw3>); the other options are in the settings. Jade's
   box stays as it is. If it's ever moved, Jade 11.13.3's before-render callback can stop its box and
   hands over the contents.
+- **Digging in, outline, mob deaths** (asked 2026-12-23): mining cuts into the block from the spot
+  that's hit, a block outline of our own that follows the moving block, deaths that shatter or fall
+  apart, and effects on hurt mobs. Picks page "Omni Visuals dig and death picks" (private:
+  <https://claude.ai/artifact/DA5CvWWSJqurXjMLVKHGyE>), waiting for picks. Mob pieces should be cut from
+  the vertices as drawn, so they fit Entity Model Features packs; that's untested, as are Yes Steve
+  Model players.
 - **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
   forms, heat shimmer. Check first what machine state reaches the client.
 - **HUD:** hotbar motion, a pickup feed, a low durability warning. Dropped by warpledge: smooth bars.
-- **World:** block outline, sparks and landing dust. Dropped by warpledge: chunk fade-in.
+- **World:** sparks and landing dust. Dropped by warpledge: chunk fade-in.
 - **Camera, hands, menus:** hand sway, camera weight (off by default), button, scroll and chat motion.
 - **Tool animations:** an equip animation per tool type, and a mining swing per tool. First person
   only at first: Better Combat animates weapon attacks and Yes Steve Model replaces the player model.

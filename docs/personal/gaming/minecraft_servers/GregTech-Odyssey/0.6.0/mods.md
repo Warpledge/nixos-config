@@ -182,8 +182,10 @@ into place; rare drops glow on the ground and show their tooltip when looked at;
 show as numbers; windows rise and fade in. It sets Modern UI's window blur to 7, in place of Modern
 UI's own number, until "Set the blur" is off. Everything has other styles and an off switch in its
 settings. In a pack copy the drawing took at most 0.42 ms a frame with ComplementaryUnbound r5.10.1 and
-0.12 ms without, both with 400 bits in the air, and about 0.1 ms for drops and tooltip. On the Dev 37
-client, with the older jar in its `mods.bak-2026-12-23-omnivisuals-0.2.1/`.
+0.12 ms without, both with 400 bits in the air, and about 0.1 ms for drops and tooltip. 0.3.1 lights
+moving blocks as terrain, since the Complementary edit's block program has no smooth lighting with
+`RP_MODE=3` and made them look lit up until they landed. On the Dev 37 client, with the older jars in
+its `mods.bak-2026-12-23-omnivisuals-0.2.1/` and `-0.3.0/`.
 
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
