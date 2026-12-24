@@ -204,6 +204,14 @@ mod's harvest, a command) are found by comparing the inventory while no window i
 stays quiet. Six lines took 0.15 ms a frame in a pack copy. Playing on a server is untested. On the
 Dev 37 client, with the older jar in its `mods.bak-2026-12-23-omnivisuals-0.4.0/`.
 
+**Omni Visuals 0.6.0 (2026-12-23).** Stuck machines get a warning sign on their front, multiblocks
+click together when they form, coils breathe while they work, and finished AE2 crafts leap out of the
+crafting monitor. The Machines settings page has the other looks. In a pack copy an electric blast
+furnace formed, broke, was repaired and stayed quiet after rejoining, also under Complementary; 700
+moving blocks took 0.5 ms a frame after one 17 ms frame at the start. Machine states and the AE2 job
+were set by the test, so real recipes and playing on a server are untested. On the Dev 37 client, with
+the older jar in its `mods.bak-2026-12-23-omnivisuals-0.5.0/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

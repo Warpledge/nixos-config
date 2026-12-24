@@ -243,13 +243,17 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   setting and blood as a choice for what flies out of a hit mob. Off by default: the game's cracks, a
   breathing outline, bosses, a white flash. Mob pieces are cut from the vertices as drawn, so they fit
   Fresh Animations and other Entity Model Features packs. Yes Steve Model players are untested.
-- **GregTech and AE2:** status light, stuck machine, out of work, multiblock forming, hot coils and
-  AE2 craft done. Waiting for picks on "Machines playtest" (2026-12-23:
-  <https://claude.ai/artifact/6YCaqZuop1Ct6iGFyRSnQM>). Every effect stays on or in front of the front
-  face, since machines get built into walls: nothing above, behind or around the block. GTO's GTCEu 26.12.9 sends the client
-  `RecipeLogic.status` (idle, working, waiting, suspended), `isActive`, a multiblock's `isFormed`,
-  `partPositions` and `activeBlocks`, but not recipe progress or why a machine stopped, so a pulse can
-  only follow the last recipe. AE2 sends a craft's item and count to the crafting monitor only.
+- **GregTech and AE2, built in 0.6.0 (2026-12-23):** picked on "Machines playtest" (public:
+  <https://claude.ai/artifact/6YCaqZuop1Ct6iGFyRSnQM>). A stuck machine gets a warning sign, also
+  through walls (nothing, red pulse, red border); one out of work nothing (green pulse, green border);
+  a multiblock's blocks click together in 900 ms (nothing, wave, block by block, scan); coils breathe
+  (light up, embers out of the top); an AE2 craft leaps out of the crafting monitor (nothing). Dropped
+  by warpledge: a paused light, heat haze, AE2's ripple and lit border. Effects stay on or in front of
+  the front face, since machines get built into walls; the clicking together and the embers are the two
+  exceptions. GTO's GTCEu 26.12.9 sends the client `RecipeLogic.status`, a multiblock's `isFormed` and
+  `activeBlocks`, but not recipe progress, why a machine stopped, or which blocks a multiblock has: the
+  mod reruns `Structure.match` on the client for those. A generator with a full buffer also waits, so
+  generators get no sign. AE2 doesn't tell a cancelled craft from a finished one.
 - **HUD, built in 0.5.0 (2026-12-23):** picked on "Hotbar and pickup playtest" (private:
   <https://claude.ai/artifact/PTvjeuRdrSPtJTeUn7gYMC>). Marker glides in 200 ms (or jumps, hops); item
   swings (still, grows); name on a tag (fades, slides); count rolls (squashes, lights up); pickup list
