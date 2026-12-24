@@ -243,8 +243,12 @@ its own, and its frame time measured with it on and off, with shaders too, befor
   setting and blood as a choice for what flies out of a hit mob. Off by default: the game's cracks, a
   breathing outline, bosses, a white flash. Mob pieces are cut from the vertices as drawn, so they fit
   Fresh Animations and other Entity Model Features packs. Yes Steve Model players are untested.
-- **GregTech and AE2:** machine status glow, a pulse when a recipe finishes, a wave when a multiblock
-  forms, heat shimmer. Check first what machine state reaches the client.
+- **GregTech and AE2:** status light, stuck machine, out of work, multiblock forming, hot coils and
+  AE2 craft done. Waiting for picks on "Machines playtest" (2026-12-23, private:
+  <https://claude.ai/artifact/6YCaqZuop1Ct6iGFyRSnQM>). GTO's GTCEu 26.12.9 sends the client
+  `RecipeLogic.status` (idle, working, waiting, suspended), `isActive`, a multiblock's `isFormed`,
+  `partPositions` and `activeBlocks`, but not recipe progress or why a machine stopped, so a pulse can
+  only follow the last recipe. AE2 sends a craft's item and count to the crafting monitor only.
 - **HUD, built in 0.5.0 (2026-12-23):** picked on "Hotbar and pickup playtest" (private:
   <https://claude.ai/artifact/PTvjeuRdrSPtJTeUn7gYMC>). Marker glides in 200 ms (or jumps, hops); item
   swings (still, grows); name on a tag (fades, slides); count rolls (squashes, lights up); pickup list
