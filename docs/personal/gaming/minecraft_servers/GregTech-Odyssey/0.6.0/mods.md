@@ -217,6 +217,14 @@ mod id, jar and settings file are new too (`config/omnienhancements-client.toml`
 Tested in a pack copy. On the Dev 37 client, with the older jar and settings in its
 `mods.bak-2026-12-24-omnivisuals-0.6.0/`.
 
+**Omni Enhancements 0.8.0 (2026-12-24).** Swords, pickaxes, axes, shovels, hammers, wrenches and drills
+each come out in their own way and mine with their own swing, in first person. The settings pages Taking
+out tools and Mining swings have the other versions. In a pack copy hits fell within 2 ms of the game's
+sounds, deepslate took 15 to 16 ticks with and without it, and a chainsaw at work made no difference to
+the frame time (2.0 ms). It also draws right in the left hand and under Complementary. Fighting with
+Better Combat and playing on a server are untested. On the Dev 37 client, with the older jar in its
+`mods.bak-2026-12-24-omnienhancements-0.7.0/`.
+
 **EMI Marker Fix (2026-12-23).** Dev 37's EMI plugin for GTCEu stops with an error on the solar
 surface's missing dimension icon, so machine recipes lose their categories and workstations.
 `emi-marker-fix-1.0.0.jar`, client-only and built from [tools/emimarkerfix](../tools/emimarkerfix/),

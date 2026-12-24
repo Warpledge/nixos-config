@@ -269,8 +269,17 @@ before it's installed:
   deaths (0.4.0). Yes Steve Model replaces the player's model, so it needs its own check.
 - **Camera, hands, menus:** hand sway, camera weight (off by default), button, scroll and chat motion.
   Anything that makes the camera jump moves it smoothly instead.
-- **Tool animations:** an equip animation per tool type, and a mining swing per tool. First person
-  only at first: Better Combat animates weapon attacks and Yes Steve Model replaces the player model.
+- **Tool animations, built in 0.8.0 (2026-12-24):** picked on "Tool animations playtest" (private:
+  <https://claude.ai/artifact/CEAzx71ApYGuDWMytHki4y>). First person only: Better Combat animates weapon
+  attacks and Yes Steve Model replaces the player model. Coming out, every time (when you stop scrolling,
+  after 15 s): sword drawn with a glint (twirls, on guard), pickaxe and axe off the shoulder (tossed),
+  shovel spins (scoops up), hammer heavy (off the shoulder), wrench finger spin (from the belt), drill
+  revs up. Mining: pickaxe overhead, axe sideways (splits), shovel digs and throws, hammer slams, wrench
+  ratchets (unscrews), drill pushed in (worked around); hits bite (nothing, bounce off). The game's own
+  is always a choice. Dropped by warpledge: tossed wrench, palm taps, edge turn, planted shovel, heavy
+  pickaxe, pull start, checked drill, left and right, pecks, notches, stabs, scrapes, side slam, taps,
+  levers, in and out, view nudge. GregTech's drills point up and to the left in their picture, unlike
+  every other tool, so the mod reads a tool's direction from it.
 - **Items moving in the inventory:** an own take on Smooth Swapping with more to choose from. The pack's
   Smooth Swapping 0.9.3.2 leaves once this works.
 - **New-item mark:** in 0.1.0 already, on the player's own 36 slots only, but also while a chest or
